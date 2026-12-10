@@ -93,7 +93,7 @@ DUET の画面で送信が起きたら（DUET の `_doAction3` などから `for
 | 古いタブ | 共通の操作 | フォームの `action` と画面 ID を含む hidden 項目名を最新の画面のものに書き換えて送る（E-004）。詳細は [multi-tab.md](features/multi-tab.md) |
 | 古いタブ | 画面固有の操作 | 送らない。詳細は [multi-tab.md](features/multi-tab.md) |
 
-注記：COEX-002（[../../architecture.md](../../architecture.md)）は `Draft` で、この注記は今のこの要件の意味を変えません。COEX-002 が `Accepted` になったら、元の拡張機能と同時に有効になって COEX-002 で DUET の機能を止めている間と、止めるのをやめたあとに残る、止める前に読み込まれた画面からの送信（COEX-004）は、この表より先に COEX-002 と COEX-004 で判断します。
+注記：元の拡張機能と同時に有効になり、COEX-002（[../../architecture.md](../../architecture.md)）で DUET の機能を止めている間は、送信をこの表より先に COEX-002 で判断する。止めるのをやめたあとも開いている、止める前に読み込まれた画面（番号が止めた時点の番号以下の画面）からの送信は、この表より先に COEX-004 で判断し、共通の操作でも書き換えて送らずに取り消す。
 
 受け入れ条件:
 - 最新のタブでの操作は、拡張機能がない場合と同じ結果になる
@@ -117,7 +117,7 @@ DUET の画面で送信が起きたら（DUET の `_doAction3` などから `for
 - 状態: Accepted
 - 優先度: 必須
 
-DUET のログアウトは、フォームの送信ではなく Ajax で `unloadform:closeWindow` を送る（E-021）。早期フックで、DUET の画面からの XHR のうち、送信内容の `unloadform:__link_clicked__` が `unloadform:closeWindow` のものを見分け、送信係に知らせる。送信係は、この時点でログアウトした状態とする（TAB-005）。
+DUET のログアウトは、フォームの送信ではなく Ajax で `unloadform:closeWindow` を送る（E-021）。早期フックで、DUET の画面からの XHR のうち、送信内容の `unloadform:__link_clicked__` が `unloadform:closeWindow` のものを見分け、送信係に知らせる。送信係は、この時点でログアウトした状態とし（TAB-005）、あわせて最新の画面の記録を消す。元の拡張機能 v0.4.0 も同じ動きである（[`background.js:427-431`](https://github.com/kmch4n/BetterDuet/blob/v0.4.0/extension/background.js#L427-L431) の `loggedOut = true; latest = null`）。この記録の消し方は仕様を元のコードに合わせて書いたもので、動きは変わらない。ログアウトしたあとに着地ページで画面を開こうとしても、GUARD-002 と GUARD-003 のとおり入り直さず、入場のときだけ GUARD-003 で入り直す
 
 この XHR 自体は止めず、書き換えもしない。古いタブからのログアウトで DUET がエラーを返しても、利用者の意図はログアウトなので結果は同じになる。
 
