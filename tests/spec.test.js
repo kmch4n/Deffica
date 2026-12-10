@@ -175,3 +175,7 @@ test("parse helpers", () => {
     assert.equal(reqs[0].hasVerificationLine, false);
     assert.deepEqual([...parsePrefixTable(README)].sort(), ["SET", "TAB"]);
 });
+
+test("repository spec has no problems", () => {
+    assert.deepEqual(lintSpec(path.join(__dirname, "..", "docs", "spec")), []);
+});
