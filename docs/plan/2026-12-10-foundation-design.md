@@ -1,6 +1,6 @@
 # Deffica の土台の設計
 
-- 状態: 承認待ち
+- 状態: 承認済み（2026-12-10）
 - 作成: 2026-12-10
 
 Deffica は、BetterE-class（e-class 用）と BetterDuet（DUET 用）を1つにまとめ、両方を置き換える Chrome 拡張機能です。コードより先に仕様を固め、共通の土台を作ってから DUET、e-class の順に載せます。この文書は、そのために決めたことと、最初に用意する土台（規約と仕様書のひな形）の中身を定めます。承認されたら、この文書をもとに土台を作る作業の実装計画を書きます。
@@ -113,6 +113,7 @@ docs/spec/services/duet/       # BetterDuet の docs/spec を取り込んだも�
 docs/spec/services/eclass/README.md
 docs/plan/2026-12-10-foundation-design.md   # この文書
 tests/spec.test.js
+tools/spec-lint.js             # 仕様の形を確かめる処理。tests/spec.test.js と CI から使う
 ```
 
 `SECURITY.md` と `CONTRIBUTING.md` は、BetterDuet のものを Deffica に合わせて書き直します。Issue テンプレートの `config.yml` が、脆弱性の報告先として `SECURITY.md` を案内するためです。
