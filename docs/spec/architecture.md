@@ -422,6 +422,7 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
   - 画面を記録するたびに増える番号（画面が最新かどうかを見分ける番号。BetterDuet の `gen`）は、戻さずに増やし続ける。戻すと、止める前に読み込まれた画面の番号が、戻したあとの新しい最新の画面の番号と一致し、古い画面から送ってしまうためである
   - ログアウトした状態（DUET の TAB-005）は消さずに残す。消すと、ログアウトした利用者を DUET の GUARD-003 が勝手に入り直させるためである
   - 止め始めたときの番号（以下、止めた時点の番号）を覚えておく。この番号以下の画面、つまり止める前に読み込まれた画面は、止めている間も、戻したあと（COEX-004）も、最新の画面として扱わない
+  - 止めた時点の番号と、下の1回だけの受け渡しの記録（渡してよい画面の番号と、もう渡したかどうか）は、番号とログアウトした状態と同じ `chrome.storage.session` の DUET の記録に置く。Service Worker のメモリだけに置かない。止めている間に Service Worker が止まって起動し直すと、メモリの値は消え、1回だけの受け渡しをもう一度許したり、戻したあとに止める前の画面を普通の古いタブとして扱い、DUET の CORE-004 のとおり共通の操作を書き換えて送ったりするためである。止めた時点の番号は、次にまた止め始めるときに書き直す。1回だけの受け渡しの記録は、戻したとき（COEX-004）に、もう渡したものとして扱う
 - 止める前に読み込まれた画面（Deffica の早期フックだけが入っている画面。BetterDuet のコンテンツスクリプトは、すでに開いているタブには入らない）から送信が回ってきたとき、送信係は次のように決める
   - 止め始めた時点で最新のタブだった画面だけが、送信を1回だけ DUET に渡せる。止め始めたときに送信の途中だった場合は、どの画面にも渡させない。送信係はこの1回を記録し、同じ画面の2回目の送信には渡させない。渡す方法は、下の「DUET に渡す方法」のとおり
   - それ以外の送信（止め始めた時点で古いタブだった画面からの送信、2回目の送信、止め始めたときに送信の途中だった場合のすべての送信）は、送らずに取り消し、その画面に NOTICE-COEX-4 の帯を出す。古い画面から送ると、DUET の現在の画面と合わず、すべてのタブがログアウトするためである（DUET の platform.md）
@@ -429,7 +430,7 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
   - 残るおそれ：止め始めてから利用者がその画面で操作するまでの間に、BetterDuet が別のタブで DUET の現在の画面を動かしていると、最新のタブだった画面から渡した1回も、古い画面からの送信になり、DUET からログアウトする。Deffica はこれを知る手段を持たないので、このおそれは受け入れる
 - 止めている間に読み込まれた画面：画面の見張りと早期フックは、DUET の SET-003 で `protection` がオフのときと同じく、送信係に何も知らせず、早期フックを止め（`hook:disable`）、DUET 自身の `popstate` の処理を登録し直す。SET-003 と違い、ログアウトの XHR も送信係に知らせない。`back` と `links` の働き（BACK-001〜004、LINK-001／002）も行わない
 - 画面ごとに、読み込んだ時点の `deffica:base:coex` で決める。読み終えるまでは、DUET の SET-003 と同じく送信の判断を待つ。止めると決まったら、待たせた送信のうち最初の1つだけを、下の方法で DUET に渡し、残りは取り消す。この画面は止めている間の POST の応答で、読み込んだ時点の DUET の現在の画面である
-- DUET に渡す方法：早期フックは、自分を入れたときに取っておいた関数を呼ぶ。取っておくのは、差し替える直前の `HTMLFormElement.prototype.submit`、`HTMLFormElement.prototype.requestSubmit` と、`submit`、`popstate` の受け口を登録する関数である。ブラウザ本来の関数を新しく取り出して呼ぶことはしない。2つの拡張機能の早期フックは、MAIN world で読み込まれた順に重ねて差し替えるので、取っておいた関数を通せば、もう片方の拡張機能の早期フックもその送信を受け取れる。早期フックを止める（`hook:disable`）ときも、同じ取っておいた関数に戻す
+- DUET に渡す方法：早期フックは、自分を入れたときに取っておいた関数を呼ぶ。取っておくのは、差し替える直前の `HTMLFormElement.prototype.submit`、`HTMLFormElement.prototype.requestSubmit` と、`submit`、`popstate` の受け口を登録する関数である。ブラウザ本来の関数を新しく取り出して呼ぶことはしない。2つの拡張機能の早期フックは、MAIN world で読み込まれた順に重ねて差し替えるので、取っておいた関数を通せば、もう片方の拡張機能の早期フックもその送信を受け取れる。早期フックを止める（`hook:disable`）ときは、`HTMLFormElement.prototype.submit`、`HTMLFormElement.prototype.requestSubmit`、`window.addEventListener` に今入っている関数が Deffica 自身の差し替えた関数であるときだけ、取っておいた関数を書き戻す。ほかの関数に替わっていれば（Deffica のあとで、もう片方の拡張機能の早期フックが差し替えた場合）、書き戻さず、Deffica の差し替えた関数が呼ばれたら、何もせずに取っておいた関数へそのまま渡す。MAIN world でどちらの早期フックが先に読み込まれるかは決まっていないので、書き戻すと、あとから入ったもう片方の拡張機能の差し替えを外してしまうためである
 - 着地ページの係：画面を開き直さない。この要件が DUET の SET-003 より上に立つので、「着地ページの係は設定にかかわらず動く」は、止めている間は当てはまらない。ページの中央に、下のお知らせを表示する
 - Deffica が `manifest.json` で差し込む CSS は、Deffica の部品の名前（`dfd-` で始まるクラス、ID、`data-dfd-` 属性と、着地ページの `deffica-landing`）を条件にした指定だけにする。止めている間も CSS は差し込まれるが、Deffica が部品を足さなければ DUET の画面に当たらない
 - 保存した設定の値（`deffica:duet:settings`）は書き換えない（BASE-006）
@@ -447,9 +448,12 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - コンテンツスクリプトのテストで、`deffica:base:coex` の `betterDuet` を `"unknown"` にして DUET の画面を読み込むと、早期フックに `hook:disable` が送られ、送信係へのメッセージは1つも送られず、NOTICE-COEX-3 の帯が出る
 - 同じテストで、`betterDuet` を `"enabled"` にして、読み終える前に DUET の送信を2回起こすと、送信係には回らず、最初の1回だけが早期フックの取っておいた関数に渡り、2回目は取り消される
 - 早期フックのテストで、Deffica の早期フックより先に、別の拡張機能に見立てた関数で `HTMLFormElement.prototype.submit` を差し替えておく。Deffica が送信を DUET に渡すと、その見立てた関数が1回呼ばれる。`hook:disable` のあとも、`HTMLFormElement.prototype.submit` はその見立てた関数に戻る
+- 同じテストで、順を逆にし、Deffica の早期フックを入れたあとに、見立てた関数で `HTMLFormElement.prototype.submit` と `window.addEventListener` を差し替える。`hook:disable` のあとも、`HTMLFormElement.prototype.submit` と `window.addEventListener` は見立てた関数のままで、Deffica は書き戻さない。その状態でフォームを送信すると、見立てた関数が1回呼ばれ、続けて Deffica の取っておいた関数（ブラウザ本来の関数）が1回呼ばれ、Deffica は送信を止めない
 - 送信係のテストで、番号が 5 の最新の画面と、ログアウトしていない状態を記録しておき、`betterDuet` を `"absent"` から `"enabled"` に変える。最新の画面（画面 ID、タブ、フォームの型）は消え、番号は 5 のまま残り、ログアウトした状態も変わらない。次に記録する画面の番号は 6 になる
 - 同じテストで、タブ A（番号 5、止め始めた時点で最新）とタブ B（番号 4）を用意し、`betterDuet` を `"enabled"` にしてから、タブ B の送信を回すと、送信係は取り消しを返し、タブ B に NOTICE-COEX-4 が出る。タブ A の送信を回すと1回だけ DUET に渡させ、タブ A の2回目の送信には取り消しを返す。どの場合も、送信係の `fetch` も、タブでの送信も起きない
 - 同じテストで、送信の途中に `betterDuet` を `"enabled"` に変えると、タブ A の送信にも取り消しを返す
+- 同じテストで、`betterDuet` を `"enabled"` にしてタブ A の送信を1回渡させたあと、Service Worker のメモリを捨てて起動し直した状態にする（`chrome.storage.session` の値だけを残す）。タブ A の次の送信には取り消しを返す。`chrome.storage.session` の DUET の記録に、止めた時点の番号 5 と、もう渡したことが残っている
+- 同じテストで、`betterDuet` を `"enabled"` にしたあと、タブ A に渡させる前に Service Worker を起動し直した状態にしても、タブ A の最初の送信は1回だけ渡させ、タブ B の送信には取り消しを返す
 - `betterDuet` が `"enabled"` の状態で、アドレスバーから `https://duet.doshisha.ac.jp/deffica-landing` を開くと、着地ページの中央に NOTICE-COEX-1 が出て、Deffica の Service Worker から DUET への要求は起きない
 - テストで、Deffica の DUET 用の CSS のすべてのセレクターが、`dfd-` か `deffica-landing` を含む
 
@@ -515,6 +519,7 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - 同じテストで、`getAll()` の結果から BetterE-class の項目を取り除いて `onUninstalled` を送ると、`betterEclass` が `"absent"` になり、`eclass_headers` を有効にする呼び出しが起きる
 - 同じテストで、結果が変わったときに、`chrome.tabs.reload` は1回も呼ばれない
 - 送信係のテストで、止めた時点の番号を 5 として、`betterDuet` を `"enabled"` から `"absent"` に戻す。番号 5 の画面（止め始めた時点で最新だった画面）と番号 4 の画面からの送信は、画面固有の操作でも共通の操作でも取り消しになり、その画面に NOTICE-TAB-1 が出る。戻したあとに読み込まれた画面は番号 6 で記録され、その画面からの送信は DUET の CORE-004 のとおり送られる
+- 同じテストで、止めている間に Service Worker のメモリを捨てて起動し直した状態にしてから（`chrome.storage.session` の値だけを残す）`"absent"` に戻しても、番号 4 と 5 の画面の共通の操作は書き換えて送られず、取り消しになる
 - Chrome で BetterDuet と Deffica を両方有効にして、DUET の「お知らせ」に NOTICE-COEX-1 の帯が出ている状態で、`chrome://extensions` で BetterDuet を無効にする。DUET のタブは再読み込みされず、帯もそのまま残る。そのタブでサイドメニューの「ホーム」を押すと、ホームが表示され、帯は出ず、Deffica の Service Worker で `chrome.storage.session` の最新の画面の記録が `FB01002G` になる。続けてそのタブを再読み込みすると、着地ページを通ってホームが開き直される
 - Chrome で BetterE-class と Deffica を両方有効にして、e-class のトップページに帯が出ている状態で、`chrome://extensions` で BetterE-class を無効にする。e-class のタブは再読み込みされない。そのタブを再読み込みすると、帯は出ず、Deffica の e-class の機能（締め切りの一覧など）が表示される
 - 上の2つの操作のあと、`deffica:duet:settings` と `deffica:eclass:settings` の値は、操作の前と同じである
