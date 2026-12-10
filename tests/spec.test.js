@@ -186,6 +186,7 @@ const OLD_DUET_NAMES = /betterduet|\bbd-|data-bd-link|--bd-/i;
 
 // The old ruleset ID `guard`, with or without backticks. Matched case-sensitively and only as a whole
 // token, so the `GUARD` prefix, `GUARD-001`, `duet_guard` and `session-guard.md` are not caught.
+// A standalone lowercase "guard" in prose (for example the English word) is caught too; write it another way.
 const OLD_RULESET_ID = /(?<![\w-])guard(?![\w-])/;
 
 // Fragments that may keep an old name, each for a stated reason. They are matched case-sensitively and
@@ -195,10 +196,12 @@ const OLD_NAME_ALLOWLIST = [
     /https:\/\/github\.com\/kmch4n\/BetterDuet\b[^\s)]*/g,
     // Provenance notes saying a requirement was written for the original single-service extension.
     /BetterDuet 単体/g,
-    // The `deffica:base:coex` field that records whether BetterDuet is enabled (COEX-001).
-    /`betterDuet`/g,
-    // The manifest `name` that COEX-001 matches to detect the original extension.
-    /`BetterDuet`/g,
+    // The `deffica:base:coex` field that records whether BetterDuet is enabled (COEX-001). Allowed only
+    // where the field is compared with one of its states, as in `betterDuet` が `"absent"`.
+    /`betterDuet` が `"(?:enabled|absent|unknown)"`/g,
+    // The manifest `name` that COEX-001 matches to detect the original extension. Allowed only after the
+    // `name` field, as in `name` が `BetterDuet`.
+    /`name` が `BetterDuet`/g,
 ];
 
 function hasOldDuetName(line) {
@@ -215,12 +218,16 @@ test("old DUET name check catches renamed names and allows only the stated fragm
         "BetterDuet 単体では `betterduet:settings` を使う",
         "`betterDuet` と `bd-notice`",
         "[x](https://github.com/kmch4n/BetterDuet) と `--BD-color`",
+        "`betterDuet` の値を読む",
+        "`BetterDuet` を無効にする",
+        "this rule is a guard against GETs",
     ];
     for (const line of caught) {
         assert.equal(hasOldDuetName(line), true, line);
     }
     const allowed = [
         '`deffica:base:coex` の `betterDuet` が `"absent"`',
+        '`betterDuet` が `"enabled"` か `"unknown"` のとき',
         "`name` が `BetterDuet` の項目",
         "BetterDuet 単体のポップアップを前提に書いた",
         "[RELEASING.md](https://github.com/kmch4n/BetterDuet/blob/main/docs/RELEASING.md)",
