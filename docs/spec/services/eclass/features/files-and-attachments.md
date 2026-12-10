@@ -365,7 +365,7 @@ PDF の URL の受け渡し（`textbook-loadit-extractor.js`、ECORE-005）:
 - 状態: Accepted
 - 優先度: 必須
 
-注記：この要件の取得でリダイレクトを受けたときの扱いは、ECORE-009（[../architecture.md](../architecture.md)。`Draft`）に従います。ECORE-009 が `Accepted` になるまで、この取得の経路を有効にして配布しません。FILE-005〜FILE-009 の保存とプレビューは、どれもこの保存の係を通るので、ファイルの保存の機能は全体として ECORE-009 を待ちます。
+注記：この要件の取得でリダイレクトを受けたときの扱いは、ECORE-009（[../architecture.md](../architecture.md)。`Draft`）に従います。ECORE-009 が `Accepted` になるまで、この取得の経路を有効にして配布しません。FILE-006〜FILE-009 の保存とプレビューはこの保存の係を通り、FILE-005 の直接の取得も自身の注記で ECORE-009 を待つので、ファイルの保存の機能は全体として ECORE-009 を待ちます。
 
 Service Worker の保存の係（[../architecture.md](../architecture.md) の部品の表）が、`eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` を受けたときの動きを決めます。メッセージの形と応答の形は ECORE-004 が、DUET の URL を断る規則は ECORE-008 が決めます。BetterE-class の `background.js:168-302` の動きに、ECORE-008 の確かめと ECORE-009 の規則（Q-ECORE-14 の決定）を足したものです。`chrome.downloads.download` と `chrome.tabs.create` がリダイレクトに従うことは止められず、残りの危険として Q-ECORE-14 に残します。
 
