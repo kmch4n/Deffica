@@ -24,7 +24,7 @@
 | 部品 | 動く場所 | 責任 |
 |---|---|---|
 | 振り分け係 | Service Worker | `chrome.runtime.onMessage` のただ1つの受け口。コンテンツスクリプトや設定画面から届いたメッセージを、種類（`type`）の接頭辞（`duet:`、`eclass:`、`base:`）を見て、該当するサービスの処理に渡す。知らない種類には何も返さない（BASE-001） |
-| サービスごとの部品 | Service Worker、コンテンツスクリプト、ページのスクリプト、`declarativeNetRequest` のルール | サービスの機能を実現する。中身は各サービスの仕様が決める。DUET の部品（送信係、早期フック、遮断ルールなど）は `services/duet/architecture.md` の部品の表のとおり。e-class の部品は段階 1 で決める |
+| サービスごとの部品 | Service Worker、コンテンツスクリプト、ページのスクリプト、`declarativeNetRequest` のルール | サービスの機能を実現する。中身は各サービスの仕様が決める。DUET の部品（送信係、早期フック、遮断ルールなど）は `services/duet/architecture.md` の部品の表のとおり。e-class の部品（保存の係、ルールセット `eclass_headers`、設定の係など）は `services/eclass/architecture.md` の部品の表のとおり |
 | 設定画面 | ポップアップ（ツールバーのアイコン） | 全サービスの設定を、サービスごとのまとまりに分けて表示し、保存する（Q-UI-1） |
 | 二重動作の検知 | Service Worker | `management` 権限で拡張機能の一覧を読み、元の拡張機能が同時に有効になっていることを見つける（Q-COEX-1）。帯で利用者に知らせ、見つけた元の拡張機能と同じサービスの Deffica の機能とルールセットを止める（Q-COEX-3、BASE-006）。詳しくは COEX-001〜COEX-005 |
 
@@ -691,6 +691,8 @@ e-class の仕様はまだありません。e-class の機能の目録（[servic
 決める人と時期：メンテナーが、段階 1 で e-class の仕様を書き始めるときに決めます。この項は土台の要件ではありませんが、`services/eclass/` に未決事項を書く場所ができるまで、ここに置きます。
 
 決定（2026-12-10、メンテナー）：選択肢 A。仕様ファイルごとに接頭辞を1つ付ける。接頭辞の名前は e-class の仕様を書くときに決め、表に足してから使う。
+
+補足（2026-12-10）：接頭辞は、共通の要件が `ECORE`、仕様ファイルごとに `FILE`、`VIDEO`、`MSG`、`DUE`、`TOP`、`PAGE`、`QUIZ`、`LOOK` に決め、[README.md](README.md) の表に足した。e-class の未決事項は [services/eclass/architecture.md](services/eclass/architecture.md) に書く場所ができたので、e-class の仕様についての新しい未決事項は、この節ではなく、そちらに書く。
 
 ### Q-UI-1 設定画面の組み立て
 

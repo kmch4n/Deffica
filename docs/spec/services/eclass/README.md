@@ -3,7 +3,18 @@
 - 状態: Draft
 - 最終更新: 2026-12-10
 
-この文書は、BetterE-class v1.8.4 の機能を一覧にした目録です。要件ではありません。段階 1 で e-class の要件を書くときの出発点で、「どの機能が、どのページで、どのファイルで動き、何を保存するか」を引くために使います。要件（`### XX-001` の形の見出し）は、ここには書きません。
+この文書は、BetterE-class v1.8.4 の機能を一覧にした目録です。要件ではありません。e-class の要件を書くときの出発点で、「どの機能が、どのページで、どのファイルで動き、何を保存するか」を引くために使います。要件（`### XX-001` の形の見出し）は、ここには書きません。
+
+e-class の仕様は、次の文書に分かれています。
+
+| 文書 | 内容 |
+|---|---|
+| この文書 | BetterE-class v1.8.4 の機能の目録 |
+| [product.md](product.md) | e-class の目的、対象、e-class だけの原則（P-1〜P-3） |
+| [e-class の architecture.md](architecture.md) | 用語、部品、共通の要件（ECORE）、未決事項（Q-ECORE） |
+| `features/<分類>.md` | 機能ごとの要件。下の「分類の案」の8つのファイルに分ける |
+
+目録の中のキー名（`betterEclass_<キー>`、`betterEclass_ui_<キー>`）と CSS の名前は、BetterE-class での名前です。Deffica での名前は BASE-002、BASE-003（[../../architecture.md](../../architecture.md)）と [e-class の architecture.md](architecture.md) が決めます。
 
 ## 目録の作り方と読み方
 
@@ -89,7 +100,7 @@
 
 ## 文書とコードの食い違い
 
-目録を作るときに見つけた、`docs/BetterE-class.md` とコードの違いです。段階 1 で要件を書くとき、どちらに合わせるかを決める必要があります。
+目録を作るときに見つけた、`docs/BetterE-class.md` とコードの違いです。各項は、[e-class の architecture.md](architecture.md) の Q-ECORE-1〜Q-ECORE-8 に、この順で1つずつ移しました。どれも、コードの動きを残すことを勧めています。
 
 - 設定のない機能。文書の設定項目の一覧（13項目）は、設定画面の13個のスイッチと一致します。ただし、次の機能には設定がなく、常にオンです：レポートのブラウザでの直接閲覧（`rules.json`）、メッセージの一括既読、科目のピン留め、セクションの折りたたみ、タイムラインの開閉、E-class Top ボタン、小テストの各機能、フッターのバージョン表示、ミュート状態の引き継ぎ。特に、設定「レポートを新しいタブで開く」を切っても、`rules.json` が `Content-Disposition` を外すので、レポートのファイルはダウンロードにならず、ブラウザの中で表示されたままです。文書は、この点を書いていません
 - 小テストの添付ファイルの保存ボタン（`quiz-attachment-buttons.js`）は、「ダウンロードボタンを表示」（`enableDirectDownload`）を切っても消えません。このスクリプトは `debugMode` しか読みません。文書は、この設定を「教材や添付ファイルに保存ボタンを追加」と説明しています
@@ -121,20 +132,20 @@
 | `features/course-top.md` | 科目のピン留め、セクションの折りたたみ、土曜日の非表示、6・7限の非表示 | トップページ（科目一覧）の画面の整理。ピン留めと折りたたみを、「締切・課題管理」「時間割カスタマイズ」から、ここへ移す。設定のカテゴリ「トップページ」とも合う（ただし、設定画面では締切の強調表示もここに入っている） |
 | `features/course-page.md` | コースの目次、タイムラインの開閉、E-class Top ボタン | コースページ（`course.php`）の画面の整理。「その他の機能」にあった E-class Top ボタンを、ここへ移す |
 | `features/quiz.md` | 小テストの問題をコピー、全てコピー・全て出力 | 小テストのページ（フレームを重ねた作り）が対象。クリップボードの権限と、フレーム間の連携を共通で持つ |
-| `features/appearance.md` | ダークモード、フッターのバージョン表示 | 見た目に関わる機能。「その他の機能」の章をなくし、ダークモードとフッターの表示を、ここへ移す。フッターのリンク先とバージョンの表示は、Deffica では何を出すか決める必要がある |
+| `features/appearance.md` | ダークモード、フッターのバージョン表示 | 見た目に関わる機能。「その他の機能」の章をなくし、ダークモードとフッターの表示を、ここへ移す。フッターに出す名前とリンク先は [e-class の architecture.md](architecture.md) の Q-ECORE-10 で決める |
 
 分類の案の補足です。
 
 - 設定画面（`popup.html` など）は、機能に入れません。設定画面は Deffica 全体で1つにする方針で、[architecture.md](../../architecture.md) の Q-UI-1 と `UI` の要件が扱います。e-class の設定のスイッチと説明文は、各機能の仕様に書き、設定画面の枠組みだけを `UI` が決めます
 - `background.js` と `rules.json` は、ファイルの保存とプレビューの共通の仕組みです。`files-and-attachments.md` に書き、`textbook-video.md` は参照します
-- 接頭辞は、分類ごとに1つずつ付ける案（8つ）と、e-class で1つにする案があります。どちらにするかは、[architecture.md](../../architecture.md) の Q-BASE-10 で決めます。ここでは、決めるときに接頭辞が重ならないように、DUET が使っている `CORE`、`NOTICE`、`TAB`、`GUARD`、`BACK`、`LINK`、`SET` を避けることだけを書きます
+- 接頭辞は、[../../architecture.md](../../architecture.md) の Q-BASE-10 の決定（選択肢 A）のとおり、分類ごとに1つずつ付けます。仕様ファイルの順に `FILE`、`VIDEO`、`MSG`、`DUE`、`TOP`、`PAGE`、`QUIZ`、`LOOK` で、共通の要件（[e-class の architecture.md](architecture.md)）は `ECORE` です。DUET が使っている `CORE`、`NOTICE`、`TAB`、`GUARD`、`BACK`、`LINK`、`SET` とは重なりません。9つとも [../../README.md](../../README.md) の「要件 ID の接頭辞」の表に足しました
 - 仕様ファイルは8つで、DUET の `features/`（5つ）より多くなります。1つの仕様ファイルが大きくなりすぎるときは、`files-and-attachments.md` を、レポートと教材と小テストの添付に分けることも考えられます
-- 設定のカテゴリ（動画、ファイル・リンク、トップページ、コース、外観、開発者向け）は、分類の案とは別の軸です。設定画面でスイッチをどう並べるかは、`UI` の要件の側で決めます
-- `debugMode`（開発者向け）は、コンソールへ詳しいログを出す設定で、利用者に見える機能ではありません。要件にするかどうかは、段階 1 で決めます
+- 設定のカテゴリ（動画、ファイル・リンク、トップページ、コース、外観、開発者向け）は、分類の案とは別の軸です。カテゴリとスイッチの並べ方は [e-class の architecture.md](architecture.md) の ECORE-002 が、設定画面の枠組みは `UI` の要件が決めます
+- `debugMode`（開発者向け）は、コンソールへ詳しいログを出す設定で、利用者に見える機能ではありません。扱いは [e-class の architecture.md](architecture.md) の Q-ECORE-9 で決めます
 
 ## 次にやること
 
 - 段階 1 で、分類ごとに `features/<分類>.md` を作り、機能ごとに要件を書く
-- [architecture.md](../../architecture.md) の Q-BASE-9（`tabs` 権限が要るか）の確認に、この目録の `popup.js` と `background.js` の項を使う
-- 上の「文書とコードの食い違い」を、要件に書くときの判断として、メンテナーに確認する
+- [architecture.md](../../architecture.md) の Q-BASE-9（`tabs` 権限が要るか）は、`tabs` を外すことに決まった。段階 3 で、この目録の `popup.js` と `background.js` の項の呼び出しが、`tabs` 権限なしで動くことを確かめる
+- 上の「文書とコードの食い違い」は、[e-class の architecture.md](architecture.md) の Q-ECORE-1〜Q-ECORE-8 として、メンテナーに確認する
 - e-class の挙動の記録（DUET の `platform.md` に当たるもの）は、要件を書いていて必要になったら作る
