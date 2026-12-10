@@ -181,15 +181,55 @@ test("repository spec has no problems", () => {
 });
 
 // Old BetterDuet names that must not survive in the DUET requirements and body text.
-const OLD_DUET_NAMES = /betterduet|BetterDuet|\bbd-|data-bd-link|--bd-|`guard`/;
+// Matched case-insensitively, so `BETTERDUET:tab` or `Bd-notice` are caught too.
+const OLD_DUET_NAMES = /betterduet|\bbd-|data-bd-link|--bd-/i;
 
-// Lines may keep an old name only when they match one of these, each for a stated reason.
+// The old ruleset ID `guard`, with or without backticks. Matched case-sensitively and only as a whole
+// token, so the `GUARD` prefix, `GUARD-001`, `duet_guard` and `session-guard.md` are not caught.
+const OLD_RULESET_ID = /(?<![\w-])guard(?![\w-])/;
+
+// Fragments that may keep an old name, each for a stated reason. They are matched case-sensitively and
+// removed from the line before the checks above, so the rest of the line is still checked.
 const OLD_NAME_ALLOWLIST = [
     // Provenance links to the read-only source repository.
-    /github\.com\/kmch4n\/BetterDuet/,
+    /https:\/\/github\.com\/kmch4n\/BetterDuet\b[^\s)]*/g,
     // Provenance notes saying a requirement was written for the original single-service extension.
-    /BetterDuet 単体/,
+    /BetterDuet 単体/g,
+    // The `deffica:base:coex` field that records whether BetterDuet is enabled (COEX-001).
+    /`betterDuet`/g,
+    // The manifest `name` that COEX-001 matches to detect the original extension.
+    /`BetterDuet`/g,
 ];
+
+function hasOldDuetName(line) {
+    const rest = OLD_NAME_ALLOWLIST.reduce((text, re) => text.replace(re, " "), line);
+    return OLD_DUET_NAMES.test(rest) || OLD_RULESET_ID.test(rest);
+}
+
+test("old DUET name check catches renamed names and allows only the stated fragments", () => {
+    const caught = [
+        "sessionStorage の `BETTERDUET:tab`",
+        "`Betterduet-landing` に移す",
+        "ルールセット guard を無効にする",
+        'rule_resources の "guard"',
+        "BetterDuet 単体では `betterduet:settings` を使う",
+        "`betterDuet` と `bd-notice`",
+        "[x](https://github.com/kmch4n/BetterDuet) と `--BD-color`",
+    ];
+    for (const line of caught) {
+        assert.equal(hasOldDuetName(line), true, line);
+    }
+    const allowed = [
+        '`deffica:base:coex` の `betterDuet` が `"absent"`',
+        "`name` が `BetterDuet` の項目",
+        "BetterDuet 単体のポップアップを前提に書いた",
+        "[RELEASING.md](https://github.com/kmch4n/BetterDuet/blob/main/docs/RELEASING.md)",
+        "GUARD-001、`GUARD`、`duet_guard`、[s](session-guard.md)、NOTICE-GUARD-1、Q-GUARD-1",
+    ];
+    for (const line of allowed) {
+        assert.equal(hasOldDuetName(line), false, line);
+    }
+});
 
 function stripHistory(text, file) {
     const kept = [];
@@ -230,7 +270,7 @@ test("services/duet keeps no BetterDuet names outside the history", () => {
     for (const file of markdownFiles(root)) {
         const lines = stripHistory(fs.readFileSync(file, "utf8"), path.basename(file));
         for (const line of lines) {
-            if (OLD_DUET_NAMES.test(line) && !OLD_NAME_ALLOWLIST.some((re) => re.test(line))) {
+            if (hasOldDuetName(line)) {
                 found.push(`${path.relative(root, file)}: ${line.slice(0, 100)}`);
             }
         }
