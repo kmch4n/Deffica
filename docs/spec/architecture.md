@@ -128,7 +128,7 @@ BetterDuet の Service Worker は、`chrome.storage.onChanged` で自分の設�
 
 BetterDuet と Deffica が同時に有効になっていても互いのメッセージや部品を取り違えないよう、BetterDuet の名前（着地ページのパスと要素の ID、保存のキー、ページの中で使うイベント名と `postMessage` の印、CSS の接頭辞と属性、SSO の入り直しの URL に付ける印、ルールセットの ID）を変える必要があります。
 
-どの名前を何に変えるかは、DUET の仕様の未決事項として、[services/duet/architecture.md](services/duet/architecture.md) の Q-CORE-1〜Q-CORE-6（名前の種類ごとの項）と、Q-NOTICE-1（画面に出す名前）の各項で扱います。この項は、それらの入り口です。名前の付け方の共通の規則は、Q-BASE-2（保存のキー）、Q-BASE-3（UI の接頭辞）、Q-BASE-4（ルールセットの ID）で決めます。
+どの名前を何に変えるかは、DUET の仕様の未決事項として、[services/duet/architecture.md](services/duet/architecture.md) の Q-CORE-1〜Q-CORE-6（名前の種類ごとの項）と、Q-NOTICE-1（画面に出す名前）の各項で扱います。この項は、それらの入り口です。名前の付け方の共通の規則は、Q-BASE-2（保存のキー）、Q-BASE-3（UI の接頭辞）、Q-BASE-4（ルールセットの ID）で決めます。同じ節の Q-CORE-7 は名前ではなく、DUET の CORE-008 が BetterDuet 単体の権限とホスト権限を定めている点を扱います。統合後の `manifest.json` の権限は `BASE` の要件で決め、CORE-008 は段階 1 で DUET の部品が必要とするものに書き直します。
 
 決める人と時期：メンテナーが、段階 1 で DUET の仕様を Deffica に合わせて直すときに決めます。
 

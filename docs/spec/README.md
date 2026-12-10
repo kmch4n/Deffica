@@ -20,7 +20,7 @@ Deffica は仕様駆動開発（Spec-Driven Development）で作ります。こ�
 変更は必ず仕様から始めます。
 
 1. **仕様を書く**：該当する文書に要件を追加するか、既存の要件を書き換える。状態は `Draft` にする
-2. **合意する**：メンテナーが内容を確認し、`Accepted` に変える。未決事項が残っている要件は `Accepted` にしない
+2. **合意する**：メンテナーが内容を確認し、`Accepted` に変える。未決事項が残っている要件は `Accepted` にしない。ただし、BetterDuet から取り込んだ DUET の要件は例外で、取り込んだ時点の `Accepted` を引き継いでいる。それらに残る未決事項は [services/duet/architecture.md](services/duet/architecture.md) の「未決事項」にまとめている
 3. **実装する**：`Accepted` の要件だけを実装する。テスト名やコメント、Pull Request に要件 ID を書く
 4. **完了を記録する**：実装と同じ変更の中で、状態を `Implemented` に変え、確認の方法（テスト名や手動確認の手順）を書く
 

@@ -224,6 +224,8 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 
 Deffica が BetterDuet と同時に有効になっても互いに取り違えないよう、BetterDuet から引き継いだ名前を変える必要があります（Q-BASE-8）。ここでは、変える名前と、変えないと何が起きるかを挙げます。新しい名前は、Q-BASE-2（保存のキー）、Q-BASE-3（UI の接頭辞）、Q-BASE-4（ルールセットの ID）の規則が決まってから決めます。
 
+DUET の要件は BetterDuet から取り込んだ時点の `Accepted` を引き継いでいますが、次の要件と表に書かれた BetterDuet の名前は、Q-CORE-1〜Q-CORE-6 と Q-NOTICE-1 が決まるまでの仮の名前です。用語の表の「着地ページ」（`/betterduet-landing`）、NOTICE-002（「BetterDuet からのお知らせ」、着地ページの「BetterDuet」、`bd-` と `--bd-*`）、[GUARD-001](features/session-guard.md) と、その例外の URL を使う GUARD-004（`?betterduet=sso`）、[SET-003](features/settings.md)（ルールセットの ID `guard`）です。名前が決まったら、これらの本文を直します。Q-CORE-7 は名前ではなく、CORE-008 の権限の扱いです。
+
 ### Q-CORE-1 着地ページのパスと要素の ID
 
 今の名前は、着地ページのパス `/betterduet-landing`（`manifest.json` の `matches`、遮断ルールの付け替え先、着地ページの係が使う）と、要素の ID `betterduet-landing`（着地ページ）、`betterduet-notice`（お知らせ帯）です。
@@ -273,6 +275,16 @@ DUET のオリジンの `sessionStorage` は、BetterDuet と Deffica の両方�
 ルールセットの ID は拡張機能ごとに別の空間なので、BetterDuet と衝突はしません。ただし、サービスごとにルールセットを分けて ID にサービス名を入れる方向（Q-BASE-4）に合わせ、`updateEnabledRulesets` で DUET の分だけを切り替えるときに（SET-007、Q-COEX-3）、どのサービスのルールセットか一目で分かるようにするため、変えます。
 
 決める人と時期：メンテナーが、Q-BASE-4 を決めたあとに決めます。
+
+### Q-CORE-7 CORE-008 の権限とホスト権限
+
+CORE-008 の最初の2つの箇条書き（ホスト権限を `*://duet.doshisha.ac.jp/*` だけにする、Chrome の権限を `storage` と `declarativeNetRequest` だけにする）と、受け入れ条件の「`manifest.json` の権限が上のとおりになっている」は、BetterDuet 単体の `manifest.json` を書いたものです。
+
+Deffica の `manifest.json` は e-class と DUET で1つなので、e-class のホスト権限（`*://eclass.doshisha.ac.jp/*`）と、BetterE-class が使う `tabs`、`downloads`、`clipboardWrite` も載る見込みです。このままでは、統合後の `manifest.json` が CORE-008 に反します。統合後の `manifest.json` の権限とホスト権限は、全体の `BASE` の要件で決めます（[../../architecture.md](../../architecture.md)。`tabs` が要るかどうかは Q-BASE-9）。
+
+そのため段階 1 で、CORE-008 の権限とホスト権限の箇条書きと受け入れ条件を、「DUET の部品が必要とするもの」（DUET のホスト権限と、`storage`、`declarativeNetRequest`）として書き直します。段階 3 で `manifest.json` を書き始める前に終えます。
+
+決める人と時期：メンテナーが、段階 1 で DUET の仕様を Deffica に合わせて直すときに、`manifest.json` を決める `BASE` の要件とあわせて決めます。
 
 ### Q-NOTICE-1 画面に出す BetterDuet の名前
 
