@@ -308,9 +308,8 @@ e-class の教材と小テストの機能は、フレームをまたいで部品
 
 ### ECORE-008 e-class の機能から DUET へリクエストを送らない
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
-- Draft のまま：この要件の「リダイレクト」の規則（Q-ECORE-14 の決定）が、段階 3 の Q-ECORE-14 の選択肢 D の観察（e-class の中間ページ、`/webclass/data/` のファイル、教材の動画の配信、締切の取得の窓口が e-class の外へリダイレクトしないこと）を待っている
 
 Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshisha.ac.jp/*`）も持ちます（BASE-005）。そのため、e-class の機能が DUET の URL を取りに行くと、DUET のセッションの Cookie が付いた GET が DUET に届きます。DUET は、現在の画面に合わない GET を1回でも受けると、すべてのタブでログアウトすることがあります（DUET の [platform.md](../duet/platform.md)）。BetterE-class 単体では DUET のホストの権限がなかったので、この危険は Deffica で新しく生じるものです。e-class の教材や添付資料に DUET へのリンクがあっても、e-class の機能がそのリンク先へリクエストを送らないようにします（e-class の P-3）。
 
@@ -335,19 +334,7 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 - 利用者がページのリンクを自分で押して開く移動は、この要件の対象にしない。`target="_blank"` を付けるなど、e-class のリンクの開き方を変える機能（`FILE`）も、リンク先へ Deffica から送ることはしない
 - 断ったことを e-class へも DUET へも知らせない。断った URL を保存もしない（G-1）
 - DUET 以外のホストは、BetterE-class のとおりに扱い、中間ページを e-class だけには限らない（Q-ECORE-12 の決定、選択肢 B）
-- 上の確かめは、送る前の URL の文字列だけを見る。`fetch` は既定でリダイレクトに従い、`chrome.downloads.download` と `chrome.tabs.create` もリダイレクトに従うので、e-class の URL が DUET の URL へリダイレクトすると、確かめを通ったあとで DUET に GET が届く。リダイレクトは、下の「リダイレクト」の規則で扱う（Q-ECORE-14 の決定）。この規則が段階 3 の Q-ECORE-14 の選択肢 D の観察で確定するまで、この要件と、この規則を使うリクエストの要件（FILE-005、FILE-010、FILE-013、VIDEO-002、VIDEO-004、VIDEO-008、DUE-004）は `Draft` のままにする。ECORE-008 を引くだけで、この規則を使わない要件（FILE-011 の URL の選び方、MSG-004 のフォームの送信など）は、`Accepted` にした
-
-リダイレクト（Q-ECORE-14 の決定。選択肢 A と B）:
-
-- 次の4つの `fetch` には `redirect: "error"` を指定し、リダイレクトの先へは何も送らない。リダイレクトを受けた取得は失敗にする。リダイレクトの先が DUET でも、e-class の同じホストの中でも、ほかのホストでも、同じく失敗にする
-  - Service Worker の保存の係の中間ページの取得（FILE-010）
-  - コンテンツスクリプトがファイルを直接取りに行く保存（FILE-005）
-  - 教材動画の配信の一覧と映像の断片の取得（VIDEO-002、VIDEO-008）
-  - 締切課題リストの締切の取得（DUE-004）
-- `redirect: "error"` の `fetch` は、リダイレクトを受けると例外を投げる。`fetch` の例外からは、リダイレクトと通信の失敗を見分けられない。そのため、上の最初の3つの経路で `fetch` が例外を投げたときは、例外の文ではなく「転送されたため、保存もプレビューもしませんでした。」を理由にし、上の表の DUET の文と同じ場所に示す。通信が失敗したときも、この文になる。締切の取得では文を出さず、DUE-004 のとおり、その科目の取得を失敗として扱う
-- 保存とプレビューの経路（上の表の最初の3つの行）では、パスに `loadit.php` を含み、クエリの `action` が `redirect` の URL を、DUET の URL と同じ時点で断る。e-class の外へ転送するリンク（BetterE-class の `attachment-opener.js:276-279`）だからである。確かめる URL は、DUET の URL を確かめるのと同じもの（メッセージの `url`、中間ページから選んだ URL、直接取りに行くファイルの URL、配信の一覧の URL と、一覧から解決した URL）である。断ったときは何も取りに行かず、保存もプレビューもせず、「e-class の外へ転送するリンクのため、保存もプレビューもしませんでした。」を、DUET の文と同じ場所に示す
-- `chrome.downloads.download` と `chrome.tabs.create` は、リダイレクトを止める指定を持たない。`loadit.php?action=redirect` でない e-class の URL が DUET へリダイレクトし、それをこの2つで開いたときは防げない。受信箱のフォームの送信（MSG-004）と、e-class 自身のボタンを押させる移動（VIDEO-005、QUIZ-003）はページの移動なので、この規則は効かない。どれも、残りの危険として Q-ECORE-14 に残す
-- この規則は、段階 3 で Q-ECORE-14 の選択肢 D の観察（e-class の中間ページ、`/webclass/data/` のファイル、教材の動画の配信、締切の取得の窓口が、e-class の外へリダイレクトしないこと）をしてから確定する。リダイレクトを返すものが見つかったら、その経路の扱いを Q-ECORE-14 で決め直す
+- 上の確かめは、送る前の URL の文字列だけを見る。`fetch` は既定でリダイレクトに従い、`chrome.downloads.download` と `chrome.tabs.create` もリダイレクトに従うので、e-class の URL が DUET の URL へリダイレクトすると、確かめを通ったあとで DUET に GET が届く。リダイレクトは ECORE-009 で扱う（Q-ECORE-14 の決定）。ECORE-009 は、段階 3 の Q-ECORE-14 の選択肢 D の観察まで `Draft` である。この要件（送る前の URL の確かめ）は、その観察によらないので `Accepted` にした
 
 受け入れ条件:
 - 保存の係のテストで、`url` が `https://duet.doshisha.ac.jp/gakusei/〇〇.pdf` の `eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` をそれぞれ渡すと、`fetch`、`chrome.downloads.download`、`chrome.tabs.create` はどれも1回も呼ばれず、応答は `{ error: "DUET の URL のため、保存もプレビューもしませんでした。" }` である
@@ -356,10 +343,44 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 - 同じテストで、`url` が `https://eclass.doshisha.ac.jp/webclass/data/〇〇演習.pdf` なら、断らずに `chrome.downloads.download` が1回呼ばれる
 - 添付ファイルの「ダウンロード」のテストで、中間ページでない DUET の URL のリンクのボタンを押すと、`fetch` は呼ばれず、ボタンが失敗の状態になり、上の文が出る
 - 教材動画の変換のテストで、配信の一覧の URL が DUET の URL のとき、また e-class の一覧の中の映像の断片の1つが DUET の URL のとき、DUET の URL への `fetch` は1回も起きず、何も保存されず、上の文が出る
+確認方法: （Implemented にするときに書く）
+
+### ECORE-009 リダイレクトの先へ e-class の機能から送らない
+
+- 状態: Draft
+- 優先度: 必須
+- Draft のまま：Q-ECORE-14 の選択肢 D の観察（段階 3）。e-class の中間ページ、`/webclass/data/` のファイル、教材の動画の配信、締切の取得の窓口が、e-class の外へリダイレクトしないことを確かめてから、`Accepted` にするかを決める
+
+ECORE-008 が確かめるのは、送る前の URL の文字列だけです。`fetch` は既定でリダイレクトに従うので、e-class の URL が DUET の URL へリダイレクトすると、ECORE-008 の確かめを通ったあとで、DUET のセッションの Cookie が付いた GET が DUET に届きます。この要件は、e-class の機能の `fetch` がリダイレクトの先へ何も送らないことと、e-class の外へ転送するリンクを断ることを決めます（Q-ECORE-14 の決定。選択肢 A と B）。断ったときの文は、ECORE-008 の表の DUET の文と同じ場所に示します。
+
+`fetch` の指定（選択肢 A）:
+
+- 次の4つの `fetch` には `redirect: "manual"` を指定する
+  - Service Worker の保存の係の中間ページの取得（FILE-010）
+  - コンテンツスクリプトがファイルを直接取りに行く保存（FILE-005）
+  - 教材動画の配信の一覧と映像の断片の取得（VIDEO-002、VIDEO-008）
+  - 締切課題リストの締切の取得（DUE-004）
+- リダイレクトを受けると、`redirect: "manual"` の `fetch` は例外を投げず、`type` が `"opaqueredirect"` の応答を返し、リダイレクトの先へは何も送らない。この応答を受けた取得は失敗にする。リダイレクトの先が DUET でも、e-class の同じホストの中でも、ほかのホストでも、同じく失敗にする
+- `opaqueredirect` の応答は、`ok` が `false`、`status` が `0` である。応答が成功かどうかを確かめる前に `type` を確かめる。`"opaqueredirect"` なら、上の最初の3つの経路では「転送されたため、保存もプレビューもしませんでした。」を理由にする。教材の動画の取得では、その断片や一覧をやり直さず、すぐに変換をやめる（VIDEO-002 のやり直しの対象にしない）。締切の取得では文を出さず、DUE-004 のとおり、その科目の取得を失敗として扱う
+- `fetch` が例外を投げたときは、通信の失敗として扱い、リダイレクトとは扱わない。理由の文とやり直しは、それぞれの経路の要件（FILE-005、FILE-010、VIDEO-002、DUE-004）のとおりにする
+
+転送のリンクを断る（選択肢 B）:
+
+- 保存とプレビューの経路（ECORE-008 の表の最初の3つの行）では、パスに `loadit.php` を含み、クエリの `action` が `redirect` の URL を、DUET の URL と同じ時点で断る。e-class の外へ転送するリンク（BetterE-class の `attachment-opener.js:276-279`）だからである。確かめる URL は、DUET の URL を確かめるのと同じもの（メッセージの `url`、中間ページから選んだ URL、直接取りに行くファイルの URL、配信の一覧の URL と、一覧から解決した URL）である。断ったときは何も取りに行かず、保存もプレビューもせず、「e-class の外へ転送するリンクのため、保存もプレビューもしませんでした。」を示す
+
+残りの危険と、確定の時期:
+
+- `chrome.downloads.download` と `chrome.tabs.create` は、リダイレクトを止める指定を持たない。`loadit.php?action=redirect` でない e-class の URL が DUET へリダイレクトし、それをこの2つで開いたときは防げない。受信箱のフォームの送信（MSG-004）と、e-class 自身のボタンを押させる移動（VIDEO-005、QUIZ-003）はページの移動なので、この要件は効かない。どれも、残りの危険として Q-ECORE-14 に残す
+- この要件は、段階 3 で Q-ECORE-14 の選択肢 D の観察をしてから `Accepted` にするかを決める。リダイレクトを返すものが見つかったら、その経路の扱いを Q-ECORE-14 で決め直す
+- この要件を使う要件（FILE-005、FILE-010、FILE-013、VIDEO-002、VIDEO-004、VIDEO-008、DUE-004）は `Accepted` だが、段階 3 で実装する人は、この要件が `Accepted` になるまで、それらの経路を出さない
+
+受け入れ条件:
 - 保存の係のテストで、`url` が `https://eclass.doshisha.ac.jp/webclass/loadit.php?action=redirect&id=1` の `eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` をそれぞれ渡すと、`fetch`、`chrome.downloads.download`、`chrome.tabs.create` はどれも呼ばれず、応答は `{ error: "e-class の外へ転送するリンクのため、保存もプレビューもしませんでした。" }` である。中間ページの HTML（見立て）に `<a href="/webclass/loadit.php?action=redirect&id=1" target="_blank">` だけがあるときも、`fetch` は中間ページへの1回だけで、同じ応答が返る
-- 同じテストで、中間ページの取得の `fetch` には `redirect: "error"` が渡る。`fetch` が例外を投げるようにすると、`chrome.downloads.download` と `chrome.tabs.create` は呼ばれず、応答は `{ error: "転送されたため、保存もプレビューもしませんでした。" }` である
-- 添付ファイルの「ダウンロード」のテストで、ファイルを直接取りに行く `fetch` に `redirect: "error"` と `credentials: "include"` が渡る。`fetch` が例外を投げるようにすると、ボタンの `title` が「できませんでした: 転送されたため、保存もプレビューもしませんでした。」になる
-- 教材動画の変換のテストで、配信の一覧と映像の断片のすべての `fetch` に `redirect: "error"` が渡る。締切の取得のテストで、`fetch` に `redirect: "error"` が渡り、`fetch` が例外を投げるようにすると、その科目は詳細のない行のままで、利用者への文は出ない
+- 同じテストで、中間ページの取得の `fetch` には `redirect: "manual"` が渡る。`fetch` が `type: "opaqueredirect"`、`status: 0` の応答（見立て）を返すようにすると、`chrome.downloads.download` と `chrome.tabs.create` は呼ばれず、応答は `{ error: "転送されたため、保存もプレビューもしませんでした。" }` である。`fetch` が例外（`TypeError: Failed to fetch`）を投げるようにすると、どちらも呼ばれず、応答は `{ error: "Failed to fetch" }`（通信の失敗の文）である
+- 添付ファイルの「ダウンロード」のテストで、ファイルを直接取りに行く `fetch` に `redirect: "manual"` と `credentials: "include"` が渡る。`fetch` が `opaqueredirect` の応答を返すようにすると、見えないリンクは押されず、ボタンの `title` が「できませんでした: 転送されたため、保存もプレビューもしませんでした。」になる。`fetch` が例外（`TypeError: Failed to fetch`）を投げるようにすると、`title` は「できませんでした: Failed to fetch」になる
+- 教材動画の変換のテストで、配信の一覧と映像の断片のすべての `fetch` に `redirect: "manual"` が渡る。断片の1つの `fetch` が `opaqueredirect` の応答を返すと、その断片の `fetch` は1回だけで、何も保存されず、「動画を保存できませんでした。転送されたため、保存もプレビューもしませんでした。」が出る。断片の1つの `fetch` が3回続けて例外を投げると、その断片は3回取りに行かれ、出る文は例外の文で、「転送されたため」の文ではない
+- 締切の取得のテストで、`fetch` に `redirect: "manual"` が渡る。`opaqueredirect` の応答のときも、例外を投げたときも、その科目は詳細のない行のままで、利用者への文は出ない
+- `extension/` を検索すると、上の4つの経路の `fetch` は、どれも `redirect: "manual"` を渡している
 
 確認方法: （Implemented にするときに書く）
 
@@ -370,13 +391,13 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 | `http` の e-class のページと `https` のフレームが混ざる場合があるか。BetterE-class の受け手が、自分のページのオリジンに加えて `https://eclass.doshisha.ac.jp` を受けている理由は、コードからは分からない | ECORE-005、Q-ECORE-11 |
 | BetterE-class のダークモードがオンのとき、BetterE-class が `button` に当てる指定（`!important` 付き）で、帯の「×」の色が変わるか。変わっても本文の読みやすさには関わらないので、受け入れる | ECORE-007 |
 | `tabs` 権限なしで、設定画面の `chrome.tabs.query`、`chrome.tabs.reload`、`chrome.tabs.sendMessage` と、保存の係の `chrome.tabs.create` が動くこと（Q-BASE-9 の決定。段階 3 で確かめる） | ECORE-003、ECORE-004 |
-| e-class の中間ページ（`loadit.php`、`file_down.php`）、`/webclass/data/` のファイル、教材の動画の配信の一覧と映像の断片が、リダイレクトを返すことがあるか。返すなら、その先がいつも `eclass.doshisha.ac.jp` か。`loadit.php?action=redirect` のリンク（BetterE-class の `attachment-opener.js:276-279`）が、どこへリダイレクトするか（Q-ECORE-14 の選択肢 D） | ECORE-008、Q-ECORE-14 |
+| e-class の中間ページ（`loadit.php`、`file_down.php`）、`/webclass/data/` のファイル、教材の動画の配信の一覧と映像の断片が、リダイレクトを返すことがあるか。返すなら、その先がいつも `eclass.doshisha.ac.jp` か。`loadit.php?action=redirect` のリンク（BetterE-class の `attachment-opener.js:276-279`）が、どこへリダイレクトするか（Q-ECORE-14 の選択肢 D） | ECORE-009、Q-ECORE-14 |
 
 ## 未決事項
 
 Q-ECORE-1〜Q-ECORE-8 は、機能の目録（[README.md](README.md)）の「文書とコードの食い違い」の各項に1つずつ対応します。どれも、コードの動きを残すことを勧めます（[../../product.md](../../product.md) の「含める機能」のとおり、機能を減らさずに移すため）。Q-ECORE-9 と Q-ECORE-10 は、Deffica で決め直す必要がある項目です。Q-ECORE-11 と Q-ECORE-12 は、この文書を書くときにコードを読んで見つけた、e-class の P-2 と P-3 に関わる項目です。Q-ECORE-13 は、ECORE-005 で BetterE-class にない名前の付け方を案にしたものです。Q-ECORE-14 は、ECORE-008 の確かめをリダイレクトがすり抜ける問題で、`FILE` と `VIDEO` の要件を書くときに見つけました。
 
-どれも、メンテナーが段階 1 の受け入れ（`Accepted` にするかの確認）のときに決めます。2026-12-11 に、Q-ECORE-1〜Q-ECORE-12 は勧める答えのとおりに、Q-ECORE-13 と Q-ECORE-14 は案のとおりに決まりました。各機能の仕様は、その答えで書いています。Q-ECORE-14 の規則（ECORE-008 の「リダイレクト」）は、段階 3 で選択肢 D の観察をしてから確定します。
+どれも、メンテナーが段階 1 の受け入れ（`Accepted` にするかの確認）のときに決めます。2026-12-11 に、Q-ECORE-1〜Q-ECORE-12 は勧める答えのとおりに、Q-ECORE-13 と Q-ECORE-14 は案のとおりに決まりました。各機能の仕様は、その答えで書いています。Q-ECORE-14 の規則は ECORE-009 に書き、段階 3 で選択肢 D の観察をしてから確定します。
 
 ### Q-ECORE-1 設定のない機能と、レポートの直接閲覧
 
@@ -563,3 +584,7 @@ e-class には、外のサイトへ転送するリンク `loadit.php?action=redi
 - B は、`chrome.downloads.download` と `chrome.tabs.create` のように、A が効かない経路で、分かっている転送のリンクをふさぐ。転送のリンクのファイルは e-class のものではないので、保存できなくても e-class のファイルの保存は減らない
 - C は、拡張機能自身のリクエストやダウンロードにルールが当たるかが確かでなく、ルールセットの決まり（BASE-004）も変える。確かめずに頼ると、守れていると思い込む危険がある
 - A と B を合わせても、`loadit.php?action=redirect` でない e-class の URL が DUET へリダイレクトし、それを `chrome.downloads.download` か `chrome.tabs.create` で開いたときは防げない。この残りの危険は D の観察で小さいことを確かめ、ここに残す。受信箱のフォームの送信（MSG-004）と、e-class 自身のボタンを押させる移動（VIDEO-005 の `gopage`、QUIZ-003 の `page_num`）も、A も B も効かない経路として残す。受信箱のフォームの送信は、送り先が e-class の受信箱で、送る前の URL は ECORE-008 で確かめる。ボタンを押させる移動は、送り先を e-class のスクリプトが決めるので、送る前の URL も確かめられない。締切の取得は、A でリダイレクトの先へ何も送らなくなり、その科目の取得を失敗として扱う（DUE-004 のとおり、その科目は詳細のない行のまま残る）
+
+補足（2026-12-11、実装の案。メンテナーの確認待ち）：選択肢 A は `redirect: "manual"` で実装し、`opaqueredirect` の応答を断る。`"error"` と同じくリダイレクトの先へは送らず、ネットワークの失敗と見分けられるため。ECORE-009 を Accepted にするときに確かめる。
+
+補足（2026-12-11）：この決定の規則は ECORE-009 に書いた。送る前の URL の確かめ（ECORE-008）は `Accepted` にし、ECORE-009 だけを、選択肢 D の観察まで `Draft` にしている。ECORE-009 を使う要件は `Accepted` にし、ECORE-009 が `Accepted` になるまでその経路を出さないことを、それぞれに注記した。

@@ -145,8 +145,8 @@ e-class の仕様は、次の文書に分かれています。
 
 ## 次にやること
 
-- 段階 1 は終わった。分類ごとに `features/<分類>.md` を作って要件を書き、2026-12-11 にメンテナーの確認を受けて、要件を `Accepted` にした。ECORE-008 の「リダイレクト」の規則を使う要件（ECORE-008、FILE-005、FILE-010、FILE-013、VIDEO-002、VIDEO-004、VIDEO-008、DUE-004）だけは、段階 3 の観察まで `Draft` のままにしている
-- 段階 3 で、[e-class の architecture.md](architecture.md) の Q-ECORE-14 の選択肢 D の観察（e-class の中間ページ、`/webclass/data/` のファイル、教材の動画の配信、締切の取得の窓口が、e-class の外へリダイレクトしないこと）をして、上の要件を `Accepted` にするかを決める
+- 段階 1 は終わった。分類ごとに `features/<分類>.md` を作って要件を書き、2026-12-11 にメンテナーの確認を受けて、要件を `Accepted` にした。リダイレクトの規則を書いた ECORE-009 だけは、段階 3 の観察まで `Draft` のままにしている。ECORE-009 を使う要件（FILE-005、FILE-010、FILE-013、VIDEO-002、VIDEO-004、VIDEO-008、DUE-004）は `Accepted` だが、ECORE-009 が `Accepted` になるまで、その経路は出さない
+- 段階 3 で、[e-class の architecture.md](architecture.md) の Q-ECORE-14 の選択肢 D の観察（e-class の中間ページ、`/webclass/data/` のファイル、教材の動画の配信、締切の取得の窓口が、e-class の外へリダイレクトしないこと）をして、ECORE-009 を `Accepted` にするかを決める
 - [architecture.md](../../architecture.md) の Q-BASE-9（`tabs` 権限が要るか）は、`tabs` を外すことに決まった。段階 3 で、この目録の `popup.js` と `background.js` の項の呼び出しが、`tabs` 権限なしで動くことを確かめる
 - 上の「文書とコードの食い違い」は、[e-class の architecture.md](architecture.md) の Q-ECORE-1〜Q-ECORE-8 としてメンテナーに確認し、2026-12-11 に決まった
 - e-class の挙動の記録（DUET の `platform.md` に当たるもの）は、要件を書いていて必要になったら作る

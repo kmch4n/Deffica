@@ -23,7 +23,7 @@ Deffica は、この知らせを目立つ札にし、トップページの右の
 - 設定の項目と既定値は [../architecture.md](../architecture.md) の ECORE-001、設定画面での並べ方は ECORE-002、設定を変えたときの e-class のタブへの伝え方は ECORE-003 が決める。札（DUE-002）と一覧（DUE-003〜DUE-006）は、1つの設定 `enableDeadlineHighlight` を共有する。切り替えると e-class のタブを再読み込みして反映し、スクリプトは、ページを読み込んだときに設定を1回読む
 - 締切がいつ近いかは、e-class が「締切が近い課題があります。」を出すかどうかで決まる。Deffica は、知らせの出ていない科目の締切を探さない
 - この文書の機能が e-class へ送る裏のリクエストは、DUE-004 の締切の取得だけである。トップページを読み込んだときに始まり（e-class の P-1 の1つ目）、1つの取得は5秒で打ち切る。決まった間隔での取得、ページを開いていない間の取得はしない。残り時間の1分ごとの更新（DUE-006）は、e-class へリクエストを送らない
-- 締切の取得の URL は、ECORE-008 のとおり確かめる。ECORE-008 が確かめるのは送る前の URL だけで、リダイレクトは ECORE-008 の「リダイレクト」の規則（[../architecture.md](../architecture.md) の Q-ECORE-14 の決定）で扱う。この規則が段階 3 の Q-ECORE-14 の選択肢 D の観察で確定するまで、DUE-004 は `Draft` のままにする
+- 締切の取得の URL は、ECORE-008 のとおり確かめる。ECORE-008 が確かめるのは送る前の URL だけで、リダイレクトは ECORE-009（[../architecture.md](../architecture.md)。Q-ECORE-14 の決定）で扱う。ECORE-009 は、段階 3 の Q-ECORE-14 の選択肢 D の観察まで `Draft` である。DUE-004 は `Accepted` だが、ECORE-009 が `Accepted` になるまで、締切の取得は出さない
 - 取った締切と課題の名前は、ページの中のメモリにだけ置き、保存しない。e-class の外へ送らない（G-1）
 - ページに足す要素の名前（クラス、ID、`data-` 属性）と CSS 変数は、`dfe-` と `--dfe-` で始める（[../../../architecture.md](../../../architecture.md) の BASE-003）。BetterE-class の名前を替えたもの（例：一覧の ID `dfe-deadline-list`、札のクラス `dfe-deadline-chip`、残り24時間を切った行の印 `dfe-is-urgent`）を使ってよく、具体的な名前は実装で決めてよい。BetterE-class の `is-urgent` のような接頭辞のない状態のクラスも、`dfe-` を付けた名前にする。一覧の外枠に e-class の右の列の枠のクラス（`side-block-outer`、`side-block`、`side-block-title`、`side-block-content`）を一緒に付けるかどうかは、[course-top.md](course-top.md) の Q-TOP-1 で決める
 - 一覧の見た目（枠、題の帯、行の間隔、文字の大きさ）は、BetterE-class の `side-widgets.css` と `deadline-list.css` にならい、色と余白は `--dfe-` の変数で指定する。ピン留め科目の一覧（[course-top.md](course-top.md) の TOP-004）と同じ見た目の部品を使う
@@ -134,9 +134,10 @@ e-class が出す締切の知らせ（`.course-contents-info` の要素）を、
 
 ### DUE-004 科目ごとの課題の締切を取りに行く
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
-- Draft のまま：締切の取得の `fetch` が ECORE-008 の「リダイレクト」の規則を使い、その規則が段階 3 の Q-ECORE-14 の選択肢 D の観察（`score_summary_table/contents` がリダイレクトを返さないこと）を待っている
+
+注記：この要件の締切の取得（`redirect: "manual"`）のリダイレクトの扱いは、ECORE-009（[../architecture.md](../architecture.md)。`Draft`）に従います。段階 3 で実装する人は、ECORE-009 が `Accepted` になるまで、この経路を出さないでください。
 
 一覧に並べた科目ごとに、e-class の読み取り用の JSON（「課題実施状況一覧」の中身）を取りに行き、締切が近い課題を選びます。BetterE-class の `utils/deadline-api.js` と `deadline-list.js:188-205` の動きです。これは、e-class の機能が e-class へ送る裏のリクエストのうち、トップページを読み込んだときに始まるもの（e-class の P-1 の1つ目）です。
 
@@ -154,7 +155,7 @@ e-class が出す締切の知らせ（`.course-contents-info` の要素）を、
 - すべての科目を同時に取りに行き、すべてが終わる（成功か失敗）まで待つ
 - 1つの取得は、送ってから応答の JSON を読み終えるまでを5秒で打ち切る（`AbortController`、`utils/deadline-api.js:13`、`:52-53`）。打ち切った取得は失敗として扱う
 - 応答が成功（`ok`）でない、JSON として読めない、JSON が配列でないときは、その科目の取得を失敗として扱う。失敗はコンソールにだけ出し、ほかの科目の取得は続ける
-- `fetch` には `redirect: "error"` も指定し、リダイレクトの先へは何も送らない（ECORE-008 の「リダイレクト」、Q-ECORE-14 の決定）。リダイレクトを受けて `fetch` が例外を投げたら、その科目の取得を失敗として扱う。ほかの失敗と同じく、利用者に文は出さず、コンソールにだけ出す。`fetch` の既定のとおりリダイレクトに従うと、DUET の URL へリダイレクトしたときに、Cookie のない GET が DUET に届くためである
+- `fetch` には `redirect: "manual"` も指定し、リダイレクトの先へは何も送らない（ECORE-009、Q-ECORE-14 の決定）。応答の `type` が `"opaqueredirect"` なら（リダイレクトを受けたとき）、その科目の取得を失敗として扱う。`fetch` が例外を投げたとき（通信の失敗）も、その科目の取得を失敗として扱う。どちらも、ほかの失敗と同じく、利用者に文は出さず、コンソールにだけ出す。`fetch` の既定のとおりリダイレクトに従うと、DUET の URL へリダイレクトしたときに、Cookie のない GET が DUET に届くためである
 
 課題を選ぶ（`utils/deadline-api.js:16-45`）:
 
@@ -164,9 +165,9 @@ e-class が出す締切の知らせ（`.course-contents-info` の要素）を、
 - 名前と締切があり、始まりがないか今以前で、締切が今より後で、締切までが7日（7 × 24 時間）以内の課題を選び、締切の早い順に並べる。提出済みの課題も、印を付けて残す（DUE-005 で、すべて提出済みの科目を見分けるため）
 
 受け入れ条件:
-- テストで、DUE-003 と同じ見立てのページに、科目の番号が 101 と 102 の知らせ（101 は時間割表とその他の科目の一覧の2か所）を置くと、`fetch` は `…/score_summary_table/contents?group_id=101` と `?group_id=102` の2回だけ呼ばれ、どちらも `credentials: "same-origin"` と `redirect: "error"` である
+- テストで、DUE-003 と同じ見立てのページに、科目の番号が 101 と 102 の知らせ（101 は時間割表とその他の科目の一覧の2か所）を置くと、`fetch` は `…/score_summary_table/contents?group_id=101` と `?group_id=102` の2回だけ呼ばれ、どちらも `credentials: "same-origin"` と `redirect: "manual"` である
 - 同じテストで、101 の応答を返さずに5秒たつと、101 の取得は打ち切られて失敗になり、102 の結果は使われる
-- 同じテストで、応答が `{ "error": 1 }`（配列でない）、状態番号 500、HTML の文字のとき、`fetch` が例外を投げたとき（リダイレクトを受けたとき）は、どれもその科目の失敗になり、例外は外に出ず、利用者への文も出ない
+- 同じテストで、応答が `{ "error": 1 }`（配列でない）、状態番号 500、HTML の文字のとき、`type` が `"opaqueredirect"` の応答（リダイレクトを受けたとき）、`fetch` が例外を投げたとき（通信の失敗）は、どれもその科目の失敗になり、例外は外に出ず、利用者への文も出ない
 - 選ぶ処理のテストで、今を 2026-04-01 12:00（日本時間）として、締切が 2026-04-02 12:00 の課題、2026-04-09 12:00 の課題（7日より後）、2026-04-01 11:00 の課題（過ぎた）、始まりが 2026-04-03 00:00 の課題（まだ始まっていない）、`hidden_content` が `true` の課題を渡すと、選ばれるのは 2026-04-02 12:00 の課題だけである。`scores` に `answer_datetime` がある課題は、提出済みの印付きで選ばれる
 - `extension/` の、この文書の機能のスクリプトを検索すると、`fetch` を呼ぶのは上の取得の1か所だけで、その前に ECORE-008 の確かめの処理を呼んでいる。`fetch` は DUE-003 の一覧を置く処理（ページの読み込みの終わり、または次の描画のあと約 50 ミリ秒の `setTimeout` から1回だけ動く）からだけ呼ばれ、繰り返しのタイマー（`setInterval`、自分を呼び直す `setTimeout`）からは呼ばれない。DUE-006 の1分ごとの更新は `fetch` を呼ばない
 - 実際の e-class で、締切が近い課題のある科目が出ているトップページを開くと、DevTools のネットワークに、知らせの出ている科目の数（番号の重なりを除く）だけ `score_summary_table/contents` へのリクエストが出て、ほかに Deffica のスクリプトが始めたリクエストはない。そのまま 2 分待っても、リクエストは増えない
