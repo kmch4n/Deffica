@@ -56,7 +56,7 @@ e-class と DUET の HTML は、予告なく変わります。拡張機能が前
 サービスごとに守る原則は、そのサービスのフォルダに置きます。
 
 - DUET：[`services/duet/product.md`](services/duet/product.md) に、BetterDuet の P-1〜P-5 を番号を変えずに置きます。P-1（セッションを壊さない）、P-2（利用者の操作にひも付いたリクエストだけを送る）、P-4（送ったら壊れる操作は、送らずに止める）は DUET だけの原則です。P-3 と P-5 は、上の G-1 と G-2 に引き継いだことを書き添えます
-- e-class：e-class だけの原則が要るかは、段階 1 で e-class の仕様を書くときに決めます
+- e-class：[`services/eclass/product.md`](services/eclass/product.md) に、e-class だけの原則 P-1〜P-3 を置きます。P-1（e-class への裏のリクエストは、ページの読み込みか利用者の操作にひも付ける）、P-2（フレームと `postMessage` では、送り元を確かめる）、P-3（DUET のタブに触れない）です。番号は e-class の中で振ったもので、DUET の P-1〜P-5 とは別です
 
 DUET の P-1、P-2、P-4 は DUET へのリクエストだけを縛り、ほかのサービスには及びません。たとえば、e-class の締切課題リストは、締切を集めるために e-class へ裏でリクエストを送ります。これは DUET の P-2 には当たらず、Deffica でもそのまま残します。
 

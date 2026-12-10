@@ -13,7 +13,7 @@ Deffica は仕様駆動開発（Spec-Driven Development）で作ります。こ�
 | [product.md](product.md) | 目的、対象範囲、やらないこと、全サービスに共通する原則 |
 | [architecture.md](architecture.md) | 用語、拡張機能の部品、全サービスに共通する要件（BASE、UI、COEX） |
 | [`services/duet/`](services/duet/product.md) | DUET の仕様。目的と原則、用語と共通要件（CORE、NOTICE）、DUET の挙動の記録、機能ごとの要件 |
-| [`services/eclass/`](services/eclass/README.md) | e-class の仕様。いまは機能の目録だけで、要件は段階 1 で書く |
+| [`services/eclass/`](services/eclass/README.md) | e-class の仕様。機能の目録、目的と原則、用語と共通要件（ECORE）、機能ごとの要件 |
 
 ## 開発の流れ
 
@@ -55,11 +55,19 @@ Deffica は仕様駆動開発（Spec-Driven Development）で作ります。こ�
 
 | 接頭辞 | 範囲 | 置き場所 |
 |---|---|---|
-| `BASE` | 共通の土台（Service Worker の振り分け、保存の場所と名前、manifest の組み立て） | `architecture.md` |
+| `BASE` | 共通の土台（Service Worker の振り分け、保存の場所と名前、ページに追加する UI の名前、ルールセット、manifest の組み立て、設定の変更の伝え方、配布用の zip） | `architecture.md` |
 | `UI` | 設定画面（ツールバーのアイコンから開く画面） | `architecture.md` |
 | `COEX` | 元の拡張機能と同時に有効になったときの扱い | `architecture.md` |
 | `CORE`、`NOTICE`、`TAB`、`GUARD`、`BACK`、`LINK`、`SET` | DUET の機能。BetterDuet の ID と番号をそのまま引き継ぐ | `services/duet/` |
-| e-class の接頭辞 | e-class の機能。段階 1 で決めて、この表に足す | `services/eclass/` |
+| `ECORE` | e-class の共通の要件（設定の項目、メッセージ、フレームと `postMessage`、保存名、お知らせ帯） | `services/eclass/architecture.md` |
+| `FILE` | e-class のファイルと添付資料の閲覧と保存 | `services/eclass/features/files-and-attachments.md` |
+| `VIDEO` | e-class の教材動画の保存と再生 | `services/eclass/features/textbook-video.md` |
+| `MSG` | e-class のメッセージ | `services/eclass/features/messages.md` |
+| `DUE` | e-class の締切の表示 | `services/eclass/features/deadlines.md` |
+| `TOP` | e-class のトップページ（科目一覧）の整理 | `services/eclass/features/course-top.md` |
+| `PAGE` | e-class のコースページの整理 | `services/eclass/features/course-page.md` |
+| `QUIZ` | e-class の小テスト | `services/eclass/features/quiz.md` |
+| `LOOK` | e-class の見た目（ダークモード、フッター） | `services/eclass/features/appearance.md` |
 
 別のサービスの要件をほかの文書から参照するときは、「DUET の CORE-001」のようにサービス名を添えます。
 

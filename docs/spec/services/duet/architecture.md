@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `CORE`、`NOTICE`
-- 最終更新: 2026-10-19
+- 最終更新: 2026-12-10
 
 各機能の仕様が共通して使う言葉、拡張機能の中の部品、保存する情報、画面に出すお知らせを定めます。機能ごとの仕様（`features/`）は、この文書の言葉を使って書きます。DUET 側の挙動は [platform.md](platform.md) を前提にします。
 
@@ -20,7 +20,7 @@
 | 古いタブ | 最新のタブ以外で、DUET の画面を表示しているタブ |
 | 共通の操作 | どの画面にもあるフォーム（`unloadform`、`member`、`menuform`）の送信。サイドメニュー、ヘッダーの「ホーム」（`unloadform:goHome`）、言語やスマホ版の切り替えがこれに当たる。ログアウトは Ajax なので別に扱う（CORE-006） |
 | 画面固有の操作 | `form1` の操作。一覧の行の選択、登録や送信のボタン、ダウンロードなど |
-| 着地ページ | `https://duet.doshisha.ac.jp/betterduet-landing`。DUET には存在しないパスで、サーバーは 404 を返すだけでセッションに影響しない（E-011）。拡張機能が GET を止めたときに、タブをいったんここに移す |
+| 着地ページ | `https://duet.doshisha.ac.jp/deffica-landing`。DUET には存在しないパスで、サーバーは 404 を返すだけでセッションに影響しない（E-011）。拡張機能が GET を止めたときに、タブをいったんここに移す |
 | 入り直し | 壊れたセッションの代わりに、入場ページ（`FB01090G.html`）から新しいセッションを始めること（E-010） |
 | エラー画面 | DUET が返す「ページ間の移動でエラーが発生しました」または「認証エラー」の画面 |
 
@@ -36,7 +36,7 @@
 | 遮断ルール | `declarativeNetRequest` の静的ルール | `/gakusei/html/` への画面としての GET を着地ページに付け替える |
 | 着地ページの係 | コンテンツスクリプト（着地ページ） | 付け替えられたタブを、DUET の画面に開き直す |
 | お知らせ帯 | コンテンツスクリプト | 画面の上部に、拡張機能からのお知らせを表示する |
-| 設定画面 | ポップアップ（ツールバーのアイコン） | 機能ごとのスイッチを表示し、`chrome.storage.local` に保存する。DUET には何も送らない（[features/settings.md](features/settings.md)） |
+| 設定画面 | ポップアップ（ツールバーのアイコン） | Deffica の設定画面（UI-001）の「DUET」の見出しの下に、DUET の機能ごとのスイッチを表示し、`chrome.storage.local` の `deffica:duet:settings` に保存する。DUET には何も送らない（[features/settings.md](features/settings.md)） |
 
 ## 共通の要件
 
@@ -93,6 +93,8 @@ DUET の画面で送信が起きたら（DUET の `_doAction3` などから `for
 | 古いタブ | 共通の操作 | フォームの `action` と画面 ID を含む hidden 項目名を最新の画面のものに書き換えて送る（E-004）。詳細は [multi-tab.md](features/multi-tab.md) |
 | 古いタブ | 画面固有の操作 | 送らない。詳細は [multi-tab.md](features/multi-tab.md) |
 
+注記：COEX-002（[../../architecture.md](../../architecture.md)）は `Draft` で、この注記は今のこの要件の意味を変えません。COEX-002 が `Accepted` になったら、元の拡張機能と同時に有効になって COEX-002 で DUET の機能を止めている間と、止めるのをやめたあとに残る、止める前に読み込まれた画面からの送信（COEX-004）は、この表より先に COEX-002 と COEX-004 で判断します。
+
 受け入れ条件:
 - 最新のタブでの操作は、拡張機能がない場合と同じ結果になる
 - `checkOnceTime` による二重送信の防止や、`hakiCheck` の確認ダイアログは、拡張機能がない場合と同じように働く
@@ -138,20 +140,31 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 
 ### CORE-008 権限とデータの扱い
 
-- 状態: Accepted
+- 状態: Draft
 - 優先度: 必須
 
-- ホスト権限は `*://duet.doshisha.ac.jp/*` だけにする
-- 使う Chrome の権限は `storage` と `declarativeNetRequest` だけにする。ほかの権限が必要になったら、この要件を先に変える
+この要件は、DUET の部品が必要とする権限と、DUET の部品が保存するデータの扱いを決めます。統合後の `manifest.json` の権限、ホストの権限、対応する Chrome の最低バージョンは、拡張機能全体の分を BASE-005 が決めます（[../../architecture.md](../../architecture.md)）。
+
+権限:
+
+- DUET の部品が使うホストの権限は `*://duet.doshisha.ac.jp/*` だけにする
+- DUET の部品が使う Chrome の権限は `storage` と `declarativeNetRequest` だけにする。`declarativeNetRequest` は、ルールセット `duet_guard`（BASE-004、[GUARD-001](features/session-guard.md)、GUARD-004）に使う
+- BASE-005 にあるほかの権限（`downloads`、`clipboardWrite`、`management`）は、DUET の部品は使わない。DUET の部品にほかの権限やホストが必要になったら、この要件と BASE-005 を先に変え、メンテナーの承認を得る
+
+データ:
+
 - 最新の画面とフォームの型は `chrome.storage.session` に置く。フォームの型にはセッションのトークンが含まれるため、ディスクに書き出す場所（`chrome.storage.local` など）やページから読める場所（`sessionStorage` など）には置かない
 - タブごとの画面と履歴は、CORE-002 のとおり DUET のオリジンの `sessionStorage` に置く
 - 画面の内容（氏名、成績、科目名など）は記録しない
-- 設定画面のスイッチ（SET-002）は `chrome.storage.local` に置く。スイッチの真偽値だけで、DUET の画面の内容もトークンも含まない
-- DUET 以外へは何も送らない
+- 設定画面のスイッチ（SET-002）は `chrome.storage.local` の `deffica:duet:settings` に置く。スイッチの真偽値だけで、DUET の画面の内容もトークンも含まない
+- キーの名前は BASE-002 に従う（`deffica:duet:` で始める）
+- DUET の部品は、DUET 以外へは何も送らない（G-1）
 
 受け入れ条件:
-- `manifest.json` の権限が上のとおりになっている
-- ブラウザを閉じると、記録した情報が残らない
+- テストで `manifest.json` を読むと、`host_permissions` に `*://duet.doshisha.ac.jp/*` があり、`permissions` に `storage` と `declarativeNetRequest` があり、`declarative_net_request.rule_resources` に ID が `duet_guard` のルールセットがある。一覧全体が過不足ないかは、BASE-005 の受け入れ条件で確かめる
+- `extension/` の DUET の部品のコード（DUET のコンテンツスクリプト、早期フック、着地ページの係、Service Worker の DUET の処理）を検索すると、`chrome.downloads` と `chrome.management` の呼び出しも、クリップボードに書き込む処理（`navigator.clipboard`、`document.execCommand("copy")`）もない
+- DUET の画面をサイドメニューで3つ移ったあとに `chrome.storage.local` を調べると、`deffica:duet:` で始まるキーは `deffica:duet:settings` だけで、その値は真偽値の項目だけを持つ
+- ブラウザを閉じて開き直すと、`chrome.storage.session` に最新の画面とフォームの型が残っていない
 
 ### CORE-009 対応する Chrome の最低バージョン
 
@@ -199,7 +212,7 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 - 状態: Accepted
 - 優先度: 必須
 
-拡張機能が画面に出すもの（お知らせ帯、着地ページ）は、DUET の画面の一部に見えるようにする。BetterE-class が e-class にそろえたのと同じ考え方で、DUET の実際のスタイルを測った値をデザイントークン（`extension/content/tokens.css` の `--bd-*`）にし、部品はトークンだけを参照する。
+拡張機能が画面に出すもの（お知らせ帯、着地ページ）は、DUET の画面の一部に見えるようにする。BetterE-class が e-class にそろえたのと同じ考え方で、DUET の実際のスタイルを測った値をデザイントークン（`extension/content/tokens.css` の `--dfd-*`）にし、部品はトークンだけを参照する。
 
 | 部品 | DUET でまねる要素 | 主な値（2026-10-17 に実測。E-029） |
 |---|---|---|
@@ -208,11 +221,11 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 | 操作ボタン | `input[type=button]`（検索ボタンなど） | 灰色 `rgb(221,221,221)` に `/front/images/global/button_bg.png`（左端の「›」）、枠線 `rgb(204,204,204)`、角丸なし |
 | 「注意」のバッジ | 入力欄の「必須」バッジ | オレンジ地に白文字。DUET の色のままでは文字のコントラストが足りないため、`oklch(52% 0.15 45)` に暗くして 4.5:1 を確保 |
 | 文字 | 本文 | Meiryo 系、13px、行の高さ 20px |
-| 着地ページ | 上の帯と同じブロック1つ | 見出し「DUET」、本文「DUET を開いています…」、下に小さく「BetterDuet」 |
+| 着地ページ | 上の帯と同じブロック1つ | 見出し「DUET」、本文「DUET を開いています…」、下に小さく「Deffica」 |
 
-- 帯の見出しは「BetterDuet からのお知らせ」とし、DUET 自身の表示と区別できるようにする
+- 帯の見出しは「Deffica からのお知らせ」とし、DUET 自身の表示と区別できるようにする
 - 色は OKLCH のトークンとして持ち、CSS に直接の色の値を書かない
-- DUET のクラス名（`.block` など）は使わず、`bd-` で始まる独自のクラスで同じ見た目を作る。DUET の CSS が変わっても崩れず、DUET のスクリプトにも触れられないようにするため
+- DUET のクラス名（`.block` など）は使わず、`dfd-` で始まる独自のクラスで同じ見た目を作る。DUET の CSS が変わっても崩れず、DUET のスクリプトにも触れられないようにするため
 - DUET の見た目が変わったら、測り直してトークンを更新し、この表と [platform.md](platform.md) を直す
 
 受け入れ条件:
@@ -224,7 +237,7 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 
 Deffica が BetterDuet と同時に有効になっても互いに取り違えないよう、BetterDuet から引き継いだ名前を変える必要があります（Q-BASE-8）。ここでは、変える名前と、変えないと何が起きるかを挙げます。新しい名前は、Q-BASE-2（保存のキー）、Q-BASE-3（UI の接頭辞）、Q-BASE-4（ルールセットの ID）の規則が決まってから決めます。
 
-DUET の要件は BetterDuet から取り込んだ時点の `Accepted` を引き継いでいますが、次の要件と表に書かれた BetterDuet の名前は、Q-CORE-1〜Q-CORE-6 と Q-NOTICE-1 が決まるまでの仮の名前です。用語の表の「着地ページ」（`/betterduet-landing`）、NOTICE-002（「BetterDuet からのお知らせ」、着地ページの「BetterDuet」、`bd-` と `--bd-*`）、[GUARD-001](features/session-guard.md) と、その例外の URL を使う GUARD-004（`?betterduet=sso`）、[SET-003](features/settings.md)（ルールセットの ID `guard`）です。名前が決まったら、これらの本文を直します。Q-CORE-7 は名前ではなく、CORE-008 の権限の扱いです。
+DUET の要件は BetterDuet から取り込んだ時点の `Accepted` を引き継いでいますが、次の要件と表に書かれた BetterDuet の名前は、Q-CORE-1〜Q-CORE-6 と Q-NOTICE-1 で新しい名前が決まりました。次の要件と表は、決まった名前に書き直しました（用語の表の「着地ページ」、NOTICE-002、[GUARD-001](features/session-guard.md)、GUARD-004、[SET-003](features/settings.md)）。以下の各項目の「今の名前」は書き直す前の名前で、経緯として残しています。Q-CORE-7 は名前ではなく、CORE-008 の権限の扱いです。
 
 ### Q-CORE-1 着地ページのパスと要素の ID
 
@@ -234,6 +247,8 @@ DUET の要件は BetterDuet から取り込んだ時点の `Accepted` を引き
 
 決める人と時期：メンテナーが、段階 1 で DUET の仕様を Deffica に合わせて直すときに決めます。
 
+決定（2026-12-10、メンテナー）：着地ページのパス `/betterduet-landing` は `/deffica-landing` に、着地ページの要素の ID `betterduet-landing` は `deffica-landing` に、お知らせ帯の要素の ID `betterduet-notice` は `dfd-notice` に変える。
+
 ### Q-CORE-2 保存のキー
 
 今のキーは `betterduet:` で始まり、`tab`、`notice`、`ssoTried`、`revived`、`pendingBack`（タブごとの記録）、`state`（最新の画面）、`settings`（設定のスイッチ）、`popupCategory`（設定画面で最後に開いたカテゴリ）があります。
@@ -241,6 +256,8 @@ DUET の要件は BetterDuet から取り込んだ時点の `Accepted` を引き
 DUET のオリジンの `sessionStorage` は、BetterDuet と Deffica の両方のコンテンツスクリプトから見えるため、同じキーだと互いの記録を読み書きします。たとえば相手が書いた `tab` を最新のタブの記録として読み、古いタブと誤判定します。`chrome.storage` は拡張機能ごとに別なので衝突しませんが、キーの付け方を1つにそろえるため、すべて同じ規則で変えます。
 
 決める人と時期：メンテナーが、Q-BASE-2 を決めたあとに決めます。
+
+決定（2026-12-10、メンテナー）：`betterduet:<key>` は `deffica:duet:<key>` に変える（`tab`、`notice`、`ssoTried`、`revived`、`pendingBack`、`state`、`settings`。たとえば sessionStorage の `betterduet:tab` は `deffica:duet:tab`、設定のキー `betterduet:settings` は `deffica:duet:settings`）。`popupCategory` は、DUET のキーではなく土台のキーなので、設定画面の `localStorage` の `deffica:base:popupCategory` にする（UI-005、BASE-002）。
 
 ### Q-CORE-3 ページの中で使うイベント名と `postMessage` の印
 
@@ -250,6 +267,8 @@ DUET のオリジンの `sessionStorage` は、BetterDuet と Deffica の両方�
 
 決める人と時期：メンテナーが、Q-BASE-3 を決めたあとに決めます。
 
+決定（2026-12-10、メンテナー）：イベント `betterduet:init` は `deffica:duet:init` に、`betterduet:hook-ready` は `deffica:duet:hook-ready` に、`postMessage` の印 `__betterduet` は `__deffica_duet` に変える。
+
 ### Q-CORE-4 CSS の接頭辞と属性
 
 今の名前は、クラスと CSS 変数の接頭辞 `bd-`（`--bd-*` のトークンを含む）と、書き換えたリンクの印 `data-bd-link` です。
@@ -257,6 +276,8 @@ DUET のオリジンの `sessionStorage` は、BetterDuet と Deffica の両方�
 変えないと、両方の拡張機能が同じクラス名のスタイルを同じページに読み込み、片方の変更がもう片方の帯や着地ページの見た目を変えます。`data-bd-link` は、片方が書き換えたリンクをもう片方が「書き換え済み」と見なして飛ばしたり、二重に書き換えたりします。
 
 決める人と時期：メンテナーが、Q-BASE-3 を決めたあとに決めます。
+
+決定（2026-12-10、メンテナー）：クラスと CSS 変数の接頭辞 `bd-`（`--bd-*`）は `dfd-`（`--dfd-*`）に、書き換えたリンクの印 `data-bd-link` は `data-dfd-link` に変える。
 
 ### Q-CORE-5 SSO の入り直しの URL に付ける印と、その例外ルール
 
@@ -268,6 +289,8 @@ DUET のオリジンの `sessionStorage` は、BetterDuet と Deffica の両方�
 
 決める人と時期：メンテナーが、Q-BASE-4 を決めたあとに決めます。
 
+決定（2026-12-10、メンテナー）：入り直しの URL に付ける印 `?betterduet=sso` は `?deffica=sso` に変える。
+
 ### Q-CORE-6 `declarativeNetRequest` のルールセットの ID
 
 今のルールセットの ID は `guard` です。
@@ -275,6 +298,8 @@ DUET のオリジンの `sessionStorage` は、BetterDuet と Deffica の両方�
 ルールセットの ID は拡張機能ごとに別の空間なので、BetterDuet と衝突はしません。ただし、サービスごとにルールセットを分けて ID にサービス名を入れる方向（Q-BASE-4）に合わせ、`updateEnabledRulesets` で DUET の分だけを切り替えるときに（SET-007、Q-COEX-3）、どのサービスのルールセットか一目で分かるようにするため、変えます。
 
 決める人と時期：メンテナーが、Q-BASE-4 を決めたあとに決めます。
+
+決定（2026-12-10、メンテナー）：ルールセットの ID `guard` は `duet_guard` に変える。
 
 ### Q-CORE-7 CORE-008 の権限とホスト権限
 
@@ -286,6 +311,8 @@ Deffica の `manifest.json` は e-class と DUET で1つなので、e-class の�
 
 決める人と時期：メンテナーが、段階 1 で DUET の仕様を Deffica に合わせて直すときに、`manifest.json` を決める `BASE` の要件とあわせて決めます。
 
+決定（2026-12-10、CORE-008 の書き直しの案。メンテナーの確認待ち）：CORE-008 は、DUET の部品が必要とするもの（DUET のホストの権限、`storage`、`declarativeNetRequest`、ルールセット `duet_guard`）と、データの扱いだけを決める形に書き直した。統合後の `manifest.json` の権限、ホストの権限、`minimum_chrome_version` は BASE-005 が決める。意味が変わったので、CORE-008 は `Draft` にした。
+
 ### Q-NOTICE-1 画面に出す BetterDuet の名前
 
 NOTICE-002 の表と箇条書きは、利用者に見える文字として、お知らせ帯の見出し「BetterDuet からのお知らせ」と、着地ページの下の小さな「BetterDuet」を定めています。
@@ -293,6 +320,8 @@ NOTICE-002 の表と箇条書きは、利用者に見える文字として、お
 変えないと、Deffica の画面に別の拡張機能の名前が出て、BetterDuet の帯と Deffica の帯が見分けられません。表示名は、製品名（Deffica）と、サービスごとの呼び方をどうするかに関わるため、名前の付け方（Q-CORE-1〜Q-CORE-6）とは別に決めます。決まったら NOTICE-002 の本文を直します。
 
 決める人と時期：メンテナーが、段階 1 で DUET の仕様を Deffica に合わせて直すときに決めます。
+
+決定（2026-12-10、メンテナー）：「BetterDuet からのお知らせ」は「Deffica からのお知らせ」に変える。着地ページの文言も、製品名の BetterDuet を Deffica に置き換える。
 
 ## BetterDuet での確認の記録
 
