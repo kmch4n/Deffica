@@ -1,0 +1,35 @@
+name: test
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    test:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v5
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: 22
+            - name: Unit tests
+              run: node --test tests/*.test.js
+            - name: Syntax check
+              run: |
+                  dirs="tools tests"; [ -d extension ] && dirs="$dirs extension"
+                  find $dirs -name '*.js' -print0 | xargs -0 -r -n1 node --check
+            - name: Formatting
+              run: |
+                  files=("tools/**/*.js" "tests/**/*.js")
+                  [ -d extension ] && files+=("extension/**/*.{js,json,css}")
+                  npx --yes prettier@3.3.3 --check "${files[@]}"
+            - name: JSON syntax
+              run: |
+                  find . -name '*.json' -not -path './.git/*' -print0 | xargs -0 -r -n1 node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))'
+            - name: Spec shape
+              run: |
+                  if [ -f docs/spec/README.md ]; then node tools/spec-lint.js docs/spec; fi
