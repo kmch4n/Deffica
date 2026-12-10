@@ -2,7 +2,7 @@
 
 - 状態: Draft
 - 要件 ID の接頭辞: `LOOK`
-- 最終更新: 2026-12-10
+- 最終更新: 2026-12-11
 
 ## この機能が解決すること
 
@@ -10,7 +10,7 @@ e-class の画面は白い背景で、夜に使うとまぶしく感じます。
 
 Deffica は、e-class のページを暗い配色で表示するダークモードを用意し、ページ下部の「Powered by WebClass」の後ろに Deffica の名前と版を出します。
 
-この文書の要件は、BetterE-class v1.8.4 のコードの動きを書いたものです。BetterE-class の文書（`docs/BetterE-class.md`）とコードが食い違うところはコードに合わせ、食い違いを「未決事項」に残しました。フッターの名前とリンク先は BetterE-class から決め直す必要があり、[../architecture.md](../architecture.md) の Q-ECORE-10 の勧める答えで書いています。
+この文書の要件は、BetterE-class v1.8.4 のコードの動きを書いたものです。BetterE-class の文書（`docs/BetterE-class.md`）とコードが食い違うところはコードに合わせ、食い違いを「未決事項」に残しました。フッターの名前とリンク先は BetterE-class から決め直す必要があり、[../architecture.md](../architecture.md) の Q-ECORE-10 の決定（選択肢 A）で書いています。
 
 ## 利用者から見た動き
 
@@ -20,10 +20,10 @@ Deffica は、e-class のページを暗い配色で表示するダークモー�
 
 ## この文書の要件に共通する決まり
 
-- ダークモード（LOOK-002〜LOOK-004）は、e-class のすべてのページ（`*://eclass.doshisha.ac.jp/*`）のいちばん上のページで、`document_start` に読み込む。フレームの中のページには読み込まない（BetterE-class の `manifest.json:80-84`、[../architecture.md](../architecture.md) の Q-ECORE-6 の勧める答え）
+- ダークモード（LOOK-002〜LOOK-004）は、e-class のすべてのページ（`*://eclass.doshisha.ac.jp/*`）のいちばん上のページで、`document_start` に読み込む。フレームの中のページには読み込まない（BetterE-class の `manifest.json:80-84`、[../architecture.md](../architecture.md) の Q-ECORE-6 の決定）
 - フッター（LOOK-005）は、e-class のすべてのページのいちばん上のページで、`document_end` に読み込む（`manifest.json:85-89`）。フレームの中のページには読み込まない
 - 設定の項目と既定値は ECORE-001、設定画面での並べ方は ECORE-002、設定を変えたときの e-class のタブへの伝え方は ECORE-003 が決める。`enableDarkMode` は、設定画面が e-class のタブへ `eclass:darkModeSettingChanged`（ECORE-004）を送って、再読み込みせずに反映する
-- フッターには設定がなく、いつも出る（Q-ECORE-10 の勧める答え。BetterE-class でも設定がない）
+- フッターには設定がなく、いつも出る（Q-ECORE-10 の決定。BetterE-class でも設定がない）
 - この文書の機能は、e-class にも、ほかのどこにもリクエストを送らない。何も保存しない。`debugMode` がオンなら、ダークモードはコンソールに詳しいログを出してよい（[../architecture.md](../architecture.md) の Q-ECORE-9）
 - ページに足す要素の名前（クラス、ID、`data-` 属性）と CSS 変数は、`dfe-` と `--dfe-` で始める（[../../../architecture.md](../../../architecture.md) の BASE-003）。BetterE-class の名前を替えたもの（例：ダークモードの `style` の ID `dfe-dark-mode`、`html` に付けるクラス `dfe-dark`、メッセージ画面の案内の ID `dfe-dark-mode-warning`）を使ってよく、具体的な名前は実装で決めてよい
 - ダークモードの CSS は、e-class の要素の見た目を変える。COEX-003 の CSS の条件（Deffica の要素だけに当たること）を満たすため、どの指定も、Deffica が `html` に付けるダークモードのクラス（例：`html.dfe-dark`）を条件にする。BetterE-class が有効な間はこのクラスを付けないので、ページの見た目は変わらない
@@ -156,7 +156,7 @@ ECORE-002 の「外観」（`appearance`）のカテゴリに並べるスイッ�
 - 状態: Draft
 - 優先度: 推奨
 
-e-class のページ下部の「Powered by WebClass」の後ろに、Deffica の名前と版のリンクを出します。BetterE-class の `footer-branding.js` の動きを、[../architecture.md](../architecture.md) の Q-ECORE-10 の勧める答え（選択肢 A）で Deffica に置き換えたものです。Q-ECORE-10 はまだ決まっていません。決まったら、この要件の名前、リンク先、`title` をその答えに合わせます。
+e-class のページ下部の「Powered by WebClass」の後ろに、Deffica の名前と版のリンクを出します。BetterE-class の `footer-branding.js` の動きを、[../architecture.md](../architecture.md) の Q-ECORE-10 の決定（選択肢 A）で Deffica に置き換えたものです。
 
 - ページの `.ft-footer_message` の最初の要素を探す。なければ何もしない（Q-LOOK-2）
 - その要素に、すでに Deffica のリンクがあれば何もしない（BetterE-class は確かめないが、Deffica は二重に足さない）
@@ -189,7 +189,7 @@ e-class のページ下部の「Powered by WebClass」の後ろに、Deffica の
 
 ## 未決事項
 
-メンテナーが段階 1 の受け入れのときに決めます。決めるまでは、要件は「勧める答え」のとおりに書いています。ダークモードが効く範囲は [../architecture.md](../architecture.md) の Q-ECORE-6、`debugMode` は Q-ECORE-9、フッターの名前とリンク先は Q-ECORE-10 が扱います。
+メンテナーが段階 1 の受け入れのときに決めます。2026-12-11 に、どれも勧める答えのとおりに決まり、要件はその答えで書いています。ダークモードが効く範囲は [../architecture.md](../architecture.md) の Q-ECORE-6、`debugMode` は Q-ECORE-9、フッターの名前とリンク先は Q-ECORE-10 が扱います。
 
 ### Q-LOOK-1 ダークモードのスイッチの「Beta」の札
 
@@ -200,6 +200,8 @@ BetterE-class の設定画面は、ダークモードのスイッチの名前の
 
 勧める答え：選択肢 A。崩れるページが残っているかを段階 3 の確かめで調べ（「確かめていないこと」）、なくなれば札を外すことを検討する。
 
+決定（2026-12-11、メンテナー）：勧める答えのとおり、選択肢 A。崩れるページが残っているかを段階 3 の確かめで調べ、なくなれば札を外すことを検討する。
+
 ### Q-LOOK-2 フッターを出すページ
 
 BetterE-class の文書は、フッターの表示を「すべてのe-classページの下部」と書いています（`docs/BetterE-class.md:293-298`）。コードは、いちばん上のページだけで動き（`manifest.json:85-89` に `all_frames` がない）、`.ft-footer_message` がないページでは何も出しません（`footer-branding.js:13-17`）。そのため、フッターのないページ（フレームの中の教材や小テストの画面など）では出ません。
@@ -208,3 +210,5 @@ BetterE-class の文書は、フッターの表示を「すべてのe-classペ�
 - 選択肢 B：`.ft-footer_message` がないページでも、ページの下に Deffica の表示を足す。e-class の画面に、e-class にない部品が増える
 
 勧める答え：選択肢 A。
+
+決定（2026-12-11、メンテナー）：勧める答えのとおり、選択肢 A。

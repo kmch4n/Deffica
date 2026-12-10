@@ -2,7 +2,7 @@
 
 - 状態: Draft
 - 要件 ID の接頭辞: `TOP`
-- 最終更新: 2026-12-10
+- 最終更新: 2026-12-11
 
 ## この機能が解決すること
 
@@ -22,8 +22,8 @@ Deffica は、よく使う科目をピン留めして右の列にまとめ、科
 
 - 動くページはトップページ（`/webclass/`、`/webclass/?*`、`/webclass/index.php*`）のいちばん上のページで、どの要件も `document_idle` に読み込む（BetterE-class の `manifest.json:100-136`）
 - 設定の項目と既定値は [../architecture.md](../architecture.md) の ECORE-001、設定画面での並べ方は ECORE-002、設定を変えたときの e-class のタブへの伝え方は ECORE-003 が決める。`hideSaturday` と `hide67thPeriod` は、設定画面が e-class のタブへ `eclass:scheduleSettingsChanged`（ECORE-004）を送って、すぐ反映する
-- ピン留め（TOP-003〜TOP-005）と折りたたみ（TOP-006）には設定がなく、いつも動く（[../architecture.md](../architecture.md) の Q-ECORE-1 の勧める答え）
-- 画面の状態は、`chrome.storage.local` の次の2つのキーに置く（[../../../architecture.md](../../../architecture.md) の BASE-002、[../architecture.md](../architecture.md) の Q-ECORE-4 の勧める答え）。どちらも、ページを読み込んだときに読み、利用者の操作で変わったときに書く。読み込んだだけでは書かない（TOP-005 の URL の書き直しを除く）
+- ピン留め（TOP-003〜TOP-005）と折りたたみ（TOP-006）には設定がなく、いつも動く（[../architecture.md](../architecture.md) の Q-ECORE-1 の決定）
+- 画面の状態は、`chrome.storage.local` の次の2つのキーに置く（[../../../architecture.md](../../../architecture.md) の BASE-002、[../architecture.md](../architecture.md) の Q-ECORE-4 の決定）。どちらも、ページを読み込んだときに読み、利用者の操作で変わったときに書く。読み込んだだけでは書かない（TOP-005 の URL の書き直しを除く）
   - `deffica:eclass:ui:pinnedCourses`：ピン留め科目（TOP-005）
   - `deffica:eclass:ui:collapsedSections`：折りたたんだセクション（TOP-006）
 - 元の拡張機能の保存データは読まない（BASE-002）。BetterE-class の `betterEclass_ui_pinnedCourses`、`betterEclass_ui_collapsedSections` のキーも、古い版がページの `localStorage` に置いた `betterEclassPinnedCourses`、`betterEclassCollapsedSections` も読まず、書き換えも消去もしない
@@ -199,7 +199,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 | セクションの名前（保存の名前） | 見出し | 中身 |
 |---|---|---|
 | `adminNotices`（管理者からのお知らせ） | `#UserTopInfo` の中の `h4.page-header` | `#UserTopInfo` の中の `#NewestInformations` と、その直後の兄弟が `p` ならその `p`。2つを Deffica の `div` で包み、その `div` を中身にする |
-| `courseSchedule`（参加している科目） | ページの最初の `h3.page-header`。文字に「参加している科目」を含むときだけ | 見出しのあとの兄弟の要素を、次の `h2` か `h3` の手前（なければ最後）まで集め、Deffica の `div` で包む（学期のフィルターのフォームと時間割表を含む。[../architecture.md](../architecture.md) の Q-ECORE-5 の勧める答え） |
+| `courseSchedule`（参加している科目） | ページの最初の `h3.page-header`。文字に「参加している科目」を含むときだけ | 見出しのあとの兄弟の要素を、次の `h2` か `h3` の手前（なければ最後）まで集め、Deffica の `div` で包む（学期のフィルターのフォームと時間割表を含む。[../architecture.md](../architecture.md) の Q-ECORE-5 の決定） |
 | `otherCourses`（その他の科目） | 文字に「その他の科目」を含む `h4`（ページのどこでも、当たるものすべて） | 見出しのあとの兄弟のうち、`input`、`br`、`div` を3つまで集める。ID が `courses_list_left` の `div` を集めたら、そこでやめる。集めたものを Deffica の `div` で包む |
 | `semesterFilter`（表示する学期） | 文字に「表示する学期」を含む `h4`（当たるものすべて） | 見出しの直後の兄弟が `div` なら、その `div`（包まない） |
 
@@ -251,7 +251,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 
 ## 未決事項
 
-メンテナーが段階 1 の受け入れのときに決めます。決めるまでは、要件は「勧める答え」のとおりに書いています。設定のないピン留めと折りたたみは [../architecture.md](../architecture.md) の Q-ECORE-1、保存先は Q-ECORE-4、「参加している科目」の範囲は Q-ECORE-5 が扱います。
+メンテナーが段階 1 の受け入れのときに決めます。2026-12-11 に、どれも勧める答えのとおりに決まり、要件はその答えで書いています。設定のないピン留めと折りたたみは [../architecture.md](../architecture.md) の Q-ECORE-1、保存先は Q-ECORE-4、「参加している科目」の範囲は Q-ECORE-5 が扱います。
 
 ### Q-TOP-1 Deffica の部品に e-class のクラスを付けるか
 
@@ -264,6 +264,8 @@ BetterE-class は、自分で足す部品を e-class の部品と同じ見た目
 
 勧める答え：選択肢 A。移植では見た目を変えず、e-class の画面になじむ部品のままにする。
 
+決定（2026-12-11、メンテナー）：勧める答えのとおり、選択肢 A。付けてよい e-class のクラスは、BASE-003 の受け入れ条件の一覧のとおりである。
+
 ### Q-TOP-2 ピン留め科目の URL に、ログインごとの印を保存する
 
 BetterE-class の文書は、ピン留めの保存を「ブラウザを閉じても保持される」とだけ書いています（`docs/BetterE-class.md:148`）。コードは、科目のリンクの `href` をそのまま保存し（`pinned-courses.js:55`、`:215`）、その URL にはログインごとに変わる印（`…/course.php/<番号>/login?acs_=…`）が入ります（`pinned-courses.js:11-12` のコメント）。トップページを開くたびに、ページのリンクの今の URL に書き換えます（`pinned-courses.js:182-199`）。印がセッションを表すものなら、使い終わったセッションの印がブラウザの中に残ります。外へは送りません（G-1）。
@@ -273,3 +275,5 @@ BetterE-class の文書は、ピン留めの保存を「ブラウザを閉じて
 - 選択肢 C：科目の番号だけを保存し、リンクはそのときのページの科目のリンクから作る。ページに出ない科目は、リンクにできない
 
 勧める答え：選択肢 A。保存はブラウザの中だけで、印は次にトップページを開いたときに今のものに書き換わる。段階 3 で、印のない URL で科目のページを開けるかを確かめ（「確かめていないこと」）、開けるなら B に変えることを検討する。
+
+決定（2026-12-11、メンテナー）：勧める答えのとおり、選択肢 A。段階 3 で、印のない URL で科目のページを開けるかを確かめ、開けるなら選択肢 B に変えることを検討する。
