@@ -1,8 +1,8 @@
 # トップページ
 
-- 状態: Draft
+- 状態: Accepted
 - 要件 ID の接頭辞: `TOP`
-- 最終更新: 2026-12-10
+- 最終更新: 2026-12-11
 
 ## この機能が解決すること
 
@@ -22,13 +22,13 @@ Deffica は、よく使う科目をピン留めして右の列にまとめ、科
 
 - 動くページはトップページ（`/webclass/`、`/webclass/?*`、`/webclass/index.php*`）のいちばん上のページで、どの要件も `document_idle` に読み込む（BetterE-class の `manifest.json:100-136`）
 - 設定の項目と既定値は [../architecture.md](../architecture.md) の ECORE-001、設定画面での並べ方は ECORE-002、設定を変えたときの e-class のタブへの伝え方は ECORE-003 が決める。`hideSaturday` と `hide67thPeriod` は、設定画面が e-class のタブへ `eclass:scheduleSettingsChanged`（ECORE-004）を送って、すぐ反映する
-- ピン留め（TOP-003〜TOP-005）と折りたたみ（TOP-006）には設定がなく、いつも動く（[../architecture.md](../architecture.md) の Q-ECORE-1 の勧める答え）
-- 画面の状態は、`chrome.storage.local` の次の2つのキーに置く（[../../../architecture.md](../../../architecture.md) の BASE-002、[../architecture.md](../architecture.md) の Q-ECORE-4 の勧める答え）。どちらも、ページを読み込んだときに読み、利用者の操作で変わったときに書く。読み込んだだけでは書かない（TOP-005 の URL の書き直しを除く）
+- ピン留め（TOP-003〜TOP-005）と折りたたみ（TOP-006）には設定がなく、いつも動く（[../architecture.md](../architecture.md) の Q-ECORE-1 の決定）
+- 画面の状態は、`chrome.storage.local` の次の2つのキーに置く（[../../../architecture.md](../../../architecture.md) の BASE-002、[../architecture.md](../architecture.md) の Q-ECORE-4 の決定）。どちらも、ページを読み込んだときに読み、利用者の操作で変わったときに書く。読み込んだだけでは書かない（TOP-005 の URL の書き直しを除く）
   - `deffica:eclass:ui:pinnedCourses`：ピン留め科目（TOP-005）
   - `deffica:eclass:ui:collapsedSections`：折りたたんだセクション（TOP-006）
 - 元の拡張機能の保存データは読まない（BASE-002）。BetterE-class の `betterEclass_ui_pinnedCourses`、`betterEclass_ui_collapsedSections` のキーも、古い版がページの `localStorage` に置いた `betterEclassPinnedCourses`、`betterEclassCollapsedSections` も読まず、書き換えも消去もしない
 - この文書の機能は、e-class へリクエストを送らない。ピン留め科目のリンクと科目のリンクは、利用者が押したときの移動である（ECORE-008 の対象外）
-- ページに足す要素の名前（クラス、ID、`data-` 属性）と CSS 変数は、`dfe-` と `--dfe-` で始める（[../../../architecture.md](../../../architecture.md) の BASE-003）。BetterE-class の名前を替えたもの（例：ピン留め科目の一覧の ID `dfe-pinned-courses`、ピンのボタンのクラス `dfe-pin-button`、ピン留め済みの印 `dfe-is-pinned`、閉じたセクションの印 `dfe-is-collapsed`）を使ってよく、具体的な名前は実装で決めてよい。BetterE-class の `collapsed`、`is-collapsed`、`is-pinned`、`has-action` のような接頭辞のない状態のクラスも、`dfe-` を付けた名前にする。e-class の要素（科目のリンクの親、セクションの見出し、学期のフィルターの `div`）に付けるクラスも `dfe-` で始める。e-class のクラスを Deffica の部品に付けるかどうかは Q-TOP-1 で決める
+- ページに足す要素の名前（クラス、ID、`data-` 属性）と CSS 変数は、`dfe-` と `--dfe-` で始める（[../../../architecture.md](../../../architecture.md) の BASE-003）。BetterE-class の名前を替えたもの（例：ピン留め科目の一覧の ID `dfe-pinned-courses`、ピンのボタンのクラス `dfe-pin-button`、ピン留め済みの印 `dfe-is-pinned`、閉じたセクションの印 `dfe-is-collapsed`）を使ってよく、具体的な名前は実装で決めてよい。BetterE-class の `collapsed`、`is-collapsed`、`is-pinned`、`has-action` のような接頭辞のない状態のクラスも、`dfe-` を付けた名前にする。e-class の要素（科目のリンクの親、セクションの見出し、学期のフィルターの `div`）に付けるクラスも `dfe-` で始める。e-class のクラスは、Q-TOP-1 の決定（選択肢 A）のとおり、Deffica の部品に付けてよい
 - ピン留め科目の一覧の見た目（枠、題の帯、行、「×」）は、BetterE-class の `side-widgets.css` と `pinned-courses.css` にならい、締切課題リスト（[deadlines.md](deadlines.md) の DUE-003）と同じ部品を使う。色と余白は `--dfe-` の変数で指定する
 - 部品を足す処理は、同じ場所に部品を2つ以上足さない
 - 前提にした要素が見つからないときは、その要件の処理は何もせず、e-class 本来の表示と動きに任せる（G-2）。利用者にエラーを出さない
@@ -38,7 +38,7 @@ Deffica は、よく使う科目をピン留めして右の列にまとめ、科
 
 ### TOP-001 設定画面の「土曜日を非表示」「6・7限を非表示」のスイッチ
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 ECORE-002 の「トップページ」（`top`）のカテゴリに並べるスイッチのうち、この文書の機能のものの名前と説明を決めます。文言は BetterE-class の `popup.html:170-171`、`:179-180` のとおりで、製品名は含みません。どちらも再読み込みをしないので、補足はありません（UI-003）。同じカテゴリの `enableDeadlineHighlight` の文言は [deadlines.md](deadlines.md) の DUE-001 が決めます。
@@ -58,7 +58,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 
 ### TOP-002 時間割表の土曜日と6・7限を隠す
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 時間割表（`#schedule-table`）の土曜日の列と、6限と7限の行を、設定に従って隠します。BetterE-class の `schedule-customizer.js` の動きです。
@@ -81,7 +81,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 
 ### TOP-003 科目の名前の横にピンのボタンを足す
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 時間割表と科目の一覧の科目のリンクの横に、ピン留めを切り替えるボタンを足します。BetterE-class の `pinned-courses.js:166-250` と `pinned-courses.css` の動きです。
@@ -118,7 +118,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 
 ### TOP-004 ピン留め科目の一覧
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 トップページの右の列に「ピン留め科目」の一覧を置き、ピン留めした科目へのリンクと、ピン留めを外すボタンを並べます。BetterE-class の `pinned-courses.js:82-164` の動きです。
@@ -153,7 +153,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 
 ### TOP-005 ピン留め科目を保存する
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 ピン留めした科目を、ブラウザを閉じても残るように保存します。BetterE-class の `pinned-courses.js:3-64`、`:177-199` と `utils/ui-state.js` の動きのうち、古い版から移す処理を除いたものです（BASE-002）。
@@ -189,7 +189,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 
 ### TOP-006 科目一覧のセクションを折りたたむ
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 トップページの4つのセクションの見出しを、下の中身を閉じたり開いたりするボタンにし、閉じた状態を覚えます。BetterE-class の `collapsible-sections.js`、`collapsible.css`、`utils/expand-transition.js` の動きのうち、古い版から移す処理を除いたものです（BASE-002）。
@@ -199,7 +199,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 | セクションの名前（保存の名前） | 見出し | 中身 |
 |---|---|---|
 | `adminNotices`（管理者からのお知らせ） | `#UserTopInfo` の中の `h4.page-header` | `#UserTopInfo` の中の `#NewestInformations` と、その直後の兄弟が `p` ならその `p`。2つを Deffica の `div` で包み、その `div` を中身にする |
-| `courseSchedule`（参加している科目） | ページの最初の `h3.page-header`。文字に「参加している科目」を含むときだけ | 見出しのあとの兄弟の要素を、次の `h2` か `h3` の手前（なければ最後）まで集め、Deffica の `div` で包む（学期のフィルターのフォームと時間割表を含む。[../architecture.md](../architecture.md) の Q-ECORE-5 の勧める答え） |
+| `courseSchedule`（参加している科目） | ページの最初の `h3.page-header`。文字に「参加している科目」を含むときだけ | 見出しのあとの兄弟の要素を、次の `h2` か `h3` の手前（なければ最後）まで集め、Deffica の `div` で包む（学期のフィルターのフォームと時間割表を含む。[../architecture.md](../architecture.md) の Q-ECORE-5 の決定） |
 | `otherCourses`（その他の科目） | 文字に「その他の科目」を含む `h4`（ページのどこでも、当たるものすべて） | 見出しのあとの兄弟のうち、`input`、`br`、`div` を3つまで集める。ID が `courses_list_left` の `div` を集めたら、そこでやめる。集めたものを Deffica の `div` で包む |
 | `semesterFilter`（表示する学期） | 文字に「表示する学期」を含む `h4`（当たるものすべて） | 見出しの直後の兄弟が `div` なら、その `div`（包まない） |
 
@@ -251,7 +251,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 
 ## 未決事項
 
-メンテナーが段階 1 の受け入れのときに決めます。決めるまでは、要件は「勧める答え」のとおりに書いています。設定のないピン留めと折りたたみは [../architecture.md](../architecture.md) の Q-ECORE-1、保存先は Q-ECORE-4、「参加している科目」の範囲は Q-ECORE-5 が扱います。
+メンテナーが段階 1 の受け入れのときに決めます。2026-12-11 に、どれも勧める答えのとおりに決まり、要件はその答えで書いています。設定のないピン留めと折りたたみは [../architecture.md](../architecture.md) の Q-ECORE-1、保存先は Q-ECORE-4、「参加している科目」の範囲は Q-ECORE-5 が扱います。
 
 ### Q-TOP-1 Deffica の部品に e-class のクラスを付けるか
 
@@ -264,6 +264,8 @@ BetterE-class は、自分で足す部品を e-class の部品と同じ見た目
 
 勧める答え：選択肢 A。移植では見た目を変えず、e-class の画面になじむ部品のままにする。
 
+決定（2026-12-11、メンテナー）：勧める答えのとおり、選択肢 A。付けてよい e-class のクラスは、BASE-003 の受け入れ条件の一覧のとおりである。
+
 ### Q-TOP-2 ピン留め科目の URL に、ログインごとの印を保存する
 
 BetterE-class の文書は、ピン留めの保存を「ブラウザを閉じても保持される」とだけ書いています（`docs/BetterE-class.md:148`）。コードは、科目のリンクの `href` をそのまま保存し（`pinned-courses.js:55`、`:215`）、その URL にはログインごとに変わる印（`…/course.php/<番号>/login?acs_=…`）が入ります（`pinned-courses.js:11-12` のコメント）。トップページを開くたびに、ページのリンクの今の URL に書き換えます（`pinned-courses.js:182-199`）。印がセッションを表すものなら、使い終わったセッションの印がブラウザの中に残ります。外へは送りません（G-1）。
@@ -273,3 +275,5 @@ BetterE-class の文書は、ピン留めの保存を「ブラウザを閉じて
 - 選択肢 C：科目の番号だけを保存し、リンクはそのときのページの科目のリンクから作る。ページに出ない科目は、リンクにできない
 
 勧める答え：選択肢 A。保存はブラウザの中だけで、印は次にトップページを開いたときに今のものに書き換わる。段階 3 で、印のない URL で科目のページを開けるかを確かめ（「確かめていないこと」）、開けるなら B に変えることを検討する。
+
+決定（2026-12-11、メンテナー）：勧める答えのとおり、選択肢 A。段階 3 で、印のない URL で科目のページを開けるかを確かめ、開けるなら選択肢 B に変えることを検討する。

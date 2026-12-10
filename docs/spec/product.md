@@ -1,7 +1,7 @@
 # Deffica の目的と対象範囲
 
-- 状態: Draft
-- 最終更新: 2026-12-10
+- 状態: Accepted
+- 最終更新: 2026-12-11
 
 ## 目的
 
@@ -15,7 +15,7 @@
 
 - 対象のサイト
   - e-class：`https://eclass.doshisha.ac.jp/` 以下
-  - DUET：`https://duet.doshisha.ac.jp/` のうち、学生向けの画面（`/gakusei/` 以下）と、拡張機能の着地ページ。着地ページは、DUET のサーバーに存在しないパスのページで、拡張機能がタブをいったん移す先です。`/gakusei/` の外にあり、パスの名前は段階 1 で決めます（[architecture.md](architecture.md) の Q-BASE-8）
+  - DUET：`https://duet.doshisha.ac.jp/` のうち、学生向けの画面（`/gakusei/` 以下）と、拡張機能の着地ページ。着地ページは、DUET のサーバーに存在しないパスのページで、拡張機能がタブをいったん移す先です。`/gakusei/` の外にあり、パスは `/deffica-landing` です（[architecture.md](architecture.md) の Q-BASE-8 と、[services/duet/architecture.md](services/duet/architecture.md) の Q-CORE-1 の決定）
   - 同志社大学の SSO ポータル（`doshisha.ex-tic.com`）から DUET を開いたときの遷移も扱います。SSO ポータルの画面そのものには手を加えません
 - 対象のブラウザ：Google Chrome 111 以降（Manifest V3）。BetterDuet が、DUET のスクリプトより先に動くスクリプトに `world: "MAIN"` のコンテンツスクリプトを使っていて、この指定が Chrome 111 から使えるためです（DUET の CORE-009）
 - 対象の利用者：e-class と DUET を使う同志社大学の学生

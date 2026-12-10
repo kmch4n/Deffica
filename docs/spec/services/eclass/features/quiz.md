@@ -1,8 +1,8 @@
 # 小テスト
 
-- 状態: Draft
+- 状態: Accepted
 - 要件 ID の接頭辞: `QUIZ`
-- 最終更新: 2026-12-10
+- 最終更新: 2026-12-11
 
 ## この機能が解決すること
 
@@ -21,10 +21,10 @@ Deffica は、表示している問題の問題文と選択肢をボタン1つ�
 ## この文書の要件に共通する決まり
 
 - 動くページは小テストのページ（[../architecture.md](../architecture.md) の用語。`/webclass/qstn_frame.php*`、`/webclass/dqstn_answer.php*`、`/webclass/dqstn_button.php*`、`/webclass/dqstn_question.php*`）で、全フレームで `document_end` に読み込む（BetterE-class の `manifest.json:190-209`）。それぞれの要件のスクリプトは、自分が動くフレームを名前か URL で見分け、ほかのフレームでは何もしない
-- この文書の機能には設定がなく、いつも動く（[../architecture.md](../architecture.md) の Q-ECORE-1 の勧める答え）。画面の状態も保存しない
+- この文書の機能には設定がなく、いつも動く（[../architecture.md](../architecture.md) の Q-ECORE-1 の決定）。画面の状態も保存しない
 - クリップボードへの書き込みは、`manifest.json` の `clipboardWrite` の権限を使う（[../../../architecture.md](../../../architecture.md) の BASE-005）。ファイルの保存は、リンクの `download` 属性で行い、`downloads` の権限も Service Worker も使わない（ECORE-006 の対象外）
 - 集めた問題文と選択肢は、ページの中のメモリにだけ置き、クリップボードか保存先のファイルにだけ書く。拡張機能の保存場所には置かず、e-class の外へ送らない（G-1）
-- フレームをまたぐ `postMessage` の形、名前（`quiz-export-ui-ready`、`quiz-export-controller-ready`）、送り元の確かめ方、フレームの探し方は ECORE-005 に従う。名前の付け方はまだ案である（[../architecture.md](../architecture.md) の Q-ECORE-13）。フレームをまたいで使うコンテンツスクリプトの中の変数の名前も ECORE-005 に従い、BetterE-class の名前を含まない名前にする
+- フレームをまたぐ `postMessage` の形、名前（`quiz-export-ui-ready`、`quiz-export-controller-ready`）、送り元の確かめ方、フレームの探し方は ECORE-005 に従う。名前の付け方は [../architecture.md](../architecture.md) の Q-ECORE-13 の決定に従う。フレームをまたいで使うコンテンツスクリプトの中の変数の名前も ECORE-005 に従い、BetterE-class の名前を含まない名前にする
 - 同じオリジンのフレームの `document` を直接読む処理は、読めないとき（例外が出る、フレームがない）は何もしないか、要件に書いた知らせを出す。例外を外に投げない（ECORE-005）
 - この文書の機能は、e-class へリクエストを自分で送らない。QUIZ-003 は、e-class の問題の切り替えボタンを押して、e-class のページ自身に問題を読み込ませる。送り先は e-class のページの処理が決め、Deffica は URL を作らない。押すのは、利用者が「全てコピー」か「全て出力」を2回押したあとだけである（e-class の P-1）
 - ページに足す要素の名前（クラス、ID、`data-` 属性）と CSS 変数は、`dfe-` と `--dfe-` で始める（[../../../architecture.md](../../../architecture.md) の BASE-003）。BetterE-class の名前を替えたもの（例：コピーのボタンのクラス `dfe-quiz-copy-btn`、書き出しの枠のクラス `dfe-quiz-export-controls`）を使ってよく、具体的な名前は実装で決めてよい。BetterE-class の共通のボタンの部品が使う `data-icon`、`data-state`、`data-indeterminate`、`data-tone` の属性も、`data-dfe-` で始まる名前にする
@@ -37,7 +37,7 @@ Deffica は、表示している問題の問題文と選択肢をボタン1つ�
 
 ### QUIZ-001 表示している問題をコピーする
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 問題文の上に「問題をコピー」のボタンを足し、押すと、表示している問題の問題文と選択肢をクリップボードに書きます。BetterE-class の `quiz-copy-button.js` と `utils/quiz-text.js` の動きです。
@@ -61,7 +61,7 @@ Deffica は、表示している問題の問題文と選択肢をボタン1つ�
 
 選択肢の読み方（`quiz-copy-button.js:100-127`）:
 
-- 解答のフレームは、QUIZ-003 の「フレームの探し方」の2つ目の方法で、名前 `answer` を探して見つけたもの（自分のフレームから親へ6つまでたどったフレームを、いちばん上から順に根として、名前で深さ6まで探す。触れて例外が出たフレームはそこでやめる）。BetterE-class は、親のフレームの子のうち名前が `answer` のもの（`window.parent.frames["answer"]`、`quiz-copy-button.js:85`）だけを見ていた。e-class の P-2 に合わせて探し方を変える（Q-QUIZ-3 の勧める答え）
+- 解答のフレームは、QUIZ-003 の「フレームの探し方」の2つ目の方法で、名前 `answer` を探して見つけたもの（自分のフレームから親へ6つまでたどったフレームを、いちばん上から順に根として、名前で深さ6まで探す。触れて例外が出たフレームはそこでやめる）。BetterE-class は、親のフレームの子のうち名前が `answer` のもの（`window.parent.frames["answer"]`、`quiz-copy-button.js:85`）だけを見ていた。e-class の P-2 に合わせて探し方を変える（Q-QUIZ-3 の決定）
 - 解答のフレームの `.seloptions tr` の行ごとに、番号（`.prefix label`）と、選択肢（`.option-label label`、なければ `.option-label p` か `.option-label .content` の最初のもの、なければ `.option-label`）を探す。両方あれば、番号の文字と選択肢の文字（どちらも前後の空白を除く）を半角の空白でつないだものを1行とする
 - 解答のフレームの `document` が読めないときは、選択肢なしとする
 
@@ -88,7 +88,7 @@ Deffica は、表示している問題の問題文と選択肢をボタン1つ�
 
 ### QUIZ-002 「全てコピー」と「全て出力」のボタン
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 小テストの左の列（`button` のフレーム）に「全てコピー」と「全て出力」のボタンと、進み具合、知らせの欄を足します。2回押すと、QUIZ-003 の集める処理を始めます。BetterE-class の `quiz-export-all.js` の動きです。
@@ -152,7 +152,7 @@ Deffica は、表示している問題の問題文と選択肢をボタン1つ�
 
 ### QUIZ-003 すべての問題を順に表示して集める
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 すべての問題を、e-class の問題の切り替えボタンで最初から順に表示し、問題ごとに問題文と選択肢を集めます。終わったら最初の問題に戻し、QUIZ-004 で書き出します。BetterE-class の `quiz-export-controller.js` の動きです。
@@ -239,7 +239,7 @@ Deffica は、表示している問題の問題文と選択肢をボタン1つ�
 
 ### QUIZ-004 集めた問題を書き出す
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 QUIZ-003 で集めた問題を、1つの文にまとめ、クリップボードに書くか、テキストファイルに保存します。BetterE-class の `quiz-export-controller.js:218-220`、`:455-537`、`:654-668` の動きです。
@@ -304,7 +304,7 @@ Q2. 〇〇の問2
 
 ## 未決事項
 
-メンテナーが段階 1 の受け入れのときに決めます。決めるまでは、要件は「勧める答え」のとおりに書いています。Q-QUIZ-1 と Q-QUIZ-2 は BetterE-class の文書とコードの食い違いで、コードの動きを残すことを勧めます（[../../../product.md](../../../product.md) の「含める機能」のとおり、機能を減らさずに移すため）。Q-QUIZ-3 は、コードが e-class の P-2 に合わない点で、利用者から見た動きを変えずに P-2 に合わせることを勧めます。設定のない小テストの機能は [../architecture.md](../architecture.md) の Q-ECORE-1、`postMessage` の名前は Q-ECORE-13 が扱います。
+メンテナーが段階 1 の受け入れのときに決めます。2026-12-11 に、どれも勧める答えのとおりに決まり、要件はその答えで書いています。Q-QUIZ-1 と Q-QUIZ-2 は BetterE-class の文書とコードの食い違いで、コードの動きを残すことを勧めます（[../../../product.md](../../../product.md) の「含める機能」のとおり、機能を減らさずに移すため）。Q-QUIZ-3 は、コードが e-class の P-2 に合わない点で、利用者から見た動きを変えずに P-2 に合わせることを勧めます。設定のない小テストの機能は [../architecture.md](../architecture.md) の Q-ECORE-1、`postMessage` の名前は Q-ECORE-13 が扱います。
 
 ### Q-QUIZ-1 選択式でない問題の書き出しに入る英語の文
 
@@ -315,6 +315,8 @@ BetterE-class の文書は、全て出力の形を「Q1. 問題文」と番号�
 
 勧める答え：選択肢 A。移植では書き出す文を変えない。B は移植が終わってから検討する。
 
+決定（2026-12-11、メンテナー）：勧める答えのとおり、選択肢 A。選択肢 B は、移植が終わってから検討する。
+
 ### Q-QUIZ-2 全て出力の保存名
 
 BetterE-class の文書は、全て出力のファイル名を「教材名（例: `第2回 小テスト.txt`）」と書いています（`docs/BetterE-class.md:251`）。コードは、フレームの URL のクエリ `contents_name` を保存名にし、どのフレームにもなければ `quiz_export.txt` にします（`quiz-export-controller.js:455-465`、`:495`）。保存名の中の使えない文字は直さず、ブラウザに任せます。文書は、教材名が取れない場合を書いていません。
@@ -324,6 +326,8 @@ BetterE-class の文書は、全て出力のファイル名を「教材名（例
 
 勧める答え：選択肢 A。
 
+決定（2026-12-11、メンテナー）：勧める答えのとおり、選択肢 A。
+
 ### Q-QUIZ-3 「問題をコピー」が解答のフレームを1段だけ探す
 
 BetterE-class の「問題をコピー」は、解答のフレームを `window.parent.frames["answer"]`（親のフレームの子のうち、名前が `answer` のもの）だけで探します（`quiz-copy-button.js:85`）。e-class の P-2 は「フレームの重なりの深さを1段と決めつけず、名前で探す」と決めています（[../product.md](../product.md)）。同じ小テストの「全てコピー」の集める係は、親へたどって深さ6まで名前で探します（`quiz-export-controller.js:30-91`）。BetterE-class の文書は、フレームの探し方を書いていません。
@@ -332,3 +336,5 @@ BetterE-class の「問題をコピー」は、解答のフレームを `window.
 - 選択肢 B：QUIZ-003 のフレームの探し方（親へ6つまでたどり、名前で深さ6まで探す）を使う。今の1段の小テストでは、見つかるフレームは A と同じで、利用者から見た動きは変わらない。探す処理を集める係と共有できる
 
 勧める答え：選択肢 B。今の小テストでの動きを変えずに P-2 を守れ、例外を増やさずに済む。QUIZ-001 は B で書いています。
+
+決定（2026-12-11、メンテナー）：勧める答えのとおり、選択肢 B。QUIZ-001 は、この答えで書いてある。

@@ -1,8 +1,8 @@
 # コースページ
 
-- 状態: Draft
+- 状態: Accepted
 - 要件 ID の接頭辞: `PAGE`
-- 最終更新: 2026-12-10
+- 最終更新: 2026-12-11
 
 ## この機能が解決すること
 
@@ -23,10 +23,10 @@ Deffica は、コースページの左の列に、教材の種類、未読、新
 
 - 動くページはコースページ（`/webclass/course.php/*`）のいちばん上のページで、どの要件も `document_end` に読み込む（BetterE-class の `manifest.json:43-54`）
 - 設定の項目と既定値は [../architecture.md](../architecture.md) の ECORE-001、設定画面での並べ方は ECORE-002、設定を変えたときの e-class のタブへの伝え方は ECORE-003 が決める。`enableTocSidebar` は、切り替えるとコースページのタブ（`*://eclass.doshisha.ac.jp/webclass/course.php*`）を再読み込みして反映する
-- タイムラインの開閉（PAGE-004）と「E-class Top」（PAGE-005）には設定がなく、いつも動く（[../architecture.md](../architecture.md) の Q-ECORE-1 の勧める答え）。どちらも `enableTocSidebar` に従わない
+- タイムラインの開閉（PAGE-004）と「E-class Top」（PAGE-005）には設定がなく、いつも動く（[../architecture.md](../architecture.md) の Q-ECORE-1 の決定）。どちらも `enableTocSidebar` に従わない
 - 画面の状態は、`chrome.storage.local` の `deffica:eclass:ui:courseTimelineCollapsed` だけに置く（[../../../architecture.md](../../../architecture.md) の BASE-002、PAGE-004）。BetterE-class の `betterEclass_ui_courseTimelineCollapsed` は読まない
 - この文書の機能は、e-class へ裏のリクエストを送らない。目次は、ページにすでにある要素だけから作る。「E-class Top」の移動は、利用者が押したときの、e-class のトップページへの移動である（PAGE-005）
-- ページに足す要素の名前（クラス、ID、`data-` 属性）と CSS 変数は、`dfe-` と `--dfe-` で始める（[../../../architecture.md](../../../architecture.md) の BASE-003）。BetterE-class の名前を替えたもの（例：目次の ID `dfe-toc-sidebar`、本来の目次を隠す `style` の ID `dfe-hide-original-toc`、タイムラインの中身の ID `dfe-timeline-body`）を使ってよく、具体的な名前は実装で決めてよい。BetterE-class の目次の `toc-`、`unread-dot`、`new-badge`、`active`、`expanded`、`locked`、`is-floating`、`is-collapsed` のような接頭辞のないクラスも、`dfe-` を付けた名前にする。e-class のクラス（目次の題の `page-header`、「E-class Top」の `btn btn-default`）を一緒に付けるかどうかは [course-top.md](course-top.md) の Q-TOP-1 で決める
+- ページに足す要素の名前（クラス、ID、`data-` 属性）と CSS 変数は、`dfe-` と `--dfe-` で始める（[../../../architecture.md](../../../architecture.md) の BASE-003）。BetterE-class の名前を替えたもの（例：目次の ID `dfe-toc-sidebar`、本来の目次を隠す `style` の ID `dfe-hide-original-toc`、タイムラインの中身の ID `dfe-timeline-body`）を使ってよく、具体的な名前は実装で決めてよい。BetterE-class の目次の `toc-`、`unread-dot`、`new-badge`、`active`、`expanded`、`locked`、`is-floating`、`is-collapsed` のような接頭辞のないクラスも、`dfe-` を付けた名前にする。e-class のクラス（目次の題の `page-header`、「E-class Top」の `btn btn-default`）は、[course-top.md](course-top.md) の Q-TOP-1 の決定（選択肢 A）のとおり、一緒に付けてよい
 - 目次の見た目（文字の大きさ、行の間隔、アイコン、点、札、強調）は、BetterE-class の `course-sidebars.css` と `bec-controls.css` にならい、色と余白は `--dfe-` の変数で指定する。e-class の要素に当てる指定は、Deffica の部品を含むことを条件にする（COEX-003 の CSS の条件。例：目次を含む左の列だけを画面に留める指定）
 - 部品を足す処理は、同じ場所に部品を2つ以上足さない
 - 前提にした要素が見つからないときは、その要件の処理は何もせず、e-class 本来の表示と動きに任せる（G-2）。利用者にエラーを出さない
@@ -36,7 +36,7 @@ Deffica は、コースページの左の列に、教材の種類、未読、新
 
 ### PAGE-001 設定画面の「目次を表示」のスイッチ
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 ECORE-002 の「コース」（`course`）のカテゴリに並べるスイッチの名前、説明、補足を決めます。文言は BetterE-class の `popup.html:197-199` のとおりで、製品名は含みません。
@@ -56,7 +56,7 @@ ECORE-002 の「コース」（`course`）のカテゴリに並べるスイッ�
 
 ### PAGE-002 コースの目次を左の列に出す
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 e-class 本来の目次（窓の中の `ul.cm-sideNav_folders`）から、コースページの左の列に目次を作り、本来の目次のボタンと窓を隠します。BetterE-class の `course-toc-sidebar.js:25-306`、`:430-511`、`utils/material-icons.js` の動きです。
@@ -134,7 +134,7 @@ e-class 本来の目次（窓の中の `ul.cm-sideNav_folders`）から、コー
 
 ### PAGE-003 目次の強調と自動の開閉を、読んでいる回に合わせる
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 「目次」の形（PAGE-002）で、ページのスクロールに合わせて、読んでいる回を強調し、読んでいる回と前後の回を開きます。BetterE-class の `course-toc-sidebar.js:17-23`、`:291-302`、`:308-428` の動きです。「教材一覧」の形では動きません。
@@ -180,7 +180,7 @@ e-class 本来の目次（窓の中の `ul.cm-sideNav_folders`）から、コー
 
 ### PAGE-004 タイムラインを見出しで開閉する
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 コースページの左の列の「タイムライン」の見出しを開閉のボタンにし、閉じた状態を覚えます。BetterE-class の `course-timeline-toggle.js` の動きです。設定はなく、いつも動きます（Q-ECORE-1）。
@@ -205,12 +205,12 @@ e-class 本来の目次（窓の中の `ul.cm-sideNav_folders`）から、コー
 
 ### PAGE-005 「E-class Top」のボタンを足す
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 コースページの下の「Top」のボタン（ページの先頭へ戻るボタン）の隣に、e-class のトップページへ移る「E-class Top」のボタンを足し、2つを中央に寄せます。BetterE-class の `eclass-top-button.js` の動きです。設定はなく、いつも動きます（Q-ECORE-1）。
 
-- `onclick` 属性がちょうど `scrollGoTop()` の `button` を探す（[../architecture.md](../architecture.md) の Q-ECORE-7 の勧める答え）。なければ何もしない。ボタンの親の要素がなければ何もしない
+- `onclick` 属性がちょうど `scrollGoTop()` の `button` を探す（[../architecture.md](../architecture.md) の Q-ECORE-7 の決定）。なければ何もしない。ボタンの親の要素がなければ何もしない
 - 親の要素に、すでに Deffica の「E-class Top」のボタンがあれば何もしない
 - 親の要素に、次のインラインのスタイルを付ける：`text-align: center`、`display: flex`、`justify-content: center`、`gap: 10px`、`margin-bottom: 1em`、`width: 100%`、`padding-left: 0`、`padding-right: 0`、`transform: translateX(-60px)`（e-class の列の配置のずれを打ち消すため）
 - 「Top」のボタンの直後に `<button type="button">` を1つ足す。文字は「E-class Top」
@@ -237,7 +237,7 @@ e-class 本来の目次（窓の中の `ul.cm-sideNav_folders`）から、コー
 
 ## 未決事項
 
-メンテナーが段階 1 の受け入れのときに決めます。決めるまでは、要件は「勧める答え」のとおりに書いています。設定のないタイムラインの開閉と「E-class Top」は [../architecture.md](../architecture.md) の Q-ECORE-1、「E-class Top」を足す場所は Q-ECORE-7 が扱います。
+メンテナーが段階 1 の受け入れのときに決めます。2026-12-11 に、どれも勧める答えのとおりに決まり、要件はその答えで書いています。設定のないタイムラインの開閉と「E-class Top」は [../architecture.md](../architecture.md) の Q-ECORE-1、「E-class Top」を足す場所は Q-ECORE-7 が扱います。
 
 ### Q-PAGE-1 「目次を表示」をオンにしたとき、ページが自分でも再読み込みする
 
@@ -247,3 +247,5 @@ BetterE-class の設定画面は、「目次を表示」を切り替えると、
 - 選択肢 B：ページのスクリプトは変化を受けず、設定画面の再読み込み（ECORE-003）だけで反映する。読み込みが1回で済むが、BetterE-class と動きが変わる。設定画面がタブに届かない場合（`tabs` 権限なしで `chrome.tabs.reload` が動かないなど、[../architecture.md](../architecture.md) の「確かめていないこと」）は、ページを手で読み込み直すまで変わらない
 
 勧める答え：選択肢 A。再読み込みするのはコースページ（e-class のタブ）だけで、DUET のタブには触れない（e-class の P-3）。2回読み込まれても、コースページの表示は同じである。
+
+決定（2026-12-11、メンテナー）：勧める答えのとおり、選択肢 A。
