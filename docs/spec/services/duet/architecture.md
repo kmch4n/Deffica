@@ -93,7 +93,7 @@ DUET の画面で送信が起きたら（DUET の `_doAction3` などから `for
 | 古いタブ | 共通の操作 | フォームの `action` と画面 ID を含む hidden 項目名を最新の画面のものに書き換えて送る（E-004）。詳細は [multi-tab.md](features/multi-tab.md) |
 | 古いタブ | 画面固有の操作 | 送らない。詳細は [multi-tab.md](features/multi-tab.md) |
 
-元の拡張機能と同時に有効になり、COEX-002 で DUET の機能を止めている間は、この表より先に COEX-002 で判断します（[../../architecture.md](../../architecture.md)）。
+注記：COEX-002（[../../architecture.md](../../architecture.md)）は `Draft` で、この注記は今のこの要件の意味を変えません。COEX-002 が `Accepted` になったら、元の拡張機能と同時に有効になって COEX-002 で DUET の機能を止めている間と、止めるのをやめたあとに残る、止める前に読み込まれた画面からの送信（COEX-004）は、この表より先に COEX-002 と COEX-004 で判断します。
 
 受け入れ条件:
 - 最新のタブでの操作は、拡張機能がない場合と同じ結果になる
@@ -311,7 +311,7 @@ Deffica の `manifest.json` は e-class と DUET で1つなので、e-class の�
 
 決める人と時期：メンテナーが、段階 1 で DUET の仕様を Deffica に合わせて直すときに、`manifest.json` を決める `BASE` の要件とあわせて決めます。
 
-決定（2026-12-10、メンテナー）：CORE-008 は、DUET の部品が必要とするもの（DUET のホストの権限、`storage`、`declarativeNetRequest`、ルールセット `duet_guard`）と、データの扱いだけを決める形に書き直した。統合後の `manifest.json` の権限、ホストの権限、`minimum_chrome_version` は BASE-005 が決める。意味が変わったので、CORE-008 は `Draft` にした。
+決定（2026-12-10、CORE-008 の書き直しの案。メンテナーの確認待ち）：CORE-008 は、DUET の部品が必要とするもの（DUET のホストの権限、`storage`、`declarativeNetRequest`、ルールセット `duet_guard`）と、データの扱いだけを決める形に書き直した。統合後の `manifest.json` の権限、ホストの権限、`minimum_chrome_version` は BASE-005 が決める。意味が変わったので、CORE-008 は `Draft` にした。
 
 ### Q-NOTICE-1 画面に出す BetterDuet の名前
 

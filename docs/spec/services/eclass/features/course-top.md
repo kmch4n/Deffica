@@ -255,11 +255,11 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 
 ### Q-TOP-1 Deffica の部品に e-class のクラスを付けるか
 
-BetterE-class は、自分で足す部品を e-class の部品と同じ見た目にするため、e-class のクラスを一緒に付けています。締切課題リストとピン留め科目の一覧の外枠の `side-block-outer`、`side-block`、`side-block-title`、`side-block-content`（`deadline-list.js:149-158`、`pinned-courses.js:92-100`）、コースの目次の題の `page-header`（`course-toc-sidebar.js:78`）、受信箱の「すべて既読にする」の `btn btn-default btn-sm`（`message-tools.js:43`）、コースページの「E-class Top」の `btn btn-default`（`eclass-top-button.js:53`）です。これにより、e-class の CSS が枠や題の帯やボタンの見た目を当て、e-class の見た目が変わっても一緒に変わります。
+BetterE-class は、自分で足す部品を e-class の部品と同じ見た目にするため、e-class のクラスを一緒に付けています。締切課題リストとピン留め科目の一覧の外枠の `side-block-outer`、`side-block`、`side-block-title`、`side-block-content`（`deadline-list.js:149-158`、`pinned-courses.js:92-100`）、コースの目次の題の `page-header`（`course-toc-sidebar.js:78`）、受信箱の「すべて既読にする」の `btn btn-default btn-sm`（`message-tools.js:53`）、コースページの「E-class Top」の `btn btn-default`（`eclass-top-button.js:53`）です。これにより、e-class の CSS が枠や題の帯やボタンの見た目を当て、e-class の見た目が変わっても一緒に変わります。
 
-一方、BASE-003 の受け入れ条件は、Deffica が足した要素のクラス名が `dfe-` で始まることを確かめます（[../../../architecture.md](../../../architecture.md) の BASE-003）。e-class のクラスを付けると、この条件を文字どおりには満たしません。BetterE-class の文書は、この点を書いていません。
+一方、BASE-003 は、Deffica が名付けるクラス名、ID、`data-` 属性、CSS 変数が `dfe-` で始まることを求めます（[../../../architecture.md](../../../architecture.md) の BASE-003）。e-class 自身のクラスを Deffica の部品に一緒に付けてよいかは、BASE-003 がこの項に任せています。BetterE-class の文書は、この点を書いていません。
 
-- 選択肢 A：コードのとおり、e-class のクラスを `dfe-` のクラスと一緒に付ける。e-class の CSS が当たることを利用する。BASE-003 の受け入れ条件は、「Deffica が名付けたクラス」を対象にすると読み替えるよう、段階 1 のまとめ（Task 9）で BASE-003 を直す。BetterE-class の CSS も e-class のクラスに当たる指定を持つが、BetterE-class が有効な間は Deffica の e-class の部品は出ないので（COEX-003）、当たり合うことはない
+- 選択肢 A：コードのとおり、e-class のクラスを `dfe-` のクラスと一緒に付ける。e-class の CSS が当たることを利用する。BASE-003 の受け入れ条件は、Deffica が名付けた名前だけに接頭辞を求め、この項で付けてよいと決めた e-class のクラスを許すので、BASE-003 を変える必要はない。BetterE-class の CSS も e-class のクラスに当たる指定を持つが、BetterE-class が有効な間は Deffica の e-class の部品は出ないので（COEX-003）、当たり合うことはない
 - 選択肢 B：`dfe-` のクラスだけを付け、枠、題の帯、ボタンの見た目を Deffica の CSS で作り直す。e-class の見た目が変わると、Deffica の部品だけが古い見た目に残る。見た目が BetterE-class と少し変わるおそれがある
 
 勧める答え：選択肢 A。移植では見た目を変えず、e-class の画面になじむ部品のままにする。

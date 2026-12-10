@@ -68,11 +68,12 @@ e-class の機能は、DUET のタブを再読み込みせず、DUET のタブ�
 
 - 設定を変えたときに再読み込みし、メッセージを送るのは、e-class のタブだけにする（[../../architecture.md](../../architecture.md) の UI-003）
 - タブを探すときは、URL の指定を `*://eclass.doshisha.ac.jp/*` の中に収める
-- e-class の機能が自分から始めるリクエスト（Service Worker の保存とプレビュー、コンテンツスクリプトのファイルの取得、教材動画の取得）は、DUET の URL に向けない。Deffica は DUET のホストの権限も持つので、e-class の教材に DUET へのリンクがあると、DUET のセッションの Cookie が付いた GET が DUET に届くためである。BetterE-class はホストを確かめていなかったので、Deffica で確かめを足す（[architecture.md](architecture.md) の ECORE-008）
+- e-class の機能が自分から始めるリクエスト（Service Worker の保存とプレビュー、コンテンツスクリプトのファイルの取得、教材動画の取得、締切課題リストの締切の取得（DUE-004）、受信箱の「すべて既読にする」のフォームの送信（MSG-003、MSG-004））は、DUET の URL に向けない。Deffica は DUET のホストの権限も持つので、e-class の教材に DUET へのリンクがあると、DUET のセッションの Cookie が付いた GET が DUET に届くためである。BetterE-class はホストを確かめていなかったので、Deffica で確かめを足す（[architecture.md](architecture.md) の ECORE-008）
+- e-class 自身のボタンを押させる移動（教材の連続再生で次の節へ移る VIDEO-005、小テストの問題を集めるときの問題の切り替え QUIZ-003）は、送り先を e-class のページが決め、Deffica は URL を渡さない。ECORE-008 の確かめの対象にせず、残りの危険は [architecture.md](architecture.md) の Q-ECORE-14 に書く
 
 ## やらないこと
 
 - 元の拡張機能にない新機能（[../../product.md](../../product.md) の「やらないこと」）。移植が終わってから、仕様を書いて検討する
 - 元の拡張機能からの設定と画面の状態の引き継ぎ。BetterE-class の `betterEclass_` で始まるキーも、古い版が置いていたページの `localStorage` の値も読まない（BASE-002）
-- e-class 側のデータを変える操作の自動化。課題や小テストの解答の提出、メッセージの送信は、利用者が e-class の画面で行う。一括既読（`MSG`）は、利用者がボタンを押したときに e-class 自身の「既読にする」を送るだけである
+- e-class 側のデータを変える操作の自動化。課題や小テストの解答の提出、メッセージの送信は、利用者が e-class の画面で行う。一括既読（`MSG`）は、利用者がボタンを押したときに e-class 自身の「既読にする」を送るだけである。小テストの問題を集める機能（QUIZ-003）は、e-class の問題の切り替えボタンを押すので、e-class が表示中の問題の解答を保存することがある。Deffica は解答の欄に入力せず、提出のボタンも押さない
 - e-class の画面デザインの全面的な作り直し。ダークモード（`LOOK`）は、e-class の配色を暗く置き換えるだけで、配置は変えない

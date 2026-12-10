@@ -55,7 +55,7 @@ Deffica は仕様駆動開発（Spec-Driven Development）で作ります。こ�
 
 | 接頭辞 | 範囲 | 置き場所 |
 |---|---|---|
-| `BASE` | 共通の土台（Service Worker の振り分け、保存の場所と名前、manifest の組み立て） | `architecture.md` |
+| `BASE` | 共通の土台（Service Worker の振り分け、保存の場所と名前、ページに追加する UI の名前、ルールセット、manifest の組み立て、設定の変更の伝え方、配布用の zip） | `architecture.md` |
 | `UI` | 設定画面（ツールバーのアイコンから開く画面） | `architecture.md` |
 | `COEX` | 元の拡張機能と同時に有効になったときの扱い | `architecture.md` |
 | `CORE`、`NOTICE`、`TAB`、`GUARD`、`BACK`、`LINK`、`SET` | DUET の機能。BetterDuet の ID と番号をそのまま引き継ぐ | `services/duet/` |
