@@ -1,6 +1,6 @@
 # 全体の仕組み
 
-- 状態: Implemented
+- 状態: Accepted
 - 要件 ID の接頭辞: `CORE`、`NOTICE`
 - 最終更新: 2026-10-19
 
@@ -42,7 +42,7 @@
 
 ### CORE-001 画面を記録する
 
-- 状態: Implemented
+- 状態: Accepted
 - 優先度: 必須
 
 DUET の画面（`/gakusei/html/` 以下でエラー画面でないもの）が読み込まれるたびに、その画面 ID とすべてのフォームの型を記録し、最新の画面とする。そのタブを最新のタブとする。
@@ -55,7 +55,7 @@ DUET の画面（`/gakusei/html/` 以下でエラー画面でないもの）が�
 
 ### CORE-002 タブごとの画面を記録する
 
-- 状態: Implemented
+- 状態: Accepted
 - 優先度: 必須
 
 タブごとに、表示している画面 ID、戻り先のメニュー画面、そのタブで表示した画面の履歴（「戻る」で使う。[back-navigation.md](features/back-navigation.md)）を記録する。
@@ -70,7 +70,7 @@ DUET の画面（`/gakusei/html/` 以下でエラー画面でないもの）が�
 
 ### CORE-003 DUET への送信を1つずつ順に送る
 
-- 状態: Implemented
+- 状態: Accepted
 - 優先度: 必須
 
 DUET への POST（画面の送信と、拡張機能の `fetch`）は、送信係が1つずつ順に送る。前の送信の応答が返り、最新の画面を更新し終えてから、次の送信を始める。待っている送信は、受け付けた順に送る。
@@ -82,7 +82,7 @@ DUET への POST（画面の送信と、拡張機能の `fetch`）は、送信�
 
 ### CORE-004 DUET の送信を横取りする
 
-- 状態: Implemented
+- 状態: Accepted
 - 優先度: 必須
 
 DUET の画面で送信が起きたら（DUET の `_doAction3` などから `form.submit()` が呼ばれたとき）、すぐには送らずに送信係に回す。送信係は、送信元のタブと操作の種類から次のどれかを選ぶ。
@@ -99,7 +99,7 @@ DUET の画面で送信が起きたら（DUET の `_doAction3` などから `for
 
 ### CORE-005 ダウンロードの送信
 
-- 状態: Implemented
+- 状態: Accepted
 - 優先度: 必須
 
 アクション名に `Download` を含む `form1` の送信（`doDownload`、`doTyuiZikoDownload` など。E-018）は、ダウンロードとして扱う。ダウンロードは画面が移らないため、CORE-003 の「記録が済んだ時点」が来ない。送信係は、送信してから3秒たった時点で、この送信を終わったものとする。最新の画面は変えない。
@@ -112,7 +112,7 @@ DUET の画面で送信が起きたら（DUET の `_doAction3` などから `for
 
 ### CORE-006 ログアウトを見分ける
 
-- 状態: Implemented
+- 状態: Accepted
 - 優先度: 必須
 
 DUET のログアウトは、フォームの送信ではなく Ajax で `unloadform:closeWindow` を送る（E-021）。早期フックで、DUET の画面からの XHR のうち、送信内容の `unloadform:__link_clicked__` が `unloadform:closeWindow` のものを見分け、送信係に知らせる。送信係は、この時点でログアウトした状態とする（TAB-005）。
@@ -126,7 +126,7 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 
 ### CORE-007 ポップアップには手を加えない
 
-- 状態: Implemented
+- 状態: Accepted
 - 優先度: 必須
 
 シラバス、得点分布、授業公開など、DUET がポップアップで開くページ（E-018）には手を加えない。これらは `/gakusei/html/` の画面ではないため、遮断ルールにも当たらない。
@@ -138,7 +138,7 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 
 ### CORE-008 権限とデータの扱い
 
-- 状態: Implemented
+- 状態: Accepted
 - 優先度: 必須
 
 - ホスト権限は `*://duet.doshisha.ac.jp/*` だけにする
@@ -155,7 +155,7 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 
 ### CORE-009 対応する Chrome の最低バージョン
 
-- 状態: Implemented
+- 状態: Accepted
 - 優先度: 推奨
 
 `manifest.json` に `"minimum_chrome_version": "111"` を書き、それより古い Chrome には入れられないようにする。
@@ -174,7 +174,7 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 
 ### NOTICE-001 お知らせ帯の表示
 
-- 状態: Implemented
+- 状態: Accepted
 - 優先度: 必須
 
 - 帯には、種類に応じた色、本文、必要ならボタンを1つ置く
@@ -196,7 +196,7 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 
 ### NOTICE-002 見た目を DUET にそろえる
 
-- 状態: Implemented
+- 状態: Accepted
 - 優先度: 必須
 
 拡張機能が画面に出すもの（お知らせ帯、着地ページ）は、DUET の画面の一部に見えるようにする。BetterE-class が e-class にそろえたのと同じ考え方で、DUET の実際のスタイルを測った値をデザイントークン（`extension/content/tokens.css` の `--bd-*`）にし、部品はトークンだけを参照する。
@@ -220,7 +220,69 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 - 「この画面を開き直す」ボタンが、DUET の「検索」ボタンと同じ見た目である
 - 注意の帯には「注意」のバッジが付き、情報の帯には付かない
 
-## 確認の記録
+## 未決事項
+
+Deffica が BetterDuet と同時に有効になっても互いに取り違えないよう、BetterDuet から引き継いだ名前を変える必要があります（Q-BASE-8）。ここでは、変える名前と、変えないと何が起きるかを挙げます。新しい名前は、Q-BASE-2（保存のキー）、Q-BASE-3（UI の接頭辞）、Q-BASE-4（ルールセットの ID）の規則が決まってから決めます。
+
+### Q-CORE-1 着地ページのパスと要素の ID
+
+今の名前は、着地ページのパス `/betterduet-landing`（`manifest.json` の `matches`、遮断ルールの付け替え先、着地ページの係が使う）と、要素の ID `betterduet-landing`（着地ページ）、`betterduet-notice`（お知らせ帯）です。
+
+変えないと、同じパスを BetterDuet と Deffica の両方の遮断ルールが付け替え先にし、両方の着地ページの係が同じページで動きます。同じ ID の要素が二重にでき、片方が相手の要素を取り除いたり、書き換えたりします。
+
+決める人と時期：メンテナーが、段階 1 で DUET の仕様を Deffica に合わせて直すときに決めます。
+
+### Q-CORE-2 保存のキー
+
+今のキーは `betterduet:` で始まり、`tab`、`notice`、`ssoTried`、`revived`、`pendingBack`（タブごとの記録）、`state`（最新の画面）、`settings`（設定のスイッチ）、`popupCategory`（設定画面で最後に開いたカテゴリ）があります。
+
+DUET のオリジンの `sessionStorage` は、BetterDuet と Deffica の両方のコンテンツスクリプトから見えるため、同じキーだと互いの記録を読み書きします。たとえば相手が書いた `tab` を最新のタブの記録として読み、古いタブと誤判定します。`chrome.storage` は拡張機能ごとに別なので衝突しませんが、キーの付け方を1つにそろえるため、すべて同じ規則で変えます。
+
+決める人と時期：メンテナーが、Q-BASE-2 を決めたあとに決めます。
+
+### Q-CORE-3 ページの中で使うイベント名と `postMessage` の印
+
+今の名前は、イベント `betterduet:init`、`betterduet:hook-ready` と、`postMessage` の本文に付ける印 `__betterduet` です。早期フック（MAIN world）とページの係（ISOLATED world）が、これでやり取りします。
+
+変えないと、ページの `document` と `window` は両方の拡張機能が共有するため、相手の `betterduet:init` を先に受け取り（最初の初期化が採用される）、合言葉（nonce）が食い違ってメッセージがすべて無視され、早期フックが働かなくなります。
+
+決める人と時期：メンテナーが、Q-BASE-3 を決めたあとに決めます。
+
+### Q-CORE-4 CSS の接頭辞と属性
+
+今の名前は、クラスと CSS 変数の接頭辞 `bd-`（`--bd-*` のトークンを含む）と、書き換えたリンクの印 `data-bd-link` です。
+
+変えないと、両方の拡張機能が同じクラス名のスタイルを同じページに読み込み、片方の変更がもう片方の帯や着地ページの見た目を変えます。`data-bd-link` は、片方が書き換えたリンクをもう片方が「書き換え済み」と見なして飛ばしたり、二重に書き換えたりします。
+
+決める人と時期：メンテナーが、Q-BASE-3 を決めたあとに決めます。
+
+### Q-CORE-5 SSO の入り直しの URL に付ける印と、その例外ルール
+
+今の名前は、入場ページの URL に付ける問い合わせ文字列 `?betterduet=sso` と、これを遮断せずに DUET へ通す例外ルールです（GUARD-004）。
+
+変えないと、BetterDuet の入り直しの URL を Deffica の遮断ルールが着地ページに付け替え、BetterDuet の SSO の往復が途中で止まります。逆に、Deffica の入り直しも BetterDuet の遮断を受けます。`declarativeNetRequest` は、片方の拡張機能の許可ルールが、もう片方の付け替えを打ち消すことはありません。
+
+決める人と時期：メンテナーが、Q-BASE-4 を決めたあとに決めます。
+
+### Q-CORE-6 `declarativeNetRequest` のルールセットの ID
+
+今のルールセットの ID は `guard` です。
+
+ルールセットの ID は拡張機能ごとに別の空間なので、BetterDuet と衝突はしません。ただし、サービスごとにルールセットを分けて ID にサービス名を入れる方向（Q-BASE-4）に合わせ、`updateEnabledRulesets` で DUET の分だけを切り替えるときに（SET-007、Q-COEX-3）、どのサービスのルールセットか一目で分かるようにするため、変えます。
+
+決める人と時期：メンテナーが、Q-BASE-4 を決めたあとに決めます。
+
+### Q-NOTICE-1 画面に出す BetterDuet の名前
+
+NOTICE-002 の表と箇条書きは、利用者に見える文字として、お知らせ帯の見出し「BetterDuet からのお知らせ」と、着地ページの下の小さな「BetterDuet」を定めています。
+
+変えないと、Deffica の画面に別の拡張機能の名前が出て、BetterDuet の帯と Deffica の帯が見分けられません。表示名は、製品名（Deffica）と、サービスごとの呼び方をどうするかに関わるため、名前の付け方（Q-CORE-1〜Q-CORE-6）とは別に決めます。決まったら NOTICE-002 の本文を直します。
+
+決める人と時期：メンテナーが、段階 1 で DUET の仕様を Deffica に合わせて直すときに決めます。
+
+## BetterDuet での確認の記録
+
+この節は、BetterDuet 単体で行った確認の記録です。Deffica で確かめたものではありません。
 
 2026-10-17 に、Chrome 155 に `extension/` を読み込み、実際の DUET で確認しました。`node --test tests/*.test.js` もすべて通っています。
 
