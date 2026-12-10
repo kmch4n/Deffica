@@ -261,11 +261,12 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - キーボードで操作しているときは、フォーカスのある要素に、輪郭線で見えるフォーカス表示（`:focus-visible`）を出す。検索欄、カテゴリ、スイッチのどれにも出す
 - OS の配色が暗いとき（`prefers-color-scheme: dark`）は暗い配色にする。動きを減らす設定（`prefers-reduced-motion: reduce`）のときは、スイッチなどの動きをなくす。この2つは、設定画面自身の見た目であり、e-class のダークモードのスイッチとは関係ない
 - 保存に成功したときは何も出さない（スイッチの状態が結果を示す）。保存に失敗したときは、スイッチを元の状態に戻し、そのスイッチに `aria-invalid="true"` を付け、画面の `role="status"` の領域に「設定を保存できませんでした。もう一度切り替えてください」を約4秒出す
-- 左の列の下に、使い方と不具合の報告のリンクを置く。どちらも新しいタブで開き（`rel="noopener"`）、Deffica 以外のページには送らない
+- 左の列の下に、「使い方」と「不具合の報告」のリンクを置く。「使い方」は `https://github.com/kmch4n/Deffica#readme`、「不具合の報告」は `https://github.com/kmch4n/Deffica/issues/new/choose` を指す。どちらも `target="_blank"` と `rel="noopener"` で新しいタブに開く。リンクは利用者が押したときに開くだけで、設定やページの内容は送らない
 - ページの言語は `lang="ja"`、カテゴリの一覧は `aria-label="設定のカテゴリ"` を持たせる
 
 受け入れ条件:
 - 設定画面を開くと、左の列と右の列に分かれ、左の列に「Deffica」とバージョン、検索欄、カテゴリが縦に並ぶ。バージョンは `manifest.json` の `version` と同じである
+- テストで、左の列の下の「使い方」と「不具合の報告」のリンクが、どちらも `target="_blank"` と `rel="noopener"` を持ち、`href` がそれぞれ `https://github.com/kmch4n/Deffica#readme` と `https://github.com/kmch4n/Deffica/issues/new/choose` に過不足なく一致する
 - e-class の「外観」でダークモードのスイッチをオンにすると、左の列の「外観」の数が `0/1` から `1/1` に変わる
 - Tab キーで検索欄、選んでいるカテゴリ、スイッチへ順に移り、そのたびにフォーカスの輪郭が見える。スイッチは Space キーで切り替わる
 - テストで、設定画面の HTML のすべてのスイッチが `type="checkbox"` と `role="switch"` を持ち、`<label>` の中にある
