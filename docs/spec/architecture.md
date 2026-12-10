@@ -6,7 +6,7 @@
 
 全サービスが共通に使う言葉、拡張機能の部品、全サービスに共通する要件を定めます。要件は3種類です。共通の土台（`BASE`）、設定画面（`UI`）、元の拡張機能と同時に有効になったときの扱い（`COEX`）です。サービスごとの仕組みは、各サービスのフォルダ（`services/duet/`、`services/eclass/`）にある文書が決めます。
 
-段階 0 では、用語と部品の表と、土台の設計の方向を未決事項として書きます。要件の本文は、段階 1 で未決事項を決めてから書きます。
+要件は、下の「未決事項」で決めた答えをもとに書きます。決定の理由は、未決事項の各項に残します。
 
 ## 用語
 
@@ -23,14 +23,205 @@
 
 | 部品 | 動く場所 | 責任 |
 |---|---|---|
-| 振り分け係 | Service Worker | コンテンツスクリプトや設定画面から届いたメッセージを、種類（`type`）を見て、該当するサービスの処理に渡す。どのサービスのものでもない種類には何も返さない。この行は基本設計の方向（Q-BASE-1 の選択肢 A）に従っており、Q-BASE-1 で B を選んだ場合は、サービスごとの受け口に置き換わる |
+| 振り分け係 | Service Worker | `chrome.runtime.onMessage` のただ1つの受け口。コンテンツスクリプトや設定画面から届いたメッセージを、種類（`type`）の接頭辞（`duet:`、`eclass:`、`base:`）を見て、該当するサービスの処理に渡す。知らない種類には何も返さない（BASE-001） |
 | サービスごとの部品 | Service Worker、コンテンツスクリプト、ページのスクリプト、`declarativeNetRequest` のルール | サービスの機能を実現する。中身は各サービスの仕様が決める。DUET の部品（送信係、早期フック、遮断ルールなど）は `services/duet/architecture.md` の部品の表のとおり。e-class の部品は段階 1 で決める |
 | 設定画面 | ポップアップ（ツールバーのアイコン） | 全サービスの設定を、サービスごとのまとまりに分けて表示し、保存する（Q-UI-1） |
-| 二重動作の検知 | 検知の方法によって、コンテンツスクリプトか Service Worker（Q-COEX-1） | 元の拡張機能が同時に有効になっていることを見つけ、利用者に知らせ、必要な機能を止める（Q-COEX-3） |
+| 二重動作の検知 | Service Worker | `management` 権限で拡張機能の一覧を読み、元の拡張機能が同時に有効になっていることを見つける（Q-COEX-1）。帯で利用者に知らせ、見つけた元の拡張機能と同じサービスの Deffica の機能とルールセットを止める（Q-COEX-3、BASE-006） |
 
 ## 共通の要件
 
-`BASE`、`UI`、`COEX` の要件は、段階 1 で次の未決事項を決めてから書きます。
+全サービスに共通する要件です。サービスごとの要件は、ここで決めるメッセージの振り分け、保存のキー、ページに追加する UI の名前、ルールセット、`manifest.json` の権限に従い、自分では決めません。
+
+### BASE-001 メッセージを1つの受け口で振り分ける
+
+- 状態: Draft
+- 優先度: 必須
+
+Service Worker は1つの `background.js` で、共通の部品とサービスごとの部品を `importScripts` で読み込みます。コンテンツスクリプトや設定画面から `chrome.runtime.sendMessage` で届くメッセージは、振り分け係が1か所で受け、`type` の接頭辞を見て、該当するサービスの処理に渡します（Q-BASE-1 の決定）。
+
+- Service Worker の中で `chrome.runtime.onMessage` に受け口を登録するのは、振り分け係だけにする。サービスごとの処理は自分で登録せず、振り分け係から渡されたメッセージだけを扱う
+- 設定画面など、Service Worker 以外の拡張機能のページは、`chrome.runtime.onMessage` で応答しない。Chrome は最初に返された応答だけを使うため、応答する受け口を1つに保つ
+- メッセージの `type` は、宛先を示す接頭辞で始める。`duet:` は DUET、`eclass:` は e-class、`base:` はどのサービスにも属さない土台（設定画面、二重動作の検知など）の処理に渡す
+- 各サービスの処理は、自分が受け付ける `type` の一覧を振り分け係に登録する。振り分け係は、接頭辞が合い、かつ一覧にある `type` だけを、そのサービスの処理に渡す。応答を返すかどうか、非同期で返すかどうかは、渡した先の処理が決める
+- 知らない `type`（文字列でない、接頭辞がない、接頭辞に当たる処理がない、一覧にない）には何も返さない。`sendResponse` を呼ばず、受け口は `false` を返す。BetterDuet の「知らない種類にエラーを返す」処理は移さない
+- e-class の `type` は、BetterE-class の名前に `eclass:` を付けたものにする（Q-BASE-5 の決定）。Service Worker 宛ての `eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` と、設定画面から e-class のタブへ送る `eclass:darkModeSettingChanged`、`eclass:scheduleSettingsChanged` の5つである
+- 設定画面からタブへ直接送るメッセージ（`chrome.tabs.sendMessage`）は Service Worker を通らないが、名前は同じ規則で付ける
+- DUET の `type` も `duet:` で始める。接頭辞のあとの名前は、実装で決めてよい
+
+受け入れ条件:
+- 振り分け係のテストで、DUET の処理と e-class の処理を両方登録した状態で `eclass:downloadDirect` のメッセージを渡すと、e-class の処理だけが1回呼ばれ、その処理の応答が送り元に届く。DUET の処理は呼ばれず、エラーの応答も返らない
+- 同じテストで、DUET の処理が登録した `duet:` の `type` を渡すと、DUET の処理だけが呼ばれる
+- 同じテストで、`type` のないメッセージ、接頭辞のない `downloadDirect`、`other:ping`、登録していない `eclass:unknown` を渡すと、どの処理も呼ばれず、`sendResponse` も呼ばれず、受け口は `false` を返す
+- `extension/` のコードを検索すると、`chrome.runtime.onMessage.addListener` を呼ぶのは、Service Worker が読み込むファイルでは振り分け係の1か所だけで、設定画面のファイルにはない
+- Chrome に読み込み、e-class の添付資料の「ダウンロード」のボタンを押すと、DUET の処理を読み込んだ Service Worker のもとで、ファイルが保存される
+
+確認方法: （Implemented にするときに書く）
+
+### BASE-002 保存のキーと設定の形
+
+- 状態: Draft
+- 優先度: 必須
+
+Deffica が保存するキーには、`deffica:` とサービス名を付けます。同じ Deffica の中で、サービスどうしのキーが重ならないようにするためです。設定は、サービスごとに別のキーに保存します（Q-BASE-2 の決定）。
+
+- サービスのキーは `deffica:<サービス>:<キー>` の形にする。`<サービス>` は `duet` か `eclass`。`chrome.storage`（`local` と `session`）にも、サービスのオリジンの `sessionStorage` にも、同じ形を使う。DUET のキーは DUET の仕様のとおり（DUET の Q-CORE-2 の決定。例：`deffica:duet:state`、`deffica:duet:tab`）
+- どのサービスにも属さない土台のキー（設定画面の状態など）の名前は、それを定める要件が決める。その場合も `deffica:` で始める
+- 設定は、サービスごとに1つのキーにまとめ、`chrome.storage.local` に保存する。DUET は `deffica:duet:settings`、e-class は `deffica:eclass:settings`。値は、設定の項目名と値を並べた1つのオブジェクトにする。項目と既定値は、サービスの仕様が決める（DUET の SET-002、e-class の仕様）
+- サービスのコードは、自分のサービスのキーだけを読み書きする。設定画面は、変えた設定のサービスのキーだけを書く。あるサービスの設定を変えても、ほかのサービスのキーは書き直さない
+- 設定ではない画面の状態（e-class のピン留め科目、折りたたんだセクションなど）は、`chrome.storage.local` の `deffica:eclass:ui:<キー>` に置く（例：`deffica:eclass:ui:pinnedCourses`）。BetterE-class の `betterEclass_ui_` で始まるキーに当たる
+- 元の拡張機能からの引き継ぎはしない（[product.md](product.md) の「元の拡張機能」）。Deffica は BetterE-class と BetterDuet の保存データを読まない。BetterE-class が古い形から移し替えていた処理も移さない。接頭辞のない `chrome.storage.local` と `chrome.storage.sync` のキーから設定を読む処理と、e-class のページの `localStorage` の `betterEclassPinnedCourses`、`betterEclassCollapsedSections` から読む処理である
+- 保存するのは機能に必要な最小限の情報に限り、ブラウザの中に置く（G-1）
+
+受け入れ条件:
+- Deffica だけを入れ、DUET と e-class の画面をそれぞれ1つ以上開き、設定を1つ切り替えたあとに `chrome.storage.local` と `chrome.storage.session` のキーを一覧すると、すべて `deffica:` で始まり、サービスのキーは `deffica:duet:` か `deffica:eclass:` で始まる
+- 設定画面で e-class のスイッチを1つ切り替えると、`chrome.storage.onChanged` に届く変更は `deffica:eclass:settings` だけで、`deffica:duet:settings` の変更は届かない
+- e-class のページの `localStorage` に `betterEclassPinnedCourses` を置き、`chrome.storage.local` に接頭辞のない `enableDarkMode: true` を置いてから e-class のトップページを開くと、ピン留め科目は空で、ダークモードはオフのまま（どちらも初期値）である。置いた値は書き換えも消去もされない
+
+確認方法: （Implemented にするときに書く）
+
+### BASE-003 ページに追加する UI の名前の接頭辞
+
+- 状態: Draft
+- 優先度: 必須
+
+Deffica が e-class と DUET のページ（フレームの中を含む）に追加するものの名前には、サービスごとの接頭辞を付けます。元の拡張機能と同時に有効になったときに、片方の CSS やスクリプトが、もう片方の部品に当たらないようにするためです（Q-BASE-3 の決定）。
+
+| サービス | クラス名、要素の ID | CSS 変数 | `data-` 属性 |
+|---|---|---|---|
+| DUET | `dfd-` | `--dfd-*` | `data-dfd-*` |
+| e-class | `dfe-` | `--dfe-*` | `data-dfe-*` |
+
+- クラス名と CSS 変数だけでなく、追加する要素の ID と `data-` 属性にも、同じ接頭辞を付ける（例：DUET のお知らせ帯の ID `dfd-notice`、書き換えたリンクの印 `data-dfd-link`）
+- 例外は、DUET の着地ページの要素の ID `deffica-landing` だけにする（DUET の Q-CORE-1 の決定）。着地ページは DUET に存在しないパスのページで、Deffica の要素しか置かないため
+- 元の拡張機能の接頭辞（BetterDuet の `bd-`、`--bd-*`、`data-bd-link`、BetterE-class の `bec-`、`--bec-*`、`betterEclass-`）は使わない
+- 設定画面は Deffica 自身のページなので、この要件の対象にしない
+
+受け入れ条件:
+- Deffica だけを有効にして DUET の画面と e-class の画面を開き、DevTools で Deffica が追加した要素を調べると、クラス名、ID、`data-` 属性が、DUET では `dfd-`（`data-dfd-`）、e-class では `dfe-`（`data-dfe-`）で始まる。例外は着地ページの `deffica-landing` だけである
+- 同じ画面で、Deffica の CSS が定める CSS 変数が、DUET では `--dfd-`、e-class では `--dfe-` で始まる
+- `extension/` の CSS とスクリプトを検索すると、`bd-`、`bec-`、`betterEclass-` で始まるクラス名と ID、`--bd-`、`--bec-` で始まる CSS 変数、`data-bd-` で始まる属性が1つもない
+
+確認方法: （Implemented にするときに書く）
+
+### BASE-004 `declarativeNetRequest` のルールセット
+
+- 状態: Draft
+- 優先度: 必須
+
+ルールセットは、サービスごとに1つずつ、静的なルールセットとして `manifest.json` に置きます（Q-BASE-4 の決定）。
+
+| ルールセットの ID | サービス | 元のルールセット | 中身 |
+|---|---|---|---|
+| `duet_guard` | DUET | BetterDuet の `guard` | DUET の遮断ルール（ルールの ID 1、2、3）。中身は DUET の GUARD-001 と GUARD-004 が決める |
+| `eclass_headers` | e-class | BetterE-class の `ruleset_1` | e-class の応答から `Content-Disposition` ヘッダーを取り除く2つのルール（ルールの ID 1、2）。中身は e-class の仕様が決める |
+
+- ルールの ID は、元の拡張機能のまま使う。ルールの ID はルールセットごとに数えるので、2つのルールセットに同じ ID があってよい
+- `manifest.json` の初期値は、どちらのルールセットも有効（`"enabled": true`）にする。元の2つの拡張機能と同じである
+- サービスのルールの有効・無効は、`chrome.declarativeNetRequest.updateEnabledRulesets` でルールセットごとに切り替える方法だけで変える。ルールを1つずつ止める `updateStaticRules` と、動的なルール（`updateDynamicRules`、`updateSessionRules`）は使わない
+- `updateEnabledRulesets` を呼ぶのは Service Worker だけにする。いつどちらの状態にするかは BASE-006 が決める
+- ルールセットを足すときは、ID にサービス名を入れる
+
+受け入れ条件:
+- テストで `manifest.json` を読むと、`declarative_net_request.rule_resources` に ID が `duet_guard` と `eclass_headers` の2つだけあり、どちらも `"enabled": true` である
+- テストで各ルールセットのファイルを読むと、`duet_guard` のルールの ID は 1、2、3、`eclass_headers` のルールの ID は 1、2 である
+- Chrome に読み込み、Service Worker の DevTools で `duet_guard` だけを `updateEnabledRulesets` で無効にすると、`getEnabledRulesets` の結果は `eclass_headers` だけになる。その状態で e-class の教材の「表示」で PDF を開くと、保存されずにタブの中に表示される
+- `extension/` のコードを検索すると、`updateStaticRules`、`updateDynamicRules`、`updateSessionRules` の呼び出しがない
+
+確認方法: （Implemented にするときに書く）
+
+### BASE-005 `manifest.json` の権限と、対応する Chrome
+
+- 状態: Draft
+- 優先度: 必須
+
+統合後の `manifest.json` の権限、ホストの権限、対応する Chrome の最低バージョンは、この要件が決めます。サービスの仕様は、そのサービスの部品が必要とする分だけを書きます（DUET の CORE-008）。
+
+ホストの権限（`host_permissions`）は、次の2つだけにします。
+
+| ホスト | 使うサービス |
+|---|---|
+| `*://eclass.doshisha.ac.jp/*` | e-class |
+| `*://duet.doshisha.ac.jp/*` | DUET |
+
+権限（`permissions`）は、次の5つだけにします。
+
+| 権限 | 使うサービス | 使い道 |
+|---|---|---|
+| `storage` | DUET、e-class | 設定と画面の状態の保存（BASE-002）。DUET は最新の画面を `chrome.storage.session` に置く（DUET の CORE-008） |
+| `declarativeNetRequest` | DUET、e-class | ルールセット `duet_guard` と `eclass_headers`（BASE-004） |
+| `downloads` | e-class | 添付資料と教材のファイルを、そのまま保存する機能と、保存先を選んで保存する機能（Service Worker の `chrome.downloads.download`） |
+| `clipboardWrite` | e-class | 小テストの問題をクリップボードにコピーする機能 |
+| `management` | 土台 | 元の拡張機能が同時に有効になっていることの検知（Q-COEX-1 の決定、`COEX` の要件） |
+
+- `tabs` は入れない（Q-BASE-9 の決定）。e-class の設定画面と Service Worker が使う `chrome.tabs` の呼び出し（`tabs.create`、URL を指定した `tabs.query`、`tabs.reload`、`tabs.sendMessage`）は、e-class のホストの権限で動かす。動くことは、段階 3 で実際の Chrome に読み込んで確かめる
+- `content_scripts` の `matches` は、上の2つのホストの中に収める
+- `minimum_chrome_version` は `"111"` にする。DUET の早期フックが使う `content_scripts` の `world: "MAIN"` が、Chrome 111 から使えるためである（DUET の CORE-009）
+- 権限やホストを足すときは、先にこの要件を変え、メンテナーの承認を得る。外部への送信は足さない（G-1）
+
+受け入れ条件:
+- テストで `manifest.json` を読むと、`permissions` が `storage`、`declarativeNetRequest`、`downloads`、`clipboardWrite`、`management` の5つと過不足なく一致し（順は問わない）、`tabs` を含まない
+- 同じテストで、`host_permissions` が `*://eclass.doshisha.ac.jp/*` と `*://duet.doshisha.ac.jp/*` の2つと過不足なく一致する
+- 同じテストで、`minimum_chrome_version` が `"111"` である
+- 同じテストで、`content_scripts` のすべての `matches` が、`eclass.doshisha.ac.jp` か `duet.doshisha.ac.jp` のページを指す
+
+確認方法: （Implemented にするときに書く）
+
+### BASE-006 設定の変更を伝え、二重動作の扱いを優先する
+
+- 状態: Draft
+- 優先度: 必須
+
+この要件は、Q-BASE-6 の答えの案です。メンテナーの確認を待っています。
+
+設定はサービスごとのキー（BASE-002）に保存し、そのサービスの部品だけが見張ります。ルールセットの有効・無効は、設定と、二重動作の検知の結果（`COEX` の要件）の両方から決め、二重動作の側を優先します。元の拡張機能が有効な間は、同じサービスの Deffica の機能を止めるためです（Q-COEX-3 の決定）。DUET では、2つの拡張機能が別々に DUET へ送ると、セッションが壊れます。
+
+設定の見張り:
+
+- Service Worker は `chrome.storage.onChanged` で、`local` にある各サービスの設定のキーを見張る。DUET の処理は `deffica:duet:settings` が変わったときだけ動き、`duet_guard` を合わせる（DUET の SET-007）。e-class の設定だけが変わったときは、DUET の処理は何もしない
+- コンテンツスクリプトも、見張るのは自分のサービスの設定のキーだけにする
+- 設定を変えたあと、どのタブにどう伝えるかは、サービスの仕様が決める。e-class は、e-class のタブにメッセージを送るか、e-class のタブを再読み込みする。DUET のタブは再読み込みしない。DUET の設定は、DUET の画面を次に移ったときから効く（DUET の SET-006）
+
+ルールセットの状態:
+
+| ルールセット | 有効にする条件 |
+|---|---|
+| `duet_guard` | `deffica:duet:settings` の `protection` がオンで、かつ BetterDuet が有効になっていない |
+| `eclass_headers` | BetterE-class が有効になっていない。e-class には、このルールセットを切り替える設定がない |
+
+- Service Worker は、次のときに上の表から状態を決め、`updateEnabledRulesets` で合わせる。起動したとき（`chrome.runtime.onInstalled`、`chrome.runtime.onStartup`）、設定が変わったとき、二重動作の検知の結果が変わったとき
+- 合わせる処理は1つずつ順に行い、毎回その時点の設定と検知の結果を読み直す。古い値で上書きしないためである
+- 起動したときは、検知の結果と設定の両方を読んでから合わせる。設定だけを見て、ルールセットを有効に戻さない
+- 二重動作で止めている間は、設定の見張りも起動時の処理も、止めたルールセットを有効に戻さない。元の拡張機能が無効になるか、アンインストールされたら、上の表のとおりに戻す
+- 二重動作で止めるときも、保存した設定の値は書き換えない
+- 二重動作で止めたサービスのコンテンツスクリプトの扱いは、`COEX` の要件が決める
+
+受け入れ条件:
+- Service Worker のテストで、`deffica:eclass:settings` だけが変わる変更を渡すと、`updateEnabledRulesets` は呼ばれない
+- 同じテストで、元の拡張機能がない状態で `protection` をオンからオフにすると `duet_guard` を無効にする呼び出しが、オフからオンにすると有効にする呼び出しが、それぞれ起きる
+- 同じテストで、BetterDuet が有効だと検知した状態では、`protection` をオンに変えても、起動時の処理（`onInstalled`、`onStartup`）でも、`duet_guard` を有効にする呼び出しが起きない
+- 同じテストで、BetterDuet が無効になったと検知したとき、`protection` がオンなら `duet_guard` を有効にし、オフなら無効のままにする
+- 同じテストで、BetterE-class が有効だと検知すると `eclass_headers` を無効にし、無効になったと検知すると有効に戻す
+- Chrome で BetterDuet と Deffica を両方有効にし、`protection` がオンのまま Deffica を再読み込みすると、`getEnabledRulesets` の結果に `duet_guard` が入らない。`deffica:duet:settings` の `protection` はオンのままである
+- 設定画面で設定を切り替えても、DUET のタブは再読み込みされない
+
+確認方法: （Implemented にするときに書く）
+
+### BASE-007 配布用の zip の中身
+
+- 状態: Draft
+- 優先度: 必須
+
+配布用の zip は、リポジトリのスクリプトで `extension/` から作ります。入れるファイルと入れないファイルはスクリプトが決め、中身はテストで確かめます（Q-BASE-7 の決定）。スクリプトの作り方と zip の置き場所は、実装計画（段階 2）で決めます。
+
+- `extension/_metadata/` は入れない。Chrome が拡張機能を読み込んだときに作る索引済みのルールのフォルダで、Chrome は `_` で始まる名前を予約している
+- `vendor/mux.js/LICENSE` を入れる。同梱する mux.js は Apache-2.0 で、ライセンス表示を配布物に含める必要がある
+
+受け入れ条件:
+- `extension/_metadata/` がある状態でスクリプトを実行すると、できた zip に `_metadata/` で始まる項目がない
+- 同じ zip に `vendor/mux.js/LICENSE` がある
+- `node --test tests/*.test.js` の中のテストが、スクリプトの作る zip について上の2つを確かめ、`_metadata/` が入るか、`vendor/mux.js/LICENSE` が欠けると失敗する
+
+確認方法: （Implemented にするときに書く）
 
 ## 未決事項
 
@@ -122,6 +313,8 @@ BetterDuet の Service Worker は、`chrome.storage.onChanged` で自分の設�
 どちらの場合も、二重動作のときに DUET の遮断ルールを止めている間（Q-COEX-3）に、この見張りや Service Worker の起動時の処理がルールを有効に戻さないよう、どちらを優先するかを決める必要があります。
 
 決める人と時期：メンテナーが、Q-BASE-2 と Q-COEX-3 を決めたあとに、段階 1 で決めます。
+
+決定（2026-12-10、BASE-006 の案。メンテナーの確認待ち）：Q-BASE-2 の B に合わせ、見張りはサービスごとに自分の設定のキーだけを見る。ルールセットの有効・無効は、設定と二重動作の検知の結果の両方から決め、二重動作の側を優先する。元の拡張機能が有効な間は、設定の見張りも Service Worker の起動時の処理も、そのサービスのルールセットを有効に戻さない。元の拡張機能が無効になるか、アンインストールされたら、設定のとおりに戻す。保存した設定の値は書き換えない。詳しくは BASE-006。
 
 ### Q-BASE-7 配布用の zip の中身
 
