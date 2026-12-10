@@ -224,7 +224,7 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 
 Deffica が BetterDuet と同時に有効になっても互いに取り違えないよう、BetterDuet から引き継いだ名前を変える必要があります（Q-BASE-8）。ここでは、変える名前と、変えないと何が起きるかを挙げます。新しい名前は、Q-BASE-2（保存のキー）、Q-BASE-3（UI の接頭辞）、Q-BASE-4（ルールセットの ID）の規則が決まってから決めます。
 
-DUET の要件は BetterDuet から取り込んだ時点の `Accepted` を引き継いでいますが、次の要件と表に書かれた BetterDuet の名前は、Q-CORE-1〜Q-CORE-6 と Q-NOTICE-1 が決まるまでの仮の名前です。用語の表の「着地ページ」（`/betterduet-landing`）、NOTICE-002（「BetterDuet からのお知らせ」、着地ページの「BetterDuet」、`bd-` と `--bd-*`）、[GUARD-001](features/session-guard.md) と、その例外の URL を使う GUARD-004（`?betterduet=sso`）、[SET-003](features/settings.md)（ルールセットの ID `guard`）です。名前が決まったら、これらの本文を直します。Q-CORE-7 は名前ではなく、CORE-008 の権限の扱いです。
+DUET の要件は BetterDuet から取り込んだ時点の `Accepted` を引き継いでいますが、次の要件と表に書かれた BetterDuet の名前は、Q-CORE-1〜Q-CORE-6 と Q-NOTICE-1 で新しい名前が決まりました。次の要件と表は、段階 1 で新しい名前に書き直します。用語の表の「着地ページ」（`/betterduet-landing`）、NOTICE-002（「BetterDuet からのお知らせ」、着地ページの「BetterDuet」、`bd-` と `--bd-*`）、[GUARD-001](features/session-guard.md) と、その例外の URL を使う GUARD-004（`?betterduet=sso`）、[SET-003](features/settings.md)（ルールセットの ID `guard`）です。Q-CORE-7 は名前ではなく、CORE-008 の権限の扱いです。
 
 ### Q-CORE-1 着地ページのパスと要素の ID
 
@@ -234,6 +234,8 @@ DUET の要件は BetterDuet から取り込んだ時点の `Accepted` を引き
 
 決める人と時期：メンテナーが、段階 1 で DUET の仕様を Deffica に合わせて直すときに決めます。
 
+決定（2026-12-10、メンテナー）：着地ページのパス `/betterduet-landing` は `/deffica-landing` に、着地ページの要素の ID `betterduet-landing` は `deffica-landing` に、お知らせ帯の要素の ID `betterduet-notice` は `dfd-notice` に変える。
+
 ### Q-CORE-2 保存のキー
 
 今のキーは `betterduet:` で始まり、`tab`、`notice`、`ssoTried`、`revived`、`pendingBack`（タブごとの記録）、`state`（最新の画面）、`settings`（設定のスイッチ）、`popupCategory`（設定画面で最後に開いたカテゴリ）があります。
@@ -241,6 +243,8 @@ DUET の要件は BetterDuet から取り込んだ時点の `Accepted` を引き
 DUET のオリジンの `sessionStorage` は、BetterDuet と Deffica の両方のコンテンツスクリプトから見えるため、同じキーだと互いの記録を読み書きします。たとえば相手が書いた `tab` を最新のタブの記録として読み、古いタブと誤判定します。`chrome.storage` は拡張機能ごとに別なので衝突しませんが、キーの付け方を1つにそろえるため、すべて同じ規則で変えます。
 
 決める人と時期：メンテナーが、Q-BASE-2 を決めたあとに決めます。
+
+決定（2026-12-10、メンテナー）：`betterduet:<key>` は `deffica:duet:<key>` に変える（`tab`、`notice`、`ssoTried`、`revived`、`pendingBack`、`state`、`settings`。たとえば sessionStorage の `betterduet:tab` は `deffica:duet:tab`、設定のキー `betterduet:settings` は `deffica:duet:settings`）。`popupCategory` の名前は段階 1 の要件を書くときに決める。
 
 ### Q-CORE-3 ページの中で使うイベント名と `postMessage` の印
 
@@ -250,6 +254,8 @@ DUET のオリジンの `sessionStorage` は、BetterDuet と Deffica の両方�
 
 決める人と時期：メンテナーが、Q-BASE-3 を決めたあとに決めます。
 
+決定（2026-12-10、メンテナー）：イベント `betterduet:init` は `deffica:duet:init` に、`betterduet:hook-ready` は `deffica:duet:hook-ready` に、`postMessage` の印 `__betterduet` は `__deffica_duet` に変える。
+
 ### Q-CORE-4 CSS の接頭辞と属性
 
 今の名前は、クラスと CSS 変数の接頭辞 `bd-`（`--bd-*` のトークンを含む）と、書き換えたリンクの印 `data-bd-link` です。
@@ -257,6 +263,8 @@ DUET のオリジンの `sessionStorage` は、BetterDuet と Deffica の両方�
 変えないと、両方の拡張機能が同じクラス名のスタイルを同じページに読み込み、片方の変更がもう片方の帯や着地ページの見た目を変えます。`data-bd-link` は、片方が書き換えたリンクをもう片方が「書き換え済み」と見なして飛ばしたり、二重に書き換えたりします。
 
 決める人と時期：メンテナーが、Q-BASE-3 を決めたあとに決めます。
+
+決定（2026-12-10、メンテナー）：クラスと CSS 変数の接頭辞 `bd-`（`--bd-*`）は `dfd-`（`--dfd-*`）に、書き換えたリンクの印 `data-bd-link` は `data-dfd-link` に変える。
 
 ### Q-CORE-5 SSO の入り直しの URL に付ける印と、その例外ルール
 
@@ -268,6 +276,8 @@ DUET のオリジンの `sessionStorage` は、BetterDuet と Deffica の両方�
 
 決める人と時期：メンテナーが、Q-BASE-4 を決めたあとに決めます。
 
+決定（2026-12-10、メンテナー）：入り直しの URL に付ける印 `?betterduet=sso` は `?deffica=sso` に変える。
+
 ### Q-CORE-6 `declarativeNetRequest` のルールセットの ID
 
 今のルールセットの ID は `guard` です。
@@ -275,6 +285,8 @@ DUET のオリジンの `sessionStorage` は、BetterDuet と Deffica の両方�
 ルールセットの ID は拡張機能ごとに別の空間なので、BetterDuet と衝突はしません。ただし、サービスごとにルールセットを分けて ID にサービス名を入れる方向（Q-BASE-4）に合わせ、`updateEnabledRulesets` で DUET の分だけを切り替えるときに（SET-007、Q-COEX-3）、どのサービスのルールセットか一目で分かるようにするため、変えます。
 
 決める人と時期：メンテナーが、Q-BASE-4 を決めたあとに決めます。
+
+決定（2026-12-10、メンテナー）：ルールセットの ID `guard` は `duet_guard` に変える。
 
 ### Q-CORE-7 CORE-008 の権限とホスト権限
 
@@ -293,6 +305,8 @@ NOTICE-002 の表と箇条書きは、利用者に見える文字として、お
 変えないと、Deffica の画面に別の拡張機能の名前が出て、BetterDuet の帯と Deffica の帯が見分けられません。表示名は、製品名（Deffica）と、サービスごとの呼び方をどうするかに関わるため、名前の付け方（Q-CORE-1〜Q-CORE-6）とは別に決めます。決まったら NOTICE-002 の本文を直します。
 
 決める人と時期：メンテナーが、段階 1 で DUET の仕様を Deffica に合わせて直すときに決めます。
+
+決定（2026-12-10、メンテナー）：「BetterDuet からのお知らせ」は「Deffica からのお知らせ」に変える。着地ページの文言も、製品名の BetterDuet を Deffica に置き換える。
 
 ## BetterDuet での確認の記録
 
