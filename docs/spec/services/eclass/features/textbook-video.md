@@ -26,7 +26,7 @@ Deffica は、ストリーミング配信の動画をブラウザの中で MP4 �
 - 設定の項目と既定値は ECORE-001、設定画面での並べ方は ECORE-002 が決める。この文書の3つの設定は、どれもタブを再読み込みせず（ECORE-003）、開いているページのスクリプトが ECORE-001 の変更の知らせを受けて、すぐ反映する
 - 保存のボタンを表示するかどうかは `enableDirectDownload`（[files-and-attachments.md](files-and-attachments.md) の FILE-001、FILE-007）が決める。結合保存のボタンは、この設定によらない（Q-VIDEO-1）
 - フレームをまたぐ `postMessage` の形、名前（`videoReady`、`videoEnded`、`videoPlay`、`videoMuteState`、`videoMuteSync`）、送り元の確かめ方、フレームの探し方は ECORE-005 に従う。名前の付け方は [../architecture.md](../architecture.md) の Q-ECORE-13 の決定に従う
-- 動画の取得は、ECORE-008 の確かめを通す（VIDEO-008）。ECORE-008 が確かめるのは送る前の URL だけで、リダイレクトは ECORE-009（Q-ECORE-14 の決定）で扱う。ECORE-009 は、段階 3 の Q-ECORE-14 の選択肢 D の観察まで `Draft` である。動画を取りに行く要件（VIDEO-002、VIDEO-004、VIDEO-008）は `Accepted` だが、ECORE-009 が `Accepted` になるまで、動画の取得は出さない
+- 動画の取得は、ECORE-008 の確かめを通す（VIDEO-008）。ECORE-008 が確かめるのは送る前の URL だけで、リダイレクトは ECORE-009（Q-ECORE-14 の決定）で扱う。ECORE-009 は、段階 3 の Q-ECORE-14 の選択肢 D の観察まで `Draft` である。動画を取りに行く要件（VIDEO-002、VIDEO-004、VIDEO-008）は `Accepted` だが、ECORE-009 が `Accepted` になるまで、動画の取得の経路を有効にして配布しない
 - ページに足す要素の名前（クラス、ID、`data-` 属性）と CSS 変数は、`dfe-` と `--dfe-` で始める（BASE-003）。BetterE-class の `betterEclass-`、`bec-`、`data-better-eclass-` の名前を `dfe-`、`data-dfe-` に替えたもの（例：結合保存のボタンの ID `dfe-video-merge-download`、案内の ID `dfe-video-muted-notice`）を使ってよく、具体的な名前は実装で決めてよい
 - 前提にした要素、JSON、フレームが見つからないときは、その要件の処理は何もせず、e-class 本来の表示と動きに任せる（G-2）
 - BetterE-class が有効な間は、この文書の要件はどれも動かない（COEX-003）
@@ -60,7 +60,7 @@ ECORE-002 の「動画」（`video`）のカテゴリに並べるスイッチの
 - 状態: Accepted
 - 優先度: 必須
 
-注記：この要件の動画の取得（配信の一覧と映像の断片の `redirect: "manual"` と、転送のリンクを断ること）のリダイレクトの扱いは、ECORE-009（[../architecture.md](../architecture.md)。`Draft`）に従います。段階 3 で実装する人は、ECORE-009 が `Accepted` になるまで、この経路を出さないでください。
+注記：この要件の取得でリダイレクトを受けたときの扱いは、ECORE-009（[../architecture.md](../architecture.md)。`Draft`）に従います。ECORE-009 が `Accepted` になるまで、この取得の経路を有効にして配布しません。
 
 ストリーミング（HLS）配信の節の動画を、ブラウザの中で MP4 に変換して保存します。BetterE-class の `textbook-video-download.js`、`utils/hls-mp4.js`、同梱の mux.js（`vendor/mux.js/mux-mp4.min.js`）の動きです。章のフレームで動き、`manifest.json` の読み込みの順は BetterE-class の `manifest.json:142-150` のとおり（操作パネル、mux.js、変換、動画の保存、パネルのボタンの順）にします。
 
@@ -82,7 +82,7 @@ ECORE-002 の「動画」（`video`）のカテゴリに並べるスイッチの
 - 一覧の中の映像の断片の URL は、一覧の URL を基準に絶対の URL にする
 - 映像の断片を、資格情報付きで、同時に4つまで、一覧の順を保って取りに行く。1つの断片は、失敗したら2回までやり直す（合わせて3回）
 - 応答が成功でなければ「HTTP <状態番号>」で失敗にする。中身が MPEG-TS に見えなければ（長さが 188 の倍数でない、188 未満、どれかの 188 バイトの区切りの先頭が `0x47` でない）、「動画データではない応答を受け取りました（ログインが切れた可能性があります）」で失敗にする。ログインが切れたときに e-class が返すログインのページを、動画として保存しないためである
-- 取りに行く前に、VIDEO-008 の確かめを通す。一覧と断片の取得には `redirect: "manual"` を指定し、リダイレクトの先へは何も送らない（ECORE-009）。応答の `type` が `"opaqueredirect"` なら（リダイレクトを受けたとき）、やり直さずにすぐ変換をやめ、理由は VIDEO-008 が決める。`fetch` が例外を投げたとき（通信の失敗）は、上のとおりやり直し、3回とも失敗したら例外の文を理由にする
+- 取りに行く前に、VIDEO-008 の確かめを通す。一覧と断片の取得でリダイレクトを受けたときの扱いは ECORE-009 に従う
 
 変換と保存:
 
@@ -181,7 +181,7 @@ ECORE-002 の「動画」（`video`）のカテゴリに並べるスイッチの
 - 状態: Accepted
 - 優先度: 推奨
 
-注記：この要件の結合保存の動画の取得（VIDEO-002 と同じ取得）のリダイレクトの扱いは、ECORE-009（[../architecture.md](../architecture.md)。`Draft`）に従います。段階 3 で実装する人は、ECORE-009 が `Accepted` になるまで、この経路を出さないでください。
+注記：この要件の取得でリダイレクトを受けたときの扱いは、ECORE-009（[../architecture.md](../architecture.md)。`Draft`）に従います。ECORE-009 が `Accepted` になるまで、この取得の経路を有効にして配布しません。
 
 動画の節が2つ以上ある教材で、全節の動画を順につないで1つの MP4 にして保存するボタンを、教材の操作パネルに足します。BetterE-class の `textbook-video-download.js:182-223` と `utils/hls-mp4.js:764-860` の動きです。
 
@@ -312,14 +312,14 @@ ECORE-002 の「動画」（`video`）のカテゴリに並べるスイッチの
 - 状態: Accepted
 - 優先度: 必須
 
-注記：この要件の動画の取得（配信の一覧と映像の断片の `redirect: "manual"` と、転送のリンクを断ること）のリダイレクトの扱いは、ECORE-009（[../architecture.md](../architecture.md)。`Draft`）に従います。段階 3 で実装する人は、ECORE-009 が `Accepted` になるまで、この経路を出さないでください。
+注記：この要件の取得でリダイレクトを受けたときの扱いは、ECORE-009（[../architecture.md](../architecture.md)。`Draft`）に従います。ECORE-009 が `Accepted` になるまで、この取得の経路を有効にして配布しません。
 
 VIDEO-002 と VIDEO-004 の動画の取得に、ECORE-008 の確かめを当てます。BetterE-class は、配信の一覧と映像の断片の URL のホストを確かめていません（`utils/hls-mp4.js:91-95`、`:140-144`）。Deffica は DUET のホストの権限も持つので、教材の配信の一覧に DUET の URL があると、DUET のセッションの Cookie が付いた GET が DUET に届くためです（ECORE-008、e-class の P-3）。
 
 - 取りに行く前に、保存する節の配信の一覧の URL をすべて（結合保存では全節の分を）確かめる
 - 配信の一覧を読んだら、その中から解決したすべての URL（親の一覧の画質ごとの一覧の URL すべて、画質の一覧の映像の断片の URL すべて）を、どれかを取りに行く前に確かめる。親の一覧で選ばなかった画質の URL も確かめる
 - 確かめる規則（DUET の URL、絶対の URL として解釈できない URL）は ECORE-008 のとおり
-- 上の確かめは、送る前の URL だけを見る。e-class の配信の一覧や映像の断片が DUET へリダイレクトする場合に備え、ECORE-009 の規則（Q-ECORE-14 の決定）に従う。一覧と断片の取得には `redirect: "manual"` を指定し、リダイレクトの先へは何も送らない。応答の `type` が `"opaqueredirect"` なら（リダイレクトを受けたとき）、やり直さずに変換をやめ、理由は「転送されたため、保存もプレビューもしませんでした。」にする。`fetch` が例外を投げたとき（通信の失敗）は、VIDEO-002 のやり直しのあと、例外の文を理由にする。保存する節の配信の一覧の URL と、一覧から解決したすべての URL のどれかが、e-class の外へ転送するリンク（パスに `loadit.php` を含み、クエリの `action` が `redirect`）なら、DUET の URL と同じく断り、理由は「e-class の外へ転送するリンクのため、保存もプレビューもしませんでした。」にする
+- 上の確かめは、送る前の URL だけを見る。一覧と断片の取得でリダイレクトを受けたときの扱いと、e-class の外へ転送するリンク（`loadit.php?action=redirect`）の扱いは、ECORE-009 に従う（Q-ECORE-14 の決定）
 - 1つでも当たったら、その URL を取りに行かず、変換をやめ、何も保存しない。理由は「DUET の URL のため、保存もプレビューもしませんでした。」（ECORE-008 の文）で、VIDEO-002 の形で「動画を保存できませんでした。DUET の URL のため、保存もプレビューもしませんでした。」を出す。当たったのが絶対の URL として解釈できない URL なら、理由は ECORE-008 の「URL を読み取れなかったため、保存もプレビューもしませんでした。」にする
 - 動画の取得は、ほかに e-class へ送るリクエストを持たない。取得は利用者がボタンを押したときだけ始まる（e-class の P-1）。ミュートの機能（VIDEO-006、VIDEO-007）は、リクエストを送らない。連続再生（VIDEO-005）は、自分ではリクエストを送らないが、利用者が再生した動画が終わったときに、次の節の `gopage` のボタンを押して、e-class 自身に次の節を読み込ませる。送り先は e-class のページが決める。ECORE-008 の表の「e-class 自身のボタンを押させる移動」として扱い、リダイレクトの扱いは Q-ECORE-14 に残す
 
@@ -328,9 +328,7 @@ VIDEO-002 と VIDEO-004 の動画の取得に、ECORE-008 の確かめを当て�
 - 同じテストで、e-class の一覧の中の映像の断片の1つが `https://duet.doshisha.ac.jp/x/seg2.ts` のとき、DUET の URL への `fetch` は1回も起きず、映像の断片はどれも取りに行かず、上の文が出る
 - 同じテストで、e-class の親の一覧に、e-class の画質の一覧（`BANDWIDTH` が大きいもの）と DUET の画質の一覧があるとき、どちらの画質の一覧も取りに行かず、上の文が出る
 - 同じテストで、結合保存の2つ目の節の配信の一覧の URL が DUET の URL のとき、1つ目の節の一覧も含めて `fetch` は1回も呼ばれない
-- 同じテストで、一覧と断片がすべて `https://eclass.doshisha.ac.jp/` の URL なら、断らずに保存する。一覧と断片のすべての `fetch` に `redirect: "manual"` が渡る
-- 同じテストで、断片の1つの `fetch` が `type: "opaqueredirect"` の応答（見立て）を返すと、その断片の `fetch` は1回だけで、「動画を保存できませんでした。転送されたため、保存もプレビューもしませんでした。」が出て、何も保存されない。断片の1つの `fetch` が3回続けて例外（`TypeError: Failed to fetch`）を投げると、「動画を保存できませんでした。Failed to fetch」が出て、何も保存されない
-- 同じテストで、配信の一覧の URL が `https://eclass.doshisha.ac.jp/webclass/loadit.php?action=redirect&id=1` のとき、`fetch` は1回も呼ばれず、「動画を保存できませんでした。e-class の外へ転送するリンクのため、保存もプレビューもしませんでした。」が出る
+- 同じテストで、一覧と断片がすべて `https://eclass.doshisha.ac.jp/` の URL なら、断らずに保存する
 
 確認方法: （Implemented にするときに書く）
 
@@ -340,7 +338,7 @@ VIDEO-002 と VIDEO-004 の動画の取得に、ECORE-008 の確かめを当て�
 |---|---|
 | e-class の教材の配信の一覧が、親の一覧か画質の一覧か。親の一覧に別配信の音声があるか | VIDEO-002、VIDEO-003 |
 | 教材のフレームの中のコンテンツスクリプトから `showSaveFilePicker` を呼べるか（フレームの中では使えないブラウザの決まりがあるか） | VIDEO-002 |
-| 教材の動画の配信の一覧と映像の断片が、リダイレクトを返すことがあるか。返すなら、その先がいつも `eclass.doshisha.ac.jp` か（Q-ECORE-14 の選択肢 D） | VIDEO-002、VIDEO-008 |
+| 教材の動画の配信の一覧と映像の断片が、リダイレクトを返すことがあるか。返すなら、その先がいつも `eclass.doshisha.ac.jp` か（Q-ECORE-14 の選択肢 D。結果を見て ECORE-009 を `Accepted` にするかを決める） | VIDEO-002、VIDEO-008、ECORE-009 |
 | BetterE-class は、親の一覧を2回取りに行く（`utils/hls-mp4.js:103`、`:107`）。2回目は1回目と同じ URL で、Deffica でも同じ回数でよいか、1回にしてよいか | VIDEO-002、VIDEO-008 |
 | e-class の教材のページが、動画の配信の一覧を読んだ時点で再生を止める動き（`textbook-video-autoplay.js:322-323` のコメント）が、今も同じか | VIDEO-005 |
 

@@ -343,6 +343,7 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 - 同じテストで、`url` が `https://eclass.doshisha.ac.jp/webclass/data/〇〇演習.pdf` なら、断らずに `chrome.downloads.download` が1回呼ばれる
 - 添付ファイルの「ダウンロード」のテストで、中間ページでない DUET の URL のリンクのボタンを押すと、`fetch` は呼ばれず、ボタンが失敗の状態になり、上の文が出る
 - 教材動画の変換のテストで、配信の一覧の URL が DUET の URL のとき、また e-class の一覧の中の映像の断片の1つが DUET の URL のとき、DUET の URL への `fetch` は1回も起きず、何も保存されず、上の文が出る
+
 確認方法: （Implemented にするときに書く）
 
 ### ECORE-009 リダイレクトの先へ e-class の機能から送らない
@@ -361,8 +362,15 @@ ECORE-008 が確かめるのは、送る前の URL の文字列だけです。`f
   - 教材動画の配信の一覧と映像の断片の取得（VIDEO-002、VIDEO-008）
   - 締切課題リストの締切の取得（DUE-004）
 - リダイレクトを受けると、`redirect: "manual"` の `fetch` は例外を投げず、`type` が `"opaqueredirect"` の応答を返し、リダイレクトの先へは何も送らない。この応答を受けた取得は失敗にする。リダイレクトの先が DUET でも、e-class の同じホストの中でも、ほかのホストでも、同じく失敗にする
-- `opaqueredirect` の応答は、`ok` が `false`、`status` が `0` である。応答が成功かどうかを確かめる前に `type` を確かめる。`"opaqueredirect"` なら、上の最初の3つの経路では「転送されたため、保存もプレビューもしませんでした。」を理由にする。教材の動画の取得では、その断片や一覧をやり直さず、すぐに変換をやめる（VIDEO-002 のやり直しの対象にしない）。締切の取得では文を出さず、DUE-004 のとおり、その科目の取得を失敗として扱う
+- `opaqueredirect` の応答は、`ok` が `false`、`status` が `0` である。どの経路でも、応答が成功か（`ok`）や状態番号を確かめる前に `type` を確かめ、`"opaqueredirect"` なら、状態番号の文（「HTTP 0」など）ではなく、下の表の動きにする
 - `fetch` が例外を投げたときは、通信の失敗として扱い、リダイレクトとは扱わない。理由の文とやり直しは、それぞれの経路の要件（FILE-005、FILE-010、VIDEO-002、DUE-004）のとおりにする
+
+| 経路 | `opaqueredirect` を受けたとき | 転送のリンク（下の選択肢 B）を断ったとき |
+|---|---|---|
+| 保存の係の中間ページの取得（FILE-010） | `chrome.downloads.download` も `chrome.tabs.create` も呼ばず、`{ error: "転送されたため、保存もプレビューもしませんでした。" }` を返す | 何も呼ばず、`{ error: "e-class の外へ転送するリンクのため、保存もプレビューもしませんでした。" }` を返す |
+| ファイルの直接の取得（FILE-005） | 保存のリンクを押さず、ボタンを失敗の状態にして、`title` を「できませんでした: 転送されたため、保存もプレビューもしませんでした。」にする | `fetch` を呼ばず、同じ形で「できませんでした: e-class の外へ転送するリンクのため、保存もプレビューもしませんでした。」にする |
+| 教材動画の一覧と断片の取得（VIDEO-002、VIDEO-004、VIDEO-008） | その一覧や断片をやり直さず（VIDEO-002 のやり直しの対象にしない）、すぐに変換をやめ、何も保存せず、「動画を保存できませんでした。転送されたため、保存もプレビューもしませんでした。」を出す | どれも取りに行かず、「動画を保存できませんでした。e-class の外へ転送するリンクのため、保存もプレビューもしませんでした。」を出す |
+| 締切の取得（DUE-004） | 文を出さず、その科目の取得を失敗として扱う（その科目は詳細のない行のまま。コンソールにだけ出す） | 対象にしない（URL はページのオリジンから作る） |
 
 転送のリンクを断る（選択肢 B）:
 
@@ -372,13 +380,15 @@ ECORE-008 が確かめるのは、送る前の URL の文字列だけです。`f
 
 - `chrome.downloads.download` と `chrome.tabs.create` は、リダイレクトを止める指定を持たない。`loadit.php?action=redirect` でない e-class の URL が DUET へリダイレクトし、それをこの2つで開いたときは防げない。受信箱のフォームの送信（MSG-004）と、e-class 自身のボタンを押させる移動（VIDEO-005、QUIZ-003）はページの移動なので、この要件は効かない。どれも、残りの危険として Q-ECORE-14 に残す
 - この要件は、段階 3 で Q-ECORE-14 の選択肢 D の観察をしてから `Accepted` にするかを決める。リダイレクトを返すものが見つかったら、その経路の扱いを Q-ECORE-14 で決め直す
-- この要件を使う要件（FILE-005、FILE-010、FILE-013、VIDEO-002、VIDEO-004、VIDEO-008、DUE-004）は `Accepted` だが、段階 3 で実装する人は、この要件が `Accepted` になるまで、それらの経路を出さない
+- この要件を使う要件（FILE-005、FILE-010、FILE-013、VIDEO-002、VIDEO-004、VIDEO-008、DUE-004）は `Accepted` だが、この要件が `Accepted` になるまで、それらの取得の経路を有効にして配布しない
 
 受け入れ条件:
 - 保存の係のテストで、`url` が `https://eclass.doshisha.ac.jp/webclass/loadit.php?action=redirect&id=1` の `eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` をそれぞれ渡すと、`fetch`、`chrome.downloads.download`、`chrome.tabs.create` はどれも呼ばれず、応答は `{ error: "e-class の外へ転送するリンクのため、保存もプレビューもしませんでした。" }` である。中間ページの HTML（見立て）に `<a href="/webclass/loadit.php?action=redirect&id=1" target="_blank">` だけがあるときも、`fetch` は中間ページへの1回だけで、同じ応答が返る
 - 同じテストで、中間ページの取得の `fetch` には `redirect: "manual"` が渡る。`fetch` が `type: "opaqueredirect"`、`status: 0` の応答（見立て）を返すようにすると、`chrome.downloads.download` と `chrome.tabs.create` は呼ばれず、応答は `{ error: "転送されたため、保存もプレビューもしませんでした。" }` である。`fetch` が例外（`TypeError: Failed to fetch`）を投げるようにすると、どちらも呼ばれず、応答は `{ error: "Failed to fetch" }`（通信の失敗の文）である
 - 添付ファイルの「ダウンロード」のテストで、ファイルを直接取りに行く `fetch` に `redirect: "manual"` と `credentials: "include"` が渡る。`fetch` が `opaqueredirect` の応答を返すようにすると、見えないリンクは押されず、ボタンの `title` が「できませんでした: 転送されたため、保存もプレビューもしませんでした。」になる。`fetch` が例外（`TypeError: Failed to fetch`）を投げるようにすると、`title` は「できませんでした: Failed to fetch」になる
 - 教材動画の変換のテストで、配信の一覧と映像の断片のすべての `fetch` に `redirect: "manual"` が渡る。断片の1つの `fetch` が `opaqueredirect` の応答を返すと、その断片の `fetch` は1回だけで、何も保存されず、「動画を保存できませんでした。転送されたため、保存もプレビューもしませんでした。」が出る。断片の1つの `fetch` が3回続けて例外を投げると、その断片は3回取りに行かれ、出る文は例外の文で、「転送されたため」の文ではない
+- 添付ファイルの「ダウンロード」のテストで、`href="https://eclass.doshisha.ac.jp/webclass/loadit.php?action=redirect&id=1" target="_blank"` のリンクの組の「ダウンロード」を押すと、`fetch` も `chrome.runtime.sendMessage` も呼ばれず、ボタンの `title` が「できませんでした: e-class の外へ転送するリンクのため、保存もプレビューもしませんでした。」になる
+- 教材動画の変換のテストで、配信の一覧の URL が `https://eclass.doshisha.ac.jp/webclass/loadit.php?action=redirect&id=1` のとき、`fetch` は1回も呼ばれず、「動画を保存できませんでした。e-class の外へ転送するリンクのため、保存もプレビューもしませんでした。」が出る
 - 締切の取得のテストで、`fetch` に `redirect: "manual"` が渡る。`opaqueredirect` の応答のときも、例外を投げたときも、その科目は詳細のない行のままで、利用者への文は出ない
 - `extension/` を検索すると、上の4つの経路の `fetch` は、どれも `redirect: "manual"` を渡している
 
