@@ -330,6 +330,7 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 - 利用者がページのリンクを自分で押して開く移動は、この要件の対象にしない。`target="_blank"` を付けるなど、e-class のリンクの開き方を変える機能（`FILE`）も、リンク先へ Deffica から送ることはしない
 - 断ったことを e-class へも DUET へも知らせない。断った URL を保存もしない（G-1）
 - DUET 以外のホストの扱い（中間ページを e-class だけに限るかどうか）は、Q-ECORE-12 で決める
+- この要件が確かめるのは、送る前の URL の文字列だけである。`fetch` は既定でリダイレクトに従い、`chrome.downloads.download` と `chrome.tabs.create` もリダイレクトに従うので、e-class の URL が DUET の URL へリダイレクトすると、この要件の確かめを通ったあとで DUET に GET が届く。リダイレクトの扱いは Q-ECORE-14 で決める。Q-ECORE-14 が決まるまで、この要件と、この要件を引く `FILE` と `VIDEO` のリクエストの要件は `Accepted` にしない
 
 受け入れ条件:
 - 保存の係のテストで、`url` が `https://duet.doshisha.ac.jp/gakusei/〇〇.pdf` の `eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` をそれぞれ渡すと、`fetch`、`chrome.downloads.download`、`chrome.tabs.create` はどれも1回も呼ばれず、応答は `{ error: "DUET の URL のため、保存もプレビューもしませんでした。" }` である
@@ -348,10 +349,11 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 | `http` の e-class のページと `https` のフレームが混ざる場合があるか。BetterE-class の受け手が、自分のページのオリジンに加えて `https://eclass.doshisha.ac.jp` を受けている理由は、コードからは分からない | ECORE-005、Q-ECORE-11 |
 | BetterE-class のダークモードがオンのとき、BetterE-class が `button` に当てる指定（`!important` 付き）で、帯の「×」の色が変わるか。変わっても本文の読みやすさには関わらないので、受け入れる | ECORE-007 |
 | `tabs` 権限なしで、設定画面の `chrome.tabs.query`、`chrome.tabs.reload`、`chrome.tabs.sendMessage` と、保存の係の `chrome.tabs.create` が動くこと（Q-BASE-9 の決定。段階 3 で確かめる） | ECORE-003、ECORE-004 |
+| e-class の中間ページ（`loadit.php`、`file_down.php`）、`/webclass/data/` のファイル、教材の動画の配信の一覧と映像の断片が、リダイレクトを返すことがあるか。返すなら、その先がいつも `eclass.doshisha.ac.jp` か。`loadit.php?action=redirect` のリンク（BetterE-class の `attachment-opener.js:276-279`）が、どこへリダイレクトするか（Q-ECORE-14 の選択肢 D） | ECORE-008、Q-ECORE-14 |
 
 ## 未決事項
 
-Q-ECORE-1〜Q-ECORE-8 は、機能の目録（[README.md](README.md)）の「文書とコードの食い違い」の各項に1つずつ対応します。どれも、コードの動きを残すことを勧めます（[../../product.md](../../product.md) の「含める機能」のとおり、機能を減らさずに移すため）。Q-ECORE-9 と Q-ECORE-10 は、Deffica で決め直す必要がある項目です。Q-ECORE-11 と Q-ECORE-12 は、この文書を書くときにコードを読んで見つけた、e-class の P-2 と P-3 に関わる項目です。Q-ECORE-13 は、ECORE-005 で BetterE-class にない名前の付け方を案にしたものです。
+Q-ECORE-1〜Q-ECORE-8 は、機能の目録（[README.md](README.md)）の「文書とコードの食い違い」の各項に1つずつ対応します。どれも、コードの動きを残すことを勧めます（[../../product.md](../../product.md) の「含める機能」のとおり、機能を減らさずに移すため）。Q-ECORE-9 と Q-ECORE-10 は、Deffica で決め直す必要がある項目です。Q-ECORE-11 と Q-ECORE-12 は、この文書を書くときにコードを読んで見つけた、e-class の P-2 と P-3 に関わる項目です。Q-ECORE-13 は、ECORE-005 で BetterE-class にない名前の付け方を案にしたものです。Q-ECORE-14 は、ECORE-008 の確かめをリダイレクトがすり抜ける問題で、`FILE` と `VIDEO` の要件を書くときに見つけました。
 
 どれも、メンテナーが段階 1 の受け入れ（`Accepted` にするかの確認）のときに決めます。決めるまでは、各機能の仕様は「勧める答え」のとおりに書き、勧める答えであることを書き添えます。
 
@@ -474,7 +476,7 @@ Deffica の `manifest.json` は DUET のホストの権限も持つので（BASE
 
 残っているのは、B と C のどちらにするかです。
 
-勧める答え：選択肢 B。DUET を守る分は ECORE-008 で足りていて、ほかのホストの扱いは BetterE-class のままにできるため。
+勧める答え：選択肢 B。DUET を守る分は ECORE-008 で足りていて（リダイレクトの分は Q-ECORE-14）、ほかのホストの扱いは BetterE-class のままにできるため。
 
 ### Q-ECORE-13 ページの中の `postMessage` の名前の付け方
 
@@ -488,3 +490,28 @@ Deffica の `manifest.json` は DUET のホストの権限も持つので（BASE
 - BetterE-class が有効な間は、Deffica の e-class のコードは COEX-003 で何もしないので、2つの拡張機能のメッセージが同じページで行き交うのは、検知の前に読み込まれたページだけである。印を付けておけば、そのページでも、Deffica の受け手は BetterE-class のメッセージを取り違えない。A では、`betterEclass_pdfUrl` などが同じ名前のまま残り、BetterE-class が送った PDF の URL を Deffica の操作パネルが受け取る
 - どのメッセージも、送る側と受ける側の両方が Deffica のスクリプトである。名前を変えても、BetterE-class やページとの間で合わせるものはなく、利用者に見える動きは変わらない
 - `betterEclass_` を外すと、`extension/` に BetterE-class の名前が残らず、ECORE-005 の検索の受け入れ条件で確かめられる
+
+### Q-ECORE-14 リダイレクトで DUET へ届くリクエスト
+
+ECORE-008 は、送る前の URL の文字列を確かめます。しかし、e-class の機能が使う次の呼び出しは、どれも応答のリダイレクト（3xx）に従います。
+
+- Service Worker の中間ページの取得（BetterE-class の `background.js:173`）、コンテンツスクリプトのファイルの直接の取得（`attachment-opener.js:420`）、教材の動画の取得（`utils/hls-mp4.js:92`、`:144`）。どれも `fetch` に `credentials: "include"` を付け、`redirect` を指定していないので、既定の `"follow"` でリダイレクトの先へ資格情報付きで送る
+- `chrome.downloads.download` と `chrome.tabs.create`。リダイレクトを止める指定がない
+
+e-class には、外のサイトへ転送するリンク `loadit.php?action=redirect` があります（`attachment-opener.js:276-279`。Panopto の動画などに使われ、`loadit.php` の PDF のボタンからは除かれている）。ほかの保存の経路（「別ウインドウ」の PDF、添付ファイル、教材の操作パネル、目次の行、Service Worker のメッセージ）は、このリンクを除いていません。e-class の URL が DUET の URL へリダイレクトすると、ECORE-008 の確かめを通ったあとで、DUET のセッションの Cookie が付いた GET が DUET に届きます。Deffica は DUET のホストの権限も持つためです（BASE-005）。
+
+- 選択肢 A：`fetch` の3つの経路に `redirect: "error"` を指定し、リダイレクトを受けたら取得を失敗にする（`"manual"` では、応答が中身の見えない `opaqueredirect` になり、リダイレクトの先を確かめられないので、`"error"` と同じく先へは進めない）。e-class が同じホストの中でリダイレクトするファイルや動画があると、その保存ができなくなる。`chrome.downloads.download` と `chrome.tabs.create` には効かない
+- 選択肢 B：すべての保存とプレビューの経路で、パスに `loadit.php` を含み、クエリの `action` が `redirect` の URL を、ECORE-008 と同じ時点で断る。分かっている転送のリンクはふさげるが、ほかの URL のリダイレクトには効かない。断ったときの文を決める必要がある（案：「e-class の外へ転送するリンクのため、保存もプレビューもしませんでした。」）
+- 選択肢 C：ルールセットに、DUET のホストへのリクエストを止める `declarativeNetRequest` のルール（`block`）を足す。`requestDomains` に `duet.doshisha.ac.jp` を、`resourceTypes` に `xmlhttprequest`、`media`、`other` などのページの移動でない種類を指定する。リダイレクトの先へのリクエストにもルールが当たるので、取得の経路をまとめてふさげる見込みがある。ただし、次の点が確かでない、または別の決まりとぶつかる
+  - 送り元の条件は `initiatorDomains` で指定する。コンテンツスクリプトの `fetch` の送り元は e-class のページのオリジンとして扱われるので、`eclass.doshisha.ac.jp` で指定できる見込みだが、e-class のページ自身が DUET へ送るリクエストも止めてしまう
+  - Service Worker の `fetch` の送り元は `chrome-extension://<拡張機能の ID>` で、パッケージ化していない拡張機能の ID は機械ごとに違う（`manifest.json` の `key` で固定しない限り）。拡張機能が自分で送るリクエストにルールが当たるか、`chrome.downloads.download` のリクエストにルールが当たるかは、実際の Chrome で確かめていない
+  - `chrome.tabs.create` で開くタブの移動は `main_frame` で、送り元がない。これを止めるルールは、利用者が自分で DUET を開く移動も止めるので、使えない。`tabIds` で絞れるのはセッションのルールだけで、BASE-004 が使わないと決めている
+  - `eclass_headers` のルールは ID 1 と 2 だけと決めている（BASE-004、FILE-012）。足すには BASE-004 を変える。ルールセットは BetterE-class が有効な間は無効になる（BASE-006）が、その間は Deffica の e-class の機能も止まるので、穴にはならない
+- 選択肢 D：実際の e-class で、中間ページ、`/webclass/data/` のファイル、教材の動画の配信が、e-class の外へリダイレクトしないことを確かめ、仕様には何も足さない。確かめた時点の e-class のことしか言えず、教員が教材に置いた転送のリンクの先は、e-class の側では決まらない
+
+決定（2026-12-10、Q-ECORE-14 の案。メンテナーの確認待ち）：選択肢 A と B を合わせ、段階 3 で選択肢 D の観察をしてから `Accepted` にする。C は採らない。理由は次のとおり。
+
+- A は、`fetch` の3つの経路で、リダイレクトの先へ何も送らないことを、コードの1か所の指定で保証できる。DUET を守る側に倒れる（G-2 の「前提が崩れたら何もしない」と同じ向き）。失うのは、同じホストの中でリダイレクトするファイルの保存だけで、D でそれがないことを確かめる。D でそういうファイルが見つかったら、その経路だけを C で守る案に戻って決め直す
+- B は、`chrome.downloads.download` と `chrome.tabs.create` のように、A が効かない経路で、分かっている転送のリンクをふさぐ。転送のリンクのファイルは e-class のものではないので、保存できなくても e-class のファイルの保存は減らない
+- C は、拡張機能自身のリクエストやダウンロードにルールが当たるかが確かでなく、ルールセットの決まり（BASE-004）も変える。確かめずに頼ると、守れていると思い込む危険がある
+- A と B を合わせても、`loadit.php?action=redirect` でない e-class の URL が DUET へリダイレクトし、それを `chrome.downloads.download` か `chrome.tabs.create` で開いたときは防げない。この残りの危険は D の観察で小さいことを確かめ、ここに残す

@@ -19,7 +19,7 @@ Deffica は、これらのファイルを新しいタブで開き、添付ファ
 - 添付ファイルや「別ウインドウ」の PDF のリンクの下に、「ダウンロード」「保存先を選ぶ」「プレビュー」のボタンが並ぶ（FILE-005）。小テストでは、左の列にまとめて出る（FILE-006）
 - 教科書の形の教材では、目次の上の操作パネルに、選んでいる節の「保存」「保存先」「表示」が並ぶ（FILE-007）。目次の行の添付ファイルにも、同じ3つの操作がアイコンのボタンで出る（FILE-008）
 - 課題や小テストの解答の画面の添付ファイルの横に、保存と「保存先を選んで保存」のボタンが出る（FILE-009）
-- 保存やプレビューの対象が DUET の URL のときは、何も取りに行かず、「DUET の URL のため、保存もプレビューもしませんでした。」と示す（FILE-013、[../architecture.md](../architecture.md) の ECORE-008）
+- 保存やプレビューの対象が DUET の URL のときは、何も取りに行かず、「DUET の URL のため、保存もプレビューもしませんでした。」と示す（FILE-013、[../architecture.md](../architecture.md) の ECORE-008）。ただし、目次の行のボタン（FILE-008）は、今は断ったことを画面に出さない（Q-FILE-4）。リダイレクトの先が DUET の場合の扱いは [../architecture.md](../architecture.md) の Q-ECORE-14 で決める
 
 ## この文書の要件に共通する決まり
 
@@ -27,7 +27,7 @@ Deffica は、これらのファイルを新しいタブで開き、添付ファ
 - Service Worker へのメッセージは `eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` の3つで、中身と応答の形は ECORE-004、振り分けは [../../../architecture.md](../../../architecture.md) の BASE-001 が決める
 - フレームをまたぐ `postMessage` の形、名前、送り元の確かめ方、フレームの探し方は ECORE-005 に従う。名前の付け方はまだ案である（[../architecture.md](../architecture.md) の Q-ECORE-13）。送り先のオリジンは Q-ECORE-11 で決める
 - `chrome.downloads.download` に渡す保存名は ECORE-006 のとおり整える。コンテンツスクリプトがリンクの `download` 属性で保存するものは、ECORE-006 の対象にしない
-- e-class の機能が自分から始めるリクエストは、DUET の URL に向けない（e-class の P-3、ECORE-008）。この文書のリクエストの経路は FILE-013 にまとめる
+- e-class の機能が自分から始めるリクエストは、DUET の URL に向けない（e-class の P-3、ECORE-008）。この文書のリクエストの経路は FILE-013 にまとめる。ECORE-008 が確かめるのは送る前の URL だけで、リダイレクトの扱いは Q-ECORE-14 で決める。Q-ECORE-14 が決まるまで、リクエストを送る要件（FILE-005、FILE-010、FILE-011、FILE-013）は `Accepted` にしない
 - ページに足す要素の名前（クラス、ID、`data-` 属性）と CSS 変数は、`dfe-` と `--dfe-` で始める（BASE-003）。BetterE-class の `betterEclass-`、`bec-` の名前を `dfe-` に替えたもの（例：保存のボタンの組の `dfe-file-actions`）を使ってよく、具体的な名前は実装で決めてよい。ボタンの組の見た目（並べ方、間隔、枠）は BetterE-class の `file-actions.css` と `textbook-panel.css` にならい、色と余白は `--dfe-` の変数で指定する
 - 部品を足す処理は、同じページで何度走っても、同じ場所に部品を2つ以上足さない。重なりを避ける確かめ方は各要件に書く
 - 前提にした要素やフレームが見つからないときは、その要件の処理は何もせず、e-class 本来の表示と動きに任せる（G-2）。利用者にエラーを出さない
@@ -182,7 +182,7 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 
 1. 保存に使う URL を、上と同じく絶対の URL にする
 2. URL に `loadit.php` か `file_down.php` を含めば（中間ページ）、`{ type: "eclass:downloadDirect", url, filename }` を Service Worker に送る。保存の係の動きは FILE-010
-3. 中間ページでなければ、ECORE-008 のとおり URL を確かめる。DUET の URL か、絶対の URL として解釈できなければ、取りに行かず、「DUET の URL のため、保存もプレビューもしませんでした。」を理由として失敗にする
+3. 中間ページでなければ、ECORE-008 のとおり URL を確かめる（リダイレクトは Q-ECORE-14）。DUET の URL か、絶対の URL として解釈できなければ、取りに行かず、「DUET の URL のため、保存もプレビューもしませんでした。」を理由として失敗にする
 4. コンテンツスクリプトが、資格情報付き（`credentials: "include"`）で URL を取りに行く。応答が成功でなければ、「HTTP <状態番号>」を理由として失敗にする
 5. 応答の中身からオブジェクト URL を作り、見えないリンク（`download` 属性は保存名、保存名がなければ `download`）を足して押し、すぐに外す。オブジェクト URL は約 100 ms 後に解放する。保存名は ECORE-006 では整えない
 
@@ -245,7 +245,7 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 
 パネル:
 
-- `enableDirectDownload` がオンのとき、目次の表（`#TOCLayout`）の直前に、`<section>` のパネルを1つだけ置く。`aria-label` は「Deffica: 教材の操作」（BetterE-class の「BetterE-class: 教材の操作」の製品名を替えたもの）。目次の表がなければ、パネルを置かない
+- 目次の表（`#TOCLayout`）の直前に、`<section>` のパネルを1つだけ置く。パネルは、どれかの段に表示するものができたとき（この要件の上の段、[textbook-video.md](textbook-video.md) の結合保存のボタン、進み具合、知らせのどれか）に、初めて置く（`textbook-panel.js:27-60`）。`enableDirectDownload` が決めるのは上の段だけで、オフでも、結合保存のボタン（VIDEO-004）があればパネルは置かれる。`aria-label` は「Deffica: 教材の操作」（BetterE-class の「BetterE-class: 教材の操作」の製品名を替えたもの）。目次の表がなければ、パネルを置かない
 - パネルの上の段に、選んでいる節の題と、3つのボタン（文字付き）を並べる。節の題は、目次の行の最初の3つのセルの文字を空白1つでつないだもの
 - 選んでいる節に資料がなければ、上の段を隠す。表示するもの（上の段、結合保存のボタン、進み具合、知らせ）が何もなければ、パネルごと隠す。結合保存のボタンと進み具合は [textbook-video.md](textbook-video.md) の VIDEO-002 と VIDEO-004 が使う
 - 知らせは、パネルの下の段に出す。失敗の知らせは `role="alert"` で、次の知らせに置き換わるまで残る。それ以外の知らせは `role="status"` で、約 5 秒で消える
@@ -300,7 +300,7 @@ PDF の URL の受け渡し（`textbook-loadit-extractor.js`、ECORE-005）:
 - 同じテストで、「保存」を押すと、`chrome.runtime.sendMessage` に `type` が `eclass:downloadDirect`、`url` が `https://eclass.doshisha.ac.jp<contents_url>〇〇演習.pdf`、`filename` が `〇〇演習.pdf`、`rejectStreamManifest` が `true` のメッセージが渡る
 - 同じテストで、1の行に `file_down.php?file_name=sample.docx` のリンクを置くと、「保存」で送る `url` はその絶対の URL で、`filename` は `sample.docx` であり、「表示」は押せない状態で `title` が「プレビューはPDFファイルのみ対応しています」である
 - 同じテストで、応答を `{ error: "DUET の URL のため、保存もプレビューもしませんでした。" }` にすると、パネルに「ダウンロードエラー: DUET の URL のため、保存もプレビューもしませんでした。」が `role="alert"` で出る
-- 同じテストで、`enableDirectDownload` をオフにすると、上の段は出ない
+- 同じテストで、`enableDirectDownload` をオフにすると、上の段は出ない。`enableVideoMergeDownload` もオフなら、パネルは置かれない
 - テストで、`loadit.php?action=providePDF` のページを見立て、いちばん上のページに `webclass_chapter` のフレームがある木で、ページに `<a href="https://eclass.doshisha.ac.jp/webclass/data/course01/sample.pdf" target="_blank">` を置くと、章のフレームに印付きの `pdfUrl`（`url` はその URL、`filename` は `sample.pdf`）が1回届く。`webclass_chapter` のフレームがない木では、何も送らない
 - 実際の e-class で、PDF の節がある教材を開くと、目次の上にパネルが出る。「保存」を押すとその節の PDF が保存され、「表示」を押すと隣の新しいタブに PDF が表示される（ダウンロードにならない。FILE-012）
 
@@ -320,7 +320,7 @@ PDF の URL の受け渡し（`textbook-loadit-extractor.js`、ECORE-005）:
 - ボタンの組は `role="group"` と、ファイル名の `aria-label` を持つ。ボタンはアイコンだけで、名前（`aria-label`）は「<ファイル名>をダウンロード」「<ファイル名>を保存先を選んで保存」「<ファイル名>をプレビュー」
 - 押すと、それぞれ `{ type: "eclass:downloadDirect" | "eclass:downloadWithDialog" | "eclass:previewFile", url, filename }` を Service Worker に送る。`rejectStreamManifest` は付けない
 - 「プレビュー」は、ファイルの拡張子によらず押せる（Q-FILE-3）
-- ボタンは処理中や失敗の状態を表示せず、失敗はコンソールにだけ出す（Q-FILE-4）
+- ボタンは処理中や失敗の状態を表示せず、失敗はコンソールにだけ出す。ECORE-008 で断ったときも、画面には何も出ない（Q-FILE-4。勧める答えは選択肢 B で、受け入れられたら FILE-005 と同じ表示にする）
 
 受け入れ条件:
 - テストで、FILE-007 と同じ見立てのページの1の行に `<a href="file_down.php?file_name=sample.pdf" onclick="…">` を置いて動かすと、そのリンクに `target="_blank"` が付いて `onclick` 属性がなく、そのセルの末尾にアイコンのボタンが3つの組が1つ足される。節を移って作り直しても、組は増えない
@@ -362,7 +362,7 @@ PDF の URL の受け渡し（`textbook-loadit-extractor.js`、ECORE-005）:
 - 状態: Draft
 - 優先度: 必須
 
-Service Worker の保存の係（[../architecture.md](../architecture.md) の部品の表）が、`eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` を受けたときの動きを決めます。メッセージの形と応答の形は ECORE-004 が、DUET の URL を断る規則は ECORE-008 が決めます。BetterE-class の `background.js:168-302` の動きに、ECORE-008 の確かめを足したものです。
+Service Worker の保存の係（[../architecture.md](../architecture.md) の部品の表）が、`eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` を受けたときの動きを決めます。メッセージの形と応答の形は ECORE-004 が、DUET の URL を断る規則は ECORE-008 が決めます。BetterE-class の `background.js:168-302` の動きに、ECORE-008 の確かめを足したものです。中間ページの取得、`chrome.downloads.download`、`chrome.tabs.create` がリダイレクトに従うときの扱いは Q-ECORE-14 で決めます。
 
 保存（`eclass:downloadDirect` と `eclass:downloadWithDialog`）:
 
@@ -431,7 +431,7 @@ DUET の URL を選んだとき:
 - 理由は次の3つである
   - 選び方は BetterE-class と同じに保つ。ECORE-008 は「中間ページから見つけた本物のファイルの URL」を確かめる規則で、選び方は変えない。選び方を変えなければ、e-class の URL だけの中間ページでは BetterE-class とまったく同じファイルを選ぶ
   - DUET の候補を飛ばすと、ページの作り手が示したファイル（いちばん確かな段の候補）ではなく、あとの段の別のファイル（ページの中のほかの資料など）を、利用者に知らせずに保存するおそれがある
-  - 断れば、利用者には ECORE-008 の文が見え、リンクを自分で開くかどうかを選べる。DUET へは何も届かない
+  - 断れば、利用者には ECORE-008 の文が見え（目次の行のボタンは除く。Q-FILE-4）、リンクを自分で開くかどうかを選べる。選んだ DUET の URL へは、保存の係から何も送らない。e-class の URL が DUET へリダイレクトする場合は、この確かめでは防げず、Q-ECORE-14 で扱う
 
 受け入れ条件:
 - テストで、中間ページの URL を `https://eclass.doshisha.ac.jp/webclass/loadit.php?file=a` とし、次の HTML（見立て）から選ぶと、それぞれ右の URL になる
@@ -476,7 +476,7 @@ DUET の URL を選んだとき:
 - 状態: Draft
 - 優先度: 必須
 
-この文書の機能が e-class へ送るリクエストの経路を1か所にまとめ、どれも ECORE-008 の確かめを通すことを決めます。どの経路も、利用者がボタンを押したときだけ動きます（e-class の P-1）。決まった間隔での取得や、ページを開いただけでの取得はしません。
+この文書の機能が e-class へ送るリクエストの経路を1か所にまとめ、どれも送る前に ECORE-008 で URL を確かめることを決めます。確かめるのは送る前の URL で、送ったあとのリダイレクトの先は、この要件では確かめません。リダイレクトの扱いは Q-ECORE-14 で決め、それまでこの要件は `Accepted` にしません。どの経路も、利用者がボタンを押したときだけ動きます（e-class の P-1）。決まった間隔での取得や、ページを開いただけでの取得はしません。
 
 | 経路 | 動く場所 | 始まる操作 | ECORE-008 の確かめ | 決める要件 |
 |---|---|---|---|---|
@@ -485,8 +485,8 @@ DUET の URL を選んだとき:
 | プレビューのタブ（`chrome.tabs.create`） | Service Worker の保存の係 | プレビューのボタン | 呼ぶ前に、同上 | FILE-010、FILE-011 |
 | ファイルの直接の取得（`fetch`、資格情報付き）と、リンクの `download` 属性での保存 | コンテンツスクリプト | FILE-005 と FILE-006 の「ダウンロード」で、中間ページでない URL | 取りに行く前に、その URL を確かめる | FILE-005 |
 
-- 断ったときの文は、どの経路でも「DUET の URL のため、保存もプレビューもしませんでした。」（ECORE-008）。画面にどう出すかは、ボタンを持つ要件が決める（FILE-005〜FILE-007、FILE-009 は画面に出す。FILE-008 は Q-FILE-4 のとおりコンソールだけ）
-- 上の表にない経路で、この文書の機能がリクエストを送ることはない。FILE-003、FILE-004、FILE-008 のリンクの開き方を変える処理は、利用者がリンクを押したときの移動で、Deffica からは送らない（ECORE-008 の対象外）。FILE-002 と FILE-012 のルールは、応答のヘッダーを変えるだけである
+- 断ったときの文は、どの経路でも「DUET の URL のため、保存もプレビューもしませんでした。」（ECORE-008）。画面にどう出すかは、ボタンを持つ要件が決める（FILE-005〜FILE-007、FILE-009 は画面に出す。FILE-008 は、Q-FILE-4 が決まるまでコンソールだけ）
+- 上の表にない経路で、この文書の機能がリクエストを始めることはない。表の経路がリダイレクトに従って別の URL へ送る分は、Q-ECORE-14 で扱う。FILE-003、FILE-004、FILE-008 のリンクの開き方を変える処理は、利用者がリンクを押したときの移動で、Deffica からは送らない（ECORE-008 の対象外）。FILE-002 と FILE-012 のルールは、応答のヘッダーを変えるだけである
 - 教材の動画の取得は [textbook-video.md](textbook-video.md) の VIDEO-008 が決める
 
 受け入れ条件:
@@ -505,10 +505,11 @@ DUET の URL を選んだとき:
 | 課題・小テストの `answer` のフレームの添付ファイルのリンクが、`onclick` に `filedownload` を持つか。持つなら、FILE-005 と FILE-009 の両方のボタンが同じリンクに付く | FILE-005、FILE-009 |
 | `loadit.php?action=providePDF` のページの最初の `target="_blank"` のリンクが、いつも資料の PDF を指すか | FILE-007 |
 | `tabs` 権限なしで、保存の係の `chrome.tabs.create` に `index` を渡せること（BASE-005。段階 3 で確かめる） | FILE-010 |
+| e-class の中間ページ、`/webclass/data/` のファイル、`loadit.php?action=redirect` のリンクが、どこへリダイレクトするか。「別ウインドウ」の PDF や添付ファイルのリンクに `action=redirect` のものがあるか（Q-ECORE-14 の選択肢 D） | FILE-005、FILE-010、FILE-013 |
 
 ## 未決事項
 
-どれも、メンテナーが段階 1 の受け入れのときに決めます。決めるまでは、要件は「勧める答え」のとおりに書いています。Q-FILE-2〜Q-FILE-5 は、BetterE-class の文書とコードの食い違い、または文書に書かれていないコードの動きで、どれもコードの動きを残すことを勧めます（[../../../product.md](../../../product.md) の「含める機能」のとおり、機能を減らさずに移すため）。
+どれも、メンテナーが段階 1 の受け入れのときに決めます。決めるまでは、要件は「勧める答え」のとおりに書いています。ただし Q-FILE-4 は、勧める答えが BetterE-class の動きを変えるので、受け入れられるまで、要件（FILE-008）は BetterE-class のとおりに書いています。Q-FILE-2〜Q-FILE-5 は、BetterE-class の文書とコードの食い違い、または文書に書かれていないコードの動きで、どれもコードの動きを残すことを勧めます（[../../../product.md](../../../product.md) の「含める機能」のとおり、機能を減らさずに移すため）。
 
 ### Q-FILE-1 中間ページで選んだ候補が DUET の URL のとき
 
@@ -539,12 +540,12 @@ BetterE-class の文書は、操作パネルの「表示」を「新しいタブ
 
 ### Q-FILE-4 目次の行のボタンは失敗を画面に出さない
 
-目次の行のボタン（`textbook-chapter-buttons.js:661-719`）は、Service Worker の応答に `error` があっても、コンソールに出すだけで、ボタンの見た目も知らせも変えません。添付ファイルの保存ボタン（`attachment-opener.js:387-392`）と課題・小テストの保存ボタン（`quiz-attachment-buttons.js:92-104`）は、ボタンを失敗の状態にして、理由を `title` に出します。BetterE-class の文書は、この違いを書いていません。Deffica では、目次の行の添付ファイルが DUET の URL のとき、保存の係が断っても（ECORE-008）、利用者には何も起きなかったように見えます。
+目次の行のボタン（`textbook-chapter-buttons.js:661-719`）は、Service Worker の応答に `error` があっても、コンソールに出すだけで、ボタンの見た目も知らせも変えません。添付ファイルの保存ボタン（`attachment-opener.js:387-392`）と課題・小テストの保存ボタン（`quiz-attachment-buttons.js:92-104`）は、ボタンを失敗の状態にして、理由を `title` に出します。BetterE-class の文書は、この違いを書いていません。目次の行のボタンは、いつも `file_down.php` の中間ページの URL を送るので、Deffica では、中間ページから選んだ URL が DUET の URL のときに保存の係が断っても（FILE-011、ECORE-008）、利用者には何も起きなかったように見えます。
 
 - 選択肢 A：コードのとおり、コンソールにだけ出す
 - 選択肢 B：FILE-005 と同じく、処理中と失敗の状態を表示し、`title` を「できませんでした: <理由>」にする。ECORE-008 の文が利用者に見えるようになる。BetterE-class にない表示が増える
 
-勧める答え：移植では選択肢 A。ECORE-008 の文を見せることを重く見るなら選択肢 B で、変えるのは表示だけで、送るメッセージは変わらない。
+勧める答え：選択肢 B。DUET の URL を断ったことが、どの保存のボタンでも利用者に見えるようにするため。変えるのは表示だけで、送るメッセージは変わらない。受け入れられたら、FILE-008 を書き直し、この文書の「利用者から見た動き」と FILE-011、FILE-013 の、目次の行のボタンを除く但し書きを外す。
 
 ### Q-FILE-5 「新しいタブで開く」の範囲と、科目の中のリンクの `target`
 
