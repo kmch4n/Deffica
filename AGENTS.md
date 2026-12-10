@@ -4,7 +4,7 @@
 
 - Deffica is an unofficial Manifest V3 Chrome extension for Doshisha University's learning services: e-class (WebClass, `eclass.doshisha.ac.jp`) and DUET (`duet.doshisha.ac.jp`), the student tutorial system. It merges BetterE-class and BetterDuet into one extension and replaces both.
 - Support for testable is planned later but is out of scope. Keep the structure open to adding a service; do not build testable-specific parts.
-- Work proceeds in stages (see `docs/plan/2026-12-10-foundation-design.md`, section 作業の段階). Stages 0–2 are documents only. Extension code starts in stage 3, so `extension/` does not exist until then.
+- Work proceeds in stages (see `docs/plan/2026-12-10-foundation-design.md`, section 作業の段階). Stages 0–2 add no `extension/` code; they produce the spec and the checks that guard it (`tools/spec-lint.js` and its tests). Extension code starts in stage 3, so `extension/` does not exist until then.
 - Once `extension/` exists, treat it as the distributable source and `extension/manifest.json` as the source of truth for permissions, URL matches, script order, frame scope, and runtime timing.
 - There is no build step, no npm dependency, and no `package.json`. Write plain JavaScript and run tests with the Node.js built-in test runner.
 - Keep specs and user-facing documentation (README, CONTRIBUTING, SECURITY, templates) in Japanese. Keep code, identifiers, code comments, commit messages, and this file in English.
@@ -18,7 +18,7 @@
 - When a task needs behavior the spec does not define, stop and add an open question (`Q-<area>-<n>`) to the spec or propose a spec change instead of deciding it in code.
 - When code and spec disagree, the spec wins. Either fix the code, or propose a spec change first and wait for approval.
 - Requirement ID prefixes must be unique across the repository. Add a new prefix to the prefix table in `docs/spec/README.md` (要件 ID の接頭辞) before using it. Never reuse an ID. When referring to another service's requirement, name the service (for example "DUET の CORE-001").
-- Cross-service principles are `G-1`, `G-2`, ...; DUET keeps its own `P-1`…`P-5` unchanged. Open questions (`Q-…`), observations (`E-…`), and notice texts (`NOTICE-…`) are local numbers, not requirement IDs.
+- Cross-service principles are `G-1`, `G-2`, ...; DUET keeps its own `P-1`…`P-5` unchanged. Open questions (`Q-…`), observations (`E-…`), and notice texts (`NOTICE-<area>-<n>`, for example `NOTICE-TAB-1`) are local numbers, not requirement IDs. `NOTICE-001` and `NOTICE-002` are requirement IDs.
 - Reference requirement IDs (for example `TAB-001`) in tests and in pull request descriptions. Every `Accepted` requirement needs at least one test or a documented manual check.
 - After implementing, update the requirement's status to `Implemented` and record how it was verified, in the same change.
 - `docs/spec/services/duet/platform.md` is the living record of DUET's own behavior. Whenever you observe DUET behavior (intended or not), add an entry to its observation log (`E-NNN`, date, steps, result) and update the body. Mark anything unverified as such. Keep existing `E-` numbers and contents unchanged.
