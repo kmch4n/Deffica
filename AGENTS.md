@@ -49,9 +49,9 @@
 ## Source Repositories
 
 - BetterE-class and BetterDuet are read-only references for porting. Never edit, commit to, or push to them from a Deffica task.
-  - BetterE-class v1.8.4 — https://github.com/kmch4n/BetterE-class (maintainer's local clone: `C:\Users\kmch4n\OneDrive - 同志社大学\dev\BetterE-class`)
-  - BetterDuet v0.4.0 — https://github.com/kmch4n/BetterDuet (maintainer's local clone: `C:\Users\kmch4n\dev\BetterDuet`)
-- On another machine, read from GitHub or ask the maintainer where the clones are.
+  - BetterE-class v1.8.4 — https://github.com/kmch4n/BetterE-class
+  - BetterDuet v0.4.0 — https://github.com/kmch4n/BetterDuet
+- Ask the maintainer where the local clones are, or read them from GitHub.
 - Real-DUET verification tooling stays in BetterDuet until stage 1 copies it into Deffica: `docs/DEVELOPMENT.md` (manual and agent-driven verification on real DUET), `tools/chrome-ext.ps1` (load, reload, and toggle unpacked extensions in the user's Chrome via UI Automation), and `experiments/probe/` (request-logging probe extension; keep it disabled unless investigating). Read them there; do not copy them in before stage 1 needs them.
 
 ## Change Safety
@@ -80,6 +80,7 @@
 - Background requests to e-class are allowed (for example, the deadline list fetches each course's deadline data when the top page loads), but they must stay tied to an e-class page load or a user action. Do not add periodic or independent crawling. DUET's P-1, P-2, and P-4 do not apply to e-class.
 - When a settings change reloads tabs, reload only e-class tabs. Never reload DUET tabs; a reload sends a GET to DUET and logs the user out.
 - Textbook and quiz features depend on same-origin frames and `postMessage`; preserve origin checks and do not assume a single frame nesting level.
+- Never trigger state-changing e-class operations (assignment submission, quiz answer submission, sending messages, marking messages as read in bulk) during verification without the user's explicit approval for that specific action.
 
 ## Verification
 
