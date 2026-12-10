@@ -62,10 +62,11 @@ Service Worker は1つの `background.js` で、共通の部品とサービス�
 - 状態: Draft
 - 優先度: 必須
 
-Deffica が保存するキーには、`deffica:` とサービス名を付けます。同じ Deffica の中で、サービスどうしのキーが重ならないようにするためです。設定は、サービスごとに別のキーに保存します（Q-BASE-2 の決定）。
+Deffica が保存するキーには、`deffica:` と、キーを持つサービスの名前か `base` を付けます。同じ Deffica の中で、サービスどうしのキーが重ならないようにするためです。設定は、サービスごとに別のキーに保存します（Q-BASE-2 の決定）。
 
-- サービスのキーは `deffica:<サービス>:<キー>` の形にする。`<サービス>` は `duet` か `eclass`。`chrome.storage`（`local` と `session`）にも、サービスのオリジンの `sessionStorage` にも、同じ形を使う。DUET のキーは DUET の仕様のとおり（DUET の Q-CORE-2 の決定。例：`deffica:duet:state`、`deffica:duet:tab`）
-- どのサービスにも属さない土台のキー（設定画面の状態など）の名前は、それを定める要件が決める。その場合も `deffica:` で始める
+- この要件の対象は、Deffica が書くすべてのキーである。`chrome.storage`（`local` と `session`）、サービスのオリジンの `sessionStorage` と `localStorage`、拡張機能自身のページ（設定画面）の `localStorage` のどれにも、同じ形を使う
+- サービスのキーは `deffica:<サービス>:<キー>` の形にする。`<サービス>` は `duet` か `eclass`。DUET のキーは DUET の仕様のとおり（DUET の Q-CORE-2 の決定。例：`deffica:duet:state`、`deffica:duet:tab`）
+- どのサービスにも属さない土台のキー（設定画面で最後に開いたカテゴリなど）は、`deffica:base:<キー>` の形にする。`<キー>` の部分は、それを定める要件（`UI`、`COEX`）が決める
 - 設定は、サービスごとに1つのキーにまとめ、`chrome.storage.local` に保存する。DUET は `deffica:duet:settings`、e-class は `deffica:eclass:settings`。値は、設定の項目名と値を並べた1つのオブジェクトにする。項目と既定値は、サービスの仕様が決める（DUET の SET-002、e-class の仕様）
 - サービスのコードは、自分のサービスのキーだけを読み書きする。設定画面は、変えた設定のサービスのキーだけを書く。あるサービスの設定を変えても、ほかのサービスのキーは書き直さない
 - 設定ではない画面の状態（e-class のピン留め科目、折りたたんだセクションなど）は、`chrome.storage.local` の `deffica:eclass:ui:<キー>` に置く（例：`deffica:eclass:ui:pinnedCourses`）。BetterE-class の `betterEclass_ui_` で始まるキーに当たる
@@ -73,7 +74,7 @@ Deffica が保存するキーには、`deffica:` とサービス名を付けま�
 - 保存するのは機能に必要な最小限の情報に限り、ブラウザの中に置く（G-1）
 
 受け入れ条件:
-- Deffica だけを入れ、DUET と e-class の画面をそれぞれ1つ以上開き、設定を1つ切り替えたあとに `chrome.storage.local` と `chrome.storage.session` のキーを一覧すると、すべて `deffica:` で始まり、サービスのキーは `deffica:duet:` か `deffica:eclass:` で始まる
+- Deffica だけを入れ、DUET と e-class の画面をそれぞれ1つ以上開き、設定画面でカテゴリを移って設定を1つ切り替えたあとに、Deffica が書いたキーを一覧する。対象は `chrome.storage.local`、`chrome.storage.session`、DUET と e-class のオリジンの `sessionStorage` と `localStorage`、設定画面の `localStorage` である。どのキーも `deffica:duet:`、`deffica:eclass:`、`deffica:base:` のどれかで始まる
 - 設定画面で e-class のスイッチを1つ切り替えると、`chrome.storage.onChanged` に届く変更は `deffica:eclass:settings` だけで、`deffica:duet:settings` の変更は届かない
 - e-class のページの `localStorage` に `betterEclassPinnedCourses` を置き、`chrome.storage.local` に接頭辞のない `enableDarkMode: true` を置いてから e-class のトップページを開くと、ピン留め科目は空で、ダークモードはオフのまま（どちらも初期値）である。置いた値は書き換えも消去もされない
 
