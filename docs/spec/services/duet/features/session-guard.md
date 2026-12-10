@@ -33,7 +33,7 @@ Deffica はこの GET を DUET に届く前に止め、そのタブで元の画�
 
 POST と、`main_frame` 以外（`fetch`、XHR、画像やスクリプトの読み込み）は対象にしない。
 
-例外として、`https://duet.doshisha.ac.jp/gakusei/html/fb/fb010/FB01090G.html?betterduet=sso` ちょうどの URL だけは、優先度の高い allow ルールで通す。これは GUARD-004 で、DUET 自身の入場ページに SSO の往復をさせるために使う（E-027）。
+例外として、`https://duet.doshisha.ac.jp/gakusei/html/fb/fb010/FB01090G.html?deffica=sso` ちょうどの URL だけは、優先度の高い allow ルールで通す。これは GUARD-004 で、DUET 自身の入場ページに SSO の往復をさせるために使う（E-027）。
 
 SSO ポータルから開かれた GET は、付け替え先の URL のクエリに `via=portal` も付ける。見分けには、要求の送信元（initiator）が `doshisha.ex-tic.com` であることを使う。具体的には、`declarativeNetRequest` の `initiatorDomains` を条件にした別のリダイレクトのルールを置く。このルールの優先度は、一般のリダイレクトのルールより高く、上の例外の allow ルールより低くする。ex-tic のホスト権限は追加しない（E-025）。
 
@@ -46,7 +46,7 @@ SSO ポータルから開かれた GET は、付け替え先の URL のクエリ
 - アドレスバーに `https://duet.doshisha.ac.jp/gakusei/html/fb/fb010/FB01002G.html` を入力して開くと、DUET に GET が送られない
 - 拡張機能を無効にすると、上のどちらも DUET に GET が送られる（ルールが拡張機能だけに依存していることの確認）
 - SSO ポータルの「DUET」を押すと、新しいタブの着地ページの URL に `via=portal` が付く。アドレスバーから入力して開いたときと、再読み込みのときは付かない
-- `FB01090G.html?betterduet=sso` を開くと、送信元が ex-tic の場合も含めて、遮断されずに DUET に届く
+- `FB01090G.html?deffica=sso` を開くと、送信元が ex-tic の場合も含めて、遮断されずに DUET に届く
 
 ### GUARD-002 着地したタブで画面を開き直す
 

@@ -179,3 +179,61 @@ test("parse helpers", () => {
 test("repository spec has no problems", () => {
     assert.deepEqual(lintSpec(path.join(__dirname, "..", "docs", "spec")), []);
 });
+
+// Old BetterDuet names that must not survive in the DUET requirements and body text.
+const OLD_DUET_NAMES = /betterduet|BetterDuet|\bbd-|data-bd-link|--bd-|`guard`/;
+
+// Lines may keep an old name only when they match one of these, each for a stated reason.
+const OLD_NAME_ALLOWLIST = [
+    // Provenance links to the read-only source repository.
+    /github\.com\/kmch4n\/BetterDuet/,
+    // Provenance notes saying a requirement was written for the original single-service extension.
+    /BetterDuet 単体/,
+];
+
+function stripHistory(text, file) {
+    const kept = [];
+    let sectionSkipped = false; // a whole level-2 section
+    let entrySkipped = false; // one E-NNN block
+    for (const line of text.split("\n")) {
+        const heading = /^(#{2,3}) (.*)$/.exec(line);
+        if (heading) {
+            const level = heading[1].length;
+            const title = heading[2];
+            if (level === 2) {
+                entrySkipped = false;
+                sectionSkipped =
+                    title === "BetterDuet での確認の記録" || // Verification record made on the original extension.
+                    (file === "architecture.md" && title === "未決事項"); // Q entries quote the old names on purpose.
+            } else {
+                // Observation entries record what was seen, under the names used then.
+                entrySkipped = /^E-\d+/.test(title);
+            }
+        }
+        if (!sectionSkipped && !entrySkipped) {
+            kept.push(line);
+        }
+    }
+    return kept;
+}
+
+function markdownFiles(dir) {
+    return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+        const full = path.join(dir, e.name);
+        return e.isDirectory() ? markdownFiles(full) : e.name.endsWith(".md") ? [full] : [];
+    });
+}
+
+test("services/duet keeps no BetterDuet names outside the history", () => {
+    const root = path.join(__dirname, "..", "docs", "spec", "services", "duet");
+    const found = [];
+    for (const file of markdownFiles(root)) {
+        const lines = stripHistory(fs.readFileSync(file, "utf8"), path.basename(file));
+        for (const line of lines) {
+            if (OLD_DUET_NAMES.test(line) && !OLD_NAME_ALLOWLIST.some((re) => re.test(line))) {
+                found.push(`${path.relative(root, file)}: ${line.slice(0, 100)}`);
+            }
+        }
+    }
+    assert.deepEqual(found, []);
+});

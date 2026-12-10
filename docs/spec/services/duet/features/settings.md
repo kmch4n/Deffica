@@ -41,7 +41,7 @@ Deffica は、ツールバーのアイコンから開く設定画面で、機能
 
 `manifest.json` の `action.default_popup` に設定画面を置き、ツールバーのアイコンから開けるようにする。見た目と構成は、姉妹プロジェクトの BetterE-class の設定画面にならう。
 
-- 左の列：アイコン、「BetterDuet」、バージョン（`manifest.json` の `version` を表示する）、カテゴリ、「使い方」と「不具合の報告」のリンク
+- 左の列：アイコン、「Deffica」、バージョン（`manifest.json` の `version` を表示する）、カテゴリ、「使い方」と「不具合の報告」のリンク
 - 右の列：選んだカテゴリの見出しと説明、スイッチの一覧。スイッチごとに名前、説明、補足を書く
 - カテゴリは「保護と操作」（`protection`、`back`）と「リンク」（`links`）の2つ。項目が3つしかないので、BetterE-class にある設定の検索欄は置かない
 - 「使い方」は README、「不具合の報告」は GitHub の Issues を新しいタブで開く
@@ -68,7 +68,7 @@ Deffica は、ツールバーのアイコンから開く設定画面で、機能
 - 状態: Draft
 - 優先度: 必須
 
-- 設定は `chrome.storage.local` のキー `betterduet:settings` に、`{ protection, back, links }` の形（値はすべて真偽値）で保存する
+- 設定は `chrome.storage.local` のキー `deffica:duet:settings` に、`{ protection, back, links }` の形（値はすべて真偽値）で保存する
 - 既定値はすべて `true`。キーがない、値が真偽値でない、読み出しに失敗した、のどれでも、その項目は既定値として扱う。拡張機能を入れ直したあとも、更新したあとも、利用者が切り替えるまでは今までどおりすべてが動く
 - 設定のほかには何も保存しない。CORE-008 の「セッションのトークンをディスクに書かない」はそのまま守る
 - 既定値と、保存した値の読み取り（不正な値を既定値に直す処理）は `core.js` に置き、Service Worker、コンテンツスクリプト、設定画面で同じものを使う
@@ -84,7 +84,7 @@ Deffica は、ツールバーのアイコンから開く設定画面で、機能
 
 `protection` がオフのとき、拡張機能は DUET の画面に何もしない。拡張機能を外した場合と同じ動きにする（P-5）。
 
-- 遮断ルール（`rules.json` の `guard`）を無効にする。`chrome.declarativeNetRequest.updateEnabledRulesets` を使う（権限は今の `declarativeNetRequest` のままでよい）
+- 遮断ルール（`rules.json` の `duet_guard`）を無効にする。`chrome.declarativeNetRequest.updateEnabledRulesets` を使う（権限は今の `declarativeNetRequest` のままでよい）
 - オフのときに読み込まれた DUET の画面では、画面の見張りは送信係に何も知らせず、早期フックを止める（`hook:disable`）。DUET の送信はそのまま DUET に届く
 - 早期フックが止まったら、早期フックが受け取らずにおいた DUET 自身の `popstate` の処理を、改めて登録する。DUET 本来の「戻る」の警告に戻すためで、そうしないと「戻る」がブラウザの履歴の GET になり、セッションが壊れる
 - ログアウトの XHR だけは、今までどおり送信係に知らせる（CORE-006）。DUET には何も送らず、あとで保護をオンに戻したときに、ログアウトしたタブを勝手に入り直させないためである
@@ -172,8 +172,8 @@ Deffica は、ツールバーのアイコンから開く設定画面で、機能
 
 SET-001、SET-002、SET-006、SET-007 は、BetterDuet 単体のポップアップを前提に書いたため、状態を `Draft` にしています。Deffica の統一設定画面（`UI`）の要件が決まるまで、確定できません。
 
-- SET-001（設定画面）：ポップアップの構成は、統一設定画面の構成に置き換わる。ここに書いた画面の構成（左の列の「BetterDuet」の表示を含む）は、`UI` の要件に合わせて書き直す
-- SET-002（設定の保存）：保存のキー `betterduet:settings` は、Q-BASE-2 と Q-CORE-2 で決まる名前に変わり、保存の構造は `UI` の要件と合わせる
+- SET-001（設定画面）：ポップアップの構成は、統一設定画面の構成に置き換わる。ここに書いた画面の構成（左の列の「Deffica」の表示を含む）は、`UI` の要件に合わせて書き直す
+- SET-002（設定の保存）：保存のキーは `deffica:duet:settings` に決まっている（Q-CORE-2、BASE-002）。保存の構造は `UI` の要件と合わせる
 - SET-006（切り替えが効き始める時点）、SET-007（Service Worker の起動時に遮断ルールを合わせる）：サービスごとのルールセットの分け方（Q-BASE-4、Q-CORE-6）と、二重動作のときのルールセットの扱い（Q-COEX-3）に合わせて見直す
 
 SET-003〜SET-005（機能ごとにオフにしたときの挙動）は、画面の構成によらないため、`Accepted` のままにします。
