@@ -180,7 +180,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 - Service Worker は `chrome.storage.onChanged` で、`local` にある各サービスの設定のキーを見張る。DUET の処理は `deffica:duet:settings` が変わったときだけ動き、`duet_guard` を合わせる（DUET の SET-007）。e-class の設定だけが変わったときは、DUET の処理は何もしない
 - コンテンツスクリプトも、見張るのは自分のサービスの設定のキーだけにする
-- 設定を変えたあと、どのタブにどう伝えるかは、サービスの仕様が決める。e-class は、e-class のタブにメッセージを送るか、e-class のタブを再読み込みする。DUET のタブは再読み込みしない。DUET の設定は、DUET の画面を次に移ったときから効く（DUET の SET-006）
+- 設定を変えたあと、どのタブにどう伝えるかは、サービスの仕様が決める。e-class は、e-class のタブにメッセージを送るか、e-class のタブを再読み込みする。DUET のタブは再読み込みしない。遮断ルール以外の DUET の設定は、DUET の画面を次に移ったときから効く。`duet_guard` は、下の表のとおり、設定が変わった直後に合わせる（DUET の SET-006）
 
 ルールセットの状態:
 

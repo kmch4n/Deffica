@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `CORE`、`NOTICE`
-- 最終更新: 2026-10-19
+- 最終更新: 2026-12-10
 
 各機能の仕様が共通して使う言葉、拡張機能の中の部品、保存する情報、画面に出すお知らせを定めます。機能ごとの仕様（`features/`）は、この文書の言葉を使って書きます。DUET 側の挙動は [platform.md](platform.md) を前提にします。
 
@@ -36,7 +36,7 @@
 | 遮断ルール | `declarativeNetRequest` の静的ルール | `/gakusei/html/` への画面としての GET を着地ページに付け替える |
 | 着地ページの係 | コンテンツスクリプト（着地ページ） | 付け替えられたタブを、DUET の画面に開き直す |
 | お知らせ帯 | コンテンツスクリプト | 画面の上部に、拡張機能からのお知らせを表示する |
-| 設定画面 | ポップアップ（ツールバーのアイコン） | 機能ごとのスイッチを表示し、`chrome.storage.local` に保存する。DUET には何も送らない（[features/settings.md](features/settings.md)） |
+| 設定画面 | ポップアップ（ツールバーのアイコン） | Deffica の設定画面（UI-001）の「DUET」の見出しの下に、DUET の機能ごとのスイッチを表示し、`chrome.storage.local` の `deffica:duet:settings` に保存する。DUET には何も送らない（[features/settings.md](features/settings.md)） |
 
 ## 共通の要件
 
@@ -93,6 +93,8 @@ DUET の画面で送信が起きたら（DUET の `_doAction3` などから `for
 | 古いタブ | 共通の操作 | フォームの `action` と画面 ID を含む hidden 項目名を最新の画面のものに書き換えて送る（E-004）。詳細は [multi-tab.md](features/multi-tab.md) |
 | 古いタブ | 画面固有の操作 | 送らない。詳細は [multi-tab.md](features/multi-tab.md) |
 
+元の拡張機能と同時に有効になり、COEX-002 で DUET の機能を止めている間は、この表より先に COEX-002 で判断します（[../../architecture.md](../../architecture.md)）。
+
 受け入れ条件:
 - 最新のタブでの操作は、拡張機能がない場合と同じ結果になる
 - `checkOnceTime` による二重送信の防止や、`hakiCheck` の確認ダイアログは、拡張機能がない場合と同じように働く
@@ -138,20 +140,31 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 
 ### CORE-008 権限とデータの扱い
 
-- 状態: Accepted
+- 状態: Draft
 - 優先度: 必須
 
-- ホスト権限は `*://duet.doshisha.ac.jp/*` だけにする
-- 使う Chrome の権限は `storage` と `declarativeNetRequest` だけにする。ほかの権限が必要になったら、この要件を先に変える
+この要件は、DUET の部品が必要とする権限と、DUET の部品が保存するデータの扱いを決めます。統合後の `manifest.json` の権限、ホストの権限、対応する Chrome の最低バージョンは、拡張機能全体の分を BASE-005 が決めます（[../../architecture.md](../../architecture.md)）。
+
+権限:
+
+- DUET の部品が使うホストの権限は `*://duet.doshisha.ac.jp/*` だけにする
+- DUET の部品が使う Chrome の権限は `storage` と `declarativeNetRequest` だけにする。`declarativeNetRequest` は、ルールセット `duet_guard`（BASE-004、[GUARD-001](features/session-guard.md)、GUARD-004）に使う
+- BASE-005 にあるほかの権限（`downloads`、`clipboardWrite`、`management`）は、DUET の部品は使わない。DUET の部品にほかの権限やホストが必要になったら、この要件と BASE-005 を先に変え、メンテナーの承認を得る
+
+データ:
+
 - 最新の画面とフォームの型は `chrome.storage.session` に置く。フォームの型にはセッションのトークンが含まれるため、ディスクに書き出す場所（`chrome.storage.local` など）やページから読める場所（`sessionStorage` など）には置かない
 - タブごとの画面と履歴は、CORE-002 のとおり DUET のオリジンの `sessionStorage` に置く
 - 画面の内容（氏名、成績、科目名など）は記録しない
-- 設定画面のスイッチ（SET-002）は `chrome.storage.local` に置く。スイッチの真偽値だけで、DUET の画面の内容もトークンも含まない
-- DUET 以外へは何も送らない
+- 設定画面のスイッチ（SET-002）は `chrome.storage.local` の `deffica:duet:settings` に置く。スイッチの真偽値だけで、DUET の画面の内容もトークンも含まない
+- キーの名前は BASE-002 に従う（`deffica:duet:` で始める）
+- DUET の部品は、DUET 以外へは何も送らない（G-1）
 
 受け入れ条件:
-- `manifest.json` の権限が上のとおりになっている
-- ブラウザを閉じると、記録した情報が残らない
+- テストで `manifest.json` を読むと、`host_permissions` に `*://duet.doshisha.ac.jp/*` があり、`permissions` に `storage` と `declarativeNetRequest` があり、`declarative_net_request.rule_resources` に ID が `duet_guard` のルールセットがある。一覧全体が過不足ないかは、BASE-005 の受け入れ条件で確かめる
+- `extension/` の DUET の部品のコード（DUET のコンテンツスクリプト、早期フック、着地ページの係、Service Worker の DUET の処理）を検索すると、`chrome.downloads` と `chrome.management` の呼び出しも、クリップボードに書き込む処理（`navigator.clipboard`、`document.execCommand("copy")`）もない
+- DUET の画面をサイドメニューで3つ移ったあとに `chrome.storage.local` を調べると、`deffica:duet:` で始まるキーは `deffica:duet:settings` だけで、その値は真偽値の項目だけを持つ
+- ブラウザを閉じて開き直すと、`chrome.storage.session` に最新の画面とフォームの型が残っていない
 
 ### CORE-009 対応する Chrome の最低バージョン
 
@@ -270,7 +283,7 @@ DUET のオリジンの `sessionStorage` は、BetterDuet と Deffica の両方�
 
 今の名前は、入場ページの URL に付ける問い合わせ文字列 `?betterduet=sso` と、これを遮断せずに DUET へ通す例外ルールです（GUARD-004）。
 
-この印は、例外ルールが一致を判定する鍵でもあります（`rules.json` の ID 2。URL が `…FB01090G.html?betterduet=sso` で終わる GET を許可する）。名前を変える理由は、印に製品の名前が入っていることと、Q-CORE-1〜Q-CORE-4 と名前の付け方をそろえることです。
+この印は、例外ルールが一致を判定する鍵でもあります（ルールセット `duet_guard` の ID 2。URL が `…FB01090G.html?betterduet=sso` で終わる GET を許可する）。名前を変える理由は、印に製品の名前が入っていることと、Q-CORE-1〜Q-CORE-4 と名前の付け方をそろえることです。
 
 名前を変えたあとの注意：今は BetterDuet と Deffica が同じ印と、同じ内容の例外ルールを持つため、互いの入り直しの URL を、自分の例外ルールが通します。印を別の名前（たとえば `?deffica=sso`）にすると、相手の例外ルールは自分の入り直しの URL に一致しなくなります。すると、相手の遮断ルール（ID 1 と ID 3。`/gakusei/html/` 以下へのすべての GET が対象）が、自分の入り直しの URL を相手の着地ページに付け替え、SSO の往復が途中で止まります。BetterDuet と Deffica のどちらから見ても同じです。この衝突は、改名で防げるものではなく、二重動作の扱いの問題です。2つの拡張機能の同じ種類の遮断ルールのどちらが使われるか（Q-COEX-2）と、二重動作を検知したときに片方を止めるかどうか（Q-COEX-3）は、[../../architecture.md](../../architecture.md) で決めます。
 
@@ -297,6 +310,8 @@ Deffica の `manifest.json` は e-class と DUET で1つなので、e-class の�
 そのため段階 1 で、CORE-008 の権限とホスト権限の箇条書きと受け入れ条件を、「DUET の部品が必要とするもの」（DUET のホスト権限と、`storage`、`declarativeNetRequest`）として書き直します。段階 3 で `manifest.json` を書き始める前に終えます。
 
 決める人と時期：メンテナーが、段階 1 で DUET の仕様を Deffica に合わせて直すときに、`manifest.json` を決める `BASE` の要件とあわせて決めます。
+
+決定（2026-12-10、メンテナー）：CORE-008 は、DUET の部品が必要とするもの（DUET のホストの権限、`storage`、`declarativeNetRequest`、ルールセット `duet_guard`）と、データの扱いだけを決める形に書き直した。統合後の `manifest.json` の権限、ホストの権限、`minimum_chrome_version` は BASE-005 が決める。意味が変わったので、CORE-008 は `Draft` にした。
 
 ### Q-NOTICE-1 画面に出す BetterDuet の名前
 
