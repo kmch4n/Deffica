@@ -5,6 +5,7 @@ release/
 
 # Local AI state
 .claude/settings.local.json
+.superpowers/
 
 # Mac OS
 .DS_Store

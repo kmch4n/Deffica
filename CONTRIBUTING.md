@@ -84,6 +84,7 @@ DUET のページは、ブラウザの再読み込みでセッションが切れ
 - コード中の識別子とコメント、コミットメッセージは英語、利用者に見える文言とドキュメント・仕様書は日本語にする
 - ファイルは UTF-8（BOM なし）、改行は LF にする（`.gitattributes` でそろえる）
 - インデントは 4 スペース、1行は120桁まで。書式は Prettier 3.3.3 とリポジトリの `.prettierrc` でそろえ、CI でも確かめる
+- Prettier にかけるのは、CI が確かめる範囲（`tools/` と `tests/` の JavaScript、段階 3 以降は `extension/` の JavaScript、JSON、CSS）だけにする。Markdown と YAML にはかけない（`.prettierignore` で外している）
 - npm の依存パッケージとビルドの工程は持ち込まない
 
 段階 3 以降、拡張機能のコードには次の決まりも当てはまります。
