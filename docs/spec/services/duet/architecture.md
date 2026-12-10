@@ -260,7 +260,9 @@ DUET のオリジンの `sessionStorage` は、BetterDuet と Deffica の両方�
 
 今の名前は、入場ページの URL に付ける問い合わせ文字列 `?betterduet=sso` と、これを遮断せずに DUET へ通す例外ルールです（GUARD-004）。
 
-変えないと、BetterDuet の入り直しの URL を Deffica の遮断ルールが着地ページに付け替え、BetterDuet の SSO の往復が途中で止まります。逆に、Deffica の入り直しも BetterDuet の遮断を受けます。`declarativeNetRequest` は、片方の拡張機能の許可ルールが、もう片方の付け替えを打ち消すことはありません。
+この印は、例外ルールが一致を判定する鍵でもあります（`rules.json` の ID 2。URL が `…FB01090G.html?betterduet=sso` で終わる GET を許可する）。名前を変える理由は、印に製品の名前が入っていることと、Q-CORE-1〜Q-CORE-4 と名前の付け方をそろえることです。
+
+名前を変えたあとの注意：今は BetterDuet と Deffica が同じ印と、同じ内容の例外ルールを持つため、互いの入り直しの URL を、自分の例外ルールが通します。印を別の名前（たとえば `?deffica=sso`）にすると、相手の例外ルールは自分の入り直しの URL に一致しなくなります。すると、相手の遮断ルール（ID 1 と ID 3。`/gakusei/html/` 以下へのすべての GET が対象）が、自分の入り直しの URL を相手の着地ページに付け替え、SSO の往復が途中で止まります。BetterDuet と Deffica のどちらから見ても同じです。この衝突は、改名で防げるものではなく、二重動作の扱いの問題です。2つの拡張機能の同じ種類の遮断ルールのどちらが使われるか（Q-COEX-2）と、二重動作を検知したときに片方を止めるかどうか（Q-COEX-3）は、[../../architecture.md](../../architecture.md) で決めます。
 
 決める人と時期：メンテナーが、Q-BASE-4 を決めたあとに決めます。
 
