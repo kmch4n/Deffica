@@ -21,7 +21,7 @@ Deffica は、メッセージの画面を通常のタブで開くようにし、
 
 - 設定の項目と既定値は [../architecture.md](../architecture.md) の ECORE-001、設定画面での並べ方は ECORE-002、設定を変えたときの e-class のタブへの伝え方は ECORE-003 が決める。`preventMessagePopup` は、切り替えると e-class のタブを再読み込みして反映する。スクリプトは、ページを読み込んだときに設定を1回読む
 - 受信箱の「すべて既読にする」（MSG-003）には設定がなく、いつも動く（[../architecture.md](../architecture.md) の Q-ECORE-1 の決定）
-- ページに足す要素の名前（クラス、ID、`data-` 属性）は `dfe-` で始める（[../../../architecture.md](../../../architecture.md) の BASE-003）。BetterE-class の `betterEclass-mark-all-read` は `dfe-mark-all-read` のように替えてよく、具体的な名前は実装で決めてよい。e-class のボタンと同じ見た目にするために e-class のクラス（`btn btn-default btn-sm`）を一緒に付けるかどうかは、[course-top.md](course-top.md) の Q-TOP-1 で決める
+- ページに足す要素の名前（クラス、ID、`data-` 属性）は `dfe-` で始める（[../../../architecture.md](../../../architecture.md) の BASE-003）。BetterE-class の `betterEclass-mark-all-read` は `dfe-mark-all-read` のように替えてよく、具体的な名前は実装で決めてよい。e-class のボタンと同じ見た目にするために、[course-top.md](course-top.md) の Q-TOP-1 の決定（選択肢 A）のとおり、e-class のクラス（`btn btn-default btn-sm`）を一緒に付けてよい
 - 部品を足す処理は、同じ場所に部品を2つ以上足さない
 - 前提にした要素が見つからないときは、その要件の処理は何もせず、e-class 本来の表示と動きに任せる（G-2）。利用者にエラーを出さない
 - この文書の機能が e-class へ送るリクエストと、ECORE-008 の確かめは MSG-004 にまとめる

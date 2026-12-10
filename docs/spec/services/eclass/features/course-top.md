@@ -28,7 +28,7 @@ Deffica は、よく使う科目をピン留めして右の列にまとめ、科
   - `deffica:eclass:ui:collapsedSections`：折りたたんだセクション（TOP-006）
 - 元の拡張機能の保存データは読まない（BASE-002）。BetterE-class の `betterEclass_ui_pinnedCourses`、`betterEclass_ui_collapsedSections` のキーも、古い版がページの `localStorage` に置いた `betterEclassPinnedCourses`、`betterEclassCollapsedSections` も読まず、書き換えも消去もしない
 - この文書の機能は、e-class へリクエストを送らない。ピン留め科目のリンクと科目のリンクは、利用者が押したときの移動である（ECORE-008 の対象外）
-- ページに足す要素の名前（クラス、ID、`data-` 属性）と CSS 変数は、`dfe-` と `--dfe-` で始める（[../../../architecture.md](../../../architecture.md) の BASE-003）。BetterE-class の名前を替えたもの（例：ピン留め科目の一覧の ID `dfe-pinned-courses`、ピンのボタンのクラス `dfe-pin-button`、ピン留め済みの印 `dfe-is-pinned`、閉じたセクションの印 `dfe-is-collapsed`）を使ってよく、具体的な名前は実装で決めてよい。BetterE-class の `collapsed`、`is-collapsed`、`is-pinned`、`has-action` のような接頭辞のない状態のクラスも、`dfe-` を付けた名前にする。e-class の要素（科目のリンクの親、セクションの見出し、学期のフィルターの `div`）に付けるクラスも `dfe-` で始める。e-class のクラスを Deffica の部品に付けるかどうかは Q-TOP-1 で決める
+- ページに足す要素の名前（クラス、ID、`data-` 属性）と CSS 変数は、`dfe-` と `--dfe-` で始める（[../../../architecture.md](../../../architecture.md) の BASE-003）。BetterE-class の名前を替えたもの（例：ピン留め科目の一覧の ID `dfe-pinned-courses`、ピンのボタンのクラス `dfe-pin-button`、ピン留め済みの印 `dfe-is-pinned`、閉じたセクションの印 `dfe-is-collapsed`）を使ってよく、具体的な名前は実装で決めてよい。BetterE-class の `collapsed`、`is-collapsed`、`is-pinned`、`has-action` のような接頭辞のない状態のクラスも、`dfe-` を付けた名前にする。e-class の要素（科目のリンクの親、セクションの見出し、学期のフィルターの `div`）に付けるクラスも `dfe-` で始める。e-class のクラスは、Q-TOP-1 の決定（選択肢 A）のとおり、Deffica の部品に付けてよい
 - ピン留め科目の一覧の見た目（枠、題の帯、行、「×」）は、BetterE-class の `side-widgets.css` と `pinned-courses.css` にならい、締切課題リスト（[deadlines.md](deadlines.md) の DUE-003）と同じ部品を使う。色と余白は `--dfe-` の変数で指定する
 - 部品を足す処理は、同じ場所に部品を2つ以上足さない
 - 前提にした要素が見つからないときは、その要件の処理は何もせず、e-class 本来の表示と動きに任せる（G-2）。利用者にエラーを出さない
