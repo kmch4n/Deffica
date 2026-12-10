@@ -199,9 +199,6 @@ const OLD_NAME_ALLOWLIST = [
     // The `deffica:base:coex` field that records whether BetterDuet is enabled (COEX-001). Allowed only
     // where the field is compared with one of its states, as in `betterDuet` が `"absent"`.
     /`betterDuet` が `"(?:enabled|absent|unknown)"`/g,
-    // The manifest `name` that COEX-001 matches to detect the original extension. Allowed only after the
-    // `name` field, as in `name` が `BetterDuet`.
-    /`name` が `BetterDuet`/g,
 ];
 
 function hasOldDuetName(line) {
@@ -228,7 +225,6 @@ test("old DUET name check catches renamed names and allows only the stated fragm
     const allowed = [
         '`deffica:base:coex` の `betterDuet` が `"absent"`',
         '`betterDuet` が `"enabled"` か `"unknown"` のとき',
-        "`name` が `BetterDuet` の項目",
         "BetterDuet 単体のポップアップを前提に書いた",
         "[RELEASING.md](https://github.com/kmch4n/BetterDuet/blob/main/docs/RELEASING.md)",
         "GUARD-001、`GUARD`、`duet_guard`、[s](session-guard.md)、NOTICE-GUARD-1、Q-GUARD-1",
