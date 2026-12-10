@@ -155,6 +155,8 @@ BetterE-class は `tabs` 権限を使っていますが、使い道は、URL を
 
 決める人と時期：段階 1 で BetterE-class のコードと Chrome の説明を確かめ、その結果を見てメンテナーが決めます。答えは `manifest.json` の権限を決める `BASE` の要件に反映します。
 
+決定（2026-12-10、メンテナー）：選択肢 B。`tabs` 権限は外す。BetterE-class v1.8.4 の `chrome.tabs` の呼び出し（`tabs.create`、`tabs.query` の URL 指定、`tabs.reload`、`tabs.sendMessage`）は、どれもタブの `url`、`title`、`favIconUrl` を読んでおらず、Chrome の説明では e-class のホストの権限だけで動く。段階 3 で、実際の Chrome に読み込んで確かめる。
+
 ### Q-BASE-10 e-class の要件 ID の接頭辞と、仕様ファイルの分け方
 
 e-class の仕様はまだありません。e-class の機能の目録（[services/eclass/README.md](services/eclass/README.md)）ができたので、そこにある「分類の案」（仕様ファイルを8つに分ける案）をもとに、機能の分類と、それに合わせた接頭辞を決めます。決めた接頭辞は、[README.md](README.md) の「要件 ID の接頭辞」の表に足してから使います。
