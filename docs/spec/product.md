@@ -27,7 +27,7 @@
 | サービス | 仕様 | 元の拡張機能 | できるようになること |
 |---|---|---|---|
 | DUET | [`services/duet/`](services/duet/product.md) | BetterDuet v0.4.0 | 複数のタブ、再読み込み、ブラウザの「戻る」で DUET からログアウトされない。外部リンクが新しいタブで開く。機能を1つずつ切れる |
-| e-class | `services/eclass/` | BetterE-class v1.8.4 | ファイルと添付資料の閲覧と保存、メッセージ、締切と課題の管理、科目のピン留め、コースの目次、時間割の表示の調整、小テストの問題のコピーと書き出し、ダークモードなど。機能の一覧は段階 1 で `services/eclass/README.md` にまとめる |
+| e-class | [`services/eclass/`](services/eclass/README.md) | BetterE-class v1.8.4 | ファイルと添付資料の閲覧と保存、メッセージ、締切と課題の管理、科目のピン留め、コースの目次、時間割の表示の調整、小テストの問題のコピーと書き出し、ダークモードなど。機能の一覧は [`services/eclass/README.md`](services/eclass/README.md) にある |
 
 設定画面は、2つのサービスで1つにします（[architecture.md](architecture.md) の Q-UI-1）。
 

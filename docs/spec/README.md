@@ -2,7 +2,7 @@
 
 Deffica は仕様駆動開発（Spec-Driven Development）で作ります。このフォルダの文書が、拡張機能がどう動くべきかを決める唯一の正本です。コードはこの仕様に従って書き、仕様にない動作はコードの側で勝手に決めません。
 
-初めて読む人は、この README、[product.md](product.md)、[architecture.md](architecture.md) を通読してください。そのあと、作業するサービスのフォルダ（[`services/duet/`](services/duet/product.md) または `services/eclass/`）にある文書を、該当する作業をするときに引けば十分です。
+初めて読む人は、この README、[product.md](product.md)、[architecture.md](architecture.md) を通読してください。そのあと、作業するサービスのフォルダ（[`services/duet/`](services/duet/product.md) または [`services/eclass/`](services/eclass/README.md)）にある文書を、該当する作業をするときに引けば十分です。
 
 ## 文書の構成
 
@@ -13,7 +13,7 @@ Deffica は仕様駆動開発（Spec-Driven Development）で作ります。こ�
 | [product.md](product.md) | 目的、対象範囲、やらないこと、全サービスに共通する原則 |
 | [architecture.md](architecture.md) | 用語、拡張機能の部品、全サービスに共通する要件（BASE、UI、COEX） |
 | [`services/duet/`](services/duet/product.md) | DUET の仕様。目的と原則、用語と共通要件（CORE、NOTICE）、DUET の挙動の記録、機能ごとの要件 |
-| `services/eclass/` | e-class の仕様。段階 1 で書く |
+| [`services/eclass/`](services/eclass/README.md) | e-class の仕様。いまは機能の目録だけで、要件は段階 1 で書く |
 
 ## 開発の流れ
 
