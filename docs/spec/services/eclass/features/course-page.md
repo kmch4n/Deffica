@@ -1,6 +1,6 @@
 # コースページ
 
-- 状態: Draft
+- 状態: Accepted
 - 要件 ID の接頭辞: `PAGE`
 - 最終更新: 2026-12-11
 
@@ -36,7 +36,7 @@ Deffica は、コースページの左の列に、教材の種類、未読、新
 
 ### PAGE-001 設定画面の「目次を表示」のスイッチ
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 ECORE-002 の「コース」（`course`）のカテゴリに並べるスイッチの名前、説明、補足を決めます。文言は BetterE-class の `popup.html:197-199` のとおりで、製品名は含みません。
@@ -56,7 +56,7 @@ ECORE-002 の「コース」（`course`）のカテゴリに並べるスイッ�
 
 ### PAGE-002 コースの目次を左の列に出す
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 e-class 本来の目次（窓の中の `ul.cm-sideNav_folders`）から、コースページの左の列に目次を作り、本来の目次のボタンと窓を隠します。BetterE-class の `course-toc-sidebar.js:25-306`、`:430-511`、`utils/material-icons.js` の動きです。
@@ -134,7 +134,7 @@ e-class 本来の目次（窓の中の `ul.cm-sideNav_folders`）から、コー
 
 ### PAGE-003 目次の強調と自動の開閉を、読んでいる回に合わせる
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 「目次」の形（PAGE-002）で、ページのスクロールに合わせて、読んでいる回を強調し、読んでいる回と前後の回を開きます。BetterE-class の `course-toc-sidebar.js:17-23`、`:291-302`、`:308-428` の動きです。「教材一覧」の形では動きません。
@@ -180,7 +180,7 @@ e-class 本来の目次（窓の中の `ul.cm-sideNav_folders`）から、コー
 
 ### PAGE-004 タイムラインを見出しで開閉する
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 コースページの左の列の「タイムライン」の見出しを開閉のボタンにし、閉じた状態を覚えます。BetterE-class の `course-timeline-toggle.js` の動きです。設定はなく、いつも動きます（Q-ECORE-1）。
@@ -205,7 +205,7 @@ e-class 本来の目次（窓の中の `ul.cm-sideNav_folders`）から、コー
 
 ### PAGE-005 「E-class Top」のボタンを足す
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 コースページの下の「Top」のボタン（ページの先頭へ戻るボタン）の隣に、e-class のトップページへ移る「E-class Top」のボタンを足し、2つを中央に寄せます。BetterE-class の `eclass-top-button.js` の動きです。設定はなく、いつも動きます（Q-ECORE-1）。

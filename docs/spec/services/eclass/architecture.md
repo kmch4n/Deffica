@@ -1,6 +1,6 @@
 # e-class の全体の仕組み
 
-- 状態: Draft
+- 状態: Accepted
 - 要件 ID の接頭辞: `ECORE`
 - 最終更新: 2026-12-11
 
@@ -43,7 +43,7 @@ e-class の機能は次の部品で動きます。部品の分け方はファイ
 
 ### ECORE-001 設定の項目と既定値
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 e-class の設定は、`chrome.storage.local` のキー `deffica:eclass:settings` に、項目名と値を並べた1つのオブジェクトとして保存します。キーの付け方と、サービスごとに1つのキーにまとめることは BASE-002 が決めます。この要件は、キーの中身を決めます。
@@ -95,7 +95,7 @@ e-class の設定は、`chrome.storage.local` のキー `deffica:eclass:settings
 
 ### ECORE-002 設定画面の「e-class」のまとまり
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 Deffica の設定画面の「e-class」の見出しの下に並べる、カテゴリと、カテゴリごとのスイッチを決めます。設定画面の枠組み（見出しの並べ方、見た目、検索、キーボード操作、保存に失敗したときの知らせ方、最後に開いたカテゴリの記憶）は UI-001〜UI-005 が決めます。この要件は、e-class が UI-001 の枠組みに渡す中身だけを決めます。
@@ -127,7 +127,7 @@ Deffica の設定画面の「e-class」の見出しの下に並べる、カテ�
 
 ### ECORE-003 設定の変更を e-class のタブに伝える
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 設定画面でスイッチを切り替えたあと、開いている e-class のタブにどう反映するかを、項目ごとに決めます。設定画面の側の規則（再読み込みは e-class のタブに限る、DUET のタブには触れない、`tabs` 権限を使わない）は UI-003 が決めます。対応は BetterE-class v1.8.4 の `popup.js:37-47`（`applySettingChange`）のとおりです。
@@ -161,7 +161,7 @@ Deffica の設定画面の「e-class」の見出しの下に並べる、カテ�
 
 ### ECORE-004 e-class のメッセージ
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 e-class が `chrome.runtime.sendMessage` と `chrome.tabs.sendMessage` で送るメッセージは、次の5つだけです。名前は BetterE-class の名前に `eclass:` を付けたもので、振り分けの規則は BASE-001 が決めます（Q-BASE-5 の決定）。ページの中のフレームどうしの `postMessage` は、このメッセージに含めず、ECORE-005 が決めます。
@@ -190,7 +190,7 @@ e-class が `chrome.runtime.sendMessage` と `chrome.tabs.sendMessage` で送る
 
 ### ECORE-005 フレームと `postMessage`
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 e-class の教材と小テストの機能は、フレームをまたいで部品を連携させます（e-class の P-2）。この要件は、フレームの探し方、`postMessage` の送り方と受け方、メッセージの名前を決めます。どのフレームがどのメッセージを送るかは、各機能の要件が決めます。
@@ -243,7 +243,7 @@ e-class の教材と小テストの機能は、フレームをまたいで部品
 
 ### ECORE-006 保存名を整える
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 保存の係は、`eclass:downloadDirect` と `eclass:downloadWithDialog` で受け取った `filename` を、`chrome.downloads.download` に渡す前に整えます。`chrome.downloads` は、Windows で使えない文字や名前を含む保存名を「Invalid filename」で断るためです。手順は BetterE-class v1.8.4 の `background.js:185-209`（`sanitizeDownloadFilename`）のとおりです。
@@ -277,7 +277,7 @@ e-class の教材と小テストの機能は、フレームをまたいで部品
 
 ### ECORE-007 e-class のお知らせ帯の見た目
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 二重動作で e-class の機能を止めている間に出すお知らせ帯（COEX-003）の見た目を決めます。帯を出す場所、要素の ID `dfe-notice`、見出し、`role="status"`、「×」で閉じられること、e-class の操作を隠さないことは COEX-003 が、文言（NOTICE-COEX-2）は COEX-005 が決めます。この要件は、それ以外の見た目を決めます。
@@ -310,6 +310,7 @@ e-class の教材と小テストの機能は、フレームをまたいで部品
 
 - 状態: Draft
 - 優先度: 必須
+- Draft のまま：この要件の「リダイレクト」の規則（Q-ECORE-14 の決定）が、段階 3 の Q-ECORE-14 の選択肢 D の観察（e-class の中間ページ、`/webclass/data/` のファイル、教材の動画の配信、締切の取得の窓口が e-class の外へリダイレクトしないこと）を待っている
 
 Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshisha.ac.jp/*`）も持ちます（BASE-005）。そのため、e-class の機能が DUET の URL を取りに行くと、DUET のセッションの Cookie が付いた GET が DUET に届きます。DUET は、現在の画面に合わない GET を1回でも受けると、すべてのタブでログアウトすることがあります（DUET の [platform.md](../duet/platform.md)）。BetterE-class 単体では DUET のホストの権限がなかったので、この危険は Deffica で新しく生じるものです。e-class の教材や添付資料に DUET へのリンクがあっても、e-class の機能がそのリンク先へリクエストを送らないようにします（e-class の P-3）。
 
@@ -334,7 +335,7 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 - 利用者がページのリンクを自分で押して開く移動は、この要件の対象にしない。`target="_blank"` を付けるなど、e-class のリンクの開き方を変える機能（`FILE`）も、リンク先へ Deffica から送ることはしない
 - 断ったことを e-class へも DUET へも知らせない。断った URL を保存もしない（G-1）
 - DUET 以外のホストは、BetterE-class のとおりに扱い、中間ページを e-class だけには限らない（Q-ECORE-12 の決定、選択肢 B）
-- 上の確かめは、送る前の URL の文字列だけを見る。`fetch` は既定でリダイレクトに従い、`chrome.downloads.download` と `chrome.tabs.create` もリダイレクトに従うので、e-class の URL が DUET の URL へリダイレクトすると、確かめを通ったあとで DUET に GET が届く。リダイレクトは、下の「リダイレクト」の規則で扱う（Q-ECORE-14 の決定）。Q-ECORE-14 が決まるまで、この要件と、この要件を引く `FILE`、`VIDEO`、`DUE`（DUE-004）、`MSG`（MSG-004）のリクエストの要件は `Accepted` にしない
+- 上の確かめは、送る前の URL の文字列だけを見る。`fetch` は既定でリダイレクトに従い、`chrome.downloads.download` と `chrome.tabs.create` もリダイレクトに従うので、e-class の URL が DUET の URL へリダイレクトすると、確かめを通ったあとで DUET に GET が届く。リダイレクトは、下の「リダイレクト」の規則で扱う（Q-ECORE-14 の決定）。この規則が段階 3 の Q-ECORE-14 の選択肢 D の観察で確定するまで、この要件と、この規則を使うリクエストの要件（FILE-005、FILE-010、FILE-013、VIDEO-002、VIDEO-004、VIDEO-008、DUE-004）は `Draft` のままにする。ECORE-008 を引くだけで、この規則を使わない要件（FILE-011 の URL の選び方、MSG-004 のフォームの送信など）は、`Accepted` にした
 
 リダイレクト（Q-ECORE-14 の決定。選択肢 A と B）:
 

@@ -1,6 +1,6 @@
 # 締切
 
-- 状態: Draft
+- 状態: Accepted
 - 要件 ID の接頭辞: `DUE`
 - 最終更新: 2026-12-11
 
@@ -23,7 +23,7 @@ Deffica は、この知らせを目立つ札にし、トップページの右の
 - 設定の項目と既定値は [../architecture.md](../architecture.md) の ECORE-001、設定画面での並べ方は ECORE-002、設定を変えたときの e-class のタブへの伝え方は ECORE-003 が決める。札（DUE-002）と一覧（DUE-003〜DUE-006）は、1つの設定 `enableDeadlineHighlight` を共有する。切り替えると e-class のタブを再読み込みして反映し、スクリプトは、ページを読み込んだときに設定を1回読む
 - 締切がいつ近いかは、e-class が「締切が近い課題があります。」を出すかどうかで決まる。Deffica は、知らせの出ていない科目の締切を探さない
 - この文書の機能が e-class へ送る裏のリクエストは、DUE-004 の締切の取得だけである。トップページを読み込んだときに始まり（e-class の P-1 の1つ目）、1つの取得は5秒で打ち切る。決まった間隔での取得、ページを開いていない間の取得はしない。残り時間の1分ごとの更新（DUE-006）は、e-class へリクエストを送らない
-- 締切の取得の URL は、ECORE-008 のとおり確かめる。ECORE-008 が確かめるのは送る前の URL だけで、リダイレクトの扱いは [../architecture.md](../architecture.md) の Q-ECORE-14 で決める。Q-ECORE-14 が決まるまで、DUE-004 は `Accepted` にしない
+- 締切の取得の URL は、ECORE-008 のとおり確かめる。ECORE-008 が確かめるのは送る前の URL だけで、リダイレクトは ECORE-008 の「リダイレクト」の規則（[../architecture.md](../architecture.md) の Q-ECORE-14 の決定）で扱う。この規則が段階 3 の Q-ECORE-14 の選択肢 D の観察で確定するまで、DUE-004 は `Draft` のままにする
 - 取った締切と課題の名前は、ページの中のメモリにだけ置き、保存しない。e-class の外へ送らない（G-1）
 - ページに足す要素の名前（クラス、ID、`data-` 属性）と CSS 変数は、`dfe-` と `--dfe-` で始める（[../../../architecture.md](../../../architecture.md) の BASE-003）。BetterE-class の名前を替えたもの（例：一覧の ID `dfe-deadline-list`、札のクラス `dfe-deadline-chip`、残り24時間を切った行の印 `dfe-is-urgent`）を使ってよく、具体的な名前は実装で決めてよい。BetterE-class の `is-urgent` のような接頭辞のない状態のクラスも、`dfe-` を付けた名前にする。一覧の外枠に e-class の右の列の枠のクラス（`side-block-outer`、`side-block`、`side-block-title`、`side-block-content`）を一緒に付けるかどうかは、[course-top.md](course-top.md) の Q-TOP-1 で決める
 - 一覧の見た目（枠、題の帯、行の間隔、文字の大きさ）は、BetterE-class の `side-widgets.css` と `deadline-list.css` にならい、色と余白は `--dfe-` の変数で指定する。ピン留め科目の一覧（[course-top.md](course-top.md) の TOP-004）と同じ見た目の部品を使う
@@ -34,7 +34,7 @@ Deffica は、この知らせを目立つ札にし、トップページの右の
 
 ### DUE-001 設定画面の「締切の強調表示」のスイッチ
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 ECORE-002 の「トップページ」（`top`）のカテゴリに並べるスイッチのうち、`enableDeadlineHighlight` の名前、説明、補足を決めます。文言は BetterE-class の `popup.html:160-162` のとおりで、製品名は含みません。同じカテゴリのほかの2つのスイッチの文言は [course-top.md](course-top.md) の TOP-001 が決めます。
@@ -54,7 +54,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 
 ### DUE-002 締切が近いことの知らせを札にする
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 e-class が出す締切の知らせ（`.course-contents-info` の要素）を、時計の印の付いた赤い札の見た目にします。BetterE-class の `deadline-highlight.js` と `deadline-highlight.css` の動きです。
@@ -88,7 +88,7 @@ e-class が出す締切の知らせ（`.course-contents-info` の要素）を、
 
 ### DUE-003 トップページに締切課題リストを置く
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 トップページの右の列に「締切が近い課題」の一覧を置き、締切の知らせが出ている科目を並べます。BetterE-class の `deadline-list.js:20-81`、`:143-186`、`:224-276` の動きです。最初は、ページから読める科目の名前だけで一覧を作り、DUE-004 と DUE-005 で詳しくします。
@@ -136,6 +136,7 @@ e-class が出す締切の知らせ（`.course-contents-info` の要素）を、
 
 - 状態: Draft
 - 優先度: 推奨
+- Draft のまま：締切の取得の `fetch` が ECORE-008 の「リダイレクト」の規則を使い、その規則が段階 3 の Q-ECORE-14 の選択肢 D の観察（`score_summary_table/contents` がリダイレクトを返さないこと）を待っている
 
 一覧に並べた科目ごとに、e-class の読み取り用の JSON（「課題実施状況一覧」の中身）を取りに行き、締切が近い課題を選びます。BetterE-class の `utils/deadline-api.js` と `deadline-list.js:188-205` の動きです。これは、e-class の機能が e-class へ送る裏のリクエストのうち、トップページを読み込んだときに始まるもの（e-class の P-1 の1つ目）です。
 
@@ -174,7 +175,7 @@ e-class が出す締切の知らせ（`.course-contents-info` の要素）を、
 
 ### DUE-005 取った締切で一覧を詳しくする
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 DUE-004 で取った課題で、一覧の行を、科目ごとの未提出の課題の一覧に置き換えます。BetterE-class の `deadline-list.js:90-128`、`:207-221` の動きです。
@@ -202,7 +203,7 @@ DUE-004 で取った課題で、一覧の行を、科目ごとの未提出の課
 
 ### DUE-006 残り時間と締切の日時の表示
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 一覧の課題ごとに、締切までの残り時間と、締切の日時を出し、残り時間を1分ごとに更新します。BetterE-class の `utils/deadline-api.js:69-88` と `deadline-list.js:114-140`、`:216` の動きです。

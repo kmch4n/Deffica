@@ -1,6 +1,6 @@
 # Deffica のアーキテクチャ
 
-- 状態: Draft
+- 状態: Accepted
 - 要件 ID の接頭辞: `BASE`、`UI`、`COEX`
 - 最終更新: 2026-12-11
 
@@ -34,7 +34,7 @@
 
 ### BASE-001 メッセージを1つの受け口で振り分ける
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 Service Worker は1つの `background.js` で、共通の部品とサービスごとの部品を `importScripts` で読み込みます。コンテンツスクリプトや設定画面から `chrome.runtime.sendMessage` で届くメッセージは、振り分け係が1か所で受け、`type` の接頭辞を見て、該当するサービスの処理に渡します（Q-BASE-1 の決定）。
@@ -59,7 +59,7 @@ Service Worker は1つの `background.js` で、共通の部品とサービス�
 
 ### BASE-002 保存のキーと設定の形
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 Deffica が保存するキーには、`deffica:` と、キーを持つサービスの名前か `base` を付けます。同じ Deffica の中で、サービスどうしのキーが重ならないようにするためです。設定は、サービスごとに別のキーに保存します（Q-BASE-2 の決定）。
@@ -82,7 +82,7 @@ Deffica が保存するキーには、`deffica:` と、キーを持つサービ�
 
 ### BASE-003 ページに追加する UI の名前の接頭辞
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 Deffica が e-class と DUET のページ（フレームの中を含む）に追加するものの名前には、サービスごとの接頭辞を付けます。元の拡張機能と同時に有効になったときに、片方の CSS やスクリプトが、もう片方の部品に当たらないようにするためです（Q-BASE-3 の決定）。
@@ -107,7 +107,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### BASE-004 `declarativeNetRequest` のルールセット
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 ルールセットは、サービスごとに1つずつ、静的なルールセットとして `manifest.json` に置きます（Q-BASE-4 の決定）。
@@ -133,7 +133,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### BASE-005 `manifest.json` の権限と、対応する Chrome
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 統合後の `manifest.json` の権限、ホストの権限、対応する Chrome の最低バージョンは、この要件が決めます。サービスの仕様は、そのサービスの部品が必要とする分だけを書きます（DUET の CORE-008）。
@@ -170,7 +170,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### BASE-006 設定の変更を伝え、二重動作の扱いを優先する
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 この要件は、Q-BASE-6 と Q-COEX-3 の決定（2026-12-11 にメンテナーが承認した BASE-006 の案）を書いたものです。
@@ -211,7 +211,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### BASE-007 配布用の zip の中身
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 配布用の zip は、リポジトリのスクリプトで `extension/` から作ります。入れるファイルと入れないファイルはスクリプトが決め、中身はテストで確かめます（Q-BASE-7 の決定）。スクリプトの作り方と zip の置き場所は、実装計画（段階 2）で決めます。
@@ -228,7 +228,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### UI-001 サービスごとのまとまりを持つ設定画面を1つ置く
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 `manifest.json` の `action.default_popup` に設定画面を1つだけ置き、ツールバーのアイコンから開けるようにします。全サービスの設定を、サービスごとのまとまりに分けて並べます（Q-UI-1 の決定、選択肢 A）。
@@ -252,7 +252,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### UI-002 設定画面の見た目は BetterE-class の設定画面にならう
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 設定画面の見た目と部品は、BetterE-class v1.8.4 の設定画面（`popup.html`、`popup.css`、`popup.js`）にならいます。BetterDuet の設定画面もこれにならっていたので、3つの画面の見た目がそろいます。
@@ -279,7 +279,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### UI-003 設定を変えたときの再読み込みは e-class のタブに限る
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 設定を変えたとき、設定画面が開いているタブを再読み込みしてよいのは、e-class のタブ（URL が `*://eclass.doshisha.ac.jp/*` に合うタブ）だけです。DUET のタブは、どの設定を変えても再読み込みしません。DUET のタブの再読み込みは DUET への GET になり、ほかのタブも含めてログアウトの原因になるためです（DUET の SET-006、G-2）。設定がどのタブにどう伝わるかの全体は BASE-006 が決めます。この要件は、設定画面の側の規則だけを決めます。
@@ -303,7 +303,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### UI-004 設定の検索と、カテゴリの矢印キー操作
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 左の列に設定の検索欄を置き、すべてのサービスの設定を横断して探せるようにします。カテゴリは矢印キーで移れます。どちらも BetterE-class の設定画面（`popup.js` の `applySearch`、`setupCategories`）の動きにならいます。
@@ -335,7 +335,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### UI-005 最後に開いたカテゴリを覚える
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 設定画面は、最後に開いたカテゴリを覚え、次に開いたときに同じカテゴリを表示します。
@@ -356,7 +356,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### COEX-001 元の拡張機能を名前で検知する
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧を読み、元の拡張機能が同じブラウザで有効になっているかを調べます（Q-COEX-1 の決定）。拡張機能の ID では見分けません。BetterE-class と BetterDuet は GitHub の zip から「パッケージ化されていない拡張機能」として読み込まれるので、ID がパソコンごとに違うためです。
@@ -408,7 +408,7 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 
 ### COEX-002 BetterDuet が有効な間は、Deffica の DUET の機能を止める
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 `deffica:base:coex` の `betterDuet` が `"enabled"` か `"unknown"` の間（以下、DUET を止めている間）、Deffica は DUET の画面に何もせず、DUET に何も送りません。2つの拡張機能が別々の送信の列から DUET に送ると、DUET のセッションが壊れるためです（Q-COEX-3 の方向）。利用者には、お知らせ帯と設定画面で知らせます。
@@ -473,7 +473,7 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 
 ### COEX-003 BetterE-class が有効な間は、Deffica の e-class の機能を止める
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 `deffica:base:coex` の `betterEclass` が `"enabled"` の間（以下、e-class を止めている間）、Deffica は e-class の機能をすべて止めます（Q-COEX-3 の決定、選択肢 B）。ルールセット `eclass_headers` も無効にし、Deffica の e-class の動きは何も残しません。`"unknown"` のときは止めません（COEX-001）。
@@ -512,7 +512,7 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 
 ### COEX-004 元の拡張機能を無効にしたら、止めた機能を戻す
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 元の拡張機能が無効になるか、アンインストールされると、COEX-001 の結果がそのサービスについて `"absent"` に変わります。Deffica は、止めていたそのサービスの機能を戻します。ブラウザの再起動は要りません。
@@ -552,7 +552,7 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 
 ### COEX-005 二重動作を知らせる文言
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 COEX-002 と COEX-003 で出すお知らせの文言です。どの拡張機能を無効にすればよいかを、名前で書きます。NOTICE-COEX-1〜3 は、同じ文言を、ページのお知らせ帯と設定画面の両方で使います。設定画面でも意味が通るよう、「このページ」のように場所によって意味が変わる言葉は使いません。NOTICE-COEX-4 は、操作を取り消した DUET の画面の帯にだけ出します。

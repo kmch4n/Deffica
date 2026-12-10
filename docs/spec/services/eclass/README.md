@@ -1,7 +1,7 @@
 # e-class の機能の目録
 
-- 状態: Draft
-- 最終更新: 2026-12-10
+- 状態: Accepted
+- 最終更新: 2026-12-11
 
 この文書は、BetterE-class v1.8.4 の機能を一覧にした目録です。要件ではありません。e-class の要件を書くときの出発点で、「どの機能が、どのページで、どのファイルで動き、何を保存するか」を引くために使います。要件（`### XX-001` の形の見出し）は、ここには書きません。
 
@@ -37,7 +37,7 @@ e-class の仕様は、次の文書に分かれています。
 
 ## 機能の一覧
 
-仕様ファイルの列は、段階 1 で書く仕様ファイル（`features/<分類>.md`）の仮の名前です。理由は「分類の案」に書きます。
+仕様ファイルの列は、段階 1 で書く仕様ファイル（`features/<分類>.md`）の仮の名前として付けたもので、段階 1 で、どれもこの名前で書きました。理由は「分類の案」に書きます。
 
 | 機能 | できること | 動くページ（URL の範囲） | 実装ファイル | 権限 | 保存するデータ（キー名） | 仕様ファイル（仮） |
 |---|---|---|---|---|---|---|
@@ -113,7 +113,7 @@ e-class の仕様は、次の文書に分かれています。
 
 ## 分類の案
 
-段階 1 で、機能ごとの仕様を `features/<分類>.md` に分けて書きます。分けるのは、DUET の `features/` と同じ形です。
+段階 1 で、機能ごとの仕様を `features/<分類>.md` に分けて書きました。分けるのは、DUET の `features/` と同じ形です。
 
 `docs/BetterE-class.md` の章立てをそのまま使うと、機能と章の関係が合わない箇所があります。
 
@@ -141,11 +141,12 @@ e-class の仕様は、次の文書に分かれています。
 - 接頭辞は、[../../architecture.md](../../architecture.md) の Q-BASE-10 の決定（選択肢 A）のとおり、分類ごとに1つずつ付けます。仕様ファイルの順に `FILE`、`VIDEO`、`MSG`、`DUE`、`TOP`、`PAGE`、`QUIZ`、`LOOK` で、共通の要件（[e-class の architecture.md](architecture.md)）は `ECORE` です。DUET が使っている `CORE`、`NOTICE`、`TAB`、`GUARD`、`BACK`、`LINK`、`SET` とは重なりません。9つとも [../../README.md](../../README.md) の「要件 ID の接頭辞」の表に足しました
 - 仕様ファイルは8つで、DUET の `features/`（5つ）より多くなります。1つの仕様ファイルが大きくなりすぎるときは、`files-and-attachments.md` を、レポートと教材と小テストの添付に分けることも考えられます
 - 設定のカテゴリ（動画、ファイル・リンク、トップページ、コース、外観、開発者向け）は、分類の案とは別の軸です。カテゴリとスイッチの並べ方は [e-class の architecture.md](architecture.md) の ECORE-002 が、設定画面の枠組みは `UI` の要件が決めます
-- `debugMode`（開発者向け）は、コンソールへ詳しいログを出す設定で、利用者に見える機能ではありません。扱いは [e-class の architecture.md](architecture.md) の Q-ECORE-9 で決めます
+- `debugMode`（開発者向け）は、コンソールへ詳しいログを出す設定で、利用者に見える機能ではありません。扱いは [e-class の architecture.md](architecture.md) の Q-ECORE-9 で決め、ECORE-002 に書きました
 
 ## 次にやること
 
-- 段階 1 で、分類ごとに `features/<分類>.md` を作り、機能ごとに要件を書く
+- 段階 1 は終わった。分類ごとに `features/<分類>.md` を作って要件を書き、2026-12-11 にメンテナーの確認を受けて、要件を `Accepted` にした。ECORE-008 の「リダイレクト」の規則を使う要件（ECORE-008、FILE-005、FILE-010、FILE-013、VIDEO-002、VIDEO-004、VIDEO-008、DUE-004）だけは、段階 3 の観察まで `Draft` のままにしている
+- 段階 3 で、[e-class の architecture.md](architecture.md) の Q-ECORE-14 の選択肢 D の観察（e-class の中間ページ、`/webclass/data/` のファイル、教材の動画の配信、締切の取得の窓口が、e-class の外へリダイレクトしないこと）をして、上の要件を `Accepted` にするかを決める
 - [architecture.md](../../architecture.md) の Q-BASE-9（`tabs` 権限が要るか）は、`tabs` を外すことに決まった。段階 3 で、この目録の `popup.js` と `background.js` の項の呼び出しが、`tabs` 権限なしで動くことを確かめる
-- 上の「文書とコードの食い違い」は、[e-class の architecture.md](architecture.md) の Q-ECORE-1〜Q-ECORE-8 として、メンテナーに確認する
+- 上の「文書とコードの食い違い」は、[e-class の architecture.md](architecture.md) の Q-ECORE-1〜Q-ECORE-8 としてメンテナーに確認し、2026-12-11 に決まった
 - e-class の挙動の記録（DUET の `platform.md` に当たるもの）は、要件を書いていて必要になったら作る

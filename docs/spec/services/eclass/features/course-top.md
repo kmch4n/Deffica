@@ -1,6 +1,6 @@
 # トップページ
 
-- 状態: Draft
+- 状態: Accepted
 - 要件 ID の接頭辞: `TOP`
 - 最終更新: 2026-12-11
 
@@ -38,7 +38,7 @@ Deffica は、よく使う科目をピン留めして右の列にまとめ、科
 
 ### TOP-001 設定画面の「土曜日を非表示」「6・7限を非表示」のスイッチ
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 ECORE-002 の「トップページ」（`top`）のカテゴリに並べるスイッチのうち、この文書の機能のものの名前と説明を決めます。文言は BetterE-class の `popup.html:170-171`、`:179-180` のとおりで、製品名は含みません。どちらも再読み込みをしないので、補足はありません（UI-003）。同じカテゴリの `enableDeadlineHighlight` の文言は [deadlines.md](deadlines.md) の DUE-001 が決めます。
@@ -58,7 +58,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 
 ### TOP-002 時間割表の土曜日と6・7限を隠す
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 時間割表（`#schedule-table`）の土曜日の列と、6限と7限の行を、設定に従って隠します。BetterE-class の `schedule-customizer.js` の動きです。
@@ -81,7 +81,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 
 ### TOP-003 科目の名前の横にピンのボタンを足す
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 時間割表と科目の一覧の科目のリンクの横に、ピン留めを切り替えるボタンを足します。BetterE-class の `pinned-courses.js:166-250` と `pinned-courses.css` の動きです。
@@ -118,7 +118,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 
 ### TOP-004 ピン留め科目の一覧
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 トップページの右の列に「ピン留め科目」の一覧を置き、ピン留めした科目へのリンクと、ピン留めを外すボタンを並べます。BetterE-class の `pinned-courses.js:82-164` の動きです。
@@ -153,7 +153,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 
 ### TOP-005 ピン留め科目を保存する
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 ピン留めした科目を、ブラウザを閉じても残るように保存します。BetterE-class の `pinned-courses.js:3-64`、`:177-199` と `utils/ui-state.js` の動きのうち、古い版から移す処理を除いたものです（BASE-002）。
@@ -189,7 +189,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 
 ### TOP-006 科目一覧のセクションを折りたたむ
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 トップページの4つのセクションの見出しを、下の中身を閉じたり開いたりするボタンにし、閉じた状態を覚えます。BetterE-class の `collapsible-sections.js`、`collapsible.css`、`utils/expand-transition.js` の動きのうち、古い版から移す処理を除いたものです（BASE-002）。

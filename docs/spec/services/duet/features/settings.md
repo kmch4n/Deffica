@@ -36,7 +36,7 @@ Deffica は、ツールバーのアイコンから開く設定画面で、機能
 
 ### SET-001 設定画面の「DUET」のまとまり
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 Deffica の設定画面の「DUET」の見出しの下に並べる、カテゴリ、スイッチ、文言を決めます。設定画面の枠組み（画面を1つにすること、サービスごとの見出し、左の列のアイコンと「Deffica」とバージョン、検索、キーボード操作、スイッチの形、保存に失敗したときの知らせ方、「使い方」と「不具合の報告」のリンク、最後に開いたカテゴリの記憶）は、UI-001〜UI-005 が決めます（[../../../architecture.md](../../../architecture.md)）。この要件は、DUET が UI-001 の枠組みに渡す中身だけを決めます。
@@ -73,7 +73,7 @@ Deffica の設定画面の「DUET」の見出しの下に並べる、カテゴ�
 
 ### SET-002 設定の保存
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 DUET の設定は、`chrome.storage.local` のキー `deffica:duet:settings` に保存します。キーの付け方と、設定をサービスごとに1つのキーにまとめることは、BASE-002 が決めます。この要件は、キーの中身を決めます。
@@ -142,7 +142,7 @@ DUET の設定は、`chrome.storage.local` のキー `deffica:duet:settings` に
 
 ### SET-006 切り替えが効き始める時点
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 - 遮断ルール（ルールセット `duet_guard`）のオン・オフは、`protection` を切り替えた直後から効く（SET-007）。ただし、二重動作で DUET の機能を止めている間は、`protection` をオンにしても `duet_guard` は無効のままで、止めるのをやめたときから効く（BASE-006、COEX-002）
@@ -159,7 +159,7 @@ DUET の設定は、`chrome.storage.local` のキー `deffica:duet:settings` に
 
 ### SET-007 Service Worker の起動時に遮断ルールを合わせる
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 `updateEnabledRulesets` で変えた状態は、拡張機能の更新で `manifest.json` の初期値（有効）に戻ることがある。Service Worker は、起動したとき（`chrome.runtime.onInstalled`、`chrome.runtime.onStartup`）と、`deffica:duet:settings` が変わったとき（`chrome.storage.onChanged`）に、ルールセット `duet_guard` の有効・無効を `protection` に合わせる。
@@ -198,7 +198,7 @@ DUET の設定は、`chrome.storage.local` のキー `deffica:duet:settings` に
 
 ### Q-SET-1 設定画面を Deffica の統一設定画面に合わせる
 
-SET-001、SET-002、SET-006、SET-007 は、BetterDuet 単体のポップアップを前提に書いたため、状態を `Draft` にしています。Deffica の統一設定画面（`UI`）の要件が決まるまで、確定できません。
+SET-001、SET-002、SET-006、SET-007 は、BetterDuet 単体のポップアップを前提に書いたため、状態を `Draft` にしていました。Deffica の統一設定画面（`UI`）の要件が決まるまで、確定できませんでした（下の決定のとおり書き直し、2026-12-11 に `Accepted` にしました）。
 
 - SET-001（設定画面）：ポップアップの構成は、統一設定画面の構成に置き換わる。ここに書いた画面の構成（左の列の「Deffica」の表示を含む）は、`UI` の要件に合わせて書き直す
 - SET-002（設定の保存）：保存のキーは `deffica:duet:settings` に決まっている（Q-CORE-2、BASE-002）。保存の構造は `UI` の要件と合わせる

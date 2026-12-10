@@ -140,7 +140,7 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 
 ### CORE-008 権限とデータの扱い
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 この要件は、DUET の部品が必要とする権限と、DUET の部品が保存するデータの扱いを決めます。統合後の `manifest.json` の権限、ホストの権限、対応する Chrome の最低バージョンは、拡張機能全体の分を BASE-005 が決めます（[../../architecture.md](../../architecture.md)）。

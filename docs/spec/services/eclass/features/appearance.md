@@ -1,6 +1,6 @@
 # 外観
 
-- 状態: Draft
+- 状態: Accepted
 - 要件 ID の接頭辞: `LOOK`
 - 最終更新: 2026-12-11
 
@@ -34,7 +34,7 @@ Deffica は、e-class のページを暗い配色で表示するダークモー�
 
 ### LOOK-001 設定画面の「ダークモード」のスイッチ
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 ECORE-002 の「外観」（`appearance`）のカテゴリに並べるスイッチの名前と説明を決めます。文言は BetterE-class の `popup.html:216-217` のとおりで、製品名は含みません。再読み込みをしないので、補足はありません（UI-003）。
@@ -54,7 +54,7 @@ ECORE-002 の「外観」（`appearance`）のカテゴリに並べるスイッ�
 
 ### LOOK-002 ページを暗い配色にする
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 `enableDarkMode` がオンのとき、e-class のページを暗い配色で表示します。BetterE-class の `dark-mode.js:12-1013` の動きです。
@@ -109,7 +109,7 @@ ECORE-002 の「外観」（`appearance`）のカテゴリに並べるスイッ�
 
 ### LOOK-003 ダークモードを開いているページで切り替える
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 設定画面でダークモードを切り替えたとき、開いている e-class のページを再読み込みせずに暗くし、または元に戻します。BetterE-class の `dark-mode.js:1047-1080` の動きです。
@@ -132,7 +132,7 @@ ECORE-002 の「外観」（`appearance`）のカテゴリに並べるスイッ�
 
 ### LOOK-004 旧いメッセージ画面での案内
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 旧いメッセージ画面（`msg_editor.php`、`msg_viewer.php`）は、ダークモードで表示が崩れるため暗くせず、そのことを短く知らせます。BetterE-class の `dark-mode.js:976-981`、`:1015-1045` の動きです（Q-ECORE-6）。
@@ -153,7 +153,7 @@ ECORE-002 の「外観」（`appearance`）のカテゴリに並べるスイッ�
 
 ### LOOK-005 フッターに Deffica の名前と版を出す
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 e-class のページ下部の「Powered by WebClass」の後ろに、Deffica の名前と版のリンクを出します。BetterE-class の `footer-branding.js` の動きを、[../architecture.md](../architecture.md) の Q-ECORE-10 の決定（選択肢 A）で Deffica に置き換えたものです。

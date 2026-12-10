@@ -1,6 +1,6 @@
 # ファイルと添付資料
 
-- 状態: Draft
+- 状態: Accepted
 - 要件 ID の接頭辞: `FILE`
 - 最終更新: 2026-12-11
 
@@ -27,7 +27,7 @@ Deffica は、これらのファイルを新しいタブで開き、添付ファ
 - Service Worker へのメッセージは `eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` の3つで、中身と応答の形は ECORE-004、振り分けは [../../../architecture.md](../../../architecture.md) の BASE-001 が決める
 - フレームをまたぐ `postMessage` の形、名前、送り元の確かめ方、フレームの探し方は ECORE-005 に従う。名前の付け方は [../architecture.md](../architecture.md) の Q-ECORE-13 の決定に、送り先のオリジンは Q-ECORE-11 の決定に従う
 - `chrome.downloads.download` に渡す保存名は ECORE-006 のとおり整える。コンテンツスクリプトがリンクの `download` 属性で保存するものは、ECORE-006 の対象にしない
-- e-class の機能が自分から始めるリクエストは、DUET の URL に向けない（e-class の P-3、ECORE-008）。この文書のリクエストの経路は FILE-013 にまとめる。ECORE-008 が確かめるのは送る前の URL だけで、リダイレクトの扱いは Q-ECORE-14 で決める。Q-ECORE-14 が決まるまで、リクエストを送る要件（FILE-005、FILE-010、FILE-011、FILE-013）は `Accepted` にしない
+- e-class の機能が自分から始めるリクエストは、DUET の URL に向けない（e-class の P-3、ECORE-008）。この文書のリクエストの経路は FILE-013 にまとめる。ECORE-008 が確かめるのは送る前の URL だけで、リダイレクトは ECORE-008 の「リダイレクト」の規則（Q-ECORE-14 の決定）で扱う。この規則が段階 3 の Q-ECORE-14 の選択肢 D の観察で確定するまで、この規則を使うリクエストの要件（FILE-005、FILE-010、FILE-013）は `Draft` のままにする。FILE-011 は、中間ページの HTML から URL を選ぶだけで、自分ではリクエストを送らないので、`Accepted` にした
 - ページに足す要素の名前（クラス、ID、`data-` 属性）と CSS 変数は、`dfe-` と `--dfe-` で始める（BASE-003）。BetterE-class の `betterEclass-`、`bec-` の名前を `dfe-` に替えたもの（例：保存のボタンの組の `dfe-file-actions`）を使ってよく、具体的な名前は実装で決めてよい。ボタンの組の見た目（並べ方、間隔、枠）は BetterE-class の `file-actions.css` と `textbook-panel.css` にならい、色と余白は `--dfe-` の変数で指定する
 - 部品を足す処理は、同じページで何度走っても、同じ場所に部品を2つ以上足さない。重なりを避ける確かめ方は各要件に書く
 - 前提にした要素やフレームが見つからないときは、その要件の処理は何もせず、e-class 本来の表示と動きに任せる（G-2）。利用者にエラーを出さない
@@ -37,7 +37,7 @@ Deffica は、これらのファイルを新しいタブで開き、添付ファ
 
 ### FILE-001 設定画面の「ファイル・リンク」の3つのスイッチ
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べるスイッチのうち、この文書の機能のものの名前、説明、補足を決めます。文言は BetterE-class の `popup.html:111-113`、`:121-123`、`:131-133` のとおりで、製品名は含みません。同じカテゴリの `preventMessagePopup` の文言は、メッセージの仕様（`MSG`）が決めます。
@@ -59,7 +59,7 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 
 ### FILE-002 提出済みレポートのファイルをブラウザの中で表示する
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 提出済みレポートのページの応答から `Content-Disposition` ヘッダーを取り除き、ファイルをダウンロードではなくブラウザの中で表示させます。ルールセット `eclass_headers`（BASE-004）のルールの ID 1 で、BetterE-class の `rules.json:2-18` と同じ中身にします。
@@ -85,7 +85,7 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 
 ### FILE-003 提出済みレポートのファイルを新しいタブで開く
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 提出済みレポートのページで、ファイルへのリンクを新しいタブで開くようにします。BetterE-class の `content.js` の動きです。
@@ -124,7 +124,7 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 
 ### FILE-004 添付資料をポップアップではなく新しいタブで開く
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 教材や小テストの添付資料のリンクを押したときに、e-class が開く小さな別ウインドウの代わりに、新しいタブで開きます。BetterE-class の `attachment-opener.js:140-167` の動きです。
@@ -154,6 +154,7 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 
 - 状態: Draft
 - 優先度: 必須
+- Draft のまま：ファイルを直接取りに行く `fetch` が ECORE-008 の「リダイレクト」の規則を使い、その規則が段階 3 の Q-ECORE-14 の選択肢 D の観察を待っている
 
 添付ファイルや「別ウインドウ」の PDF へのリンクの近くに、「ダウンロード」「保存先を選ぶ」「プレビュー」のボタンの組を足します。BetterE-class の `attachment-opener.js:140-437` の動きです。動くページとタイミングは FILE-004 と同じで、`enableDirectDownload` がオンのときだけ足します。
 
@@ -206,7 +207,7 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 
 ### FILE-006 小テストの PDF の保存ボタンを左の列にまとめる
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 小テストやアンケートの問題のフレームにある「別ウインドウ」の PDF は、狭いフレームの中ではなく、左の列（名前が `button` のフレーム）にボタンの組を出します。BetterE-class の `attachment-opener.js:41-138`、`:190-221` の動きです。動くページは FILE-004 と同じです。
@@ -236,7 +237,7 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 
 ### FILE-007 教材の操作パネル
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 教科書の形の教材で、目次の上に、選んでいる節の資料を「保存」「保存先」「表示」で扱うパネルを出します。BetterE-class の `textbook-panel.js`、`textbook-chapter-buttons.js:56-585`、`textbook-loadit-extractor.js` の動きです。
@@ -308,7 +309,7 @@ PDF の URL の受け渡し（`textbook-loadit-extractor.js`、ECORE-005）:
 
 ### FILE-008 目次の行の添付ファイルのボタンと、目次のリンクの開き方
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 教材の目次の行にある添付ファイルに、保存、保存先を選ぶ、プレビューのアイコンのボタンを足し、目次の添付ファイルのリンクを新しいタブで開くようにします。BetterE-class の `textbook-chapter-buttons.js:587-719` の動きです。動くページは FILE-007 と同じ章のフレームで、FILE-007 のパネルを作るたびに続けて動きます。
@@ -333,7 +334,7 @@ PDF の URL の受け渡し（`textbook-loadit-extractor.js`、ECORE-005）:
 
 ### FILE-009 課題・小テストの添付ファイルの保存ボタン
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 課題や小テストの解答の画面にある添付ファイルの横に、保存と「保存先を選んで保存」のボタンを足します。BetterE-class の `quiz-attachment-buttons.js` の動きです。
@@ -362,6 +363,7 @@ PDF の URL の受け渡し（`textbook-loadit-extractor.js`、ECORE-005）:
 
 - 状態: Draft
 - 優先度: 必須
+- Draft のまま：中間ページの取得、`chrome.downloads.download`、`chrome.tabs.create` が ECORE-008 の「リダイレクト」の規則を使い、その規則が段階 3 の Q-ECORE-14 の選択肢 D の観察を待っている
 
 Service Worker の保存の係（[../architecture.md](../architecture.md) の部品の表）が、`eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` を受けたときの動きを決めます。メッセージの形と応答の形は ECORE-004 が、DUET の URL を断る規則は ECORE-008 が決めます。BetterE-class の `background.js:168-302` の動きに、ECORE-008 の確かめと「リダイレクト」の規則（Q-ECORE-14 の決定）を足したものです。`chrome.downloads.download` と `chrome.tabs.create` がリダイレクトに従うことは止められず、残りの危険として Q-ECORE-14 に残します。
 
@@ -400,7 +402,7 @@ Service Worker の保存の係（[../architecture.md](../architecture.md) の部
 
 ### FILE-011 中間ページから本物のファイルの URL を探す
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 保存の係が中間ページの HTML から本物のファイルの URL を選ぶ規則を決めます。BetterE-class の `background.js:6-151` のとおりです。
@@ -449,7 +451,7 @@ DUET の URL を選んだとき:
 
 ### FILE-012 プレビューの応答から `Content-Disposition` を外す
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 プレビュー（FILE-010）で開いた e-class のファイルを、ダウンロードではなくタブの中に表示させます。ルールセット `eclass_headers` のルールの ID 2 で、BetterE-class の `rules.json:19-35` と同じ中身にします。
@@ -476,6 +478,7 @@ DUET の URL を選んだとき:
 
 - 状態: Draft
 - 優先度: 必須
+- Draft のまま：この文書のリクエストの経路のリダイレクトの扱いが ECORE-008 の「リダイレクト」の規則に従い、その規則が段階 3 の Q-ECORE-14 の選択肢 D の観察を待っている
 
 この文書の機能が e-class へ送るリクエストの経路を1か所にまとめ、どれも送る前に ECORE-008 で URL を確かめることを決めます。確かめるのは送る前の URL で、送ったあとのリダイレクトは、ECORE-008 の「リダイレクト」の規則で扱います（Q-ECORE-14 の決定）。リダイレクトの規則が確定するまで（段階 3 の Q-ECORE-14 の選択肢 D の観察まで）、この要件は `Accepted` にしません。どの経路も、利用者がボタンを押したときだけ動きます（e-class の P-1）。決まった間隔での取得や、ページを開いただけでの取得はしません。
 

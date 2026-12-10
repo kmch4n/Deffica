@@ -1,6 +1,6 @@
 # 教材の動画
 
-- 状態: Draft
+- 状態: Accepted
 - 要件 ID の接頭辞: `VIDEO`
 - 最終更新: 2026-12-11
 
@@ -26,7 +26,7 @@ Deffica は、ストリーミング配信の動画をブラウザの中で MP4 �
 - 設定の項目と既定値は ECORE-001、設定画面での並べ方は ECORE-002 が決める。この文書の3つの設定は、どれもタブを再読み込みせず（ECORE-003）、開いているページのスクリプトが ECORE-001 の変更の知らせを受けて、すぐ反映する
 - 保存のボタンを表示するかどうかは `enableDirectDownload`（[files-and-attachments.md](files-and-attachments.md) の FILE-001、FILE-007）が決める。結合保存のボタンは、この設定によらない（Q-VIDEO-1）
 - フレームをまたぐ `postMessage` の形、名前（`videoReady`、`videoEnded`、`videoPlay`、`videoMuteState`、`videoMuteSync`）、送り元の確かめ方、フレームの探し方は ECORE-005 に従う。名前の付け方は [../architecture.md](../architecture.md) の Q-ECORE-13 の決定に従う
-- 動画の取得は、ECORE-008 の確かめを通す（VIDEO-008）。ECORE-008 が確かめるのは送る前の URL だけで、リダイレクトの扱いは Q-ECORE-14 で決める。Q-ECORE-14 が決まるまで、動画を取りに行く要件（VIDEO-002、VIDEO-004、VIDEO-008）は `Accepted` にしない
+- 動画の取得は、ECORE-008 の確かめを通す（VIDEO-008）。ECORE-008 が確かめるのは送る前の URL だけで、リダイレクトは ECORE-008 の「リダイレクト」の規則（Q-ECORE-14 の決定）で扱う。この規則が段階 3 の Q-ECORE-14 の選択肢 D の観察で確定するまで、動画を取りに行く要件（VIDEO-002、VIDEO-004、VIDEO-008）は `Draft` のままにする
 - ページに足す要素の名前（クラス、ID、`data-` 属性）と CSS 変数は、`dfe-` と `--dfe-` で始める（BASE-003）。BetterE-class の `betterEclass-`、`bec-`、`data-better-eclass-` の名前を `dfe-`、`data-dfe-` に替えたもの（例：結合保存のボタンの ID `dfe-video-merge-download`、案内の ID `dfe-video-muted-notice`）を使ってよく、具体的な名前は実装で決めてよい
 - 前提にした要素、JSON、フレームが見つからないときは、その要件の処理は何もせず、e-class 本来の表示と動きに任せる（G-2）
 - BetterE-class が有効な間は、この文書の要件はどれも動かない（COEX-003）
@@ -35,7 +35,7 @@ Deffica は、ストリーミング配信の動画をブラウザの中で MP4 �
 
 ### VIDEO-001 設定画面の「動画」の3つのスイッチ
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 ECORE-002 の「動画」（`video`）のカテゴリに並べるスイッチの名前と説明を決めます。文言は BetterE-class の `popup.html:75-76`、`:84-85`、`:93-94` のとおりで、製品名は含みません。どれも再読み込みをしないので、補足はありません（UI-003）。
@@ -59,6 +59,7 @@ ECORE-002 の「動画」（`video`）のカテゴリに並べるスイッチの
 
 - 状態: Draft
 - 優先度: 必須
+- Draft のまま：動画の取得が ECORE-008 の「リダイレクト」の規則を使い、その規則が段階 3 の Q-ECORE-14 の選択肢 D の観察（教材の動画の配信がリダイレクトを返さないこと）を待っている
 
 ストリーミング（HLS）配信の節の動画を、ブラウザの中で MP4 に変換して保存します。BetterE-class の `textbook-video-download.js`、`utils/hls-mp4.js`、同梱の mux.js（`vendor/mux.js/mux-mp4.min.js`）の動きです。章のフレームで動き、`manifest.json` の読み込みの順は BetterE-class の `manifest.json:142-150` のとおり（操作パネル、mux.js、変換、動画の保存、パネルのボタンの順）にします。
 
@@ -119,7 +120,7 @@ ECORE-002 の「動画」（`video`）のカテゴリに並べるスイッチの
 
 ### VIDEO-003 保存する前に動画を検査する
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 必須
 
 変換した動画が、無音、映像の欠け、途中の途切れのある壊れたファイルにならないよう、保存する前に検査し、問題があれば保存せずに理由を出します。BetterE-class の `utils/hls-mp4.js:97-119`、`:183-337`、`:621-860` の動きです。検査は、VIDEO-002 の節ごとの保存と、VIDEO-004 の結合保存の両方で、節ごとに行います。
@@ -178,6 +179,7 @@ ECORE-002 の「動画」（`video`）のカテゴリに並べるスイッチの
 
 - 状態: Draft
 - 優先度: 推奨
+- Draft のまま：VIDEO-002 と同じ動画の取得を使い、ECORE-008 の「リダイレクト」の規則が段階 3 の Q-ECORE-14 の選択肢 D の観察を待っている
 
 動画の節が2つ以上ある教材で、全節の動画を順につないで1つの MP4 にして保存するボタンを、教材の操作パネルに足します。BetterE-class の `textbook-video-download.js:182-223` と `utils/hls-mp4.js:764-860` の動きです。
 
@@ -216,7 +218,7 @@ ECORE-002 の「動画」（`video`）のカテゴリに並べるスイッチの
 
 ### VIDEO-005 教材の動画を連続再生する
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 動画が終わったら、同じ節の次の動画か、次の節の動画を続けて再生します。BetterE-class の `textbook-video-autoplay.js` の動きです。節を移っても残る章のフレームが指揮をとり、節ごとに読み込まれる内容のフレームが、動画の終わりを知らせ、再生の指示を受けます。
@@ -259,7 +261,7 @@ ECORE-002 の「動画」（`video`）のカテゴリに並べるスイッチの
 
 ### VIDEO-006 動画のミュートの状態を次の動画へ引き継ぐ
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 利用者が教材の動画をミュートにしたら、次の動画と次の節の動画もミュートで始めます。ミュートを外したら、次からは音ありで始めます。BetterE-class の `textbook-video-autoplay.js:62-96`、`:184-203`、`:240-390` の動きです。設定はなく、いつも動きます（Q-ECORE-1）。`enableVideoAutoAdvance` がオフでも、目次から自分で節を選んだときでも引き継ぎます。
@@ -282,7 +284,7 @@ ECORE-002 の「動画」（`video`）のカテゴリに並べるスイッチの
 
 ### VIDEO-007 教材の動画をいつもミュートで始める
 
-- 状態: Draft
+- 状態: Accepted
 - 優先度: 推奨
 
 `enableVideoMute` がオンの間、教材の動画をいつもミュートで始めます。BetterE-class の `textbook-video-autoplay.js:195-196`、`:247-254`、`:381-390` の動きです。
@@ -307,6 +309,7 @@ ECORE-002 の「動画」（`video`）のカテゴリに並べるスイッチの
 
 - 状態: Draft
 - 優先度: 必須
+- Draft のまま：動画の取得のリダイレクトの扱いが ECORE-008 の「リダイレクト」の規則に従い、その規則が段階 3 の Q-ECORE-14 の選択肢 D の観察を待っている
 
 VIDEO-002 と VIDEO-004 の動画の取得に、ECORE-008 の確かめを当てます。BetterE-class は、配信の一覧と映像の断片の URL のホストを確かめていません（`utils/hls-mp4.js:91-95`、`:140-144`）。Deffica は DUET のホストの権限も持つので、教材の配信の一覧に DUET の URL があると、DUET のセッションの Cookie が付いた GET が DUET に届くためです（ECORE-008、e-class の P-3）。
 
