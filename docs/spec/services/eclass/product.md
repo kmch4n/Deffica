@@ -49,10 +49,11 @@ e-class だけに当てはまる原則です。番号は e-class の中で振り
 
 拡張機能が e-class へ裏でリクエストを送るのは、e-class のページを読み込んだときか、利用者がボタンを押したときだけにします。決まった間隔での取得、ページを開いていない間の巡回、セッションを延ばすための通信はしません。
 
-BetterE-class v1.8.4 が裏で送るリクエストは、次の3種類です。どれもこの原則に収まり、Deffica でもそのまま残します。
+BetterE-class v1.8.4 が裏で送るリクエストは、次の4種類です。どれもこの原則に収まり、Deffica でもそのまま残します。どれも、DUET の URL には送りません（P-3、[architecture.md](architecture.md) の ECORE-008）。
 
 - トップページを読み込んだときに、締切課題リストが、科目ごとに課題の締切を取りに行く（`DUE`）
-- 保存やプレビューのボタンを押したときに、`loadit.php` や `file_down.php` の中間ページ（[architecture.md](architecture.md) の用語）を取りに行き、本物のファイルの URL を探す（`FILE`）
+- 保存やプレビューのボタンを押したときに、Service Worker が `loadit.php` や `file_down.php` の中間ページ（[architecture.md](architecture.md) の用語）を取りに行き、本物のファイルの URL を探す（`FILE`）
+- 添付ファイルの「ダウンロード」を押したときに、リンク先が中間ページでなければ、コンテンツスクリプトがファイルを資格情報（Cookie）付きで取りに行き、リンクの `download` 属性で保存する（`FILE`。BetterE-class の `attachment-opener.js:412-432`）
 - 教材動画の保存ボタンを押したときに、動画の配信のファイルを取りに行く（`VIDEO`）
 
 締切課題リストは、残り時間の表示を1分ごとに更新しますが、更新のたびに e-class へは送りません。e-class にはセッションを1つに保つ制約がないため、DUET の P-1、P-2、P-4（送信を1つの経路に集める、利用者の操作にひも付いたリクエストだけを送る、送ったら壊れる操作は送らない）は e-class には当てはめません（[../../product.md](../../product.md) の「サービスごとの原則」）。
@@ -67,7 +68,7 @@ e-class の機能は、DUET のタブを再読み込みせず、DUET のタブ�
 
 - 設定を変えたときに再読み込みし、メッセージを送るのは、e-class のタブだけにする（[../../architecture.md](../../architecture.md) の UI-003）
 - タブを探すときは、URL の指定を `*://eclass.doshisha.ac.jp/*` の中に収める
-- BetterE-class の Service Worker は、保存やプレビューの URL のホストを確かめないので、e-class の教材に DUET へのリンクがあると、DUET へ GET を送るおそれがある。DUET のホストの URL を受け取ったときの扱いは、[architecture.md](architecture.md) の Q-ECORE-12 で決める
+- e-class の機能が自分から始めるリクエスト（Service Worker の保存とプレビュー、コンテンツスクリプトのファイルの取得、教材動画の取得）は、DUET の URL に向けない。Deffica は DUET のホストの権限も持つので、e-class の教材に DUET へのリンクがあると、DUET のセッションの Cookie が付いた GET が DUET に届くためである。BetterE-class はホストを確かめていなかったので、Deffica で確かめを足す（[architecture.md](architecture.md) の ECORE-008）
 
 ## やらないこと
 
