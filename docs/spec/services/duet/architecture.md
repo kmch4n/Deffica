@@ -244,7 +244,7 @@ DUET のオリジンの `sessionStorage` は、BetterDuet と Deffica の両方�
 
 決める人と時期：メンテナーが、Q-BASE-2 を決めたあとに決めます。
 
-決定（2026-12-10、メンテナー）：`betterduet:<key>` は `deffica:duet:<key>` に変える（`tab`、`notice`、`ssoTried`、`revived`、`pendingBack`、`state`、`settings`。たとえば sessionStorage の `betterduet:tab` は `deffica:duet:tab`、設定のキー `betterduet:settings` は `deffica:duet:settings`）。`popupCategory` の名前は段階 1 の要件を書くときに決める。
+決定（2026-12-10、メンテナー）：`betterduet:<key>` は `deffica:duet:<key>` に変える（`tab`、`notice`、`ssoTried`、`revived`、`pendingBack`、`state`、`settings`。たとえば sessionStorage の `betterduet:tab` は `deffica:duet:tab`、設定のキー `betterduet:settings` は `deffica:duet:settings`）。`popupCategory` は、DUET のキーではなく土台のキーなので、設定画面の `localStorage` の `deffica:base:popupCategory` にする（UI-005、BASE-002）。
 
 ### Q-CORE-3 ページの中で使うイベント名と `postMessage` の印
 
