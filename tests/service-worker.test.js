@@ -4,6 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { isDeepStrictEqual } = require("node:util");
 const vm = require("node:vm");
 
 const extensionDir = path.join(__dirname, "..", "extension");
@@ -18,7 +19,10 @@ const fakeEvent = () => {
     };
 };
 
-// chrome.storage.local backed by `items`. A write fires storage.onChanged.
+// Compared as JSON data: values written from the vm context have that context's prototypes.
+const sameValue = (a, b) => a !== undefined && isDeepStrictEqual(JSON.parse(JSON.stringify(a)), b);
+
+// chrome.storage.local backed by `items`. A write that changes a value fires storage.onChanged.
 const fakeArea = (onChanged) => {
     const items = {};
     return {
@@ -26,10 +30,14 @@ const fakeArea = (onChanged) => {
         get: async (key) => (key in items ? { [key]: items[key] } : {}),
         set: async (values) => {
             const changes = Object.fromEntries(
-                Object.entries(values).map(([key, newValue]) => [key, { oldValue: items[key], newValue }]),
+                Object.entries(values)
+                    .filter(([key, newValue]) => !sameValue(items[key], JSON.parse(JSON.stringify(newValue))))
+                    .map(([key, newValue]) => [key, { oldValue: items[key], newValue }]),
             );
             Object.assign(items, values);
-            queueMicrotask(() => onChanged.fire(changes, "local"));
+            if (Object.keys(changes).length > 0) {
+                queueMicrotask(() => onChanged.fire(changes, "local"));
+            }
         },
     };
 };
@@ -266,9 +274,11 @@ test("SET-007: with BetterDuet enabled or unknown, nothing enables duet_guard", 
         for (const [name, trigger] of Object.entries(TRIGGERS)) {
             const label = `${name}, ${betterDuet}`;
             const settings = { protection: true, back: false, links: true };
+            // A settings change has to change the value: an unchanged one need not fire onChanged.
+            const startsAs = name === "settings change" ? { ...settings, protection: false } : settings;
             const fake = fakeChrome();
             fake.management.getAll = getAll;
-            fake.storage.local.items[DUET_SETTINGS] = { ...settings };
+            fake.storage.local.items[DUET_SETTINGS] = { ...startsAs };
             loadServiceWorker(fake);
             await settle();
             const before = fake.declarativeNetRequest.calls.length;

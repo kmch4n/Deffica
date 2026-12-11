@@ -4,6 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { isDeepStrictEqual } = require("node:util");
 
 // rulesets.js takes its names from the globals of these two, so they load first.
 const core = require("../extension/duet/core.js");
@@ -37,7 +38,7 @@ const fakeEvent = () => {
 
 const coex = (betterDuet, betterEclass = "absent") => ({ betterDuet, betterEclass });
 
-// A wired sync over fake chrome parts. `set` fires onChanged, as chrome.storage does.
+// A wired sync over fake chrome parts. `set` fires onChanged for the values it changes, as chrome.storage does.
 const setUp = ({ settings, coexValue = coex("absent"), ready = Promise.resolve() } = {}) => {
     const items = { [COEX_KEY]: coexValue };
     if (settings !== undefined) {
@@ -48,9 +49,14 @@ const setUp = ({ settings, coexValue = coex("absent"), ready = Promise.resolve()
         items,
         get: async (key) => (key in items ? { [key]: items[key] } : {}),
         set: async (values) => {
+            const changed = Object.entries(values).filter(
+                ([key, newValue]) => !isDeepStrictEqual(items[key], newValue),
+            );
             Object.assign(items, values);
-            const changes = Object.fromEntries(Object.entries(values).map(([key, newValue]) => [key, { newValue }]));
-            onChanged.fire(changes, "local");
+            if (changed.length > 0) {
+                const changes = Object.fromEntries(changed.map(([key, newValue]) => [key, { newValue }]));
+                onChanged.fire(changes, "local");
+            }
         },
     };
     const dnr = {
@@ -117,7 +123,9 @@ test("SET-007: BetterDuet enabled or unknown never enables duet_guard", async ()
         for (const [name, trigger] of Object.entries(TRIGGERS)) {
             const label = `${name}, ${betterDuet}`;
             const settings = { protection: true, back: false, links: true };
-            const wired = setUp({ settings: { ...settings }, coexValue: coex(betterDuet) });
+            // A settings change has to change the value: an unchanged one need not fire onChanged.
+            const startsAs = name === "settings change" ? { ...settings, protection: false } : settings;
+            const wired = setUp({ settings: { ...startsAs }, coexValue: coex(betterDuet) });
 
             trigger(wired, { ...settings });
             await settle();
