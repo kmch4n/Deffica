@@ -56,10 +56,14 @@ BetterE-class と BetterDuet を、置き換え先の1つの拡張機能 Deffica
 | 4 | LINK-002 | CORE-008、CORE-009、SET-005、COEX-002 | CORE-001〜CORE-007、NOTICE-001、NOTICE-002、TAB-001〜TAB-005、GUARD-001〜GUARD-004、BACK-001〜BACK-004、LINK-001、SET-003、SET-004、SET-006 |
 | 5a | なし | LOOK-002〜LOOK-005、PAGE-002〜PAGE-005、TOP-002〜TOP-006、DUE-002、DUE-003、UI-003 | なし |
 | 5b | なし | MSG-002〜MSG-004、QUIZ-001〜QUIZ-004、VIDEO-005〜VIDEO-007、FILE-002〜FILE-004 | なし |
-| 5c | ECORE-004、ECORE-006、ECORE-008、FILE-006、FILE-009、FILE-011、VIDEO-003、VIDEO-008 | ECORE-005、FILE-005、FILE-007、FILE-008、FILE-010、FILE-012、FILE-013、VIDEO-002、VIDEO-004、DUE-004〜DUE-006、BASE-001、BASE-004 | なし |
+| 5c | ECORE-004、ECORE-006、ECORE-008、FILE-011、VIDEO-003、VIDEO-008 | ECORE-005、FILE-005〜FILE-009、FILE-010、FILE-012、FILE-013、VIDEO-002、VIDEO-004、DUE-004〜DUE-006、BASE-001、BASE-004 | なし |
 | 5d | なし | BASE-003、COEX-003〜COEX-005、ECORE-007 | BASE-002 |
 
 この表で、`Accepted` の109件がどれか1つの単位に入ります。`Draft` の ECORE-009 は入れていません。
+
+3a のルールセットを合わせる処理には、BASE-006 の二重動作の優先（元の拡張機能が有効なら `duet_guard` や `eclass_headers` を無効にする）を含めます。COEX-001 と SET-007 のテストが必要とするためです。BASE-006 の状態を変えるのは 3b です。
+
+ECORE-008 の URL の確かめの共通の部分は、5b で入れます。MSG-004 が、MSG-003 の送信の前にこの確かめを求めるためです。ECORE-008 の状態を変えるのは、保存と取得の経路がそろう 5c です。
 
 COEX-004 は2つの単位に分けて作ります。表の単位は、状態を `Implemented` にする単位です。
 
@@ -262,6 +266,7 @@ DUET の応答の `type`（`send`、`plan` など）は振り分け係を通ら�
 | `dataset.betterEclassAutoplayBound`、`MuteDecided`、`MutePending` | `data-dfe-*` | `EC:textbook-video-autoplay.js:70-361` |
 | 接頭辞のないクラス（`toc-*`、`unread-dot`、`new-badge`、`active`、`active-section`、`expanded`、`collapsed`、`locked`、`flat-list`、`has-action`、`is-floating`、`is-collapsed`、`is-pinned`、`is-urgent` など Deffica が名付けたもの） | `dfe-` を付ける | `EC:course-toc-sidebar.js` ほか。仕様の course-page.md、course-top.md、deadlines.md |
 | `is-hover`、`is-active`、`is-focus`（DUET の帯） | `dfd-` を付ける | `BD:content/notice.css` |
+| `is-hover`、`is-active`、`is-focus`（e-class のボタン） | `dfe-` を付ける | `EC:bec-controls.css:47-123,275` |
 
 仕様が新しい名前を例に挙げているもの（`dfe-dark`、`dfe-toc-sidebar`、`dfe-pin-button`、`dfe-deadline-list` など）は、仕様の名前を使います。設定画面（`popup/`）は BASE-003 の対象外です。
 
@@ -437,7 +442,8 @@ ECORE-009 が `Draft` の間は、4つの取得の経路を有効にして配布
 | 3つの `type` の登録そのもの | ECORE-004 |
 | 保存の係を通る | FILE-006〜FILE-009（files-and-attachments.md の FILE-010 の注記）、FILE-012、VIDEO-003 |
 | 受け入れ条件の手動確認が、保存、表示、取得した締切を使う | ECORE-005、DUE-005、DUE-006、BASE-001（「ダウンロード」）、BASE-004（教材の「表示」） |
-| コードが動かない部品の中にある | ECORE-006、ECORE-008、FILE-011（テストは通せるが、動いていないので `Accepted` のまま残す） |
+| コードが動かない部品の中にある | ECORE-006、FILE-011（テストは通せるが、動いていないので `Accepted` のまま残す） |
+| 対象の経路の一部が動かない | ECORE-008（共通の部分は 5b で動くが、保存と取得の経路の確かめは 5c まで動かない） |
 | `Draft` でも終えられる | 5a、5b、5d の35件（DUE-003 は詳細のない一覧で確かめる） |
 
 BASE-001 と BASE-004 は土台の要件ですが、保存の係を通じて ECORE-009 を待ちます。ECORE-009 が `Accepted` にならなければ、段階 5 は終了せず、段階 6 の配布に進めません。
