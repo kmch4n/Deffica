@@ -21,7 +21,7 @@ jobs:
             - name: Syntax check
               run: |
                   dirs="tools tests"; [ -d extension ] && dirs="$dirs extension"
-                  find $dirs -name '*.js' -print0 | xargs -0 -r -n1 node --check
+                  find $dirs -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
             - name: Formatting
               run: |
                   files=("tools/**/*.js" "tests/**/*.js")

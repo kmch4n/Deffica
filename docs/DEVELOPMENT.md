@@ -13,7 +13,7 @@ Deffica を開発し、実際の e-class と DUET で確かめるための手順
 node --test tests/*.test.js
 node tools/spec-lint.js docs/spec
 dirs="tools tests"; [ -d extension ] && dirs="$dirs extension"
-find $dirs -name '*.js' -print0 | xargs -0 -r -n1 node --check
+find $dirs -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
 find . -name '*.json' -not -path './.git/*' -print0 | xargs -0 -r -n1 node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))'
 ```
 
