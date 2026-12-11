@@ -2,7 +2,7 @@
 
 Deffica に興味を持っていただきありがとうございます。不具合の報告、要望、仕様やコード、ドキュメントの修正など、どんな形の参加も歓迎します。
 
-Deffica は、e-class と DUET を使いやすくする Chrome 拡張機能です。BetterE-class と BetterDuet の機能を1つにまとめ、両方を置き換えることを目指しています。いまは仕様を固める段階で、拡張機能のコード（`extension/`）は段階 3 から書きます。段階の一覧は [基本設計](docs/plan/2026-12-10-foundation-design.md) の「作業の段階」にあります。
+Deffica は、e-class と DUET を使いやすくする Chrome 拡張機能です。BetterE-class と BetterDuet の機能を1つにまとめ、両方を置き換えることを目指しています。いまは段階 3（土台の実装）で、拡張機能のコード（`extension/`）にあるのは土台だけです。段階の一覧は [基本設計](docs/plan/2026-12-10-foundation-design.md) の「作業の段階」にあります。
 
 ## はじめる前に
 
@@ -42,11 +42,11 @@ Deffica は仕様駆動開発で進めています。拡張機能の動作は [d
 ビルドや依存パッケージのインストールは不要です。`package.json` もありません。用意するのは次の2つだけです。
 
 - Node.js 22 以上（テスト、構文チェック、仕様の形の確認に使います）
-- Google Chrome 111 以降（段階 3 以降、拡張機能を動かすときに使います）
+- Google Chrome 111 以降（拡張機能を動かすときに使います）
 
-### 手元で動かす（段階 3 以降）
+### 手元で動かす
 
-拡張機能のコードは段階 3 から書きます。`extension/` ができたら、次の手順で動かします。
+次の手順で動かします。
 
 1. リポジトリをフォークしてクローンする
 2. `chrome://extensions/` でデベロッパー モードをオンにし、「パッケージ化されていない拡張機能を読み込む」から `extension` フォルダを選ぶ
@@ -87,7 +87,7 @@ DUET のページは、ブラウザの再読み込みでセッションが切れ
 - コード中の識別子とコメント、コミットメッセージは英語、利用者に見える文言とドキュメント・仕様書は日本語にする
 - ファイルは UTF-8（BOM なし）、改行は LF にする（`.gitattributes` でそろえる）
 - インデントは 4 スペース、1行は120桁まで。書式は Prettier 3.3.3 とリポジトリの `.prettierrc` でそろえ、CI でも確かめる
-- Prettier にかけるのは、CI が確かめる範囲（`tools/` と `tests/` の JavaScript、段階 3 以降は `extension/` の JavaScript、JSON、CSS）だけにする。Markdown と YAML にはかけない（`.prettierignore` で外している）
+- Prettier にかけるのは、CI が確かめる範囲（`tools/` と `tests/` の JavaScript、`extension/` の JavaScript、JSON、CSS）だけにする。Markdown と YAML にはかけない（`.prettierignore` で外している）
 - npm の依存パッケージとビルドの工程は持ち込まない
 
 段階 3 以降、拡張機能のコードには次の決まりも当てはまります。
@@ -117,10 +117,8 @@ node tools/spec-lint.js docs/spec
 node --check path/to/changed-file.js
 
 # 書式（直すときは --check を --write にする）
-npx --yes prettier@3.3.3 --check "tools/**/*.js" "tests/**/*.js"
+npx --yes prettier@3.3.3 --check "tools/**/*.js" "tests/**/*.js" "extension/**/*.{js,json,css}"
 ```
-
-段階 3 以降は、`extension/` の JavaScript、JSON、CSS も書式の確認の対象に加わります。
 
 同じ確認は、`main` への push と Pull Request のたびに GitHub Actions（`.github/workflows/test.yml`）でも実行されます。CI が確かめるのは、テスト、JavaScript の構文、Prettier の書式、JSON の構文、仕様の形です。
 
