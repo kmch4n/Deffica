@@ -170,6 +170,48 @@ test("COEX-001: every start detects and stores the result", async () => {
     assert.deepEqual(stored(fake, "deffica:base:coex"), { betterDuet: "absent", betterEclass: "enabled" });
 });
 
+// Loads a worker over this list, with nothing stored yet, and returns what it stores as the result.
+const detectedBy = async (list) => {
+    const fake = fakeChrome();
+    fake.management.getAll = async () => list;
+    loadServiceWorker(fake);
+    await settle();
+    return stored(fake, "deffica:base:coex");
+};
+
+const ABSENT = { betterDuet: "absent", betterEclass: "absent" };
+const DUET_ENABLED = { betterDuet: "enabled", betterEclass: "absent" };
+
+test("COEX-001: a disabled, re-cased or suffixed name is stored as absent", async () => {
+    const others = [
+        { name: "BetterDuet", enabled: false },
+        { name: "betterduet", enabled: true },
+        { name: "BetterDuet (fork)", enabled: true },
+    ];
+
+    for (const list of [...others.map((extension) => [extension]), others]) {
+        assert.deepEqual(await detectedBy(list), ABSENT, JSON.stringify(list));
+    }
+});
+
+test("COEX-001: one enabled item among duplicates is stored as enabled", async () => {
+    const off = { name: "BetterDuet", enabled: false };
+    const on = { name: "BetterDuet", enabled: true };
+
+    for (const list of [
+        [off, on],
+        [on, off],
+    ]) {
+        assert.deepEqual(await detectedBy(list), DUET_ENABLED, JSON.stringify(list));
+    }
+});
+
+test("COEX-001: the stored result does not depend on the extension ID", async () => {
+    for (const id of ["a".repeat(32), "b".repeat(32)]) {
+        assert.deepEqual(await detectedBy([{ id, name: "BetterDuet", enabled: true }]), DUET_ENABLED, id);
+    }
+});
+
 test("SET-007: a first run with BetterDuet enabled never enables duet_guard", async () => {
     const fake = fakeChrome();
     const answer = holdDetection(fake);

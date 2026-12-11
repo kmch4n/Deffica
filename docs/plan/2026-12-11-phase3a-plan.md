@@ -336,7 +336,7 @@ Not in 3a: `content_scripts`, `action.default_popup`, `popup/`, BetterDuet's `ba
 | BASE-005, 1 to 4 (permissions, hosts, Chrome 111, matches) | `tests/manifest.test.js` (criterion 4 passes with no `content_scripts` yet; it gains meaning when rows are added) |
 | BASE-007, 1 (`_metadata/` left out) | `tests/build-zip.test.js`, A3 |
 | BASE-007, 2 and 3 (licence, tests fail without either) | `tests/build-zip.test.js` |
-| COEX-001, 1 to 4 (name, variants, duplicates, ID) | `tests/coex.test.js` |
+| COEX-001, 1 to 4 (name, variants, duplicates, ID) | `tests/coex.test.js`, `tests/service-worker.test.js` (stored value, through `background.js`) |
 | COEX-001, 5 (`getAll` fails) | `tests/coex.test.js`, `tests/service-worker.test.js` |
 | COEX-001, 6 (management events) | `tests/coex.test.js` |
 | COEX-001, 7 (reader, 3 s and 5 s) | `tests/coex-reader.test.js` on `readCoex` only; unit 3b re-checks with the content script of row E1 (open question 2) |
