@@ -73,7 +73,7 @@ DUET のページは、ブラウザの再読み込みでセッションが切れ
 | `docs/spec/services/eclass/` | e-class の仕様。`product.md`、`architecture.md`、`features/` と、移植元の機能の目録（`README.md`） |
 | `docs/plan/` | 基本設計と実装計画。仕様書ではなく、食い違ったときは `docs/spec/` に従う |
 | `docs/DEVELOPMENT.md` | 開発と、実際の e-class と DUET での確認の手順 |
-| `extension/` | 拡張機能の本体。いまは土台だけで、`manifest.json`、Service Worker（`background.js` と `base/`）、DUET の判定と計算（`duet/core.js`）、2つの遮断ルール（`duet/rules.json`、`eclass/rules.json`）、アイコン、`vendor/mux.js` がある。設定画面と、ページに差し込むスクリプトはまだない |
+| `extension/` | 拡張機能の本体。いまは土台だけで、`manifest.json`、Service Worker（`background.js` と `base/`）、DUET の判定と計算（`duet/core.js`）、DUET の遮断ルール（`duet/rules.json`）、e-class の応答から `Content-Disposition` ヘッダーを取り除くルール（`eclass/rules.json`）、アイコン、`vendor/mux.js` がある。設定画面と、ページに差し込むスクリプトはまだない |
 | `experiments/` | DUET の挙動を調べる検証用の拡張機能（`probe/`）。配布しない |
 | `tools/spec-lint.js` | 仕様の形を確かめるスクリプト。Node.js の標準機能だけで動く |
 | `tools/build-zip.js` | `extension/` から配布用の zip を作るスクリプト |
