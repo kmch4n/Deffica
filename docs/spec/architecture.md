@@ -133,7 +133,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### BASE-005 `manifest.json` の権限と、対応する Chrome
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 統合後の `manifest.json` の権限、ホストの権限、対応する Chrome の最低バージョンは、この要件が決めます。サービスの仕様は、そのサービスの部品が必要とする分だけを書きます（DUET の CORE-008）。
@@ -166,7 +166,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - 同じテストで、`minimum_chrome_version` が `"111"` である
 - 同じテストで、`content_scripts` のすべての `matches` が、`eclass.doshisha.ac.jp` か `duet.doshisha.ac.jp` のページを指す
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js`（`tests/manifest.test.js`）。いまは `content_scripts` がないので、4番目の条件は行が加わるまで確かめるものがない。`chrome.tabs` の呼び出しが動くことは、段階 3b で確かめる
 
 ### BASE-006 設定の変更を伝え、二重動作の扱いを優先する
 
@@ -211,7 +211,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### BASE-007 配布用の zip の中身
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 配布用の zip は、リポジトリのスクリプトで `extension/` から作ります。入れるファイルと入れないファイルはスクリプトが決め、中身はテストで確かめます（Q-BASE-7 の決定）。スクリプトの作り方と zip の置き場所は、実装計画（段階 2）で決めます。
@@ -224,7 +224,9 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - 同じ zip に `vendor/mux.js/LICENSE` がある
 - `node --test tests/*.test.js` の中のテストが、スクリプトの作る zip について上の2つを確かめ、`_metadata/` が入るか、`vendor/mux.js/LICENSE` が欠けると失敗する
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js`（`tests/build-zip.test.js`）と、次の手動確認。2026-12-11 に、メンテナーの依頼でエージェントが、使い捨てのプロファイルの Chrome 158（158.0.8127.109）に拡張機能を読み込んで確認した。
+- 拡張機能を読み込むと `extension/_metadata/` ができた。そこに空でないダミーのファイルを足して `node tools/build-zip.js` を実行し、zip を空のフォルダに展開した
+- 展開した15ファイルに `_metadata/` はなく、`vendor/mux.js/LICENSE` があった
 
 ### UI-001 サービスごとのまとまりを持つ設定画面を1つ置く
 
@@ -356,7 +358,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### COEX-001 元の拡張機能を名前で検知する
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧を読み、元の拡張機能が同じブラウザで有効になっているかを調べます（Q-COEX-1 の決定）。拡張機能の ID では見分けません。BetterE-class と BetterDuet は GitHub の zip から「パッケージ化されていない拡張機能」として読み込まれるので、ID がパソコンごとに違うためです。
@@ -406,7 +408,13 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - `extension/` のコードを検索すると、`chrome.management` を呼ぶのは Service Worker が読み込むファイルだけで、拡張機能の ID（`a` から `p` の32文字）を書いた箇所がない
 - Chrome に BetterDuet を GitHub の zip から「パッケージ化されていない拡張機能」として読み込み、Deffica と両方を有効にすると、Deffica の Service Worker の DevTools で `chrome.storage.local.get("deffica:base:coex")` の `betterDuet` が `"enabled"` になる。BetterDuet を `chrome://extensions` で無効にすると、`"absent"` に変わる。BetterE-class でも同じになる
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js`（`tests/coex.test.js`、`tests/coex-reader.test.js`、`tests/service-worker.test.js`）と、次の手動確認。2026-12-11 に、メンテナーの依頼でエージェントが、使い捨てのプロファイルの Chrome 158（158.0.8127.109）に拡張機能を読み込んで確認した。BetterDuet v0.4.0 と BetterE-class v1.8.4 は、各リポジトリのタグから取り出したものを読み込み、`chrome://extensions` のスイッチで切り替えた。値は Deffica の Service Worker で `chrome.storage.local.get("deffica:base:coex")` と `getEnabledRulesets()` を実行して読んだ。
+- 両方オフ: `betterDuet`、`betterEclass` とも `absent`、ルールセットは `duet_guard` と `eclass_headers`
+- BetterDuet をオン: `betterDuet` が `enabled`、`eclass_headers` だけ。そのまま Deffica を再読み込みしても同じ。オフに戻すと `absent`、両方
+- BetterE-class をオン: `betterEclass` が `enabled`、`duet_guard` だけ。オフに戻すと `absent`、両方
+- BetterDuet が有効な状態で Deffica を新しく読み込んでも、`enabled` と `eclass_headers` だけになった
+- `chrome://extensions` に、Deffica の manifest のエラーと実行時のエラーはなかった
+- 7番目の条件（3秒と5秒）は `readCoex` だけで確かめた。コンテンツスクリプトを読み込んだ確認は、段階 3b でもう一度行う（実装計画の行 E1）
 
 ### COEX-002 BetterDuet が有効な間は、Deffica の DUET の機能を止める
 
