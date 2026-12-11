@@ -60,6 +60,9 @@ node tools/build-zip.js
 
 DUET の手順です。e-class は「e-class での確認」を見てください。
 
+> [!WARNING]
+> 段階 4 のマージまでは、Deffica が有効な間は DUET を開かないでください。SSO ポータルから開くのも同じです。下の手順 2 と 3 の DUET を開く操作は、マージのあとに行います。AI エージェントが確認する場合も同じです。
+
 1. `chrome://extensions/` でデベロッパー モードをオンにし、「パッケージ化されていない拡張機能を読み込む」で `extension` フォルダを選ぶ
 2. SSO ポータルから DUET を開く
 3. コードを変えたら、`chrome://extensions/` で Deffica の再読み込みボタンを押す。開いている DUET のタブには古いスクリプトが残るので、SSO ポータルから開き直す
