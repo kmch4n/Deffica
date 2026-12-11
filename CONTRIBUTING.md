@@ -54,12 +54,14 @@ Deffica は仕様駆動開発で進めています。拡張機能の動作は [d
 
 BetterE-class や BetterDuet が入っている場合は、動作確認の間は無効にしてください。同時に有効になっているときの扱いは、まだ決まっていません（[docs/spec/architecture.md](docs/spec/architecture.md) の `COEX`）。
 
+段階 4 のマージまでは、確認が終わるたびに Deffica も無効に戻してください。遮断ルール `duet_guard` が有効で、着地ページのスクリプトがまだないため、DUET のページが何もない画面になります。
+
 DUET のページは、ブラウザの再読み込みでセッションが切れることがあります。拡張機能を読み込み直したあとは、SSO のポータルから DUET を開き直してください。
 
 > [!WARNING]
 > DUET は、ページの URL を直接開いたり、古い画面から送信したりすると、すべてのタブがログアウトされます。動作確認では、履修登録やアンケートの送信など、DUET 側のデータを変える操作は避けてください。e-class でも、課題の提出や小テストの解答の送信など、データを変える操作は避けてください。
 
-実際の DUET での確認の手順と道具は、今は BetterDuet のリポジトリにあります（[BetterDuet の docs/DEVELOPMENT.md](https://github.com/kmch4n/BetterDuet/blob/main/docs/DEVELOPMENT.md)）。必要になった段階で Deffica に写します。
+実際の e-class と DUET での確認の手順と道具は、[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) にまとめています。
 
 ### 構成
 

@@ -4,6 +4,9 @@ Deffica を開発し、実際の e-class と DUET で確かめるための手順
 
 最終更新: 2026-12-11
 
+> [!IMPORTANT]
+> [AGENTS.md](../AGENTS.md) の「Change Safety」は、このファイルより優先します。食い違うときは AGENTS.md に従ってください。このファイルの手順や過去の記録は、そこで禁じている操作や、許可が必要な操作の許可にはなりません。
+
 ## 自動テスト
 
 ```bash
@@ -62,7 +65,7 @@ GUARD-001 → CORE-001/003 → TAB-001 → TAB-002 → TAB-003 → TAB-004 → B
 5. e-class へのリクエストは、DevTools のネットワークタブで観察する（`experiments/probe` の対象は DUET と SSO だけ）
 
 > [!WARNING]
-> 利用者の許可なしに、課題や小テストの解答を提出する、メッセージを送る、メッセージをまとめて既読にする、といった操作をしないでください。氏名、学生番号、科目名は出力に出さないでください。
+> 利用者の許可なしに、課題や小テストの解答を提出する、メッセージを送る、メッセージをまとめて既読にする、といった操作をしないでください。氏名、学生番号、成績、科目名は出力に出さないでください。
 
 ## 実機での確認（AI エージェントが行う場合）
 
@@ -100,13 +103,13 @@ pwsh tools/chrome-ext.ps1 -Action disable -Name "Deffica Probe"
 - **DUET はボタンの上の Enter を自分で処理する**：LOGOUT ボタンに `focus()` して Enter を送っても押されない。ボタンは本物のマウスで押し、確認ダイアログの OK だけを Enter で押す
 - **どのタブが前面かは `visibilityState` では分からない**：Claude in Chrome のタブグループのタブは、裏にあっても `visible` を返すことがある。`requestAnimationFrame` の1秒あたりの回数（前面は約60、裏は約30）で見分ける。UI Automation でタブを選ぶときは、Claude in Chrome がタブを作った直後だと、そのタブがまだ選ばれていないことがある
 - **「デバッグを開始しました」の帯が消えると、ページの位置がずれる**：画面の座標でクリックするときは、直前に撮った画面で位置を確かめる
-- **SSO 切れ（GUARD-004）は、DUET 側の Shibboleth のログインだけを切って作れる**：LOGOUT のあと、DUET のページで `fetch('/Shibboleth.sso/Logout', { credentials: 'include', redirect: 'manual' })` を呼ぶ。大学の SSO（ex-tic）のログインは残るので、パスワードを入れ直さずに SSO の往復を確かめられる（E-035）。ex-tic まで切れるとパスワードが要るので、利用者がいるときに行う
-- **`chrome://restart` は、最後に使ったプロフィールのウィンドウしか開き直さないことがある**：Univ のプロフィール（`Profile 1`）は、`chrome.exe --profile-directory="Profile 1" --restore-last-session` で前回のタブごと開き直せる（E-034）。再起動のあと、Claude in Chrome は再起動の前に作ったタブグループを操作できない
+- **SSO 切れ（GUARD-004）は、DUET 側の Shibboleth のログインだけを切って作れる**：次の操作は、行うたびにメンテナーの明示的な許可を得てから行う。LOGOUT のあと、DUET のページで `fetch('/Shibboleth.sso/Logout', { credentials: 'include', redirect: 'manual' })` を呼ぶ。大学の SSO（ex-tic）のログインは残るので、パスワードを入れ直さずに SSO の往復を確かめられる（E-035）。ex-tic まで切れるとパスワードが要るので、利用者がいるときに行う
+- **`chrome://restart` は、最後に使ったプロフィールのウィンドウしか開き直さないことがある**：Chrome の再起動と前回のタブの復元は、DUET のタブの再読み込み（GET）になり、保護が効いていなければログアウトする（E-034 では BetterDuet が有効で、GET は DUET に届かなかった）。行うたびにメンテナーの明示的な許可を得てから行う。Univ のプロフィール（`Profile 1`）は、`chrome.exe --profile-directory="Profile 1" --restore-last-session` で前回のタブごと開き直せる（E-034）。再起動のあと、Claude in Chrome は再起動の前に作ったタブグループを操作できない
 - **DevTools のコンソールには、自動操作の文字入力が届かないことがある**：2026-10-19 は `SendKeys` で入力しても何も入らなかった。ページの中の値は、なるべく Claude in Chrome の JavaScript 実行で読む
 - **設定画面は、ツールバーのアイコンを本物のマウスで押して開く**：Claude in Chrome は `chrome-extension://` のページを開けない。UI Automation でツールバーの「Deffica の設定」ボタンを探して押す（名前の後ろにサイトのアクセスの説明が付くことがあるので、前方一致で探す）。設定画面は OS の画面キャプチャで撮れ、スイッチも本物のクリックで切り替えられる。閉じるときは Esc
 - **DUET の「戻る」の警告は `alert`**：「戻る」をオフにした画面で「戻る」を押すと出て、Claude in Chrome の JavaScript 実行が止まる。警告が出ている間は JavaScript を実行せず、OS の画面キャプチャで確かめ、本物の Enter で閉じる（E-037）
 - **Claude in Chrome のタブを閉じると、グループごと外れることがある**：2026-10-19 は、SSO ポータルのタブを閉じたあと、DUET のタブで画面を移ったところでグループがなくなった。外れたタブは閉じられないので、確認が終わるまでタブを閉じないでおく
-- **セッションを壊す実験は、拡張機能を使わずに行える**：`fetch` で DUET のページを GET すると、セッションが壊れる（遮断ルールは `main_frame` しか対象にしないため）
+- **過去の記録（行わないこと）**：BetterDuet の開発では、`fetch` で DUET のページを GET してセッションを壊す実験をした（遮断ルールは `main_frame` しか対象にしないため、拡張機能が有効でも壊れる）。AGENTS.md は DUET のページの URL への GET を禁じているので、この実験は行わない
 
 ### DUET の見た目を測り直す
 
@@ -120,4 +123,4 @@ NOTICE-002 の表の値は、Claude in Chrome で DUET の画面を開き、`get
 
 1. `experiments/probe` を一時的にオンにする（`tools/chrome-ext.ps1 -Action enable -Name "Deffica Probe"`）。Deffica や BetterDuet と同時に動かすと `addEventListener` の差し替えがぶつかるため、調べる内容によっては Deffica と BetterDuet の両方をオフにする
 2. 調べた結果は、[platform.md](spec/services/duet/platform.md) の観察ログに `E-NNN` として、日付、手順、結果を書く。本文も更新する
-3. 終わったらプローブをオフに戻す
+3. 終わったらプローブをオフに戻す。手順 1 で BetterDuet をオフにしたときは、オンに戻す（Deffica は「段階 4 のマージまでの決まり」に従う）
