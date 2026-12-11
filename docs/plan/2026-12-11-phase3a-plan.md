@@ -48,7 +48,7 @@ Not in 3a: `content_scripts`, `action.default_popup`, `popup/`, BetterDuet's `ba
 
 ## Review Focus
 
-1. **Service Worker starts with a stale or missing `deffica:base:coex` while BetterDuet is enabled** (fresh install, or BetterDuet enabled while Deffica was off). Expected: `duet_guard` is never enabled before this start's detection has finished. Test in Task 5.
+1. **Service Worker starts with a stale or missing `deffica:base:coex` while BetterDuet is enabled** (fresh install, or BetterDuet enabled while Deffica was off). Expected: no sync enables `duet_guard` before this start's detection has finished, and one sync runs after it. Test in Task 5.
 2. **Two `chrome.management` events in quick succession, the older `getAll()` resolving last.** Expected: the stored result reflects the newer list. Test in Task 4.
 3. **A duplicate top-level name or a wrong `importScripts` path.** The Service Worker would not register and `duet_guard` would stay at the manifest default (on). `require()` tests do not see it. Test in Task 3 (`node:vm`, one shared context).
 4. **A malformed stored value** (not an object, unknown state string). Expected: that field reads as `"unknown"`, so DUET stops and e-class keeps working. Test in Task 4.
@@ -58,7 +58,7 @@ Not in 3a: `content_scripts`, `action.default_popup`, `popup/`, BetterDuet's `ba
 
 - Only Task 2 ports extension code. It is one task with several commits and ends green.
 - Its two verbatim-copy commits **fail tests by design** (paths and names do not match yet), and the BetterE-class copy commit also fails the CI Prettier check (`mux-mp4.min.js`, until Step 7 adds it to `.prettierignore`). Reviewers check these commits only with the byte comparison in Task 2 Step 1 and do not report the red checks.
-- Section 5's format-only commit is **empty in 3a**: every `.js` and `.json` file copied in this unit already passes Prettier (checked 2026-12-11), except `mux-mp4.min.js`, which `.prettierignore` excludes. Task 2 Step 3 proves it; no empty commit is made.
+- Section 5's format-only commit is **empty in 3a**: every copied file that CI's Prettier globs cover (`extension/`, `tools/**/*.js`, `tests/**/*.js`) already passes (checked 2026-12-11), except `mux-mp4.min.js`, which `.prettierignore` excludes. Files under `experiments/` are outside those globs. Task 2 Step 3 proves it; no empty commit is made.
 - Push only when the head is green (Task 7). The pull request is merged with a merge commit, not squashed.
 
 ---
@@ -80,7 +80,7 @@ Not in 3a: `content_scripts`, `action.default_popup`, `popup/`, BetterDuet's `ba
   - links become `spec/README.md`, `spec/services/duet/platform.md`, `spec/services/duet/product.md`
   - add a section 「e-class での確認」: load `extension/`, reload e-class tabs; check textbook and quiz frames and the settings states; observe requests with DevTools; never submit assignments or quiz answers, send messages or bulk-mark messages as read without approval; never print names, student IDs or course names
   - add the 3a to stage 4 rule (PQ-3): `duet_guard` is on but the landing page has no script, so disable Deffica after every check; only if it cannot be disabled, keep BetterDuet enabled
-- [ ] **Step 3: Adapt the tool, the probe and the experiments README.** Header examples in `chrome-ext.ps1` (`tools/chrome-ext.ps1:11-14` at v0.4.0); probe `name` `Deffica Probe`; `bdProbe` identifiers (`dataset.bdProbe`, `__bdProbeEvents`, `bdProbeSuppressPopstate`) become `dfdProbe`; the README link becomes `../docs/spec/services/duet/platform.md`. Permissions of the probe stay unchanged.
+- [ ] **Step 3: Adapt the tool, the probe and the experiments README.** Header examples in `chrome-ext.ps1` (`tools/chrome-ext.ps1:11-14` at v0.4.0; line 14 holds a literal TAB inside the example path, so write that path as `C:\path\to\extension`); probe `name` `Deffica Probe`; `bdProbe` identifiers (`dataset.bdProbe`, `__bdProbeEvents`, `bdProbeSuppressPopstate`) become `dfdProbe`; the README link becomes `../docs/spec/services/duet/platform.md`. Permissions of the probe stay unchanged.
 - [ ] **Step 4: Update `AGENTS.md`.** In "Source Repositories", replace the bullet "Real-DUET verification tooling stays in BetterDuet until stage 1 copies it into Deffica" with the three paths now in this repository (probe disabled unless investigating). In "Verification", replace the bullet "Until the DUET verification tooling is copied in, ..." with a pointer to `docs/DEVELOPMENT.md`.
 - [ ] **Step 5: Verify.** `git grep -inE "betterduet probe|bdProbe" -- experiments tools docs/DEVELOPMENT.md` finds nothing; every relative link in the two Markdown files resolves; `node -e 'JSON.parse(require("fs").readFileSync("experiments/probe/manifest.json","utf8"))'` and `node --check` on the three probe scripts pass; `node --test tests/*.test.js` passes (19 tests).
 - [ ] **Step 6: Commit.** `[🔨] Adapt the verification tooling to Deffica`.
@@ -165,7 +165,7 @@ Not in 3a: `content_scripts`, `action.default_popup`, `popup/`, BetterDuet's `ba
 
 **Files:**
 - Create: `extension/base/coex-reader.js`, `extension/base/coex.js`, `tests/coex-reader.test.js`, `tests/coex.test.js`
-- Modify: `extension/background.js`, `tests/service-worker.test.js`
+- Modify: `docs/spec/architecture.md` (COEX-001), `extension/background.js`, `tests/service-worker.test.js`
 
 **Interfaces:**
 - Consumes: `loadServiceWorker(fake)`, `fakeChrome()` (Task 3)
@@ -180,7 +180,14 @@ Not in 3a: `content_scripts`, `action.default_popup`, `popup/`, BetterDuet's `ba
     - `createDetector({ management, area }): { detect(): Promise<void>, start(): Promise<void> }`; neither promise rejects. `start` adds the listeners for `onEnabled`, `onDisabled`, `onInstalled`, `onUninstalled` synchronously and returns the first `detect()`
 - `coex.js` reads `COEX_KEY` from `globalThis.DefficaCoexReader`; its test requires the reader first.
 
-- [ ] **Step 1: Write the failing tests** in `tests/coex.test.js` (fake `management.getAll` and fake `area`):
+- [ ] **Step 1: Write the missing behavior into the spec first** (AGENTS.md: the spec says it before code decides it). The maintainer approves this wording together with this plan (open questions 3 and 4); without that approval, stop here and ask. Add these two bullets, unchanged, to COEX-001 in `docs/spec/architecture.md`, at the end of the 「結果の保存:」 list. The status stays `Accepted`. Run `node tools/spec-lint.js docs/spec` and commit: `[📝] Define how COEX-001 handles bad and unsaved values`.
+
+```markdown
+- 保存した値が上の形でないとき（オブジェクトでない、項目がない、状態が3つのどれでもない）は、その項目を `"unknown"` として読む
+- `deffica:base:coex` の書き込みに失敗したときは、追加の処理をしない。前の値が残るので、次に検知して書けるまで、ルールセットは前の値で決まる。前の値の `betterDuet` が `"absent"` のままだと、BetterDuet が有効でも `duet_guard` が有効のままになることがある
+```
+
+- [ ] **Step 2: Write the failing tests** in `tests/coex.test.js` (fake `management.getAll` and fake `area`):
 
 ```js
 // "COEX-001: an enabled BetterDuet is detected by name"   {betterDuet: "enabled", betterEclass: "absent"}
@@ -191,12 +198,14 @@ Not in 3a: `content_scripts`, `action.default_popup`, `popup/`, BetterDuet's `ba
 // "COEX-001: the id does not matter"                      two lists differing only in id give deepEqual results
 // "COEX-001: a failing getAll stores unknown for both"    rejects and throws
 // "COEX-001: every management event re-reads the list"    all four; onUninstalled receives only an id string
-// "COEX-001: only a changed result is written"            second detect() with the same list adds no set call
+// "COEX-001: only a changed result is written"            a second detect() with the same list makes no further
+//     set call; a detect() with a changed list makes exactly one more
 // "COEX-001: the newest list wins when reads overlap"     first getAll resolves after the second was requested
 // "COEX-001: chrome.management stays in the Service Worker, and no extension ID is written"
 //     /chrome\.management/ over .js files only (manifest.json holds the permission string), vendor/ excluded:
 //     matches only in background.js and its importScripts targets; /\b[a-p]{32}\b/ matches nothing in any
-//     extension/ file outside vendor/ and icons/
+//     extension/ file outside vendor/ and icons/; neither base/coex-reader.js nor any js file listed in
+//     manifest.content_scripts ?? [] matches /chrome\.management/
 ```
 
   In `tests/coex-reader.test.js` (fake timers passed through `deps`):
@@ -209,11 +218,11 @@ Not in 3a: `content_scripts`, `action.default_popup`, `popup/`, BetterDuet's `ba
 // "COEX-001: invalid values read as unknown"               "x", null, {betterDuet: true} -> that field "unknown"
 // "COEX-001: the reader removes its listener and timer"
 ```
-- [ ] **Step 2: Run** both files. Expected: FAIL (modules missing).
-- [ ] **Step 3: Implement.** `detect()` runs on one promise chain, so a later event cannot be overwritten by an earlier read; each run calls `getAll`, classifies (both `"unknown"` on any failure), compares with the stored value and writes `{ [COEX_KEY]: state }` only when different. `readCoex` subscribes to `onChanged` (area `"local"`) before calling `get`, so a write between the two is not lost.
-- [ ] **Step 4: Wire it.** `background.js` imports `base/coex-reader.js` and `base/coex.js`, and calls `createDetector({ management: chrome.management, area: chrome.storage.local }).start()` at top level (every Service Worker start, which covers `onInstalled` and `onStartup`). Keep the returned promise for Task 5. Add `management` to the fake and the test `"COEX-001: every start detects and stores the result"`.
-- [ ] **Step 5: Run** all verification commands. Expected: PASS.
-- [ ] **Step 6: Commit.** `[✨] Detect the original extensions`.
+- [ ] **Step 3: Run** both files. Expected: FAIL (modules missing).
+- [ ] **Step 4: Implement.** `detect()` runs on one promise chain, so a later event cannot be overwritten by an earlier read; each run calls `getAll`, classifies (both `"unknown"` on any failure), compares with the stored value and writes `{ [COEX_KEY]: state }` only when different. `readCoex` subscribes to `onChanged` (area `"local"`) before calling `get`, so a write between the two is not lost.
+- [ ] **Step 5: Wire it.** `background.js` imports `base/coex-reader.js` and `base/coex.js`, and calls `createDetector({ management: chrome.management, area: chrome.storage.local }).start()` at top level (every Service Worker start, which covers `onInstalled` and `onStartup`). Keep the returned promise for Task 5. Add `management` to the fake and the test `"COEX-001: every start detects and stores the result"`.
+- [ ] **Step 6: Run** all verification commands. Expected: PASS.
+- [ ] **Step 7: Commit.** `[✨] Detect the original extensions`.
 
 ### Task 5: Ruleset sync (SET-007, BASE-006 priority)
 
@@ -236,7 +245,7 @@ Not in 3a: `content_scripts`, `action.default_popup`, `popup/`, BetterDuet's `ba
 //     deffica:duet:settings change: protection true -> duet_guard in enableRulesetIds, false -> in disableRulesetIds
 // "SET-007: BetterDuet enabled or unknown never enables duet_guard"   same three triggers with protection true;
 //     the stored settings value is unchanged
-// "SET-007: an e-class settings change does nothing"      only deffica:eclass:settings -> zero calls
+// "SET-007: an e-class settings change does nothing"      listen() wired, only deffica:eclass:settings -> zero calls
 // "BASE-006: duet_guard follows protection once BetterDuet is absent again"   coex change enabled -> absent, on and off
 // "BASE-006: BetterE-class decides eclass_headers"        "enabled" -> disabled; "absent" and "unknown" -> enabled
 // "SET-007: sync waits for this start's detection"        ready pending -> zero calls; resolved -> one call
@@ -254,10 +263,18 @@ Not in 3a: `content_scripts`, `action.default_popup`, `popup/`, BetterDuet's `ba
 // "SET-007: a stale 'absent' is not used before detection"   stored absent, getAll returns BetterDuet enabled;
 //     fire onStartup and a duet settings change at once; duet_guard is never enabled
 // "COEX-001: a failing getAll disables duet_guard only"      duet_guard disabled, eclass_headers never disabled
+// "SET-007: every start syncs once detection is done"        no runtime or storage event fired by the test:
+//     at least one call, and it follows protection and the detected state
+// "SET-007: with BetterDuet absent, startup and a settings change follow protection"      (criterion 2)
+//     onInstalled, onStartup, duet settings change; protection on enables duet_guard, off disables it
+// "SET-007: with BetterDuet enabled or unknown, nothing enables duet_guard"               (criterion 3)
+//     same triggers, protection on; the stored deffica:duet:settings is unchanged
+// "SET-007: an e-class settings change makes no call"                                     (criterion 4)
+//     let the load settle first, then count only the calls made after the change: zero
 ```
 - [ ] **Step 2: Run** both files. Expected: FAIL (`base/rulesets.js` missing).
-- [ ] **Step 3: Implement.** `duet_guard` is enabled only when `protection` is true and `betterDuet === "absent"`; `eclass_headers` is enabled unless `betterEclass === "enabled"`. `sync` runs on one promise chain; each run awaits `ready`, reads the settings and the stored coex value (through `normalizeCoex`; a failed read is `"unknown"`), then makes exactly one `updateEnabledRulesets(planRulesets(...))` call and swallows its failure. `listen` calls `sync` on `runtime.onInstalled`, `runtime.onStartup`, and `onChanged` in area `"local"` when `SETTINGS_KEY` or `COEX_KEY` changed. The storage change is the only path from detection to the sync; the detector does not call it.
-- [ ] **Step 4: Wire `background.js`** (all listeners registered synchronously at top level), with `ready` = the detector's start promise and `readSettings` = `DefficaDuetCore.readSettings`.
+- [ ] **Step 3: Implement.** `duet_guard` is enabled only when `protection` is true and `betterDuet === "absent"`; `eclass_headers` is enabled unless `betterEclass === "enabled"`. `sync` runs on one promise chain; each run awaits `ready`, reads the settings and the stored coex value (through `normalizeCoex`; a failed read is `"unknown"`), then makes exactly one `updateEnabledRulesets(planRulesets(...))` call and swallows its failure. `listen` calls `sync` on `runtime.onInstalled`, `runtime.onStartup`, and `onChanged` in area `"local"` when `SETTINGS_KEY` or `COEX_KEY` changed. A later change of the detection result reaches the sync only through that storage change; the detector does not call it. In addition, `background.js` calls `sync()` once at top level on every Service Worker start (it waits for `ready`): this is SET-007's 「起動したとき」, and it also covers a start that fires neither `onInstalled` nor `onStartup` and finds an unchanged detection result. The extra calls are idempotent.
+- [ ] **Step 4: Wire `background.js`** (all listeners registered synchronously at top level), with `ready` = the detector's start promise and `readSettings` = `DefficaDuetCore.readSettings`, and call `sync()` once after `listen`.
 - [ ] **Step 5: Run** all verification commands. Expected: PASS.
 - [ ] **Step 6: Commit.** `[✨] Keep the rulesets in step with settings and coexistence`.
 
@@ -272,37 +289,43 @@ Not in 3a: `content_scripts`, `action.default_popup`, `popup/`, BetterDuet's `ba
 **Interfaces:**
 - Produces: `buildZip({ srcDir: string, outFile: string }): { entries: string[] }` (`module.exports = { buildZip }`); CLI `node tools/build-zip.js` writes `release/deffica-<version from extension/manifest.json>.zip` and prints its path
 
-- [ ] **Step 1: Write the failing tests.** They copy the real `extension/` into a temporary directory (`fs.cpSync`) and never write into the repository. The test reads the zip with its own central-directory parser and `zlib.inflateRawSync`.
+- [ ] **Step 1: Write the failing tests.** They copy the tracked files of `extension/` (listed with `git ls-files extension`, not with the script's own filter) into a temporary directory, add the fixtures there and never write into the repository. The test reads the zip with its own central-directory parser and `zlib.inflateRawSync`.
 
 ```js
-// "BASE-007: _metadata/ is left out"            add _metadata/generated_indexed_rulesets/x -> no entry starts with "_metadata/"
+// fixtures: _metadata/generated_indexed_rulesets/x, .DS_Store, duet/.hidden, duet/_nested.js
+// "BASE-007: _metadata/ is left out"            no entry starts with "_metadata/"
 // "BASE-007: the mux.js licence is included"    "vendor/mux.js/LICENSE" in entries
-// "BASE-007: every other file is at the top level, byte for byte"   entries equal the sorted file list; contents equal
+// "BASE-007: every other file is at the top level, byte for byte"   entries equal the sorted tracked list plus
+//     duet/_nested.js (so neither dotfile is in it); contents equal
 ```
 - [ ] **Step 2: Run** `node --test tests/build-zip.test.js`. Expected: FAIL.
-- [ ] **Step 3: Implement** with `node:fs`, `node:path` and `node:zlib` only (Node has no zip writer: write the local headers, central directory and end record). Deflate entries, `zlib.crc32` (Node 22.2 or later; CI uses 22), forward slashes, sorted names, no directory entries, a fixed timestamp (1980-01-01) so the same input gives the same bytes. Skip any path segment that starts with `_`. Create the output directory and overwrite an existing file.
+- [ ] **Step 3: Implement** with `node:fs`, `node:path` and `node:zlib` only (Node has no zip writer: write the local headers, central directory and end record). Deflate entries, compute CRC-32 in the script with its own table (`zlib.crc32` would require Node 22.2), forward slashes, sorted names, no directory entries, a fixed timestamp (1980-01-01) so the same input gives the same bytes. Skip top-level names that start with `_`, and files and directories whose name starts with `.` at any depth. Create the output directory and overwrite an existing file.
 - [ ] **Step 4: Run** all verification commands. Then `node tools/build-zip.js` and, in PowerShell, `Expand-Archive` the result into a temporary directory: it succeeds and holds `manifest.json` at the top. `git status` shows nothing under `release/`.
 - [ ] **Step 5: Update the two documents**, listing the 3a test files in the DEVELOPMENT.md table.
 - [ ] **Step 6: Commit.** `[🔨] Add the release zip script`.
 
+### Audit gate after Task 6 (controller)
+
+- [ ] Have a fresh subagent audit the branch against the spec and this plan (AGENTS.md) and fix the findings in new commits. Only then does the maintainer run checks A1 to A3, and only after them Task 7 changes statuses. If anything under `extension/` changes after a check, run the affected check again.
+
 ### Task 7: Record the results and push
 
-**Precondition:** the maintainer has done checks A1 to A3 below and reported the results. A requirement whose manual check is not done or failed stays `Accepted`, and the unit is not finished.
+**Precondition:** the audit gate is passed, and the maintainer has then done checks A1 to A3 below on that head (again for any check affected by a later change under `extension/`) and reported the results. A requirement whose manual check is not done or failed stays `Accepted`, and the unit is not finished.
 
 **Files:**
 - Modify: `docs/spec/architecture.md` (BASE-005, BASE-007, COEX-001), `docs/spec/services/duet/features/settings.md` (SET-007)
 
-- [ ] **Step 1: Set the four statuses to `Implemented`** and write each 「確認方法」 line in Japanese with the real dates:
+- [ ] **Step 1: Set the four statuses to `Implemented`** and write each 「確認方法」 line in Japanese. Name the test files and, for a manual check, write out the steps done and their observed result (not only "A1"), with the real date:
   - BASE-005: `tests/manifest.test.js`
-  - BASE-007: `tests/build-zip.test.js`, and check A3
-  - COEX-001: `tests/coex.test.js`, `tests/coex-reader.test.js`, `tests/service-worker.test.js`, and check A1
-  - SET-007: `tests/rulesets.test.js`, `tests/service-worker.test.js`, and check A2
+  - BASE-007: `tests/build-zip.test.js`, and the steps of check A3
+  - COEX-001: `tests/coex.test.js`, `tests/coex-reader.test.js`, `tests/service-worker.test.js`, and the steps of check A1. It must also say that criterion 7 was checked on `readCoex` only, and that unit 3b re-checks it with a loaded content script (row E1 of implementation-plan section 3)
+  - SET-007: `tests/rulesets.test.js`, `tests/service-worker.test.js`, and the steps of check A2
 
   Update each file's 最終更新 line if it has one. Do not change BASE-001, BASE-002, BASE-004 or BASE-006. In `settings.md`, the new line must contain neither `BetterDuet` nor a bare lowercase `guard` (only `duet_guard`): `tests/spec.test.js` rejects both.
 - [ ] **Step 2: Sweep names** (implementation-plan section 4): `git grep -IinE "bd-|bec-|betterEclass|BetterE-class|betterduet|better-eclass" -- extension ":!extension/vendor"`. Only the COEX-001 names (`BetterDuet`, `BetterE-class`) and the `betterDuet` / `betterEclass` fields remain.
 - [ ] **Step 3: Run** every verification command and the CI steps of `.github/workflows/test.yml`. Expected: all pass.
 - [ ] **Step 4: Commit.** `[📝] Mark the unit 3a requirements as Implemented`.
-- [ ] **Step 5: Audit, then push.** The controller has a fresh subagent audit the branch against the spec and this plan (AGENTS.md), fixes findings in new commits, checks the identity (`git config user.name`, `gh auth status`), and runs `git push -u origin phase3a/foundation`. The controller opens the pull request with the repository template; the maintainer merges with a merge commit.
+- [ ] **Step 5: Push.** The controller checks the identity (`git config user.name`, `gh auth status`), and runs `git push -u origin phase3a/foundation`. The controller opens the pull request with the repository template; the maintainer merges with a merge commit.
 
 ---
 
@@ -316,23 +339,24 @@ Not in 3a: `content_scripts`, `action.default_popup`, `popup/`, BetterDuet's `ba
 | COEX-001, 1 to 4 (name, variants, duplicates, ID) | `tests/coex.test.js` |
 | COEX-001, 5 (`getAll` fails) | `tests/coex.test.js`, `tests/service-worker.test.js` |
 | COEX-001, 6 (management events) | `tests/coex.test.js` |
-| COEX-001, 7 (reader, 3 s and 5 s) | `tests/coex-reader.test.js` (see open question 2) |
+| COEX-001, 7 (reader, 3 s and 5 s) | `tests/coex-reader.test.js` on `readCoex` only; unit 3b re-checks with the content script of row E1 (open question 2) |
 | COEX-001, 8 (code search) | `tests/coex.test.js` |
 | COEX-001, 9 (real Chrome) | A1 |
 | SET-007, 1 (off survives a reload) | A2 |
-| SET-007, 2 to 4 (Service Worker tests) | `tests/rulesets.test.js` |
+| SET-007, 2 to 4 (Service Worker tests) | `tests/service-worker.test.js` (through `background.js`), `tests/rulesets.test.js` |
 
 ## Open questions
 
-Not decided by the spec. None blocks implementation.
+Not decided by the spec. **Questions 3 and 4 need the maintainer's approval:** approving this plan approves the COEX-001 wording quoted in Task 4 Step 1, and it is applied only for that reason.
 
 1. implementation-plan section 6 lists SET-007 under unit 4's `tests/background.test.js`, while section 1 assigns the requirement to 3a. This plan tests it in 3a (`tests/rulesets.test.js`); unit 4 drops BetterDuet's SET-007 cases.
-2. COEX-001 criterion 7 says the written value decides the behavior (動き). 3a has no content script, so only the value `readCoex` returns is verified. Each unit that adds a content script verifies the behavior.
-3. COEX-001 does not say how to read a stored value of the wrong shape. This plan reads it as `"unknown"`.
-4. COEX-001 does not say what happens when writing `deffica:base:coex` fails. This plan adds no handling: the old value stays until the next detection.
-5. Whether disabling and enabling Deffica again keeps the ruleset state (neither `onInstalled` nor `onStartup` is expected) is not verified. A2 records what happens.
-6. BASE-007 leaves the zip contents to the script. Following implementation-plan section 2, every `_` name is dropped, which would also drop a future `_locales/`. Dotfiles are not excluded.
+2. COEX-001 criterion 7 says the written value decides the behavior (動き). 3a has no content script, so only the value `readCoex` returns is verified. Unit 3b re-checks it with a loaded content script (row E1).
+3. COEX-001 does not say how to read a stored value of the wrong shape. Proposed: read it as `"unknown"` (Task 4 Step 1).
+4. COEX-001 does not say what happens when writing `deffica:base:coex` fails. Proposed: no handling, so a stale `"absent"` can leave `duet_guard` on until the next detection (Task 4 Step 1).
+5. Whether disabling and enabling Deffica again keeps the ruleset state is not verified. The sync on every Service Worker start re-applies it; A2 still records what happens.
+6. BASE-007 leaves the zip contents to the script. This plan skips only top-level `_` names (implementation-plan section 2) and dotfiles; a future `_locales/` would need an exception.
 7. BASE-005's note that `chrome.tabs` works without the `tabs` permission is checked in 3b (UI-003), not here.
+
 ---
 
 ## Maintainer steps
@@ -352,15 +376,15 @@ These send nothing to DUET: close every DUET tab first and open none during the 
 ];
 ```
 
-- [ ] **A1 (COEX-001).** Both originals off, load Deffica: both `"absent"`, rulesets `duet_guard` and `eclass_headers`. Enable BetterDuet: `betterDuet` `"enabled"`, only `eclass_headers`. Disable it: back to `"absent"` and both rulesets. Enable BetterE-class: `betterEclass` `"enabled"`, only `duet_guard`. Disable it: back. Deffica shows no errors on `chrome://extensions`. Disable Deffica.
+- [ ] **A1 (COEX-001).** Both originals off, load Deffica: both `"absent"`, rulesets `duet_guard` and `eclass_headers`. Enable BetterDuet: `betterDuet` `"enabled"`, only `eclass_headers`. With BetterDuet still enabled, press reload on Deffica and reopen DevTools: the same state. Disable it: back to `"absent"` and both rulesets. Enable BetterE-class: `betterEclass` `"enabled"`, only `duet_guard`. Disable it: back. Deffica shows no errors on `chrome://extensions`. Disable Deffica.
 - [ ] **A2 (SET-007).** Both originals off, Deffica on. Run `await chrome.storage.local.set({ "deffica:duet:settings": { protection: false } })`: `duet_guard` disappears. Press reload on Deffica and reopen DevTools: still absent, the stored value still `false`. Disable and enable Deffica, and record whether it is still absent (open question 5). Run `await chrome.storage.local.remove("deffica:duet:settings")`: `duet_guard` returns. Disable Deffica.
-- [ ] **A3 (BASE-007).** With Deffica loaded, confirm that `extension/_metadata/` exists. Run `node tools/build-zip.js`, then `Expand-Archive` the zip into an empty temporary directory: there is no `_metadata/`, and `vendor/mux.js/LICENSE` is there. Disable Deffica.
+- [ ] **A3 (BASE-007).** With Deffica loaded, note whether Chrome created `extension/_metadata/`, then add a dummy file `extension/_metadata/a3-dummy` so the check does not depend on Chrome. Run `node tools/build-zip.js`, then `Expand-Archive` the zip into an empty temporary directory: there is no `_metadata/`, and `vendor/mux.js/LICENSE` is there. Delete the dummy file. Disable Deffica.
 
 ### Observations (stage 3)
 
 A declined, postponed or inconclusive observation **does not block the 3a merge**; write 未確認 and keep the row. Results go into the spec on the 3a branch, or on a new documentation branch after the merge, with tests and spec-lint passing.
 
-- DUET results: a new entry in [platform.md](../spec/services/duet/platform.md) with the next free number (E-040 onwards; date, tabs, steps, result), then the matching row of 「確かめていないこと」 in [architecture.md](../spec/architecture.md). Old names such as BetterDuet may appear inside `E-` entries, not in platform.md's body text (`tests/spec.test.js`).
+- DUET results: a new entry in [platform.md](../spec/services/duet/platform.md) with the next free number (E-040 onwards; date, tabs, steps, result), the body text of platform.md that the result changes, then the matching row of 「確かめていないこと」 in [architecture.md](../spec/architecture.md). Old names such as BetterDuet may appear inside `E-` entries, not in platform.md's body text (`tests/spec.test.js`).
 - e-class results: where the spec already asks for them. Only URL shapes (path pattern and parameter names), status codes and redirect hosts.
 
 | Step | Observation | Blocks |
@@ -372,13 +396,13 @@ A declined, postponed or inconclusive observation **does not block the 3a merge*
 | O5 | Q-COEX-2 | nothing (recorded only) |
 | O6 to O9 | other stage 3 observations | see each |
 
-- [ ] **O1 (first thing in stage 3; no `extension/` needed).** Log out of DUET and close its tabs first: a redirect from e-class to DUET would be a GET with the DUET cookie. Deffica off, BetterE-class v1.8.4 on, because it issues the requests in question. Open DevTools Network with "Preserve log" on both the e-class tab and BetterE-class's Service Worker (the intermediate-page fetch, `EC:background.js:173`, appears only there). Take no quiz, submit nothing and mark nothing as read. Produce each request: open the top page (deadline requests `score_summary_table/contents`); preview a textbook file and an attachment with BetterE-class's buttons (`loadit.php` / `file_down.php`); save one textbook video (playlists and segments); click a "別ウインドウ" PDF or attachment link and a `loadit.php?action=redirect` link. A `chrome.downloads` request shows in neither view, so also open one `/webclass/data/` file URL in a tab with DevTools open. Record every 3xx, and any path that could not be observed as 未確認. Write into [e-class architecture.md](../spec/services/eclass/architecture.md) (Q-ECORE-14 and 「確かめていないこと」). The maintainer then decides ECORE-009.
+- [ ] **O1 (first thing in stage 3; no `extension/` needed).** Log out of DUET and close its tabs first: a redirect from e-class to DUET would be a GET with the DUET cookie. Deffica off, BetterE-class v1.8.4 on, because it issues the requests in question. In DevTools settings turn on "Auto-open DevTools for popups", so that 別ウインドウ requests are captured. Open DevTools Network with "Preserve log" on both the e-class tab and BetterE-class's Service Worker (the intermediate-page fetch, `EC:background.js:173`, appears only there). Take no quiz, submit nothing and mark nothing as read. Produce each request: open the top page (deadline requests `score_summary_table/contents`); preview a textbook file and an attachment with BetterE-class's buttons (`loadit.php` / `file_down.php`); save one textbook video (playlists and segments); click a "別ウインドウ" PDF or attachment link and a `loadit.php?action=redirect` link. A `chrome.downloads` request shows in neither view, so also open one `/webclass/data/` file URL in a tab with DevTools open. Record every 3xx, whether any 別ウインドウ or attachment link carries `action=redirect`, and any path that could not be observed as 未確認. Write the results into all four places that hold this unverified row (line numbers as of 2026-12-11): [e-class architecture.md](../spec/services/eclass/architecture.md):404 (and Q-ECORE-14), [deadlines.md](../spec/services/eclass/features/deadlines.md):242, [files-and-attachments.md](../spec/services/eclass/features/files-and-attachments.md):516 and [textbook-video.md](../spec/services/eclass/features/textbook-video.md):341. The maintainer then decides ECORE-009.
 - [ ] **O2.** Deffica and BetterDuet off. Open DUET from the SSO portal (new tab). Enable BetterDuet without touching that tab. In its DevTools, Sources → Content scripts lists no BetterDuet, and `sessionStorage.getItem("betterduet:tab")` is `null`.
-- [ ] **O3.** Deffica off, BetterDuet on. Open DUET from the portal, then disable BetterDuet without reloading. Press the side menu 「お知らせ」 (changes no data). Record whether the screen opens normally. A failure can log DUET out.
-- [ ] **O4 (end of 3a; needs this approval because it may log out).** Deffica and BetterDuet off. Tab A: DUET home from the portal. Tab B: open `https://duet.doshisha.ac.jp/deffica-landing`. Tab A: press 「お知らせ」. Record whether tab B got a 404 and tab A still works.
-- [ ] **O5 (only after O4 shows no effect).** BetterDuet (protection on) and Deffica both on; note which was installed later. In Deffica's DevTools run `await chrome.declarativeNetRequest.updateEnabledRulesets({ enableRulesetIds: ["duet_guard"] })`. Confirm with `getEnabledRulesets()` that Deffica lists `duet_guard` and BetterDuet lists `guard`. With DUET open from the portal, type `https://duet.doshisha.ac.jp/gakusei/html/fb/fb010/FB01002G.html` into a new tab and record which landing path receives it. Then reload Deffica and disable it. Write into Q-COEX-2 as well as the `E-` entry.
+- [ ] **O3.** Deffica off, BetterDuet on. Open DUET from the portal, then disable BetterDuet without reloading. Press the side menu 「お知らせ」 (changes no data). Record whether the screen opens normally. A failure can log DUET out. Then close that DUET tab without reloading it.
+- [ ] **O4 (end of 3a; needs this approval because it may log out).** Deffica and BetterDuet off. Tab A: DUET home from the portal. Tab B: paste `https://duet.doshisha.ac.jp/deffica-landing` into the address bar (typing risks an autocompleted DUET page URL). Tab A: press 「お知らせ」. Record whether tab B got a 404 and tab A still works.
+- [ ] **O5 (only after O4 shows no effect).** **Warning:** if neither rule redirects, the GET below reaches DUET and logs the session out (E-002). In this order: close every DUET tab; enable BetterDuet (protection on) and Deffica, and note which was installed later; open DUET fresh from the portal; only then, in Deffica's DevTools, run `await chrome.declarativeNetRequest.updateEnabledRulesets({ enableRulesetIds: ["duet_guard"] })` (enabling it first can send the portal entry to the scriptless `/deffica-landing`). Confirm with `getEnabledRulesets()` that Deffica lists `duet_guard` and BetterDuet lists `guard`; if either is missing, stop. Paste `https://duet.doshisha.ac.jp/gakusei/html/fb/fb010/FB01002G.html` into a new tab and record which landing path receives it. Then reload Deffica and disable it. Write the result into the `E-` entry, platform.md's body (without the original extensions' names), Q-COEX-2, and the sentence in COEX-001 「検知するまでの間」 that says this is not yet verified.
 
-The next four are due in stage 3, not necessarily 3a; do them now or during 3b.
+The next four are due in stage 3, not necessarily 3a; do them now or during 3b, with Deffica off.
 
 - [ ] **O6 (Q-DUE-2; before unit 5a, DUE-003 and TOP-004).** On the e-class top page, note the shape of course names (where `-` appears), with placeholders only. Write into [deadlines.md](../spec/services/eclass/features/deadlines.md).
 - [ ] **O7 (Q-LOOK-1; blocks nothing).** With BetterE-class dark mode on, note which page types still render wrongly. Write into [appearance.md](../spec/services/eclass/features/appearance.md).
