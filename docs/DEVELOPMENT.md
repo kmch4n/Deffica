@@ -31,8 +31,25 @@ GitHub Actions（`.github/workflows/test.yml`）も、`main` への push と Pul
 | テスト | 対象 |
 |---|---|
 | `tests/spec.test.js` | `tools/spec-lint.js`（仕様書の形の確認）を確かめる。あわせて、`docs/spec/` に問題がないことと、DUET の仕様に BetterDuet の古い名前が残っていないことを確かめる |
+| `tests/manifest.test.js` | `extension/manifest.json` の権限、対象ホスト、Chrome の下限、ルールセット、参照しているファイルの有無 |
+| `tests/service-worker.test.js` | `background.js` と読み込むファイルを `node:vm` の1つの文脈で動かし、起動時の読み込み、併用の検出、ルールセットの切り替えを確かめる |
+| `tests/router.test.js` | メッセージの振り分け（BASE-001） |
+| `tests/coex.test.js` | 元の拡張機能の検出と結果の保存（COEX-001） |
+| `tests/coex-reader.test.js` | 検出結果の読み取りと、結果がないときの待ち時間（COEX-001） |
+| `tests/rulesets.test.js` | 設定と検出結果に合わせたルールセットの切り替え（BASE-006、SET-007） |
+| `tests/rules.test.js` | DUET の遮断ルール `extension/duet/rules.json`（GUARD-001、GUARD-004） |
+| `tests/core.test.js` | `extension/duet/core.js` の判定と計算（DUET の仕様の要件） |
+| `tests/build-zip.test.js` | `tools/build-zip.js` が作る zip の中身（BASE-007） |
 
 テストで確かめられる範囲は限られるので、ページとのやり取りを変えたときは実機でも確かめてください。
+
+## 配布用の zip
+
+```bash
+node tools/build-zip.js
+```
+
+`extension/` から `release/deffica-<version>.zip` を作り、そのパスを表示します（BASE-007）。`<version>` は `extension/manifest.json` の値で、同じ名前のファイルがあれば上書きします。`.` で始まる名前のファイルとフォルダ、`extension/` の直下にある `_` で始まる名前（`_metadata/` など）は入れません。それ以外は、Git で追跡していないファイルも入ります。`release/` は Git で管理しません。
 
 ## 段階 4 のマージまでの決まり
 

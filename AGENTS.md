@@ -43,6 +43,7 @@
 - `docs/spec/services/eclass/README.md` — the inventory of BetterE-class features. The e-class requirements are written in stage 1.
 - `docs/plan/` — design documents and implementation plans. They are not specs; when they disagree with `docs/spec/`, the spec wins.
 - `tools/spec-lint.js` — the spec shape checker (Node built-ins only). Usage: `node tools/spec-lint.js docs/spec`.
+- `tools/build-zip.js` — writes the release zip of `extension/` to `release/deffica-<version>.zip` (BASE-007; Node built-ins only). Usage: `node tools/build-zip.js`.
 - `tests/` — tests for the Node.js built-in test runner.
 - `.github/workflows/test.yml` — CI: tests, syntax check, Prettier check, JSON syntax, spec shape. Steps for `extension/` run only once it exists.
 
