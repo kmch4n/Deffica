@@ -6,7 +6,7 @@
  * @typedef {{ tabId: number, screenId: string, menuScreenId: string, history: HistoryEntry[], index: number }} TabRecord
  */
 
-const BetterDuetCore = (() => {
+const DefficaDuetCore = (() => {
     "use strict";
 
     const HOME = "FB02001G";
@@ -51,10 +51,10 @@ const BetterDuetCore = (() => {
     // rules.json rule 3 appends via=portal to navigations started by the SSO portal (GUARD-001).
     const PORTAL_VIA = "portal";
     const ENTRY_SCREEN = "FB01090G";
-    const LANDING_PATH = "/betterduet-landing";
+    const LANDING_PATH = "/deffica-landing";
     const SSO_PORTAL_URL = "https://doshisha.ex-tic.com/idm/user/portal/";
     // The DNR allow rule lets exactly this entry URL through so DUET can run its own SSO round trip (GUARD-004).
-    const SSO_RETRY_URL = "https://duet.doshisha.ac.jp/gakusei/html/fb/fb010/FB01090G.html?betterduet=sso";
+    const SSO_RETRY_URL = "https://duet.doshisha.ac.jp/gakusei/html/fb/fb010/FB01090G.html?deffica=sso";
 
     const LOGOUT_PATTERN = /unloadform(?::|%3A)__link_clicked__=unloadform(?::|%3A)closeWindow/i;
 
@@ -98,9 +98,9 @@ const BetterDuetCore = (() => {
     const HISTORY_CAP = 50;
 
     // Feature switches (SET-002). Every switch is on unless the user turned it off.
-    const SETTINGS_KEY = "betterduet:settings";
+    const SETTINGS_KEY = "deffica:duet:settings";
     const DEFAULT_SETTINGS = Object.freeze({ protection: true, back: true, links: true });
-    const GUARD_RULESET_ID = "guard";
+    const GUARD_RULESET_ID = "duet_guard";
 
     /** @param {string} action @returns {string|null} */
     function screenIdFromAction(action) {
@@ -444,7 +444,7 @@ const BetterDuetCore = (() => {
     };
 })();
 
-globalThis.BetterDuetCore = BetterDuetCore;
+globalThis.DefficaDuetCore = DefficaDuetCore;
 if (typeof module !== "undefined" && module.exports) {
-    module.exports = BetterDuetCore;
+    module.exports = DefficaDuetCore;
 }

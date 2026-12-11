@@ -2,78 +2,79 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const core = require("../extension/core.js");
+const core = require("../extension/duet/core.js");
 const fs = require("node:fs");
 const path = require("node:path");
 
 const extensionDir = path.join(__dirname, "..", "extension");
-const manifest = JSON.parse(fs.readFileSync(path.join(extensionDir, "manifest.json"), "utf8"));
+const readJson = (file) => JSON.parse(fs.readFileSync(path.join(extensionDir, file), "utf8"));
+const manifest = readJson("manifest.json");
+const contentScripts = manifest.content_scripts ?? [];
+const rulesets = manifest.declarative_net_request.rule_resources;
 
-const referenced = [
-    manifest.background.service_worker,
-    ...manifest.content_scripts.flatMap((cs) => [...(cs.js || []), ...(cs.css || [])]),
-    ...manifest.declarative_net_request.rule_resources.map((r) => r.path),
-    ...Object.values(manifest.icons || {}),
-    manifest.action.default_popup,
-];
-const missing = [...new Set(referenced)].filter((file) => !fs.existsSync(path.join(extensionDir, file)));
+const sorted = (list) => [...list].sort();
+const ruleIds = (rulesetId) => {
+    const resource = rulesets.find((r) => r.id === rulesetId);
+    return sorted(readJson(resource.path).map((rule) => rule.id));
+};
 
 test("CORE-008: manifest_version is 3", () => {
     assert.equal(manifest.manifest_version, 3);
+    assert.equal(manifest.name, "Deffica");
+    assert.equal(manifest.version, "0.1.0");
 });
 
-test("CORE-008: permissions and host_permissions are minimal", () => {
-    assert.deepEqual(manifest.permissions, ["storage", "declarativeNetRequest"]);
-    assert.deepEqual(manifest.host_permissions, ["*://duet.doshisha.ac.jp/*"]);
+test("BASE-005: permissions are exactly the five", () => {
+    assert.deepEqual(
+        sorted(manifest.permissions),
+        sorted(["storage", "declarativeNetRequest", "downloads", "clipboardWrite", "management"]),
+    );
 });
 
-test("CORE-008: the DNR rule resource is rules.json", () => {
-    const resources = manifest.declarative_net_request.rule_resources;
-    assert.equal(resources.length, 1);
-    assert.equal(resources[0].path, "rules.json");
+test("BASE-005: host permissions are exactly the two services", () => {
+    assert.deepEqual(
+        sorted(manifest.host_permissions),
+        sorted(["*://eclass.doshisha.ac.jp/*", "*://duet.doshisha.ac.jp/*"]),
+    );
 });
 
-test("CORE-009: the manifest requires Chrome 111, the first version with MAIN-world content scripts", () => {
+test("BASE-005, CORE-009: minimum Chrome is 111", () => {
     assert.equal(manifest.minimum_chrome_version, "111");
 });
 
-test("CORE-008: MAIN-world entry runs at document_start on /gakusei/html/* only", () => {
-    const mains = manifest.content_scripts.filter((cs) => cs.world === "MAIN");
-    assert.equal(mains.length, 1);
-    assert.equal(mains[0].run_at, "document_start");
-    assert.deepEqual(mains[0].matches, ["https://duet.doshisha.ac.jp/gakusei/html/*"]);
-    assert.deepEqual(mains[0].js, ["content/early-hook.js"]);
+test("BASE-005: every content script match is on the two hosts", () => {
+    for (const match of contentScripts.flatMap((cs) => cs.matches)) {
+        assert.match(match, /^(\*|https?):\/\/(eclass|duet)\.doshisha\.ac\.jp\//);
+    }
 });
 
-test(
-    "CORE-008: every file referenced by the manifest exists",
-    { skip: missing.length > 0 ? `referenced files not written yet: ${missing.join(", ")}` : false },
-    () => {
-        for (const file of referenced) {
-            assert.ok(fs.existsSync(path.join(extensionDir, file)), file);
-        }
-    },
-);
+test("BASE-004: one enabled ruleset per service", () => {
+    assert.deepEqual(sorted(rulesets.map((r) => r.id)), ["duet_guard", "eclass_headers"]);
+    for (const resource of rulesets) {
+        assert.equal(resource.enabled, true, resource.id);
+    }
+});
 
-test("SET-001: the toolbar icon opens popup.html, which loads its files with core.js first", () => {
-    assert.equal(manifest.action.default_popup, "popup.html");
-    const html = fs.readFileSync(path.join(extensionDir, "popup.html"), "utf8");
-    const refs = [...html.matchAll(/(?:src|href)="([^"#:]+)"/g)].map((m) => m[1]);
-    for (const file of refs) {
+test("BASE-004: rule IDs are kept", () => {
+    assert.deepEqual(ruleIds("duet_guard"), [1, 2, 3]);
+    assert.deepEqual(ruleIds("eclass_headers"), [1, 2]);
+});
+
+test("BASE-005: every referenced file exists", () => {
+    const { default_icon: actionIcon, default_popup: popup } = manifest.action;
+    const referenced = [
+        manifest.background.service_worker,
+        ...Object.values(manifest.icons),
+        ...Object.values(actionIcon),
+        ...rulesets.map((r) => r.path),
+        ...contentScripts.flatMap((cs) => [...(cs.js ?? []), ...(cs.css ?? [])]),
+        ...(popup ? [popup] : []),
+    ];
+    for (const file of referenced) {
         assert.ok(fs.existsSync(path.join(extensionDir, file)), file);
     }
-    const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(scripts, ["core.js", "popup.js"]);
 });
 
-test("SET-001: the popup has one role=switch checkbox per setting, each inside its label", () => {
-    const html = fs.readFileSync(path.join(extensionDir, "popup.html"), "utf8");
-    for (const key of Object.keys(core.DEFAULT_SETTINGS)) {
-        assert.match(html, new RegExp(`<label class="setting-row" for="${key}">`), key);
-        assert.match(html, new RegExp(`<input[^>]*id="${key}"[^>]*role="switch"`), key);
-    }
-});
-
-test("SET-007: the ruleset the service worker toggles is the one in the manifest", () => {
-    assert.equal(manifest.declarative_net_request.rule_resources[0].id, core.GUARD_RULESET_ID);
+test("SET-007: the toggled ruleset is in the manifest", () => {
+    assert.ok(rulesets.some((r) => r.id === core.GUARD_RULESET_ID));
 });

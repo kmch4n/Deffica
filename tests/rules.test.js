@@ -4,9 +4,9 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const core = require("../extension/core.js");
+const core = require("../extension/duet/core.js");
 
-const rules = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "extension", "rules.json"), "utf8"));
+const rules = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "extension", "duet", "rules.json"), "utf8"));
 const redirects = rules.filter((r) => r.action.type === "redirect");
 const rule = redirects.find((r) => !r.condition.initiatorDomains);
 const portalRule = redirects.find((r) => Array.isArray(r.condition.initiatorDomains));
@@ -39,7 +39,7 @@ test("GUARD-001: regexFilter does not match other DUET paths or other hosts", ()
     const urls = [
         "https://duet.doshisha.ac.jp/kokai/html/fi/fi020/FI02001G.html",
         "https://duet.doshisha.ac.jp/front/js/common.js",
-        "https://duet.doshisha.ac.jp/betterduet-landing",
+        "https://duet.doshisha.ac.jp/deffica-landing",
         "https://evil.example/gakusei/html/x",
     ];
     for (const url of urls) {
@@ -50,7 +50,7 @@ test("GUARD-001: regexFilter does not match other DUET paths or other hosts", ()
 test("GUARD-001: substitution redirects to the landing page with the from parameter", () => {
     assert.equal(
         substitute("https://duet.doshisha.ac.jp/gakusei/html/fb/fb010/FB01002G.html"),
-        "https://duet.doshisha.ac.jp/betterduet-landing?from=fb/fb010/FB01002G.html",
+        "https://duet.doshisha.ac.jp/deffica-landing?from=fb/fb010/FB01002G.html",
     );
 });
 
@@ -71,7 +71,7 @@ test("GUARD-004 the SSO retry entry URL is allowed and nothing else is", () => {
     const filter = allow.condition.urlFilter;
     assert.ok(filter.startsWith("|") && filter.endsWith("|"), "urlFilter must be anchored at both ends");
     const exact = filter.slice(1, -1);
-    assert.equal(exact, require("../extension/core.js").SSO_RETRY_URL);
+    assert.equal(exact, require("../extension/duet/core.js").SSO_RETRY_URL);
     assert.ok(!/[*^]/.test(exact), "urlFilter must not contain wildcards or separators");
 });
 
@@ -84,7 +84,7 @@ test("GUARD-001 the portal rule tags SSO-portal navigations with via=portal", ()
     for (const from of ["fb/fb010/FB01001G.html", "fb/fb010/FB01090G.html", "fb/fb990/FB99999G.html"]) {
         assert.equal(
             substitute("https://duet.doshisha.ac.jp/gakusei/html/" + from, portalRule),
-            "https://duet.doshisha.ac.jp/betterduet-landing?from=" + from + "&via=" + core.PORTAL_VIA,
+            "https://duet.doshisha.ac.jp/deffica-landing?from=" + from + "&via=" + core.PORTAL_VIA,
         );
     }
 });

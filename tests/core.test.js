@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const core = require("../extension/core.js");
+const core = require("../extension/duet/core.js");
 
 const fakeForm = (id, action, inputs) => ({
     id,
@@ -12,7 +12,7 @@ const load = (record, screenId, pendingBack) =>
     core.applyLoad(record, { tabId: 1, screenId, pendingBack: pendingBack || null });
 
 test("CORE-008 core is exposed on globalThis with frozen constants", () => {
-    assert.equal(globalThis.BetterDuetCore, core);
+    assert.equal(globalThis.DefficaDuetCore, core);
     assert.ok(Object.isFrozen(core.MENU_SCREENS));
     assert.ok(Object.isFrozen(core.MENU_SCREENS[0]));
     assert.ok(Object.isFrozen(core.NOTICES));
