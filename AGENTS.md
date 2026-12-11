@@ -52,7 +52,7 @@
   - BetterE-class v1.8.4 — https://github.com/kmch4n/BetterE-class
   - BetterDuet v0.4.0 — https://github.com/kmch4n/BetterDuet
 - Ask the maintainer where the local clones are, or read them from GitHub.
-- Real-DUET verification tooling stays in BetterDuet until stage 1 copies it into Deffica: `docs/DEVELOPMENT.md` (manual and agent-driven verification on real DUET), `tools/chrome-ext.ps1` (load, reload, and toggle unpacked extensions in the user's Chrome via UI Automation), and `experiments/probe/` (request-logging probe extension; keep it disabled unless investigating). Read them there; do not copy them in before stage 1 needs them.
+- Real-DUET verification tooling stays in BetterDuet until the first unit of stage 3 (see `docs/plan/implementation-plan.md`) copies it into Deffica: `docs/DEVELOPMENT.md` (manual and agent-driven verification on real DUET), `tools/chrome-ext.ps1` (load, reload, and toggle unpacked extensions in the user's Chrome via UI Automation), and `experiments/probe/` (request-logging probe extension; keep it disabled unless investigating). Read them there; do not copy them in before then.
 
 ## Change Safety
 
