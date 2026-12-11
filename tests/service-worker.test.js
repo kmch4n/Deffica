@@ -11,32 +11,91 @@ const extensionDir = path.join(__dirname, "..", "extension");
 // A chrome.events.Event that records its listeners.
 const fakeEvent = () => {
     const listeners = [];
-    return { listeners, addListener: (listener) => listeners.push(listener) };
+    return {
+        listeners,
+        addListener: (listener) => listeners.push(listener),
+        fire: (...args) => listeners.forEach((listener) => listener(...args)),
+    };
 };
 
-// chrome.storage.local backed by `items`.
-const fakeArea = () => {
+// chrome.storage.local backed by `items`. A write fires storage.onChanged.
+const fakeArea = (onChanged) => {
     const items = {};
     return {
         items,
         get: async (key) => (key in items ? { [key]: items[key] } : {}),
         set: async (values) => {
+            const changes = Object.fromEntries(
+                Object.entries(values).map(([key, newValue]) => [key, { oldValue: items[key], newValue }]),
+            );
             Object.assign(items, values);
+            queueMicrotask(() => onChanged.fire(changes, "local"));
         },
     };
 };
 
-const fakeChrome = () => ({
-    runtime: { onMessage: fakeEvent() },
-    storage: { local: fakeArea() },
-    management: {
-        getAll: async () => [],
-        onEnabled: fakeEvent(),
-        onDisabled: fakeEvent(),
-        onInstalled: fakeEvent(),
-        onUninstalled: fakeEvent(),
-    },
-});
+const fakeDnr = () => {
+    const dnr = {
+        calls: [],
+        // A JSON copy: the arguments come from the vm context, with that context's prototypes.
+        updateEnabledRulesets: async (options) => {
+            dnr.calls.push(JSON.parse(JSON.stringify(options)));
+        },
+    };
+    return dnr;
+};
+
+const fakeChrome = () => {
+    const onChanged = fakeEvent();
+    return {
+        runtime: { onMessage: fakeEvent(), onInstalled: fakeEvent(), onStartup: fakeEvent() },
+        storage: { local: fakeArea(onChanged), onChanged },
+        declarativeNetRequest: fakeDnr(),
+        management: {
+            getAll: async () => [],
+            onEnabled: fakeEvent(),
+            onDisabled: fakeEvent(),
+            onInstalled: fakeEvent(),
+            onUninstalled: fakeEvent(),
+        },
+    };
+};
+
+const BETTERDUET = [{ name: "BetterDuet", enabled: true }];
+const DUET_SETTINGS = "deffica:duet:settings";
+
+// getAll that answers only when the test says so.
+const holdDetection = (fake) => {
+    let answer;
+    const list = new Promise((resolve) => {
+        answer = resolve;
+    });
+    fake.management.getAll = () => list;
+    return answer;
+};
+
+// The three moments of SET-007. `settings` is what the settings change writes.
+const TRIGGERS = {
+    onInstalled: (fake) => fake.runtime.onInstalled.fire({ reason: "install" }),
+    onStartup: (fake) => fake.runtime.onStartup.fire(),
+    "settings change": (fake, settings) => fake.storage.local.set({ [DUET_SETTINGS]: settings }),
+};
+
+// Every call made so far decides duet_guard this way, and there is at least one.
+const assertGuard = (calls, expected, label) => {
+    assert.ok(calls.length > 0, label);
+    for (const call of calls) {
+        assert.equal(call.enableRulesetIds.includes("duet_guard"), expected, label);
+        assert.equal(call.disableRulesetIds.includes("duet_guard"), !expected, label);
+    }
+};
+
+const assertEclassStaysEnabled = (calls, label) => {
+    for (const call of calls) {
+        assert.ok(call.enableRulesetIds.includes("eclass_headers"), label);
+        assert.ok(!call.disableRulesetIds.includes("eclass_headers"), label);
+    }
+};
 
 // Lets every pending promise of the loaded worker settle.
 const settle = () => new Promise((resolve) => setImmediate(resolve));
@@ -101,4 +160,154 @@ test("COEX-001: every start detects and stores the result", async () => {
     loadServiceWorker(fake);
     await settle();
     assert.deepEqual(stored(fake, "deffica:base:coex"), { betterDuet: "absent", betterEclass: "enabled" });
+});
+
+test("SET-007: a first run with BetterDuet enabled never enables duet_guard", async () => {
+    const fake = fakeChrome();
+    const answer = holdDetection(fake);
+
+    loadServiceWorker(fake);
+    fake.runtime.onInstalled.fire({ reason: "install" });
+    await settle();
+    answer(BETTERDUET);
+    await settle();
+
+    const { calls } = fake.declarativeNetRequest;
+    assertGuard(calls, false);
+    assertEclassStaysEnabled(calls);
+});
+
+test("SET-007: a stale 'absent' is not used before detection", async () => {
+    const fake = fakeChrome();
+    fake.storage.local.items["deffica:base:coex"] = { betterDuet: "absent", betterEclass: "absent" };
+    const answer = holdDetection(fake);
+
+    loadServiceWorker(fake);
+    fake.runtime.onStartup.fire();
+    await fake.storage.local.set({ [DUET_SETTINGS]: { protection: true } });
+    await settle();
+    // Nothing is decided from the old value while this start's detection runs.
+    assert.deepEqual(fake.declarativeNetRequest.calls, []);
+
+    answer(BETTERDUET);
+    await settle();
+
+    assertGuard(fake.declarativeNetRequest.calls, false);
+});
+
+test("COEX-001: a failing getAll disables duet_guard only", async () => {
+    const fake = fakeChrome();
+    fake.storage.local.items["deffica:base:coex"] = { betterDuet: "absent", betterEclass: "absent" };
+    fake.management.getAll = () => Promise.reject(new Error("denied"));
+
+    loadServiceWorker(fake);
+    fake.runtime.onStartup.fire();
+    await settle();
+
+    const { calls } = fake.declarativeNetRequest;
+    assertGuard(calls, false);
+    assertEclassStaysEnabled(calls);
+});
+
+test("SET-007: every start syncs once detection is done", async () => {
+    const cases = [
+        { list: [], betterDuet: "absent", protection: true, guard: true },
+        { list: [], betterDuet: "absent", protection: false, guard: false },
+        { list: BETTERDUET, betterDuet: "enabled", protection: true, guard: false },
+    ];
+
+    for (const { list, betterDuet, protection, guard } of cases) {
+        const label = `${betterDuet}, protection ${protection}`;
+        const fake = fakeChrome();
+        // The stored result is already what the detection finds, so it writes nothing and no event fires.
+        fake.storage.local.items["deffica:base:coex"] = { betterDuet, betterEclass: "absent" };
+        fake.storage.local.items[DUET_SETTINGS] = { protection };
+        fake.management.getAll = async () => list;
+
+        loadServiceWorker(fake);
+        // Registered synchronously: Chrome starts the worker at browser launch only for an onStartup listener.
+        assert.equal(fake.runtime.onInstalled.listeners.length, 1, label);
+        assert.equal(fake.runtime.onStartup.listeners.length, 1, label);
+        assert.equal(fake.storage.onChanged.listeners.length, 1, label);
+        await settle();
+
+        assert.equal(fake.declarativeNetRequest.calls.length, 1, label);
+        assertGuard(fake.declarativeNetRequest.calls, guard, label);
+        assertEclassStaysEnabled(fake.declarativeNetRequest.calls, label);
+    }
+});
+
+test("SET-007: with BetterDuet absent, startup and a settings change follow protection", async () => {
+    for (const protection of [true, false]) {
+        for (const [name, trigger] of Object.entries(TRIGGERS)) {
+            const label = `${name}, protection ${protection}`;
+            const fake = fakeChrome();
+            const startsAs = name === "settings change" ? !protection : protection;
+            fake.storage.local.items[DUET_SETTINGS] = { protection: startsAs };
+            loadServiceWorker(fake);
+            await settle();
+            const before = fake.declarativeNetRequest.calls.length;
+
+            trigger(fake, { protection });
+            await settle();
+
+            assertGuard(fake.declarativeNetRequest.calls.slice(before), protection, label);
+        }
+    }
+});
+
+test("SET-007: with BetterDuet enabled or unknown, nothing enables duet_guard", async () => {
+    const detections = {
+        enabled: async () => BETTERDUET,
+        unknown: () => Promise.reject(new Error("denied")),
+    };
+
+    for (const [betterDuet, getAll] of Object.entries(detections)) {
+        for (const [name, trigger] of Object.entries(TRIGGERS)) {
+            const label = `${name}, ${betterDuet}`;
+            const settings = { protection: true, back: false, links: true };
+            const fake = fakeChrome();
+            fake.management.getAll = getAll;
+            fake.storage.local.items[DUET_SETTINGS] = { ...settings };
+            loadServiceWorker(fake);
+            await settle();
+            const before = fake.declarativeNetRequest.calls.length;
+
+            trigger(fake, { ...settings });
+            await settle();
+
+            assert.ok(fake.declarativeNetRequest.calls.length > before, label);
+            assertGuard(fake.declarativeNetRequest.calls, false, label);
+            assert.deepEqual(fake.storage.local.items[DUET_SETTINGS], settings, label);
+        }
+    }
+});
+
+test("SET-007: an e-class settings change makes no call", async () => {
+    const fake = fakeChrome();
+    loadServiceWorker(fake);
+    await settle();
+    const before = fake.declarativeNetRequest.calls.length;
+    assert.ok(before > 0);
+
+    await fake.storage.local.set({ "deffica:eclass:settings": { darkMode: true } });
+    await settle();
+
+    assert.equal(fake.declarativeNetRequest.calls.length, before);
+});
+
+test("BASE-006: a later detection result reaches the rulesets through storage", async () => {
+    const fake = fakeChrome();
+    let list = BETTERDUET;
+    fake.management.getAll = async () => list;
+    loadServiceWorker(fake);
+    await settle();
+    assertGuard(fake.declarativeNetRequest.calls, false);
+    const before = fake.declarativeNetRequest.calls.length;
+
+    list = [];
+    fake.management.onDisabled.fire(BETTERDUET[0]);
+    await settle();
+
+    assertGuard(fake.declarativeNetRequest.calls.slice(before), true);
 });

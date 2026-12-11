@@ -1,7 +1,7 @@
 "use strict";
 
 // Every file loaded here shares one global scope and exposes only its own global.
-importScripts("base/router.js", "base/coex-reader.js", "base/coex.js", "duet/core.js");
+importScripts("base/router.js", "base/coex-reader.js", "base/coex.js", "duet/core.js", "base/rulesets.js");
 
 DefficaRouter.install(chrome.runtime);
 
@@ -11,3 +11,14 @@ const coexReady = DefficaCoex.createDetector({
     management: chrome.management,
     area: chrome.storage.local,
 }).start();
+
+// SET-007, BASE-006: the only place that switches the rulesets.
+const rulesetSync = DefficaRulesets.createRulesetSync({
+    dnr: chrome.declarativeNetRequest,
+    area: chrome.storage.local,
+    ready: coexReady,
+    readSettings: DefficaDuetCore.readSettings,
+});
+DefficaRulesets.listen({ runtime: chrome.runtime, onChanged: chrome.storage.onChanged }, rulesetSync.sync);
+// Every start, also one that fires neither event and detects no change.
+rulesetSync.sync();
