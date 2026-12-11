@@ -52,7 +52,7 @@ Deffica は仕様駆動開発で進めています。拡張機能の動作は [d
 2. `chrome://extensions/` でデベロッパー モードをオンにし、「パッケージ化されていない拡張機能を読み込む」から `extension` フォルダを選ぶ
 3. ファイルを変更したら、`chrome://extensions/` の再読み込みボタン（↻）を押す
 
-BetterE-class や BetterDuet が入っている場合は、動作確認の間は無効にしてください。同時に有効になっているときの扱いは、まだ決まっていません（[docs/spec/architecture.md](docs/spec/architecture.md) の `COEX`）。
+BetterE-class や BetterDuet が入っている場合は、併用の扱いを確かめるときを除き、動作確認の間は無効にしてください。仕様では、Deffica は元の拡張機能を名前で検知し、BetterDuet が有効な間は DUET の機能を、BetterE-class が有効な間は e-class の機能を、それぞれのルールセットも含めて止めます。検知できなかったときは、DUET の側だけを止めます（[docs/spec/architecture.md](docs/spec/architecture.md) の COEX-001〜COEX-003）。いまのコードにあるのは、検知とルールセットの切り替えまでです。
 
 段階 4 のマージまでは、確認が終わるたびに Deffica は無効にし、無効にしていた BetterE-class と BetterDuet は有効に戻してください。Deffica を有効にしたままにすると、遮断ルール `duet_guard` が有効で着地ページのスクリプトがまだないため、DUET のページが何もない画面になります。
 
@@ -65,21 +65,22 @@ DUET のページは、ブラウザの再読み込みでセッションが切れ
 
 ### 構成
 
-段階 0 の時点の構成です。
-
 | パス | 内容 |
 |---|---|
 | `docs/spec/` | 仕様書。拡張機能の動作の正本。`README.md` に開発の流れ、要件の書き方、要件 ID の接頭辞の表がある |
 | `docs/spec/product.md`、`docs/spec/architecture.md` | 全体の目的と原則、共通の部品と要件 |
 | `docs/spec/services/duet/` | DUET の仕様。BetterDuet の仕様を取り込んだもの |
-| `docs/spec/services/eclass/` | e-class の仕様。今は機能の目録だけで、要件は段階 1 で書く |
+| `docs/spec/services/eclass/` | e-class の仕様。`product.md`、`architecture.md`、`features/` と、移植元の機能の目録（`README.md`） |
 | `docs/plan/` | 基本設計と実装計画。仕様書ではなく、食い違ったときは `docs/spec/` に従う |
+| `docs/DEVELOPMENT.md` | 開発と、実際の e-class と DUET での確認の手順 |
+| `extension/` | 拡張機能の本体。いまは土台だけで、`manifest.json`、Service Worker（`background.js` と `base/`）、DUET の判定と計算（`duet/core.js`）、2つの遮断ルール（`duet/rules.json`、`eclass/rules.json`）、アイコン、`vendor/mux.js` がある。設定画面と、ページに差し込むスクリプトはまだない |
+| `experiments/` | DUET の挙動を調べる検証用の拡張機能（`probe/`）。配布しない |
 | `tools/spec-lint.js` | 仕様の形を確かめるスクリプト。Node.js の標準機能だけで動く |
+| `tools/build-zip.js` | `extension/` から配布用の zip を作るスクリプト |
+| `tools/chrome-ext.ps1` | Chrome の拡張機能の読み込み、再読み込み、オン・オフを行う PowerShell スクリプト |
 | `tests/` | Node.js 標準のテストランナーで動くテスト |
 | `.github/` | CI（`workflows/test.yml`）、Issue と Pull Request のテンプレート |
 | `AGENTS.md` | AI エージェント向けの作業の規約（英語） |
-
-段階 3 以降に、拡張機能の本体（`extension/`）と、実装の地図や確認の手順の文書が加わります。
 
 ### コーディングの決まり
 
