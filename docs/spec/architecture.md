@@ -590,13 +590,10 @@ COEX-002 と COEX-003 で出すお知らせの文言です。どの拡張機能�
 
 ## 確かめていないこと
 
-`COEX` の要件が前提にしていて、まだ実際の Chrome と DUET で確かめていないことです。段階 3 で確かめ、前提が崩れていたら要件を見直します。
+`COEX` の要件が前提にしていて、まだ実際の Chrome と DUET で確かめていないことです。段階 3 で確かめ、前提が崩れていたら要件を見直します。2026-12-11 に、開いているタブには BetterDuet のコンテンツスクリプトが入らないこと、BetterDuet を無効にしたあとも残った早期フックが DUET の送信を通すこと、`/deffica-landing` がセッションに影響しないことを確かめました（DUET の [platform.md](services/duet/platform.md) の E-040〜E-042）。
 
 | 内容 | 関係する要件 |
 |---|---|
-| BetterDuet のコンテンツスクリプトは、すでに開いているタブには入らない。BetterDuet v0.4.0 のコードには `chrome.scripting.executeScript` も `registerContentScripts` もなく、`manifest.json` の `content_scripts` だけで入るので、BetterDuet を有効にする前に読み込まれた画面には入らない（コードを読んで確かめた。実際の Chrome では確かめていない）。COEX-002 の「止める前に読み込まれた画面」の扱いは、この前提に立つ | COEX-002 |
-| BetterDuet を無効にしたあと、止めている間に読み込まれた画面に残った BetterDuet の早期フック（MAIN world）が、DUET の送信をそのまま通すか。コードを読むと、BetterDuet のページの係（`content/page.js`）は拡張機能が生きているか（`content/nav.js` の `isAlive`）を確かめ、生きていなければ早期フックを止めるので、送信は DUET にそのまま届く見込みである。実際の Chrome では確かめていない。COEX-004 の実際の Chrome での受け入れ条件（BetterDuet を無効にしたあと「ホーム」を押すとホームが表示される）は、この前提に立つ | COEX-004 |
-| 着地ページのパス `/deffica-landing` を開いても、DUET は 404 を返すだけでセッションに影響しないか。DUET の platform.md の E-011 で確かめたのは `/betterduet-landing` で、`/deffica-landing` では確かめていない | COEX-004、DUET の GUARD-001 |
 | 残るおそれ：BetterDuet を無効にしたあとも開いている、止めている間に読み込まれた画面は、Deffica の早期フックが止まっているので、DUET 自身の送信がそのまま DUET に届く。ほかのタブで画面を移ったあとにその画面から送ると、古い画面からの POST になり、DUET からログアウトする。Deffica を入れていないときの DUET と同じ動き（G-2）として受け入れる。実際にどのくらい起きるかは確かめていない | COEX-002、COEX-004 |
 | 止めている間に利用者が DUET からログアウトしても、Deffica には届かず、Deffica のログアウトした状態（DUET の TAB-005）は変わらない。戻したあとに、DUET の GUARD-003 がログアウトした利用者を入り直させるおそれがある。COEX-004 で、戻したあと新しい画面を記録するまで GUARD-003 の入り直しをしないことで防ぐ（Q-COEX-4 の決定） | COEX-002、COEX-004 |
 | 逆向きのずれ：止め始めたときにログアウトした状態で、止めている間に SSO ポータルから DUET に入り直した利用者は、戻したあともログアウトした状態が残り、次に SSO ポータルから入場するまで、どの送信にも NOTICE-TAB-2 が出る。DUET には何も送らないので安全で、手間が入場1回分増えるだけなので、受け入れる（COEX-004）。実際にどのくらい起きるかは確かめていない | COEX-002、COEX-004 |
