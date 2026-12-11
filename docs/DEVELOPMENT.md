@@ -143,4 +143,4 @@ NOTICE-002 の表の値は、Claude in Chrome で DUET の画面を開き、`get
 
 1. `experiments/probe` を一時的にオンにする（`tools/chrome-ext.ps1 -Action enable -Name "Deffica Probe"`）。Deffica や BetterDuet と同時に動かすと `addEventListener` の差し替えがぶつかるため、調べる内容によっては Deffica と BetterDuet の両方をオフにする
 2. 調べた結果は、[platform.md](spec/services/duet/platform.md) の観察ログに `E-NNN` として、日付、手順、結果を書く。本文も更新する
-3. 終わったらプローブをオフに戻す。手順 1 で BetterDuet をオフにしたときは、オンに戻す（Deffica は「段階 4 のマージまでの決まり」に従う）
+3. 終わったらプローブをオフに戻す。手順 1 で BetterDuet をオフにしたときは、オンに戻す（Deffica は「段階 4 のマージまでの決まり」と、「実機での確認（人が行う場合）」の冒頭の注意に従う。段階 4 のマージまでは、Deffica が有効な間は DUET を開かない）

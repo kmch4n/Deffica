@@ -56,7 +56,7 @@ BetterE-class や BetterDuet が入っている場合は、併用の扱いを確
 
 段階 4 のマージまでは、確認が終わるたびに Deffica は無効にし、無効にしていた BetterE-class と BetterDuet は有効に戻してください。Deffica を有効にしたままにすると、遮断ルール `duet_guard` が有効で着地ページのスクリプトがまだないため、DUET のページが何もない画面になります。
 
-DUET のページは、ブラウザの再読み込みでセッションが切れることがあります。拡張機能を読み込み直したあとは、SSO のポータルから DUET を開き直してください。
+DUET のページは、ブラウザの再読み込みでセッションが切れることがあります。拡張機能を読み込み直したあとは、SSO のポータルから DUET を開き直してください。ただし段階 4 のマージまでは、Deffica が有効な間は SSO のポータルからも DUET を開かないでください（例外は [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) の「実機での確認」を参照）。
 
 > [!WARNING]
 > DUET は、ページの URL を直接開いたり、古い画面から送信したりすると、すべてのタブがログアウトされます。動作確認では、履修登録やアンケートの送信など、DUET 側のデータを変える操作は避けてください。e-class でも、課題の提出や小テストの解答の送信など、データを変える操作は避けてください。
@@ -122,7 +122,7 @@ npx --yes prettier@3.3.3 --check "tools/**/*.js" "tests/**/*.js" "extension/**/*
 
 同じ確認は、`main` への push と Pull Request のたびに GitHub Actions（`.github/workflows/test.yml`）でも実行されます。CI が確かめるのは、テスト、JavaScript の構文、Prettier の書式、JSON の構文、仕様の形です。
 
-段階 3 以降に動作を変えたときは、あわせて、変更が関係する e-class や DUET の画面で実際に動かして確かめてください。DUET では複数のタブを開いた状態も、e-class では教材や小テストのフレームの中と、設定を切り替えた状態も確認対象です。
+段階 3 以降に動作を変えたときは、あわせて、変更が関係する e-class や DUET の画面で実際に動かして確かめてください。DUET では複数のタブを開いた状態も、e-class では教材や小テストのフレームの中と、設定を切り替えた状態も確認対象です。ただし段階 4 のマージまでは、Deffica を有効にしたまま DUET を開かないでください（例外は [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) の「実機での確認」を参照）。
 
 ## Pull Request
 
