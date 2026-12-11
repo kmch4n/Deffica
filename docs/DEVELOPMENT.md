@@ -11,6 +11,7 @@ node --test tests/*.test.js
 node tools/spec-lint.js docs/spec
 dirs="tools tests"; [ -d extension ] && dirs="$dirs extension"
 find $dirs -name '*.js' -print0 | xargs -0 -r -n1 node --check
+find . -name '*.json' -not -path './.git/*' -print0 | xargs -0 -r -n1 node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))'
 ```
 
 書式は Prettier 3.3.3 でそろえています（`.prettierrc`：120桁、インデント4）。`package.json` は作らず、`npx` でバージョンを固定して実行します。Markdown と YAML は Prettier にかけません。
@@ -33,7 +34,7 @@ GitHub Actions（`.github/workflows/test.yml`）も、`main` への push と Pul
 ## 段階 4 のマージまでの決まり
 
 > [!WARNING]
-> 3a から段階 4 のマージまで、遮断ルール `duet_guard` は有効になりますが、着地ページのスクリプトがまだありません。設定「タブとセッションの保護」（`protection`）がオンで BetterDuet がないと、DUET を開いても何もないページになります。確認が終わるたびに、Deffica を無効にしてください（`pwsh tools/chrome-ext.ps1 -Action disable -Name Deffica`）。無効にできないときに限り、BetterDuet を有効のままにします。
+> 3a から段階 4 のマージまで、遮断ルール `duet_guard` は有効になりますが、着地ページのスクリプトがまだありません。設定「タブとセッションの保護」（`protection`）がオンで BetterDuet が有効でないと、DUET を開いても何もないページになります。確認が終わるたびに、Deffica を無効にしてください（`pwsh tools/chrome-ext.ps1 -Action disable -Name Deffica`）。無効にできないときに限り、BetterDuet を有効のままにします。
 
 ## 実機での確認（人が行う場合）
 
