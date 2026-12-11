@@ -52,7 +52,7 @@
   - BetterE-class v1.8.4 — https://github.com/kmch4n/BetterE-class
   - BetterDuet v0.4.0 — https://github.com/kmch4n/BetterDuet
 - Ask the maintainer where the local clones are, or read them from GitHub.
-- Real-DUET verification tooling stays in BetterDuet until the first unit of stage 3 (see `docs/plan/implementation-plan.md`) copies it into Deffica: `docs/DEVELOPMENT.md` (manual and agent-driven verification on real DUET), `tools/chrome-ext.ps1` (load, reload, and toggle unpacked extensions in the user's Chrome via UI Automation), and `experiments/probe/` (request-logging probe extension; keep it disabled unless investigating). Read them there; do not copy them in before then.
+- Real-DUET verification tooling was copied from BetterDuet v0.4.0 into this repository: `docs/DEVELOPMENT.md` (manual and agent-driven verification on real e-class and DUET), `tools/chrome-ext.ps1` (load, reload, and toggle unpacked extensions in the user's Chrome via UI Automation), and `experiments/probe/` (request-logging probe extension; keep it disabled unless investigating).
 
 ## Change Safety
 
@@ -92,6 +92,6 @@
 - Confirm new and changed files are LF with `git ls-files --eol`.
 - When `extension/` exists and the change affects behavior:
   - Load `extension/` in the user's Chrome and test the affected real page of each affected service. For DUET, include multi-tab states when relevant; for e-class, include the relevant frames and settings states.
-  - Until the DUET verification tooling is copied in, follow BetterDuet's `docs/DEVELOPMENT.md` for agent-driven checks on real DUET.
+  - Follow `docs/DEVELOPMENT.md` for checks on real e-class and DUET, including the rule to disable Deffica after each check until stage 4 is merged.
   - Never print page text that may contain personal data (names, student IDs, grades, course names); read only the fields you need, such as the breadcrumb or error markers.
   - If real e-class or DUET access is unavailable, clearly report which behavior remains manually unverified.

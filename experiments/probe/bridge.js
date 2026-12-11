@@ -8,5 +8,5 @@
             window.postMessage({ __probe: "res", id, res: res ?? { error: chrome.runtime.lastError?.message } }, "*");
         });
     });
-    document.documentElement.dataset.bdProbe = "1";
+    document.documentElement.dataset.dfdProbe = "1";
 })();

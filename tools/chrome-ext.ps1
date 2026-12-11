@@ -8,10 +8,10 @@ param(
 # Claude in Chrome cannot touch chrome:// pages, so agents use this to load, reload and toggle
 # unpacked extensions without a human. See docs/DEVELOPMENT.md for when and how to use it.
 #
-#   pwsh tools/chrome-ext.ps1 -Action status [-Name BetterDuet]
-#   pwsh tools/chrome-ext.ps1 -Action reload -Name BetterDuet
-#   pwsh tools/chrome-ext.ps1 -Action enable|disable -Name "BetterDuet Probe"
-#   pwsh tools/chrome-ext.ps1 -Action load -Path C:\path	o\extension
+#   pwsh tools/chrome-ext.ps1 -Action status [-Name Deffica]
+#   pwsh tools/chrome-ext.ps1 -Action reload -Name Deffica
+#   pwsh tools/chrome-ext.ps1 -Action enable|disable -Name "Deffica Probe"
+#   pwsh tools/chrome-ext.ps1 -Action load -Path C:\path\to\extension
 #
 # -Window is the native handle of the Chrome window to drive. When omitted, the first Chrome window
 # that has an "拡張機能" tab or a tab in the Claude tab group is used. The extensions tab is opened

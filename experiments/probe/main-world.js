@@ -1,14 +1,14 @@
 // Runs in the page's main world before DUET's own scripts. Records popstate
 // listeners and history calls so we can confirm we can take over the back button.
-// Set localStorage "bdProbeSuppressPopstate" to "1" to keep DUET's popstate
+// Set localStorage "dfdProbeSuppressPopstate" to "1" to keep DUET's popstate
 // listeners from being registered.
 (() => {
-    const events = (window.__bdProbeEvents = []);
+    const events = (window.__dfdProbeEvents = []);
     const note = (ev, extra) => events.push({ t: Date.now(), ev, ...extra });
 
     let suppress = false;
     try {
-        suppress = localStorage.getItem("bdProbeSuppressPopstate") === "1";
+        suppress = localStorage.getItem("dfdProbeSuppressPopstate") === "1";
     } catch {}
 
     const origAdd = window.addEventListener;

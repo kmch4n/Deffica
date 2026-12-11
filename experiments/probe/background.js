@@ -1,4 +1,4 @@
-// BetterDuet Probe: records how the browser talks to DUET and lets us toggle
+// Deffica Probe: records how the browser talks to DUET and lets us toggle
 // experimental request gates. Never logs query strings, bodies, or cookie values.
 
 const LOG_LIMIT = 500;

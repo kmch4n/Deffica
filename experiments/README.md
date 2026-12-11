@@ -1,6 +1,6 @@
 # 実験用のコード
 
-DUET の挙動を確かめるためのコードです。配布する拡張機能（`extension/`）とは別物で、仕様の対象でもありません。ここで確かめた結果は [docs/spec/duet-platform.md](../docs/spec/duet-platform.md) の観察ログに記録します。
+DUET の挙動を確かめるためのコードです。配布する拡張機能（`extension/`）とは別物で、仕様の対象でもありません。ここで確かめた結果は [docs/spec/services/duet/platform.md](../docs/spec/services/duet/platform.md) の観察ログに記録します。
 
 ## probe
 

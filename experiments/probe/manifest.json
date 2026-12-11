@@ -1,6 +1,6 @@
 {
     "manifest_version": 3,
-    "name": "BetterDuet Probe",
+    "name": "Deffica Probe",
     "version": "0.0.1",
     "description": "Experimental probe for verifying DUET behavior. Not for distribution.",
     "permissions": ["webRequest", "webNavigation", "declarativeNetRequestWithHostAccess", "declarativeNetRequestFeedback", "storage", "cookies", "tabs"],
