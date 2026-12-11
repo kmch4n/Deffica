@@ -77,7 +77,7 @@ COEX-004 は2つの単位に分けて作ります。表の単位は、状態を 
 | 観察 | 時期 |
 |---|---|
 | Q-ECORE-14 の選択肢 D（Issue #7） | 段階 3 の最初。DevTools で行えるので、`extension/` を待たない |
-| Q-COEX-2（元の拡張機能と両方入れたときに、どちらの遮断ルールが効くか。Issue #7） | 3a の終わり。両方が有効だと Deffica は `duet_guard` を無効にする（BASE-006）ので、Deffica の Service Worker の DevTools で `duet_guard` を有効に戻して観察し、終わったら拡張機能を再読み込みする |
+| Q-COEX-2（元の拡張機能と両方入れたときに、どちらの遮断ルールが効くか。Issue #7） | 3a の終わり。両方が有効だと Deffica は `duet_guard` を無効にする（BASE-006）ので、Deffica の Service Worker の DevTools で `duet_guard` を有効に戻して観察し、終わったら拡張機能を再読み込みする。Deffica のルールが効くとタブが `/deffica-landing` へ移るので、下の `/deffica-landing` の行の承認を先に得てから行う |
 | BetterDuet のコンテンツスクリプトは、開いているタブに入らないか（[architecture.md](../spec/architecture.md) の「確かめていないこと」） | 3a。単位 4 の COEX-002 の前提 |
 | 無効にした BetterDuet の早期フックは、DUET の送信をそのまま通すか（同上） | 3a。単位 4 の COEX-004 の DUET の側の前提。状態を変えない画面の移動で確かめる |
 | `/deffica-landing` を開いても、DUET のセッションに影響しないか（同上） | 3a の終わり。ログアウトするおそれがあるので、メンテナーの承認を得てから行う |
