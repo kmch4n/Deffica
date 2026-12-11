@@ -353,7 +353,7 @@ Not decided by the spec. **Questions 3 and 4 need the maintainer's approval:** a
 2. COEX-001 criterion 7 says the written value decides the behavior (動き). 3a has no content script, so only the value `readCoex` returns is verified. Unit 3b re-checks it with a loaded content script (row E1).
 3. COEX-001 does not say how to read a stored value of the wrong shape. Proposed: read it as `"unknown"` (Task 4 Step 1).
 4. COEX-001 does not say what happens when writing `deffica:base:coex` fails. Proposed: no handling, so a stale `"absent"` can leave `duet_guard` on until the next detection (Task 4 Step 1).
-5. Whether disabling and enabling Deffica again keeps the ruleset state is not verified. The sync on every Service Worker start re-applies it; A2 still records what happens.
+5. Whether disabling and enabling Deffica again keeps the ruleset state is not verified. The sync on every Service Worker start re-applies it, so A2 records only the state after a start and Chrome's own behavior stays unverified.
 6. BASE-007 leaves the zip contents to the script. This plan skips only top-level `_` names (implementation-plan section 2) and dotfiles; a future `_locales/` would need an exception.
 7. BASE-005's note that `chrome.tabs` works without the `tabs` permission is checked in 3b (UI-003), not here.
 
@@ -363,7 +363,7 @@ Not decided by the spec. **Questions 3 and 4 need the maintainer's approval:** a
 
 Not for subagents. Each numbered step has one approval point: an agent that helps with a step asks first and waits for a clear yes, and no approval carries over to the next step. Never record names, student IDs, grades, course names, tokens or query values.
 
-**Rules for every step with Deffica loaded** (PQ-3): load only the branch head with passing tests, and end the step by disabling Deffica. Until stage 4 merges, `duet_guard` sends DUET pages to a landing page with no script. Only if Deffica cannot be disabled, keep BetterDuet enabled.
+**Rules for every step with Deffica loaded** (PQ-3): load only the branch head with passing tests, and end the step by disabling Deffica, then re-enabling the BetterDuet and BetterE-class that you normally use. Until stage 4 merges, `duet_guard` sends DUET pages to a landing page with no script. Only if Deffica cannot be disabled, keep BetterDuet enabled.
 
 ### Acceptance checks (needed for Task 7)
 
@@ -377,7 +377,7 @@ These send nothing to DUET: close every DUET tab first and open none during the 
 ```
 
 - [ ] **A1 (COEX-001).** Both originals off, load Deffica: both `"absent"`, rulesets `duet_guard` and `eclass_headers`. Enable BetterDuet: `betterDuet` `"enabled"`, only `eclass_headers`. With BetterDuet still enabled, press reload on Deffica and reopen DevTools: the same state. Disable it: back to `"absent"` and both rulesets. Enable BetterE-class: `betterEclass` `"enabled"`, only `duet_guard`. Disable it: back. Deffica shows no errors on `chrome://extensions`. Disable Deffica.
-- [ ] **A2 (SET-007).** Both originals off, Deffica on. Run `await chrome.storage.local.set({ "deffica:duet:settings": { protection: false } })`: `duet_guard` disappears. Press reload on Deffica and reopen DevTools: still absent, the stored value still `false`. Disable and enable Deffica, and record whether it is still absent (open question 5). Run `await chrome.storage.local.remove("deffica:duet:settings")`: `duet_guard` returns. Disable Deffica.
+- [ ] **A2 (SET-007).** Both originals off, Deffica on. Run `await chrome.storage.local.set({ "deffica:duet:settings": { protection: false } })`: `duet_guard` disappears. Press reload on Deffica and reopen DevTools: still absent, the stored value still `false`. Disable and enable Deffica, and record whether it is still absent (open question 5). Opening the Service Worker DevTools starts the worker, and every start syncs the rulesets again, so A2 can only record the state after a start; whether Chrome itself keeps the ruleset state across disable and enable stays unverified. Run `await chrome.storage.local.remove("deffica:duet:settings")`: `duet_guard` returns. Disable Deffica.
 - [ ] **A3 (BASE-007).** With Deffica loaded, note whether Chrome created `extension/_metadata/`, then add a dummy file `extension/_metadata/a3-dummy` so the check does not depend on Chrome. Run `node tools/build-zip.js`, then `Expand-Archive` the zip into an empty temporary directory: there is no `_metadata/`, and `vendor/mux.js/LICENSE` is there. Delete the dummy file. Disable Deffica.
 
 ### Observations (stage 3)
