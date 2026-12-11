@@ -32,11 +32,11 @@ BetterE-class と BetterDuet を、置き換え先の1つの拡張機能 Deffica
 |---|---|---|---|
 | 3a 土台 | 確認の道具、`manifest.json`、振り分け係、二重動作の検知、ルールセット、配布用 zip | `BD:core.js`、2つの `rules.json`、`EC:vendor/` | 4 |
 | 3b 設定画面と設定 | 両サービスの全スイッチを持つ設定画面、e-class の設定の係 | `EC:popup.*`、`EC:utils/settings.js` | 17 |
-| 4 DUET | DUET の機能のすべて | BetterDuet の残り | 31 |
+| 4 DUET | DUET の機能のすべてと、COEX-004 の DUET の側 | BetterDuet の残り | 31 |
 | 5a e-class の外観、コース、トップページ | 通信を伴わない画面の機能 | BetterE-class の該当ファイル | 16 |
 | 5b e-class のメッセージ、小テスト、動画の再生 | 通信を伴わないファイルの開き方を含む | 同上 | 13 |
 | 5c e-class の保存と締切の取得 | ECORE-009 を待つ取得の経路（7章） | 同上 | 22 |
-| 5d 仕上げ | 両サービスがそろって初めて確かめられる要件 | なし | 6 |
+| 5d 仕上げ | e-class の側の二重動作の扱いと、両サービスがそろって初めて確かめられる要件 | なし（コードは書く） | 6 |
 
 ### 終了条件
 
@@ -45,6 +45,7 @@ BetterE-class と BetterDuet を、置き換え先の1つの拡張機能 Deffica
 - 下の表の要件を `Implemented` にし、各要件の「確認方法」に、テスト名か手動確認の手順と日付を書いてある
 - pull request の最後のコミットで、`node --test tests/*.test.js` と CI が通る
 - 監査（AGENTS.md の Git Workflow）の指摘を直してある
+- 5c は、BASE-003 と COEX-003 の確認（テストと手動）をもう一度行う。5c は e-class の要素と CSS を足すため、先に `Implemented` になっていても確かめ直す
 
 「テスト」は node のテスト、「手動」は Chrome に読み込んだ手動確認です。区分は、各要件の受け入れ条件から取りました。小テストを使う実機の確認（FILE-006、FILE-009、`QUIZ`）と、実際に既読になる確認（MSG-003）は、メンテナーがその操作を承認した場合だけ行い、できなければ「未確認」と記録します。
 
@@ -60,13 +61,26 @@ BetterE-class と BetterDuet を、置き換え先の1つの拡張機能 Deffica
 
 この表で、`Accepted` の109件がどれか1つの単位に入ります。`Draft` の ECORE-009 は入れていません。
 
-段階 3（3a と 3b）で終わるのは、基本設計の「土台の要件が `Implemented`」より少なくなります。BASE-001〜BASE-004、UI-003、COEX-002〜COEX-005 は、受け入れ条件が移植後のサービスの機能を要るためです（PQ-1）。部品は段階 3 で作り、`Implemented` にするのは確かめられる単位です。
+COEX-004 は2つの単位に分けて作ります。表の単位は、状態を `Implemented` にする単位です。
+
+- 単位 4: DUET の側を作る。止めた時点の番号以下の画面からの送信の取り消しと、戻したあとの自動の入り直しの抑止（入り直しを控える印）を、COEX-004 の受け入れ条件の Service Worker と着地ページの係のテストと一緒に入れる
+- 単位 5d: e-class の側を作り、COEX-004 全体を確かめて状態を変える。5d も、COEX-003 の帯（ECORE-007）、設定画面の止めている旨の文、COEX-005 の残りの文言のコードを書く
+
+段階 3（3a と 3b）で終わるのは、基本設計の「土台の要件が `Implemented`」より少なくなります。BASE-001〜BASE-004、UI-003、COEX-002〜COEX-005 は、受け入れ条件が移植後のサービスの機能を要るためです（PQ-1）。部品は段階 3 で作り、`Implemented` にするのは確かめられる単位です。段階 3 の終了条件については、基本設計の段階の表ではなく、この計画に従います。
 
 段階 3 では、次の実機の観察も行います。結果は仕様の該当する箇所に書きます。
 
-- Q-COEX-2（元の拡張機能と両方入れたときに、どちらの遮断ルールが効くか）と、Q-ECORE-14 の選択肢 D（Issue #7）
-- Q-LOOK-1、Q-TOP-2、Q-ECORE-11
-- `tabs` 権限なしで `chrome.tabs` の呼び出しが動くこと（BASE-005）
+| 観察 | 時期 |
+|---|---|
+| Q-ECORE-14 の選択肢 D（Issue #7） | 段階 3 の最初。DevTools で行えるので、`extension/` を待たない |
+| Q-COEX-2（元の拡張機能と両方入れたときに、どちらの遮断ルールが効くか。Issue #7） | 3a の終わり。両方が有効だと Deffica は `duet_guard` を無効にする（BASE-006）ので、Deffica の Service Worker の DevTools で `duet_guard` を有効に戻して観察し、終わったら拡張機能を再読み込みする |
+| BetterDuet のコンテンツスクリプトは、開いているタブに入らないか（[architecture.md](../spec/architecture.md) の「確かめていないこと」） | 3a。単位 4 の COEX-002 の前提 |
+| 無効にした BetterDuet の早期フックは、DUET の送信をそのまま通すか（同上） | 3a。単位 4 の COEX-004 の DUET の側の前提。状態を変えない画面の移動で確かめる |
+| `/deffica-landing` を開いても、DUET のセッションに影響しないか（同上） | 3a の終わり。ログアウトするおそれがあるので、メンテナーの承認を得てから行う |
+| 同じ節の残りの3行（残るおそれ、止めている間のログアウト、逆向きのずれ） | 仕様が扱いを決めて受け入れている。段階 3 では確かめず、単位 4 の実機の確認で起きたら記録する。起きる頻度は「未確認」のまま |
+| Q-DUE-2（実際のトップページの科目の名前の形） | 段階 3。5a の DUE-003 と TOP-004 より前。名前そのものは記録せず、形だけを書く |
+| Q-LOOK-1、Q-TOP-2、Q-ECORE-11 | 段階 3 |
+| `tabs` 権限なしで `chrome.tabs` の呼び出しが動くこと（BASE-005） | 3b。設定画面ができてから |
 
 ## 2. `extension/` の構成
 
@@ -239,6 +253,7 @@ DUET の応答の `type`（`send`、`plan` など）は振り分け係を通ら�
 |---|---|---|
 | `bd-`、`--bd-`、`data-bd-` | `dfd-`、`--dfd-`、`data-dfd-` | `BD:content/tokens.css`、`notice.css`、`links.js:7` |
 | `bec-`、`--bec-` | `dfe-`、`--dfe-` | `EC:*.css` |
+| クラス `bec-notice`（動画の下の案内） | `dfe-video-notice`（`dfe-notice` は COEX-003 の帯の ID なので使わない） | `EC:textbook-video-autoplay.js:266`、`EC:bec-controls.css:241` |
 | `betterEclass-<名前>`、`betterEclass<名前>`（ID とクラス） | `dfe-<名前>` | `EC:course-toc-sidebar.js`、`dark-mode.js` ほか |
 | ID `betterduet-notice` | `dfd-notice` | `BD:content/notice.js:6` |
 | ID `betterduet-landing` | `deffica-landing`（例外） | `BD:content/landing.js:39` |
@@ -285,7 +300,7 @@ DUET の応答の `type`（`send`、`plan` など）は振り分け係を通ら�
 単位ごとに、その単位が使うファイルだけを、次の順で入れます。
 
 1. 逐語コピー。タグの中身（`git archive v0.4.0`、`git archive v1.8.4`）を、新しいパスに、改行を LF にするほかは変えずに入れる。コミットは移植元のリポジトリごとに1つ。テストも、6章の新しい名前でここに含める
-2. 整形だけのコミット（BetterE-class のファイルだけ）。1で足したファイルに、このリポジトリの `.prettierrc`（`printWidth` 120）で `npx --yes prettier@3.3.3 --write` を実行した結果だけを入れる。`extension/vendor/` は対象にしない
+2. 整形だけのコミット（BetterE-class のファイルだけ）。1で足したファイルのうち `.js`、`.json`、`.css`（`*.{js,json,css}`）だけに、このリポジトリの `.prettierrc`（`printWidth` 120）で `npx --yes prettier@3.3.3 --write` を実行した結果だけを入れる。HTML は整形しない。`extension/vendor/` は対象にしない
 3. 名前の変更と、仕様に合わせる変更のコミット
 
 これは、基本設計が段階 2 に残した「整形の設定の違いと比べやすさ」への答えです。比べ方は次のとおりです。
@@ -315,6 +330,11 @@ DUET の応答の `type`（`send`、`plan` など）は振り分け係を通ら�
 - pull request は squash せず、これまでと同じマージコミットでマージする。逐語コピーと整形のコミットを `main` に残すためである
 - 途中のコミットが失敗するので、`git bisect` を使うときは `--first-parent` を使う
 
+### 実際の Chrome に読み込むコミット
+
+- 読み込むのは、テストが通る単位の先頭だけにする。逐語コピー、整形、名前の変更の途中のコミットは読み込まない。元の拡張機能と同じ名前や URL が残っていて、実際の DUET と e-class に影響するためである
+- D1〜D3 の行は、DUET の名前の変更と COEX-002 の停止の仕組みがそろったコミットで初めて `manifest.json` に足す
+
 ## 6. テストの移し方
 
 CI は `node --test tests/*.test.js` を実行し、サブフォルダのテストは動きません。CI を変えずに、`tests/` の直下に置きます。DUET のテストは名前を変えません。受け入れ条件が `tests/core.test.js`、`tests/links.test.js`、`tests/manifest.test.js` を名指ししているためです（LINK-002、SET-005、CORE-008、CORE-009）。e-class のテストには `eclass-` を付けます。2つの移植元の `background.test.js` はこれで衝突しません。名前を変える e-class のテストは、`git log --follow` と下の表で移植元との対応を追います。
@@ -333,7 +353,8 @@ CI は `node --test tests/*.test.js` を実行し、サブフォルダのテス�
 | EC `deadline-list.test.js` | `tests/eclass-deadline-list.test.js` | DUE-003、005（取得は見立て） | 5a |
 | EC `pinned-courses.test.js` | `tests/eclass-pinned-courses.test.js` | TOP-004、005 | 5a |
 | EC `ui-state.test.js` | `tests/eclass-ui-state.test.js` | TOP-005 | 5a |
-| EC `debug-settings.test.js` | `tests/eclass-debug-settings.test.js` | ECORE-001、002 の `debugMode` | 5a |
+| EC `debug-settings.test.js`（設定画面の部分） | `tests/eclass-popup-settings.test.js` | ECORE-003 | 3b |
+| EC `debug-settings.test.js`（残り） | `tests/eclass-debug-settings.test.js` | ECORE-001、002 の `debugMode` | 5a〜5c |
 | EC `message-interceptor.test.js` | `tests/eclass-message-interceptor.test.js` | MSG-002 | 5b |
 | EC `quiz-text.test.js` | `tests/eclass-quiz-text.test.js` | QUIZ-001 | 5b |
 | EC `quiz-export-all.test.js` | `tests/eclass-quiz-export-all.test.js` | QUIZ-002〜004 | 5b |
@@ -347,7 +368,20 @@ CI は `node --test tests/*.test.js` を実行し、サブフォルダのテス�
 
 - `settings.test.js` と `ui-state.test.js` の移行のテストは、移行しないことのテストに置き換える（BASE-002、ECORE-001）
 - `settings.test.js` と `quiz-export-all.test.js` の `manifest.json` を読むテストは、`tests/manifest.test.js` にまとめる（BASE-005）
-- `debug-settings.test.js` の設定画面のソースを調べる部分は、設定画面のテストに置き換える（ECORE-003）
+- `debug-settings.test.js` は分けて移す
+  - 設定画面のソースを調べる部分は、3b で設定画面のテストに置き換える（ECORE-003）
+  - ダークモードの走査の部分は、5a で移す
+  - `debugMode` の変更に反応するファイルの一覧は、ファイルが入る単位で足す。5a は `dark-mode.js` と `eclass-top-button.js`、5b は `attachment-opener.js`、5c は `quiz-attachment-buttons.js`、`textbook-chapter-buttons.js`、`textbook-loadit-extractor.js` である
+
+### `tests/manifest.test.js` の確認を足す単位
+
+| 単位 | 足す確認 |
+|---|---|
+| 3a | `manifest_version`、BASE-005 の権限、ホストの権限、最低バージョン（CORE-008、CORE-009 の分を含む。`clipboardWrite` を見る `quiz-export-all.test.js` の確認もここに入る）、`matches` のホスト、BASE-004 のルールセットとルールの ID、参照するファイルがあること、`duet_guard` と `core.GUARD_RULESET_ID` の一致（SET-007） |
+| 3b | `action.default_popup` と設定画面のスイッチ（SET-001）、e-class の設定の係の行がほかの e-class の行より先にあること（ECORE-001。`settings.test.js` から） |
+| 4 | `world: "MAIN"` の行（D1）の場所と時点、DUET の行の読み込む順（CORE-008） |
+
+3a の `manifest.json` には `content_scripts` の行がないので、BASE-005 の「すべての `matches`」の確認は、対象がないまま通ります。行を足す単位で意味を持ちます。
 
 ### 既存のテストがない要件
 
@@ -385,10 +419,14 @@ ECORE-009 が `Draft` の間は、4つの取得の経路を有効にして配布
 - 5a と 5b では、`eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` を振り分け係に登録せず、送るボタンも置かない
 - E14 と E16 の行と、E19 の `quiz-attachment-buttons.js` は足さない
 
-この状態は、テスト `tests/eclass-redirect-gate.test.js` で守ります。e-class の仕様の ECORE-009 の状態を読み、`Accepted` でない間は、次の2つを確かめます。`Accepted` になったら、4つの経路の `fetch` が `redirect: "manual"` を渡すことの確認（ECORE-009 の受け入れ条件）に置き換えます。
+この状態は、テスト `tests/eclass-redirect-gate.test.js` で守ります。このテストは遅くとも単位 5a で足します。e-class の仕様の ECORE-009 の状態を読み、状態に応じて次を確かめます（`vendor/` は対象外）。
 
-- `extension/eclass/` に `fetch` の呼び出しがない
-- `extension/` に、上の3つの `type` がない
+| ECORE-009 の状態 | 確かめること |
+|---|---|
+| `Accepted` でない | `extension/eclass/` に `fetch` の呼び出しがない。`extension/` に上の3つの `type` がない |
+| `Accepted` | `extension/eclass/` にある `fetch` は、すべて `redirect: "manual"` を渡す |
+
+4つの経路の `fetch` がそろっていることの確認（ECORE-009 の受け入れ条件）は、単位 5c で足します。ECORE-009 の状態を `Accepted` に変えるのは、Q-ECORE-14 の選択肢 D の観察の結果を見たメンテナーです。
 
 ### 段階 5 の終了条件に入れられる要件
 
@@ -424,9 +462,9 @@ BASE-001 と BASE-004 は土台の要件ですが、保存の係を通じて ECO
 
 | 番号 | 内容 | 推奨 |
 |---|---|---|
-| PQ-1 | 基本設計は、段階 3 の終了条件を「土台の要件が `Implemented`」とするが、BASE-001〜BASE-004、UI-003、COEX-002〜COEX-005 の受け入れ条件は移植後の機能を要る | 1章の割り当てを承認し、基本設計の段階の表を直す |
+| PQ-1 | 基本設計は、段階 3 の終了条件を「土台の要件が `Implemented`」とするが、BASE-001〜BASE-004、UI-003、COEX-002〜COEX-005 の受け入れ条件は移植後の機能を要る | 1章の割り当てを承認する。段階 3 の終了条件は、この計画が基本設計の段階の表に代わる。基本設計の表も直す |
 | PQ-2 | ECORE-009 が `Draft` のままだと、段階 5 が終わらない（7章） | 段階 3 の最初に観察して確定する |
-| PQ-3 | 3a から段階 4 のマージまで、`duet_guard` は有効だが着地ページのスクリプトがない。`protection` がオンで BetterDuet がなければ、DUET を開くと何もないページになる（BASE-004、BASE-006） | その間の Deffica は日常に使わない。確認のあとは無効にするか、BetterDuet を有効のままにする |
+| PQ-3 | 3a から段階 4 のマージまで、`duet_guard` は有効だが着地ページのスクリプトがない。`protection` がオンで BetterDuet がなければ、DUET を開くと何もないページになる（BASE-004、BASE-006） | 確認が終わるたびに Deffica を無効にすることを決まりにする。無効にできないときに限り、BetterDuet を有効のままにする |
 | PQ-4 | `version`、`description`、`default_title`、アイコンが仕様にない。移植元の2組のアイコンは違う | `version` は `0.1.0` で始めて段階 6 で `1.0.0`。`default_title` は「Deffica の設定」。`description` は README の最初の文を短くする。アイコンは段階 6 までに Deffica 用を作り、それまで BetterE-class のものを使う |
 
 このほかのリスクです。
