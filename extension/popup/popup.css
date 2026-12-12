@@ -21,9 +21,7 @@
     --color-danger-soft: oklch(95% 0.025 27);
     --color-shadow: oklch(24% 0.02 258 / 0.18);
 
-    --font-body:
-        "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, system-ui,
-        sans-serif;
+    --font-body: "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
     --font-mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", monospace;
 
     --text-2xs: 0.6875rem;
