@@ -149,7 +149,7 @@ e-class がメッセージの画面を別ウインドウで開く操作を捕ま
 | 今の e-class に、`msg_editor.php` と `msg_viewer.php` の画面がまだあるか | MSG-002 |
 | メッセージの画面を開くだけで、そのメッセージが既読になるか | MSG-002 |
 | 受信箱の一覧がいつも PC 用とスマートフォン用の2回出ているか。1ページに出る件数（BetterE-class の文書は最大30件と書いている） | MSG-003 |
-| 受信箱のフォームの送り先が、いつも `eclass.doshisha.ac.jp` の URL か。送ったあとにリダイレクトするか（Q-ECORE-14） | MSG-004 |
+| 受信箱のフォームの送り先が、いつも `eclass.doshisha.ac.jp` の URL か。送ったあとにリダイレクトするか（リダイレクトの危険は、BetterE-class と同じく受け入れる。[../architecture.md](../architecture.md) の Q-ECORE-14 の末尾） | MSG-004 |
 
 ## 未決事項
 

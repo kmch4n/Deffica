@@ -26,7 +26,7 @@ BetterE-class と BetterDuet を、置き換え先の1つの拡張機能 Deffica
 
 ### 段階の分け方
 
-作業単位1つを、GitHub Issue 1つと pull request 1つにします。単位は上から順にマージします（7章の理由で 5c が待つときは、5d を先にマージします）。
+作業単位1つを、GitHub Issue 1つと pull request 1つにします。単位は上から順にマージします。
 
 | 単位 | 範囲 | 主な移植元 | 要件の数 |
 |---|---|---|---|
@@ -35,7 +35,7 @@ BetterE-class と BetterDuet を、置き換え先の1つの拡張機能 Deffica
 | 4 DUET | DUET の機能のすべてと、COEX-004 の DUET の側 | BetterDuet の残り | 31 |
 | 5a e-class の外観、コース、トップページ | 通信を伴わない画面の機能 | BetterE-class の該当ファイル | 16 |
 | 5b e-class のメッセージ、小テスト、動画の再生 | 通信を伴わないファイルの開き方を含む | 同上 | 13 |
-| 5c e-class の保存と締切の取得 | ECORE-009 を待つ取得の経路（7章） | 同上 | 22 |
+| 5c e-class の保存と締切の取得 | 取得の経路（7章） | 同上 | 22 |
 | 5d 仕上げ | e-class の側の二重動作の扱いと、両サービスがそろって初めて確かめられる要件 | なし（コードは書く） | 6 |
 
 ### 終了条件
@@ -59,7 +59,7 @@ BetterE-class と BetterDuet を、置き換え先の1つの拡張機能 Deffica
 | 5c | ECORE-004、ECORE-006、ECORE-008、FILE-011、VIDEO-003、VIDEO-008 | ECORE-005、FILE-005〜FILE-009、FILE-010、FILE-012、FILE-013、VIDEO-002、VIDEO-004、DUE-004〜DUE-006、BASE-001、BASE-004 | なし |
 | 5d | なし | BASE-003、COEX-003〜COEX-005、ECORE-007 | BASE-002 |
 
-この表で、`Accepted` の109件がどれか1つの単位に入ります。`Draft` の ECORE-009 は入れていません。
+この表で、`Accepted` の109件がどれか1つの単位に入ります。`Deprecated` の ECORE-009 は入れていません。
 
 3a のルールセットを合わせる処理には、BASE-006 の二重動作の優先（元の拡張機能が有効なら `duet_guard` や `eclass_headers` を無効にする）を含めます。COEX-001 と SET-007 のテストが必要とするためです。BASE-006 の状態を変えるのは 3b です。
 
@@ -76,7 +76,7 @@ COEX-004 は2つの単位に分けて作ります。表の単位は、状態を 
 
 | 観察 | 時期 |
 |---|---|
-| Q-ECORE-14 の選択肢 D（Issue #7） | 段階 3 の最初。DevTools で行えるので、`extension/` を待たない |
+| ~~Q-ECORE-14 の選択肢 D（Issue #7）~~ | 不要。2026-12-12 に ECORE-009 が撤回され、メンテナーが実機の観察を承認していない。問いは Issue #15 に移った |
 | Q-COEX-2（元の拡張機能と両方入れたときに、どちらの遮断ルールが効くか。Issue #7） | 3a の終わり。両方が有効だと Deffica は `duet_guard` を無効にする（BASE-006）ので、Deffica の Service Worker の DevTools で `duet_guard` を有効に戻して観察し、終わったら拡張機能を再読み込みする。Deffica のルールが効くとタブが `/deffica-landing` へ移るので、下の `/deffica-landing` の行の承認を先に得てから行う |
 | BetterDuet のコンテンツスクリプトは、開いているタブに入らないか（[architecture.md](../spec/architecture.md) の「確かめていないこと」） | 3a。単位 4 の COEX-002 の前提 |
 | 無効にした BetterDuet の早期フックは、DUET の送信をそのまま通すか（同上） | 3a。単位 4 の COEX-004 の DUET の側の前提。状態を変えない画面の移動で確かめる |
@@ -400,9 +400,11 @@ CI は `node --test tests/*.test.js` を実行し、サブフォルダのテス�
 
 手動確認だけのもの（7件）: BASE-002、CORE-002、CORE-007、NOTICE-002、BACK-003、TAB-004、SET-006
 
-## 7. ECORE-009 を待つ範囲（Issue #7）
+## 7. 取得の経路と 5c の範囲
 
-ECORE-009 が `Draft` の間は、4つの取得の経路を有効にして配布しません。移植元の取得の場所は次のとおりで、e-class の `fetch` はこれで全部です。
+2026-12-12 に、メンテナーが ECORE-009 を撤回しました（`Deprecated`）。e-class の `fetch` は BetterE-class と同じく、`redirect` を指定せずリダイレクトに従います。`redirect: "manual"` の確かめも、`loadit.php?action=redirect` のリンクを断る処理も作りません。リダイレクトの扱いを足す案は Issue #15 にあります。
+
+移植元の取得の場所は次のとおりで、e-class の `fetch` はこれで全部です。
 
 | 経路 | 移植元 |
 |---|---|
@@ -411,42 +413,30 @@ ECORE-009 が `Draft` の間は、4つの取得の経路を有効にして配布
 | 動画の一覧と断片（VIDEO-002、VIDEO-008） | `EC:utils/hls-mp4.js:92,144` |
 | 締切の取得（DUE-004） | `EC:utils/deadline-api.js:55` |
 
-### 推奨
+### 5a、5b と 5c の分け方
 
-段階 3 の最初に Q-ECORE-14 の選択肢 D を観察し、5c を始める前に ECORE-009 を `Accepted` にします。観察は DevTools でできるので、Deffica のコードを待ちません。
-
-### それでも `Draft` の場合
-
-- 5c の pull request はマージしない。5a、5b、5d は進められる
 - 5a と 5b の先頭のコミットには、上の `fetch` を含めない。混ざっているファイルは分ける
   - `deadline-api.js`: 残り時間と日時の表示は 5a（`EC:deadline-list.js:123,137` が使う）、取得は 5c
   - `attachment-opener.js`: 添付資料を新しいタブで開く部分（FILE-004、`:140-167`）は 5b、保存とプレビューは 5c
 - 5a と 5b では、`eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` を振り分け係に登録せず、送るボタンも置かない
 - E14 と E16 の行と、E19 の `quiz-attachment-buttons.js` は足さない
 
-この状態は、テスト `tests/eclass-redirect-gate.test.js` で守ります。このテストは遅くとも単位 5a で足します。e-class の仕様の ECORE-009 の状態を読み、状態に応じて次を確かめます（`vendor/` は対象外）。
-
-| ECORE-009 の状態 | 確かめること |
-|---|---|
-| `Accepted` でない | `extension/eclass/` に `fetch` の呼び出しがない。`extension/` に上の3つの `type` がない |
-| `Accepted` | `extension/eclass/` にある `fetch` は、すべて `redirect: "manual"` を渡す |
-
-4つの経路の `fetch` がそろっていることの確認（ECORE-009 の受け入れ条件）は、単位 5c で足します。ECORE-009 の状態を `Accepted` に変えるのは、Q-ECORE-14 の選択肢 D の観察の結果を見たメンテナーです。
+ECORE-009 の撤回により、`redirect: "manual"` を確かめるテスト（`tests/eclass-redirect-gate.test.js`）と、ECORE-009 の状態で 5c を止める扱いは、この計画から外しました。
 
 ### 段階 5 の終了条件に入れられる要件
 
 | 区分 | 要件 |
 |---|---|
-| `Draft` の間は `Implemented` にできない | 5c の22件のすべて |
-| その理由が直接の取得 | FILE-005、FILE-010、FILE-013、VIDEO-002、VIDEO-004、VIDEO-008、DUE-004（ECORE-009 の本文） |
+| 5c が終わるまで `Implemented` にできない | 5c の22件のすべて |
+| その理由が直接の取得 | FILE-005、FILE-010、FILE-013、VIDEO-002、VIDEO-004、VIDEO-008、DUE-004（上の表の経路） |
 | 3つの `type` の登録そのもの | ECORE-004 |
 | 保存の係を通る | FILE-006〜FILE-009（files-and-attachments.md の FILE-010 の注記）、FILE-012、VIDEO-003 |
 | 受け入れ条件の手動確認が、保存、表示、取得した締切を使う | ECORE-005、DUE-005、DUE-006、BASE-001（「ダウンロード」）、BASE-004（教材の「表示」） |
 | コードが動かない部品の中にある | ECORE-006、FILE-011（テストは通せるが、動いていないので `Accepted` のまま残す） |
 | 対象の経路の一部が動かない | ECORE-008（共通の部分は 5b で動くが、保存と取得の経路の確かめは 5c まで動かない） |
-| `Draft` でも終えられる | 5a、5b、5d の35件（DUE-003 は詳細のない一覧で確かめる） |
+| 5c を待たずに終えられる | 5a、5b、5d の35件（DUE-003 は詳細のない一覧で確かめる） |
 
-BASE-001 と BASE-004 は土台の要件ですが、保存の係を通じて ECORE-009 を待ちます。ECORE-009 が `Accepted` にならなければ、段階 5 は終了せず、段階 6 の配布に進めません。
+BASE-001 と BASE-004 は土台の要件ですが、保存の係を通じて 5c を待ちます。5c が終わらなければ、段階 5 は終了せず、段階 6 の配布に進めません。
 
 ## 8. 確認の道具
 
@@ -458,7 +448,7 @@ BASE-001 と BASE-004 は土台の要件ですが、保存の係を通じて ECO
 | `tools/chrome-ext.ps1` | 例の製品名 |
 | `experiments/probe/`（`experiments/README.md` も） | 名前。確認のときだけ有効にする。`extension/` の外なので zip に入らない |
 
-- probe の権限は DUET と SSO だけです。e-class の観察（Q-ECORE-14）は DevTools のネットワークで行い、probe の権限は増やしません
+- probe の権限は DUET と SSO だけです。e-class 用には増やしません（Q-ECORE-14 の観察は不要になりました）
 - 同じ pull request で、AGENTS.md の「段階 1 が写すまで」という記述を直します。段階 1 は終わっていて、写していません
 - Issue #7 の題は「段階 3 の前に」ですが、Q-COEX-2 には読み込める `extension/` が要るので、3a の中で行います
 
@@ -469,7 +459,7 @@ BASE-001 と BASE-004 は土台の要件ですが、保存の係を通じて ECO
 | 番号 | 内容 | 推奨 |
 |---|---|---|
 | PQ-1 | 基本設計は、段階 3 の終了条件を「土台の要件が `Implemented`」とするが、BASE-001〜BASE-004、UI-003、COEX-002〜COEX-005 の受け入れ条件は移植後の機能を要る | 1章の割り当てを承認する。段階 3 の終了条件は、この計画が基本設計の段階の表に代わる。基本設計の表も直す |
-| PQ-2 | ECORE-009 が `Draft` のままだと、段階 5 が終わらない（7章） | 段階 3 の最初に観察して確定する |
+| PQ-2 | （撤回）ECORE-009 が `Draft` のままだと、段階 5 が終わらない | 2026-12-12 に ECORE-009 が `Deprecated` になったため、ブロッカーではない。経緯は Issue #15 |
 | PQ-3 | 3a から段階 4 のマージまで、`duet_guard` は有効だが着地ページのスクリプトがない。`protection` がオンで BetterDuet がなければ、DUET を開くと何もないページになる（BASE-004、BASE-006） | 確認が終わるたびに Deffica を無効にすることを決まりにする。無効にできないときに限り、BetterDuet を有効のままにする |
 | PQ-4 | `version`、`description`、`default_title`、アイコンが仕様にない。移植元の2組のアイコンは違う | `version` は `0.1.0` で始めて段階 6 で `1.0.0`。`default_title` は「Deffica の設定」。`description` は README の最初の文を短くする。アイコンは段階 6 までに Deffica 用を作り、それまで BetterE-class のものを使う |
 
