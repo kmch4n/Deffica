@@ -1,9 +1,44 @@
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const test = require("node:test");
 
-const { readPopup } = require("./popup-dom.js");
+const { readPopup, loadPopup } = require("./popup-dom.js");
 
 const RELOAD_NOTE = "切り替えると、開いている e-class のページを再読み込みします";
+const POPUP_DIR = path.join(__dirname, "..", "extension", "popup");
+const ECLASS_KEY = "deffica:eclass:settings";
+const COEX_KEY = "deffica:base:coex";
+const ABSENT = { betterDuet: "absent", betterEclass: "absent" };
+const ALL_ECLASS = "*://eclass.doshisha.ac.jp/*";
+
+// ECORE-001's table of items and defaults.
+const DEFAULTS = {
+    enableVideoAutoAdvance: false,
+    enableVideoMute: false,
+    enableVideoMergeDownload: false,
+    enableDirectDownload: true,
+    enableNewTab: true,
+    enableAttachmentTab: true,
+    preventMessagePopup: true,
+    enableDeadlineHighlight: true,
+    hideSaturday: false,
+    hide67thPeriod: false,
+    enableTocSidebar: true,
+    enableDarkMode: false,
+    debugMode: false,
+};
+
+// The settings screen with neither original extension enabled, unless coex says otherwise (null: no key at all).
+function load({ coex = ABSENT, local = {}, ...options } = {}) {
+    return loadPopup({ ...options, local: coex === null ? local : { [COEX_KEY]: coex, ...local } });
+}
+
+function assertNoTab(h, label) {
+    assert.deepEqual(h.calls.query, [], `${label}: query`);
+    assert.deepEqual(h.calls.reload, [], `${label}: reload`);
+    assert.deepEqual(h.calls.sendMessage, [], `${label}: sendMessage`);
+}
 
 // The texts of one switch inside a category panel; a missing element reads as null.
 function switchTexts(doc, category, id) {
@@ -149,4 +184,158 @@ test("LOOK-001: the dark mode switch text", () => {
     const texts = switchTexts(doc, "appearance", "enableDarkMode");
     assert.equal(texts.desc, "e-classをダークテーマで表示します");
     assert.equal(texts.note, null);
+});
+
+// The e-class switches at work (ECORE-001..003, UI-003, COEX-003).
+
+test("ECORE-001, ECORE-002: an empty storage shows every e-class switch at its default", async () => {
+    const h = await load();
+    const shown = {};
+    Object.keys(DEFAULTS).forEach((id) => {
+        shown[id] = h.document.getElementById(id).checked;
+    });
+    assert.deepEqual(shown, DEFAULTS);
+    assert.equal(h.storage.sets.length, 0);
+});
+
+test("ECORE-001: toggling hideSaturday keeps the stored enableDarkMode", async () => {
+    const h = await load({ local: { [ECLASS_KEY]: { enableDarkMode: true } } });
+    assert.equal(h.document.getElementById("enableDarkMode").checked, true);
+    await h.toggle("hideSaturday");
+    assert.deepEqual(h.storage.items[ECLASS_KEY], { enableDarkMode: true, hideSaturday: true });
+});
+
+test("ECORE-002: the stored category appearance is restored", async () => {
+    const h = await load({ localStorage: { "deffica:base:popupCategory": "appearance" } });
+    const tab = h.document.getElementById("tab-appearance");
+    assert.equal(tab.getAttribute("aria-selected"), "true");
+    assert.equal(tab.tabIndex, 0);
+    assert.equal(h.document.getElementById("panel-appearance").hidden, false);
+    assert.equal(h.document.getElementById("panel-video").hidden, true);
+});
+
+test("ECORE-003: enableNewTab reloads every e-class tab once", async () => {
+    const h = await load();
+    await h.toggle("enableNewTab");
+    assert.equal(h.storage.items[ECLASS_KEY].enableNewTab, false);
+    assert.deepEqual(h.calls.query, [{ url: ALL_ECLASS }]);
+    assert.deepEqual(h.calls.reload, [1, 2]);
+    assert.deepEqual(h.calls.sendMessage, []);
+});
+
+test("ECORE-003: the five reload items reload e-class tabs only", async () => {
+    for (const id of [
+        "enableAttachmentTab",
+        "enableDirectDownload",
+        "preventMessagePopup",
+        "enableDeadlineHighlight",
+    ]) {
+        const h = await load();
+        await h.toggle(id);
+        assert.deepEqual(h.calls.query, [{ url: ALL_ECLASS }], id);
+        assert.deepEqual(h.calls.reload, [1, 2], id);
+        assert.deepEqual(h.calls.sendMessage, [], id);
+    }
+});
+
+test("ECORE-003: enableTocSidebar reloads course pages only", async () => {
+    const h = await load();
+    await h.toggle("enableTocSidebar");
+    assert.deepEqual(h.calls.query, [{ url: "*://eclass.doshisha.ac.jp/webclass/course.php*" }]);
+    assert.deepEqual(h.calls.reload, [2]);
+});
+
+test("ECORE-003: enableDarkMode sends the dark mode message and reloads nothing", async () => {
+    const h = await load();
+    await h.toggle("enableDarkMode");
+    const message = { type: "eclass:darkModeSettingChanged", settings: { enableDarkMode: true } };
+    assert.deepEqual(h.calls.query, [{ url: ALL_ECLASS }]);
+    assert.deepEqual(h.calls.sendMessage, [
+        { tabId: 1, message },
+        { tabId: 2, message },
+    ]);
+    assert.deepEqual(h.calls.reload, []);
+});
+
+test("ECORE-003: hideSaturday sends both schedule values", async () => {
+    const h = await load();
+    await h.toggle("hideSaturday");
+    const message = {
+        type: "eclass:scheduleSettingsChanged",
+        settings: { hideSaturday: true, hide67thPeriod: false },
+    };
+    assert.deepEqual(h.calls.query, [{ url: "*://eclass.doshisha.ac.jp/webclass/*" }]);
+    assert.deepEqual(h.calls.sendMessage, [
+        { tabId: 1, message },
+        { tabId: 2, message },
+    ]);
+    assert.deepEqual(h.calls.reload, []);
+});
+
+test("ECORE-003, VIDEO-001: the video switches and debugMode touch no tab", async () => {
+    for (const id of ["enableVideoAutoAdvance", "enableVideoMute", "enableVideoMergeDownload", "debugMode"]) {
+        const h = await load();
+        await h.toggle(id);
+        assert.equal(h.storage.items[ECLASS_KEY][id], true, id);
+        assertNoTab(h, id);
+    }
+});
+
+test("ECORE-003: a failed save reaches no tab", async () => {
+    const h = await load();
+    h.storage.failSet = true;
+    await h.toggle("enableNewTab");
+    assert.equal(h.document.getElementById("enableNewTab").checked, true);
+    assert.deepEqual(h.calls.query, []);
+    assert.deepEqual(h.calls.reload, []);
+});
+
+test("ECORE-003: a failed message does not stop the next one or show an error", async () => {
+    const h = await load({ sendMessageFails: [1] });
+    await h.toggle("enableDarkMode");
+    assert.deepEqual(
+        h.calls.sendMessage.map((call) => call.tabId),
+        [1, 2],
+    );
+    assert.equal(h.document.getElementById("status").textContent, "");
+    assert.equal(h.document.getElementById("enableDarkMode").getAttribute("aria-invalid"), null);
+});
+
+test("ECORE-003: nothing reaches the tabs while BetterE-class is enabled", async () => {
+    const h = await load({ coex: { betterDuet: "absent", betterEclass: "enabled" } });
+    for (const id of ["enableNewTab", "enableDarkMode", "hideSaturday"]) {
+        await h.toggle(id);
+        assert.equal(h.storage.items[ECLASS_KEY][id], !DEFAULTS[id], id);
+        assertNoTab(h, id);
+    }
+});
+
+test("ECORE-003: an unknown or missing detection result does not stop it", async () => {
+    for (const coex of [{ betterDuet: "absent", betterEclass: "unknown" }, null]) {
+        const h = await load({ coex });
+        await h.toggle("enableNewTab");
+        assert.deepEqual(h.calls.reload, [1, 2], JSON.stringify(coex));
+    }
+});
+
+test("ECORE-003: every tabs.query in the popup names an e-class url", () => {
+    const files = fs.readdirSync(POPUP_DIR).filter((name) => name.endsWith(".js"));
+    assert.ok(files.length > 0);
+    let total = 0;
+    files.forEach((name) => {
+        const source = fs.readFileSync(path.join(POPUP_DIR, name), "utf8");
+        const calls = source.split("chrome.tabs.query(").length - 1;
+        const urls = Array.from(source.matchAll(/chrome\.tabs\.query\(\{\s*url:\s*"([^"]+)"/g), (match) => match[1]);
+        assert.equal(urls.length, calls, name);
+        urls.forEach((url) => assert.ok(url.startsWith("*://eclass.doshisha.ac.jp/"), `${name}: ${url}`));
+        total += calls;
+    });
+    assert.equal(total, 4);
+});
+
+// Ported from BetterE-class tests/debug-settings.test.js:31-36.
+test("ECORE-003: no textbook-only reload for debugMode", () => {
+    const source = fs.readFileSync(path.join(POPUP_DIR, "popup.js"), "utf8");
+    assert.doesNotMatch(source, /reloadTextbookPages/);
+    assert.doesNotMatch(source, /txtbk_\*\.php/);
 });

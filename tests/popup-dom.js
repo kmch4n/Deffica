@@ -4,8 +4,10 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const POPUP_HTML = path.join(__dirname, "..", "extension", "popup", "popup.html");
+const MANIFEST_JSON = path.join(__dirname, "..", "extension", "manifest.json");
 const VOID_TAGS = new Set(["meta", "link", "img", "input", "br"]);
 // Elements that are in the tab order without a tabindex attribute.
 const FOCUSABLE_TAGS = new Set(["a", "button", "input"]);
@@ -37,7 +39,9 @@ class FakeNode {
         this.parentNode = null;
     }
 
-    addEventListener(type, listener) {
+    // Capture, once, passive and signal are not modelled, so a third argument throws instead of being ignored.
+    addEventListener(type, listener, ...options) {
+        if (options.length > 0) throw new TypeError("popup-dom: addEventListener options are not supported");
         if (typeof listener !== "function") throw new TypeError("popup-dom: a listener must be a function");
         const list = this.listeners.get(type) || [];
         if (!list.includes(listener)) list.push(listener);
@@ -441,8 +445,16 @@ class FakeElement extends FakeNode {
         return new FakeNodeList(descendants(this).filter((element) => matchesSelector(element, groups)));
     }
 
+    // Like browsers, focus() does nothing for an element that is hidden (itself or an ancestor) or not focusable.
+    // A tabindex attribute makes any element focusable from script, tabindex="-1" included.
     focus() {
-        this.ownerDocument.activeElement = this;
+        for (let element = this; element; element = element.parentElement) {
+            if (element.hidden) return;
+        }
+        const focusable =
+            this.hasAttribute("tabindex") ||
+            (FOCUSABLE_TAGS.has(this.localName) && (this.localName !== "a" || this.hasAttribute("href")));
+        if (focusable) this.ownerDocument.activeElement = this;
     }
 
     // Browsers flip a checkbox before the click listeners run; this helper flips it after them.
@@ -591,4 +603,263 @@ function readPopup() {
     return parseHtml(fs.readFileSync(POPUP_HTML, "utf8"));
 }
 
-module.exports = { FakeEvent, parseHtml, readPopup };
+// The absolute paths of the page's <script src> files, in document order.
+function popupScripts(doc = readPopup()) {
+    return Array.from(doc.querySelectorAll("script"), (script) => {
+        const src = script.getAttribute("src");
+        if (!src || script.textContent.trim()) throw new Error("popup-dom: every <script> needs src and no body");
+        return path.join(path.dirname(POPUP_HTML), ...src.split("/"));
+    });
+}
+
+// The settings screen as Chrome runs it, with fake chrome, localStorage and timers.
+
+const DEFAULT_TABS = [
+    { id: 1, url: "https://eclass.doshisha.ac.jp/webclass/" },
+    { id: 2, url: "https://eclass.doshisha.ac.jp/webclass/course.php/course01/" },
+    { id: 3, url: "https://duet.doshisha.ac.jp/gakusei/html/fb/fb010/FB01002G.html" },
+];
+
+// A Chrome match pattern: a "*" scheme is http or https; "*" in the host or the path is any text.
+function matchPattern(pattern) {
+    const match = /^(\*|https?):\/\/([^/]+)(\/.*)$/.exec(String(pattern));
+    if (!match) throw new Error(`popup-dom: unsupported match pattern ${JSON.stringify(pattern)}`);
+    const glob = (text) =>
+        text
+            .split("*")
+            .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
+            .join(".*");
+    const scheme = match[1] === "*" ? "https?" : match[1];
+    return new RegExp(`^${scheme}://${glob(match[2])}${glob(match[3])}$`);
+}
+
+// Values from the vm context have another Object.prototype; copies made here compare with assert.deepEqual.
+function plain(value) {
+    return value === undefined ? undefined : structuredClone(value);
+}
+
+function createClock() {
+    const timers = new Map();
+    let now = 0;
+    let nextId = 1;
+    return {
+        setTimeout(callback, delay = 0, ...args) {
+            const id = nextId++;
+            timers.set(id, { at: now + Math.max(0, Number(delay) || 0), callback, args });
+            return id;
+        },
+        clearTimeout(id) {
+            timers.delete(id);
+        },
+        // Runs every timer that is due within ms, earliest first.
+        tick(ms) {
+            const end = now + ms;
+            for (;;) {
+                let next = null;
+                timers.forEach((timer, id) => {
+                    if (timer.at <= end && (!next || timer.at < next.timer.at)) next = { id, timer };
+                });
+                if (!next) break;
+                timers.delete(next.id);
+                now = next.timer.at;
+                next.timer.callback(...next.timer.args);
+            }
+            now = end;
+        },
+    };
+}
+
+function createLocalStorage(initial) {
+    const throws = initial === "throw";
+    const items = throws ? {} : { ...(initial || {}) };
+    const guard = () => {
+        if (throws) throw new Error("popup-dom: localStorage is not available");
+    };
+    const api = {
+        getItem(key) {
+            guard();
+            return Object.prototype.hasOwnProperty.call(items, key) ? items[key] : null;
+        },
+        setItem(key, value) {
+            guard();
+            items[key] = String(value);
+        },
+        removeItem(key) {
+            guard();
+            delete items[key];
+        },
+        clear() {
+            guard();
+            Object.keys(items).forEach((key) => delete items[key]);
+        },
+    };
+    return { items, api };
+}
+
+function createChrome({ local, tabs, sendMessageFails, storage, calls }) {
+    const changeListeners = [];
+    const pick = (keys) => {
+        const all = Object.keys(storage.items);
+        let wanted;
+        if (keys === null || keys === undefined) wanted = all;
+        else if (typeof keys === "string") wanted = [keys];
+        else if (Array.isArray(keys)) wanted = keys;
+        else if (typeof keys === "object") wanted = Object.keys(keys);
+        else throw new TypeError("popup-dom: unsupported storage.local.get keys");
+        const result = {};
+        wanted.forEach((key) => {
+            if (all.includes(key)) result[key] = plain(storage.items[key]);
+            else if (keys && typeof keys === "object" && !Array.isArray(keys)) result[key] = plain(keys[key]);
+        });
+        return result;
+    };
+    Object.entries(local || {}).forEach(([key, value]) => {
+        storage.items[key] = plain(value);
+    });
+
+    const chrome = {
+        runtime: {
+            lastError: undefined,
+            getManifest: () => JSON.parse(fs.readFileSync(MANIFEST_JSON, "utf8")),
+            onMessage: {
+                addListener(listener) {
+                    calls.onMessage.push(listener);
+                },
+            },
+        },
+        storage: {
+            local: {
+                async get(keys) {
+                    return pick(keys);
+                },
+                async set(items) {
+                    const copy = plain(items);
+                    storage.sets.push(copy);
+                    if (storage.failSet) throw new Error("popup-dom: storage.local.set failed");
+                    const changes = {};
+                    Object.entries(copy).forEach(([key, value]) => {
+                        changes[key] = { oldValue: plain(storage.items[key]), newValue: plain(value) };
+                        storage.items[key] = value;
+                    });
+                    Promise.resolve().then(() =>
+                        [...changeListeners].forEach((listener) => listener(changes, "local")),
+                    );
+                },
+            },
+            onChanged: {
+                addListener(listener) {
+                    changeListeners.push(listener);
+                },
+                removeListener(listener) {
+                    const index = changeListeners.indexOf(listener);
+                    if (index >= 0) changeListeners.splice(index, 1);
+                },
+            },
+        },
+        tabs: {
+            // Without a url (or with another shape) every tab is returned, as in Chrome; the tests check the calls.
+            async query(queryInfo) {
+                calls.query.push(plain(queryInfo));
+                const url = queryInfo ? queryInfo.url : undefined;
+                const list = typeof url === "string" ? tabs.filter((tab) => matchPattern(url).test(tab.url)) : tabs;
+                return list.map((tab) => ({ ...tab }));
+            },
+            async reload(tabId) {
+                calls.reload.push(tabId);
+            },
+            // Returns a promise that rejects for the ids in sendMessageFails; a callback runs too, with lastError set.
+            sendMessage(tabId, message, callback) {
+                calls.sendMessage.push({ tabId, message: plain(message) });
+                const fails = sendMessageFails.includes(tabId);
+                if (typeof callback === "function") {
+                    Promise.resolve().then(() => {
+                        chrome.runtime.lastError = fails ? { message: "Receiving end does not exist." } : undefined;
+                        try {
+                            callback(undefined);
+                        } finally {
+                            chrome.runtime.lastError = undefined;
+                        }
+                    });
+                }
+                return fails
+                    ? Promise.reject(new Error("Could not establish connection. Receiving end does not exist."))
+                    : Promise.resolve(undefined);
+            },
+        },
+    };
+    return chrome;
+}
+
+// Waits until the promise jobs started by the page have run (the fakes use no real timers).
+async function settle() {
+    for (let round = 0; round < 10; round++) await new Promise((resolve) => setImmediate(resolve));
+}
+
+/**
+ * Parses popup.html, runs its scripts in one vm context, dispatches DOMContentLoaded and settles.
+ * @param {{ local?: object, tabs?: object[], sendMessageFails?: number[], localStorage?: object|"throw" }} options
+ */
+async function loadPopup(options = {}) {
+    const document = readPopup();
+    const storage = { items: {}, sets: [], failSet: false };
+    const calls = { query: [], reload: [], sendMessage: [], onMessage: [] };
+    const logs = [];
+    const clock = createClock();
+    const localStorage = createLocalStorage(options.localStorage);
+    const chrome = createChrome({
+        local: options.local,
+        tabs: (options.tabs || DEFAULT_TABS).map((tab) => ({ ...tab })),
+        sendMessageFails: options.sendMessageFails || [],
+        storage,
+        calls,
+    });
+    const record =
+        (level) =>
+        (...args) =>
+            logs.push([level, ...args]);
+    const context = vm.createContext({
+        document,
+        chrome,
+        localStorage: localStorage.api,
+        console: { log: record("log"), info: record("info"), warn: record("warn"), error: record("error") },
+        setTimeout: clock.setTimeout,
+        clearTimeout: clock.clearTimeout,
+    });
+    vm.runInContext("var window = globalThis;", context);
+    popupScripts(document).forEach((file) => {
+        vm.runInContext(fs.readFileSync(file, "utf8"), context, { filename: file });
+    });
+    document.dispatchEvent(new FakeEvent("DOMContentLoaded"));
+    await settle();
+
+    const input = () => document.getElementById("settingSearch");
+    return {
+        document,
+        window: context,
+        chrome,
+        storage,
+        calls,
+        logs,
+        localStorageItems: localStorage.items,
+        clock: { tick: (ms) => clock.tick(ms) },
+        settle,
+        async toggle(id) {
+            const element = document.getElementById(id);
+            if (!element) throw new Error(`popup-dom: no element #${id}`);
+            element.click();
+            await settle();
+        },
+        // Sets the search text and fires input, as typing (or deleting) does.
+        type(text) {
+            input().value = text;
+            input().dispatchEvent(new FakeEvent("input"));
+        },
+        key(element, key) {
+            const event = new FakeEvent("keydown", { key });
+            element.dispatchEvent(event);
+            return event;
+        },
+    };
+}
+
+module.exports = { FakeEvent, parseHtml, readPopup, popupScripts, loadPopup, matchPattern };

@@ -1,5 +1,5 @@
 // Get settings utility (loaded from utils/settings.js)
-const settingsAPI = window.BetterEclassUtils.settings;
+const settingsAPI = globalThis.DefficaEclass.settings;
 const popupSettingKeys = [
     "enableNewTab",
     "enableAttachmentTab",
@@ -46,7 +46,7 @@ const applySettingChange = {
     hide67thPeriod: notifyScheduleCustomizer,
 };
 
-const LAST_CATEGORY_KEY = "betterEclass_popupCategory";
+const LAST_CATEGORY_KEY = "deffica:base:popupCategory";
 
 // Load settings
 async function loadSettings() {
@@ -215,7 +215,89 @@ function setupSwitches() {
             }
 
             const apply = applySettingChange[key];
-            if (apply) apply(await loadSettings());
+            if (apply && !(await isEclassStopped())) apply(await loadSettings());
+        });
+    });
+}
+
+// COEX-003: while the original e-class extension is enabled, a saved e-class setting reaches no tab.
+// Reads the stored detection result once, without waiting for a missing key; a failed read counts as "unknown".
+async function isEclassStopped() {
+    try {
+        const result = await chrome.storage.local.get(DefficaCoexReader.COEX_KEY);
+        const coex = DefficaCoexReader.normalizeCoex(result ? result[DefficaCoexReader.COEX_KEY] : undefined);
+        return coex.betterEclass === "enabled";
+    } catch (_) {
+        return false;
+    }
+}
+
+// DUET settings (SET-001..003). They are only saved: a DUET switch never reaches a tab (BASE-006, UI-003).
+// popup.js is one global scope, so these names must not repeat an e-class function name.
+
+const duetSettingKeys = Object.keys(DefficaDuetCore.DEFAULT_SETTINGS);
+
+// The stored DUET switches, before back is forced off by the protection switch.
+let duetStored = DefficaDuetCore.normalizeSettings(null);
+
+async function loadDuetSettings() {
+    try {
+        const result = await chrome.storage.local.get(DefficaDuetCore.SETTINGS_KEY);
+        return DefficaDuetCore.normalizeSettings(result ? result[DefficaDuetCore.SETTINGS_KEY] : null);
+    } catch (_) {
+        return DefficaDuetCore.normalizeSettings(null);
+    }
+}
+
+async function saveDuetSettings(next) {
+    try {
+        await chrome.storage.local.set({ [DefficaDuetCore.SETTINGS_KEY]: next });
+        return true;
+    } catch (_) {
+        return false;
+    }
+}
+
+// Shows the effective DUET switches; back is locked while protection is off (SET-003).
+function renderDuet() {
+    const effective = DefficaDuetCore.effectiveSettings(duetStored);
+    duetSettingKeys.forEach((key) => {
+        document.getElementById(key).checked = effective[key];
+    });
+    const locked = !duetStored.protection;
+    const back = document.getElementById("back");
+    if (locked) {
+        back.setAttribute("aria-disabled", "true");
+        back.setAttribute("aria-describedby", "back-lock");
+    } else {
+        back.removeAttribute("aria-disabled");
+        back.removeAttribute("aria-describedby");
+    }
+    document.getElementById("back-lock").hidden = !locked;
+    updateCounts();
+}
+
+function setupDuetSwitches() {
+    // A locked switch stays focusable so its reason can be read, but must not toggle.
+    const back = document.getElementById("back");
+    back.addEventListener("click", (event) => {
+        if (back.getAttribute("aria-disabled") === "true") event.preventDefault();
+    });
+
+    duetSettingKeys.forEach((key) => {
+        const input = document.getElementById(key);
+        input.addEventListener("change", async () => {
+            const previous = duetStored;
+            duetStored = { ...duetStored, [key]: input.checked };
+            input.removeAttribute("aria-invalid");
+            renderDuet();
+
+            if (!(await saveDuetSettings(duetStored))) {
+                duetStored = previous;
+                renderDuet();
+                input.setAttribute("aria-invalid", "true");
+                showError("設定を保存できませんでした。もう一度切り替えてください");
+            }
         });
     });
 }
@@ -225,14 +307,14 @@ async function initializeUI() {
     const manifest = chrome.runtime.getManifest();
     document.getElementById("version").textContent = `v${manifest.version}`;
 
-    // Migrate old settings from sync storage to local storage (one-time migration)
-    await settingsAPI.migrateFromSync();
-
     const settings = await loadSettings();
     popupSettingKeys.forEach((key) => {
         document.getElementById(key).checked = Boolean(settings[key]);
     });
     updateCounts();
+
+    duetStored = await loadDuetSettings();
+    renderDuet();
 }
 
 // Helper: send a message without throwing on older Chrome (Promise/callback safe)
@@ -259,7 +341,7 @@ async function notifyDarkMode(settings) {
         });
         for (const tab of tabs) {
             sendMessageSafe(tab.id, {
-                type: "darkModeSettingChanged",
+                type: "eclass:darkModeSettingChanged",
                 settings: { enableDarkMode: settings.enableDarkMode },
             });
         }
@@ -276,7 +358,7 @@ async function notifyScheduleCustomizer(settings) {
         });
         for (const tab of tabs) {
             sendMessageSafe(tab.id, {
-                type: "scheduleSettingsChanged",
+                type: "eclass:scheduleSettingsChanged",
                 settings: {
                     hideSaturday: settings.hideSaturday,
                     hide67thPeriod: settings.hide67thPeriod,
@@ -322,5 +404,6 @@ document.addEventListener("DOMContentLoaded", () => {
     setupCategories();
     setupSearch();
     setupSwitches();
+    setupDuetSwitches();
     initializeUI();
 });

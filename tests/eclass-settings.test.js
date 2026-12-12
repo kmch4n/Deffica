@@ -330,17 +330,13 @@ function listFiles(directory, isTopLevel = true) {
     });
 }
 
-test(
-    "ECORE-001: extension/ has no storage.sync call and no betterEclass_ string",
-    { todo: "popup.js is renamed in Task 5" },
-    () => {
-        const files = listFiles(EXTENSION_ROOT);
-        assert.ok(files.length > 0);
-        files.forEach((file) => {
-            const text = fs.readFileSync(file, "utf8");
-            const relative = path.relative(EXTENSION_ROOT, file);
-            assert.doesNotMatch(text, /chrome\.storage\.sync/, `${relative} calls chrome.storage.sync`);
-            assert.doesNotMatch(text, /betterEclass_/, `${relative} contains betterEclass_`);
-        });
-    },
-);
+test("ECORE-001: extension/ has no storage.sync call and no betterEclass_ string", () => {
+    const files = listFiles(EXTENSION_ROOT);
+    assert.ok(files.length > 0);
+    files.forEach((file) => {
+        const text = fs.readFileSync(file, "utf8");
+        const relative = path.relative(EXTENSION_ROOT, file);
+        assert.doesNotMatch(text, /chrome\.storage\.sync/, `${relative} calls chrome.storage.sync`);
+        assert.doesNotMatch(text, /betterEclass_/, `${relative} contains betterEclass_`);
+    });
+});
