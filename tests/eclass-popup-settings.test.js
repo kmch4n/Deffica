@@ -318,6 +318,25 @@ test("ECORE-003: an unknown or missing detection result does not stop it", async
     }
 });
 
+test("ECORE-003: a failed detection read does not stop it", async () => {
+    const h = await load();
+    const get = h.chrome.storage.local.get;
+    let refused = 0;
+    // Only the detection result fails to read; the settings keys read as before.
+    h.chrome.storage.local.get = (keys) => {
+        const asked = typeof keys === "string" ? [keys] : Array.isArray(keys) ? keys : Object.keys(keys || {});
+        if (!asked.includes(COEX_KEY)) return get(keys);
+        refused++;
+        return Promise.reject(new Error("coex read failed"));
+    };
+    await h.toggle("enableNewTab");
+    assert.equal(refused, 1);
+    assert.equal(h.storage.items[ECLASS_KEY].enableNewTab, false);
+    assert.deepEqual(h.calls.reload, [1, 2]);
+    assert.equal(h.document.getElementById("status").textContent, "");
+    assert.equal(h.document.getElementById("enableNewTab").getAttribute("aria-invalid"), null);
+});
+
 test("ECORE-003: every tabs.query in the popup names an e-class url", () => {
     const files = fs.readdirSync(POPUP_DIR).filter((name) => name.endsWith(".js"));
     assert.ok(files.length > 0);

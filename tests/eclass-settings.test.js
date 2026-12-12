@@ -247,7 +247,11 @@ test("ECORE-001: a failed read or write is reported and a failed read writes not
     const loggedWrite = await withSilencedErrors(async () => {
         assert.equal(await harness.api.setSettings({ hideSaturday: true }), false);
     });
+    assert.equal(harness.setCalls.length, 1);
+    assert.equal(loggedWrite.length, 1);
     assert.equal(loggedWrite[0][0], "[Deffica] Failed to set settings:");
+    assert.ok(loggedWrite[0][1] instanceof Error);
+    assert.equal(loggedWrite[0][1].message, "set rejected");
 
     harness.state.setMode = null;
     assert.equal(await harness.api.setSettings({ enableDarkMode: true }), true);
