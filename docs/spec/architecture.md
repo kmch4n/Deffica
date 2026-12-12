@@ -179,7 +179,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 設定の見張り:
 
-- Service Worker は `chrome.storage.onChanged` で、`local` にある各サービスの設定のキーを見張る。DUET の処理は `deffica:duet:settings` が変わったときだけ動き、`duet_guard` を合わせる（DUET の SET-007）。e-class の設定だけが変わったときは、DUET の処理は何もしない
+- Service Worker は `chrome.storage.onChanged` で、`local` にある各サービスの設定のキーを見張る。DUET の処理は `deffica:duet:settings` が変わったときだけ動き、`duet_guard` を合わせる（DUET の SET-007）。起動を終えた Service Worker で e-class の設定だけが変わったときは、DUET の処理は何もしない
 - コンテンツスクリプトも、見張るのは自分のサービスの設定のキーだけにする
 - 設定を変えたあと、どのタブにどう伝えるかは、サービスの仕様が決める。e-class は、e-class のタブにメッセージを送るか、e-class のタブを再読み込みする。DUET のタブは再読み込みしない。遮断ルール以外の DUET の設定は、DUET の画面を次に移ったときから効く。`duet_guard` は、下の表のとおり、設定が変わった直後に合わせる（DUET の SET-006）
 
@@ -191,7 +191,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 | `eclass_headers` | BetterE-class が有効になっていない。e-class には、このルールセットを切り替える設定がない |
 
 - 元の拡張機能が有効になっているかどうかは、COEX-001 の検知の結果（`deffica:base:coex`）で決める。検知できなかったときの扱いは COEX-001 が決める。BetterDuet は有効になっているものとして扱い、BetterE-class は有効になっていないものとして扱う
-- Service Worker は、次のときに上の表から状態を決め、`updateEnabledRulesets` で合わせる。起動したとき（`chrome.runtime.onInstalled`、`chrome.runtime.onStartup`。Chrome が止めた Service Worker を、どのイベントであれ起こし直したときを含み、起動のたびに1回合わせる）、設定が変わったとき、二重動作の検知の結果が変わったとき
+- Service Worker は、次のときに上の表から状態を決め、`updateEnabledRulesets` で合わせる。起動したとき（`chrome.runtime.onInstalled`、`chrome.runtime.onStartup`。Chrome が止めた Service Worker を、どのイベントであれ起こし直したときを含み、起動のたびに合わせ直す。同じ状態への呼び出しが重なることがある）、設定が変わったとき、二重動作の検知の結果が変わったとき
 - 合わせる処理は1つずつ順に行い、毎回その時点の設定と検知の結果を読み直す。古い値で上書きしないためである
 - 起動したときは、検知の結果と設定の両方を読んでから合わせる。設定だけを見て、ルールセットを有効に戻さない
 - 二重動作で止めている間は、設定の見張りも起動時の処理も、止めたルールセットを有効に戻さない。元の拡張機能が無効になるか、アンインストールされたら、上の表のとおりに戻す
@@ -199,7 +199,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - 二重動作で止めたサービスのコンテンツスクリプトの扱いは、`COEX` の要件が決める
 
 受け入れ条件:
-- Service Worker のテストで、起動を終えた Service Worker に `deffica:eclass:settings` だけが変わる変更を渡すと、`updateEnabledRulesets` は呼ばれない。止まっていた Service Worker がこの変更で起こされたときは、起動時の合わせ方が1回走り、変更の前と同じ状態になる
+- Service Worker のテストで、起動を終えた Service Worker に `deffica:eclass:settings` だけが変わる変更を渡すと、`updateEnabledRulesets` は呼ばれない。止まっていた Service Worker がこの変更で起こされたときの起動時の合わせ方は、この条件の対象にしない
 - 同じテストで、元の拡張機能がない状態で `protection` をオンからオフにすると `duet_guard` を無効にする呼び出しが、オフからオンにすると有効にする呼び出しが、それぞれ起きる
 - 同じテストで、BetterDuet が有効だと検知した状態では、`protection` をオンに変えても、起動時の処理（`onInstalled`、`onStartup`）でも、`duet_guard` を有効にする呼び出しが起きない
 - 同じテストで、BetterDuet が無効になったと検知したとき、`protection` がオンなら `duet_guard` を有効にし、オフなら無効のままにする
