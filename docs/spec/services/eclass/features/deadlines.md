@@ -23,7 +23,7 @@ Deffica は、この知らせを目立つ札にし、トップページの右の
 - 設定の項目と既定値は [../architecture.md](../architecture.md) の ECORE-001、設定画面での並べ方は ECORE-002、設定を変えたときの e-class のタブへの伝え方は ECORE-003 が決める。札（DUE-002）と一覧（DUE-003〜DUE-006）は、1つの設定 `enableDeadlineHighlight` を共有する。切り替えると e-class のタブを再読み込みして反映し、スクリプトは、ページを読み込んだときに設定を1回読む
 - 締切がいつ近いかは、e-class が「締切が近い課題があります。」を出すかどうかで決まる。Deffica は、知らせの出ていない科目の締切を探さない
 - この文書の機能が e-class へ送る裏のリクエストは、DUE-004 の締切の取得だけである。トップページを読み込んだときに始まり（e-class の P-1 の1つ目）、1つの取得は5秒で打ち切る。決まった間隔での取得、ページを開いていない間の取得はしない。残り時間の1分ごとの更新（DUE-006）は、e-class へリクエストを送らない
-- 締切の取得の URL は、ECORE-008 のとおり確かめる。ECORE-008 が確かめるのは送る前の URL だけで、リダイレクトは ECORE-009（[../architecture.md](../architecture.md)。Q-ECORE-14 の決定）で扱う。ECORE-009 は、段階 3 の Q-ECORE-14 の選択肢 D の観察まで `Draft` である。DUE-004 は `Accepted` だが、ECORE-009 が `Accepted` になるまで、締切の取得の経路を有効にして配布しない
+- 締切の取得の URL は、ECORE-008 のとおり確かめる。ECORE-008 が確かめるのは送る前の URL だけで、リダイレクトは BetterE-class と同じく従う（`fetch` に `redirect` は指定しない。残る危険は受け入れる。[../architecture.md](../architecture.md) の Q-ECORE-14 の末尾）
 - 取った締切と課題の名前は、ページの中のメモリにだけ置き、保存しない。e-class の外へ送らない（G-1）
 - ページに足す要素の名前（クラス、ID、`data-` 属性）と CSS 変数は、`dfe-` と `--dfe-` で始める（[../../../architecture.md](../../../architecture.md) の BASE-003）。BetterE-class の名前を替えたもの（例：一覧の ID `dfe-deadline-list`、札のクラス `dfe-deadline-chip`、残り24時間を切った行の印 `dfe-is-urgent`）を使ってよく、具体的な名前は実装で決めてよい。BetterE-class の `is-urgent` のような接頭辞のない状態のクラスも、`dfe-` を付けた名前にする。一覧の外枠には、[course-top.md](course-top.md) の Q-TOP-1 の決定（選択肢 A）のとおり、e-class の右の列の枠のクラス（`side-block-outer`、`side-block`、`side-block-title`、`side-block-content`）を一緒に付けてよい
 - 一覧の見た目（枠、題の帯、行の間隔、文字の大きさ）は、BetterE-class の `side-widgets.css` と `deadline-list.css` にならい、色と余白は `--dfe-` の変数で指定する。ピン留め科目の一覧（[course-top.md](course-top.md) の TOP-004）と同じ見た目の部品を使う
@@ -137,8 +137,6 @@ e-class が出す締切の知らせ（`.course-contents-info` の要素）を、
 - 状態: Accepted
 - 優先度: 推奨
 
-注記：この要件の取得でリダイレクトを受けたときの扱いは、ECORE-009（[../architecture.md](../architecture.md)。`Draft`）に従います。ECORE-009 が `Accepted` になるまで、この取得の経路を有効にして配布しません。
-
 一覧に並べた科目ごとに、e-class の読み取り用の JSON（「課題実施状況一覧」の中身）を取りに行き、締切が近い課題を選びます。BetterE-class の `utils/deadline-api.js` と `deadline-list.js:188-205` の動きです。これは、e-class の機能が e-class へ送る裏のリクエストのうち、トップページを読み込んだときに始まるもの（e-class の P-1 の1つ目）です。
 
 始まり方:
@@ -151,11 +149,10 @@ e-class が出す締切の知らせ（`.course-contents-info` の要素）を、
 - 取りに行くのは、科目の番号を持つ科目の、番号の重なりを除いた一覧で、1つの番号に1回である。科目の番号が数字だけでなければ、その科目は取りに行かない
 - URL は、ページのオリジンに `/webclass/ip_mods.php/plugin/score_summary_table/contents` をつなぎ、クエリ `group_id` に科目の番号を入れたもの（例：`https://eclass.doshisha.ac.jp/webclass/ip_mods.php/plugin/score_summary_table/contents?group_id=101`）
 - 取りに行く前に、URL を ECORE-008 のとおり確かめる。URL はページのオリジンから作るので、e-class のページでは DUET の URL にならないが、確かめは省かない。当たったら、その科目は取りに行かず、失敗として扱う
-- `fetch` は `credentials: "same-origin"` で送る。資格情報（Cookie）は、e-class と同じオリジンへのリクエストにだけ付く
+- `fetch` は `credentials: "same-origin"` で送る。資格情報（Cookie）は、e-class と同じオリジンへのリクエストにだけ付く。`redirect` は指定せず、リダイレクトには BetterE-class と同じく従う
 - すべての科目を同時に取りに行き、すべてが終わる（成功か失敗）まで待つ
 - 1つの取得は、送ってから応答の JSON を読み終えるまでを5秒で打ち切る（`AbortController`、`utils/deadline-api.js:13`、`:52-53`）。打ち切った取得は失敗として扱う
 - 応答が成功（`ok`）でない、JSON として読めない、JSON が配列でないときは、その科目の取得を失敗として扱う。失敗はコンソールにだけ出し、ほかの科目の取得は続ける
-- 取得でリダイレクトを受けたときの扱いは ECORE-009 に従う。リダイレクトを受けたときも、ほかの失敗と同じく、利用者に文は出さず、コンソールにだけ出す
 
 課題を選ぶ（`utils/deadline-api.js:16-45`）:
 
@@ -239,7 +236,6 @@ DUE-004 で取った課題で、一覧の行を、科目ごとの未提出の課
 | 時間割表で知らせがリンクの中にあるとき、科目の正式名（リンクの文字）に知らせの文字も入る。科目の名前に `-` がなければ、短い名前にも知らせの文字が残る。2026-12-11 に見た知らせ2件は、どちらもリンクの外にあった（Q-DUE-2）。知らせがリンクの中に出ることがあるか | DUE-003、Q-DUE-2 |
 | 知らせの要素に `data-assignment-id` が付くことがあるか（2026-12-11 の2件には付いていなかった）。付かないなら、時間割表とその他の科目の一覧の両方に出る科目は、取得に失敗したときに2行になる | DUE-003、DUE-005 |
 | `score_summary_table/contents` の応答の形（`contents_id`、`contents_name`、`start_date`、`end_date`、`hidden_content`、`scores[].answer_datetime`）が今も同じか。e-class の内部の窓口で、変わることがある | DUE-004 |
-| `score_summary_table/contents` がリダイレクトを返すことがあるか（ログインが切れたときなど）。返すなら、その先がいつも `eclass.doshisha.ac.jp` か（Q-ECORE-14 の選択肢 D。結果を見て ECORE-009 を `Accepted` にするかを決める） | DUE-004、ECORE-009 |
 | 科目の数が多い利用者のトップページで、同時に送る取得の数がどこまで増えるか。e-class が同時のリクエストを断ることがあるか | DUE-004 |
 | `end_date` が e-class の表示の締切と同じ日時か（延長や個別の締切があるとき） | DUE-004、DUE-006 |
 
