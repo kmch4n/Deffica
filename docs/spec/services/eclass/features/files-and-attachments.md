@@ -164,10 +164,11 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 | 種類 | 探すもの | 置く場所と、重なりの確かめ | 保存に使う URL | 保存名 |
 |---|---|---|---|---|
 | 添付ファイル | `onclick` 属性に `filedownload` を含み、`href` 属性を持つ `<a>` | リンクにいちばん近い `<td>` の末尾。`<td>` がないか、すでにボタンの組があれば足さない | `href` 属性の値 | クエリの `file_name` の値（URL のデコードをする。デコードに失敗したらそのまま）。なければ `file` |
-| 「別ウインドウ」の PDF | `href` 属性に `.pdf` を含み、`target="_blank"` の `<a>`。添付ファイルとして扱ったリンクは除く | リンクの直後。直後の要素がボタンの組なら足さない | リンクの絶対の URL（`link.href`） | URL のクエリを除いたパスの最後の部分（デコードする） |
-| `loadit.php` の PDF | `href` 属性に `loadit.php` を含む `<a>` で、クエリの `file` に `.pdf` を含み、`action` が `redirect` でないもの。ボタンの組の中のリンクは除く | リンクの親要素の末尾。親要素にすでにボタンの組があれば足さない | `href` 属性の値 | クエリの `file` の値の最後の部分（デコードする） |
+| 「別ウインドウ」の PDF | `href` 属性に `.pdf` を含み、`target="_blank"` の `<a>`。探した時点で `onclick` 属性に `filedownload` を含むリンクは除く（下の注） | リンクの直後。直後の要素がボタンの組なら足さない | リンクの絶対の URL（`link.href`） | URL のクエリを除いたパスの最後の部分（デコードする） |
+| `loadit.php` の PDF | `href` 属性に `loadit.php` を含む `<a>` で、クエリの `file` の末尾が `.pdf`（大文字と小文字を区別しない。`.PDF` も当たる）か、`file` のどこかに小文字の `.pdf` を含み、`action` が `redirect` でないもの。ボタンの組の中のリンクは除く | リンクの親要素の末尾。親要素にすでにボタンの組があれば足さない | `href` 属性の値 | クエリの `file` の値の最後の部分（デコードする） |
 | フレームの PDF | `src` 属性に `loadit.php` を含む `<frame>` で、クエリの `file` に `.pdf` を含むもの | フレームの親要素に重ねて、右上に浮かせる（「プレビュー」なし）。親要素がフレームセットのとき、またはすでにボタンの組があるときは足さない | `src` 属性の値 | クエリの `file` の値の最後の部分（デコードする） |
 
+- 「別ウインドウ」の PDF の除く判定は、探した時点の `onclick` 属性で決まる。表の1行目の処理（添付ファイル）は2行目より先に走り、`enableAttachmentTab` がオンのときは、FILE-004 のとおりリンクの `onclick` 属性を外す。その場合、2行目の除く判定は効かず、`href` 属性に `.pdf` を含み `target="_blank"` を持つ添付ファイルのリンクには、1行目の組のあとに2行目の組も足される。ただし2行目の「直後の要素がボタンの組なら足さない」の確かめには従うので、1行目の組がそのリンクの直後に置かれたとき（リンクが `<td>` の直接の子で、最後の要素のとき）は、2つ目は足されない。`enableAttachmentTab` がオフのときは `onclick` 属性が残るので、2行目の組は足されない。BetterE-class と同じ動きであり、組が重なることを避ける処理は足さない（「確かめていないこと」を参照）
 - 「別ウインドウ」の PDF のうち、小テストの問題のフレームにあるものは、ここに足さず、FILE-006 のとおり左の列に送る。教材の `loadit.php` のフレーム（フレームの中の `loadit.php` で、小テストでないもの）にあるものは、何もしない。教材の資料のボタンは、FILE-007 と FILE-008 が章のフレームに出す
 - 小テストの問題のフレームとは、名前が `question` か URL に `loadit.php` を含むフレームの中のページで、いちばん上のページに名前が `button` のフレームがあるものをいう（`attachment-opener.js:192-203`）
 
@@ -197,6 +198,8 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 受け入れ条件:
 - テストで、教材の内容のフレームを見立てたページに、上の表の1〜3行目の3種類のリンク（添付ファイルは `<td>` の中の `<a href="file_down.php?file_name=sample.pdf" onclick="filedownload(…)">` など、ファイル名は見立て）を置いて動かすと、表の場所にボタンの組が1つずつ足され、同じ処理をもう1回走らせても増えない
 - 同じテストで、フレームセットの中の `<frame src="loadit.php?file=sample.pdf">` には、ボタンの組を足さない
+- 同じテストで、`<a href="loadit.php?file=course01/SAMPLE.PDF">` のリンクにも、表の3行目の組が足される。`file=sample.txt` のリンクには足されない
+- 同じテストで、`enableAttachmentTab` がオンのとき、`<td><a href="file_down.php?file_name=sample.pdf" target="_blank" onclick="filedownload(…)"></a><span>備考</span></td>` には、`<td>` の末尾とリンクの直後の2か所に組が足される。`<span>` がなく、リンクが `<td>` の最後の要素なら、組は1つである。`enableAttachmentTab` をオフにすると、どちらも組は1つ（`<td>` の末尾）だけである
 - 同じテストで、`enableDirectDownload` をオフにして動かすと、ボタンの組は1つも足されない
 - 同じテストで、添付ファイルのリンクの組の「ダウンロード」を押すと、`chrome.runtime.sendMessage` に `{ type: "eclass:downloadDirect", url: "https://eclass.doshisha.ac.jp/webclass/file_down.php?file_name=sample.pdf", filename: "sample.pdf" }` が渡り、`fetch` は呼ばれない
 - 同じテストで、`href="https://eclass.doshisha.ac.jp/webclass/data/course01/sample.pdf" target="_blank"` のリンクの組の「ダウンロード」を押すと、`fetch` がその URL と `credentials: "include"` で1回呼ばれ、`download` 属性が `sample.pdf` のリンクが押される。`fetch` が状態 404 を返すようにすると、ボタンの `title` が「できませんでした: HTTP 404」になる
@@ -250,7 +253,7 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 - 目次の表（`#TOCLayout`）の直前に、`<section>` のパネルを1つだけ置く。パネルは、どれかの段に表示するものができたとき（この要件の上の段、[textbook-video.md](textbook-video.md) の結合保存のボタン、進み具合、知らせのどれか）に、初めて置く（`textbook-panel.js:27-60`）。`enableDirectDownload` が決めるのは上の段だけで、オフでも、結合保存のボタン（VIDEO-004）があればパネルは置かれる。`aria-label` は「Deffica: 教材の操作」（BetterE-class の「BetterE-class: 教材の操作」の製品名を替えたもの）。目次の表がなければ、パネルを置かない
 - パネルの上の段に、選んでいる節の題と、3つのボタン（文字付き）を並べる。節の題は、目次の行の最初の3つのセルの文字を空白1つでつないだもの
 - 選んでいる節に資料がなければ、上の段を隠す。表示するもの（上の段、結合保存のボタン、進み具合、知らせ）が何もなければ、パネルごと隠す。結合保存のボタンと進み具合は [textbook-video.md](textbook-video.md) の VIDEO-002 と VIDEO-004 が使う
-- 知らせは、パネルの下の段に出す。失敗の知らせは `role="alert"` で、次の知らせに置き換わるまで残る。それ以外の知らせは `role="status"` で、約 5 秒で消える
+- 知らせは、パネルの下の段に出す。失敗の知らせは `role="alert"` で、次の知らせに置き換わるか、動画の保存が始まって消される（[textbook-video.md](textbook-video.md) の VIDEO-002）まで残る。それ以外の知らせは `role="status"` で、約 5 秒で消える
 
 節の情報（`textbook-chapter-buttons.js:149-288`）:
 
@@ -281,7 +284,7 @@ PDF の URL の受け渡し（`textbook-loadit-extractor.js`、ECORE-005）:
 
 「表示」:
 
-- 選んでいる節の拡張子が `pdf` でなければ、ボタンを押せない状態（`aria-disabled="true"`）にし、`title` を「プレビューはPDFファイルのみ対応しています」にする。押すと「プレビューはPDFファイルのみ対応しています。」を失敗の知らせに出す
+- 選んでいる節の拡張子が `pdf` でなければ、ボタンを押せない状態（`aria-disabled="true"`）にし、`title` を「プレビューはPDFファイルのみ対応しています」にする。押しても何も起きない（押したときの処理を呼ばず、失敗の知らせも出さない。理由は `title` だけで伝える）
 - 押したら、添付ファイルの URL、受け取った PDF の URL、資料の URL の順で最初にあるものを、`{ type: "eclass:previewFile", url, filename }` で送る。動画の配信の一覧かどうかは確かめない。保存名は、受け取ったファイル名、添付ファイルの URL の `file_name`、`document.<拡張子>` の順で最初にあるもの
 - 応答に `error` があれば、「プレビューエラー: <error>」を失敗の知らせに出す。URL がなければ「ファイルURLが取得できませんでした。」を出す
 
@@ -300,7 +303,7 @@ PDF の URL の受け渡し（`textbook-loadit-extractor.js`、ECORE-005）:
 - テストで、章のフレームを見立てたページ（`#TOCLayout` の表に `data-page` が 1 と 2 の行、`script#json-data` に2つの節の `text_urls` を持ち、1の行がクラス `bkkhaki`、1の節の `file` が `〇〇演習.pdf`）で動かすと、表の直前にパネルが1つだけあり、`aria-label` が「Deffica: 教材の操作」で、「保存」「保存先」「表示」が並ぶ
 - 同じテストで、2の節の `file` を空にし、2の行にクラス `bkkhaki` を移すと、約 100 ms 後に上の段が隠れる
 - 同じテストで、「保存」を押すと、`chrome.runtime.sendMessage` に `type` が `eclass:downloadDirect`、`url` が `https://eclass.doshisha.ac.jp<contents_url>〇〇演習.pdf`、`filename` が `〇〇演習.pdf`、`rejectStreamManifest` が `true` のメッセージが渡る
-- 同じテストで、1の行に `file_down.php?file_name=sample.docx` のリンクを置くと、「保存」で送る `url` はその絶対の URL で、`filename` は `sample.docx` であり、「表示」は押せない状態で `title` が「プレビューはPDFファイルのみ対応しています」である
+- 同じテストで、1の行に `file_down.php?file_name=sample.docx` のリンクを置くと、「保存」で送る `url` はその絶対の URL で、`filename` は `sample.docx` であり、「表示」は押せない状態で `title` が「プレビューはPDFファイルのみ対応しています」である。その「表示」を押しても、`chrome.runtime.sendMessage` は呼ばれず、パネルに知らせは出ない
 - 同じテストで、応答を `{ error: "DUET の URL のため、保存もプレビューもしませんでした。" }` にすると、パネルに「ダウンロードエラー: DUET の URL のため、保存もプレビューもしませんでした。」が `role="alert"` で出る
 - 同じテストで、`enableDirectDownload` をオフにすると、上の段は出ない。`enableVideoMergeDownload` もオフなら、パネルは置かれない
 - テストで、`loadit.php?action=providePDF` のページを見立て、いちばん上のページに `webclass_chapter` のフレームがある木で、ページに `<a href="https://eclass.doshisha.ac.jp/webclass/data/course01/sample.pdf" target="_blank">` を置くと、章のフレームに印付きの `pdfUrl`（`url` はその URL、`filename` は `sample.pdf`）が1回届く。`webclass_chapter` のフレームがない木では、何も送らない
@@ -510,6 +513,7 @@ DUET の URL を選んだとき:
 | 内容 | 関係する要件 |
 |---|---|
 | フレームの PDF のボタン（FILE-005 の表の4行目）は、`<frame>` の親がフレームセットのときは足さない。`<frame>` は HTML の決まりではフレームセットの中にしか置けないので、BetterE-class でもこのボタンが出る場面はないとみられる。実際の e-class で出る画面があるかは確かめていない | FILE-005 |
+| 添付ファイルのリンクで、`href` 属性に `.pdf` を含み `target="_blank"` も持つものが実在するか。あれば、`enableAttachmentTab` がオンのとき、FILE-005 の組が1つのリンクに2つ付く（BetterE-class の動きのとおりに移し、確かめるまで重ならない処理は足さない） | FILE-005 |
 | 課題・小テストの `answer` のフレームの添付ファイルのリンクが、`onclick` に `filedownload` を持つか。持つなら、FILE-005 と FILE-009 の両方のボタンが同じリンクに付く | FILE-005、FILE-009 |
 | `loadit.php?action=providePDF` のページの最初の `target="_blank"` のリンクが、いつも資料の PDF を指すか | FILE-007 |
 | `tabs` 権限なしで、保存の係の `chrome.tabs.create` に `index` を渡せること（BASE-005。段階 3 で確かめる） | FILE-010 |
