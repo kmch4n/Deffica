@@ -45,6 +45,7 @@
 - `tools/spec-lint.js` — the spec shape checker (Node built-ins only). Usage: `node tools/spec-lint.js docs/spec`.
 - `tools/build-zip.js` — writes the release zip of `extension/` to `release/deffica-<version>.zip` (BASE-007; Node built-ins only). Usage: `node tools/build-zip.js`.
 - `tests/` — tests for the Node.js built-in test runner.
+- `extension/popup/` — the settings screen for both services (UI-001). `tests/popup-dom.js` — the fake DOM for the popup tests (not a test file).
 - `.github/workflows/test.yml` — CI: tests, syntax check, Prettier check, JSON syntax, spec shape. Steps for `extension/` run only once it exists.
 
 ## Source Repositories
