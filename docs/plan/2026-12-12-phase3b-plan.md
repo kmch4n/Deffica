@@ -492,6 +492,8 @@ Not decided by the spec, or where the original differs from the spec. The mainta
 
 ### Maintainer decisions (answer these at once)
 
+**Decided 2026-12-12 by the maintainer: "推奨で進めて" — the first option (the plan's recommendation) for D1 to D5.** That is D1 (a), D2 (a), D3 (a), D4 (a), D5 (a). For D3 (a) the plan takes the spec-change route: Task 8 rewrites UI-002 criterion 4 to say the two links sit between the categories and the switches, as in the original. For D4 (a) Task 8 adds the whole-item-text search range to UI-004. Record the date in the PR.
+
 | # | Decide | Needed before | Options (plan's recommendation first) |
 |---|---|---|---|
 | D1 | ECORE-001 wording, Task 1 (note 1) | Task 1 | (a) approve the four bullets verbatim; (b) approve with changes; (c) reject. Sub-points to rule on: bullet 1 (malformed value) and bullet 3 (failed read before write) are new; bullet 4's "only the 13 items" is narrower than the original. Bullets 2 and 4's `undefined` match the original. Record the date in the PR |
