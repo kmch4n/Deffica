@@ -3,16 +3,16 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>BetterE-class 設定</title>
+        <title>Deffica の設定</title>
         <link rel="stylesheet" href="popup.css" />
     </head>
     <body>
         <div class="shell">
             <aside class="rail">
                 <div class="brand">
-                    <img class="brand-mark" src="icons/icon-128.png" width="32" height="32" alt="" />
+                    <img class="brand-mark" src="../icons/icon-128.png" width="32" height="32" alt="" />
                     <span class="brand-text">
-                        <span class="brand-name">BetterE-class</span>
+                        <span class="brand-name">Deffica</span>
                         <span class="brand-version" id="version"></span>
                     </span>
                 </div>
@@ -30,40 +30,50 @@
                 </div>
 
                 <nav class="categories" role="tablist" aria-orientation="vertical" aria-label="設定のカテゴリ">
-                    <button type="button" class="category" role="tab" id="tab-video" aria-controls="panel-video" data-category="video">
+                    <div class="category-heading" role="presentation" data-service="eclass">e-class</div>
+                    <button type="button" class="category" role="tab" id="tab-video" aria-controls="panel-video" data-category="video" data-service="eclass">
                         <span class="category-name">動画</span>
                         <span class="category-count" data-count-for="video"></span>
                     </button>
-                    <button type="button" class="category" role="tab" id="tab-files" aria-controls="panel-files" data-category="files">
+                    <button type="button" class="category" role="tab" id="tab-files" aria-controls="panel-files" data-category="files" data-service="eclass">
                         <span class="category-name">ファイル・リンク</span>
                         <span class="category-count" data-count-for="files"></span>
                     </button>
-                    <button type="button" class="category" role="tab" id="tab-top" aria-controls="panel-top" data-category="top">
+                    <button type="button" class="category" role="tab" id="tab-top" aria-controls="panel-top" data-category="top" data-service="eclass">
                         <span class="category-name">トップページ</span>
                         <span class="category-count" data-count-for="top"></span>
                     </button>
-                    <button type="button" class="category" role="tab" id="tab-course" aria-controls="panel-course" data-category="course">
+                    <button type="button" class="category" role="tab" id="tab-course" aria-controls="panel-course" data-category="course" data-service="eclass">
                         <span class="category-name">コース</span>
                         <span class="category-count" data-count-for="course"></span>
                     </button>
-                    <button type="button" class="category" role="tab" id="tab-appearance" aria-controls="panel-appearance" data-category="appearance">
+                    <button type="button" class="category" role="tab" id="tab-appearance" aria-controls="panel-appearance" data-category="appearance" data-service="eclass">
                         <span class="category-name">外観</span>
                         <span class="category-count" data-count-for="appearance"></span>
                     </button>
-                    <button type="button" class="category" role="tab" id="tab-developer" aria-controls="panel-developer" data-category="developer">
+                    <button type="button" class="category" role="tab" id="tab-developer" aria-controls="panel-developer" data-category="developer" data-service="eclass">
                         <span class="category-name">開発者向け</span>
                         <span class="category-count" data-count-for="developer"></span>
+                    </button>
+                    <div class="category-heading" role="presentation" data-service="duet">DUET</div>
+                    <button type="button" class="category" role="tab" id="tab-protection" aria-controls="panel-protection" data-category="protection" data-service="duet">
+                        <span class="category-name">保護と操作</span>
+                        <span class="category-count" data-count-for="protection"></span>
+                    </button>
+                    <button type="button" class="category" role="tab" id="tab-links" aria-controls="panel-links" data-category="links" data-service="duet">
+                        <span class="category-name">リンク</span>
+                        <span class="category-count" data-count-for="links"></span>
                     </button>
                 </nav>
 
                 <div class="rail-links">
-                    <a href="https://github.com/kmch4n/BetterE-class/blob/main/docs/BetterE-class.md" target="_blank" rel="noopener">使い方</a>
-                    <a href="https://github.com/kmch4n/BetterE-class/issues" target="_blank" rel="noopener">不具合の報告</a>
+                    <a href="https://github.com/kmch4n/Deffica#readme" target="_blank" rel="noopener">使い方</a>
+                    <a href="https://github.com/kmch4n/Deffica/issues/new/choose" target="_blank" rel="noopener">不具合の報告</a>
                 </div>
             </aside>
 
             <main class="content" id="content">
-                <section class="panel" role="tabpanel" id="panel-video" aria-labelledby="tab-video" data-category="video">
+                <section class="panel" role="tabpanel" id="panel-video" aria-labelledby="tab-video" data-category="video" data-service="eclass">
                     <header class="panel-head">
                         <h2 class="panel-title">動画</h2>
                         <p class="panel-summary">教材ページの動画の再生と保存</p>
@@ -99,7 +109,7 @@
                     </ul>
                 </section>
 
-                <section class="panel" role="tabpanel" id="panel-files" aria-labelledby="tab-files" data-category="files" hidden>
+                <section class="panel" role="tabpanel" id="panel-files" aria-labelledby="tab-files" data-category="files" data-service="eclass" hidden>
                     <header class="panel-head">
                         <h2 class="panel-title">ファイル・リンク</h2>
                         <p class="panel-summary">レポートや添付ファイル、メッセージの開き方と保存</p>
@@ -148,7 +158,7 @@
                     </ul>
                 </section>
 
-                <section class="panel" role="tabpanel" id="panel-top" aria-labelledby="tab-top" data-category="top" hidden>
+                <section class="panel" role="tabpanel" id="panel-top" aria-labelledby="tab-top" data-category="top" data-service="eclass" hidden>
                     <header class="panel-head">
                         <h2 class="panel-title">トップページ</h2>
                         <p class="panel-summary">科目一覧の締切と時間割表の表示</p>
@@ -185,7 +195,7 @@
                     </ul>
                 </section>
 
-                <section class="panel" role="tabpanel" id="panel-course" aria-labelledby="tab-course" data-category="course" hidden>
+                <section class="panel" role="tabpanel" id="panel-course" aria-labelledby="tab-course" data-category="course" data-service="eclass" hidden>
                     <header class="panel-head">
                         <h2 class="panel-title">コース</h2>
                         <p class="panel-summary">各科目のコースページの表示</p>
@@ -204,7 +214,7 @@
                     </ul>
                 </section>
 
-                <section class="panel" role="tabpanel" id="panel-appearance" aria-labelledby="tab-appearance" data-category="appearance" hidden>
+                <section class="panel" role="tabpanel" id="panel-appearance" aria-labelledby="tab-appearance" data-category="appearance" data-service="eclass" hidden>
                     <header class="panel-head">
                         <h2 class="panel-title">外観</h2>
                         <p class="panel-summary">e-class 全体の見た目</p>
@@ -222,7 +232,7 @@
                     </ul>
                 </section>
 
-                <section class="panel" role="tabpanel" id="panel-developer" aria-labelledby="tab-developer" data-category="developer" hidden>
+                <section class="panel" role="tabpanel" id="panel-developer" aria-labelledby="tab-developer" data-category="developer" data-service="eclass" hidden>
                     <header class="panel-head">
                         <h2 class="panel-title">開発者向け</h2>
                         <p class="panel-summary">不具合を調べるときの設定</p>
@@ -240,12 +250,64 @@
                     </ul>
                 </section>
 
+                <section class="panel" role="tabpanel" id="panel-protection" aria-labelledby="tab-protection" data-category="protection" data-service="duet" hidden>
+                    <header class="panel-head">
+                        <h2 class="panel-title">保護と操作</h2>
+                        <p class="panel-summary">DUET のログアウトを防ぐ仕組みと、ブラウザの「戻る」</p>
+                    </header>
+                    <ul class="settings">
+                        <li class="setting">
+                            <label class="setting-row" for="protection">
+                                <span class="setting-text">
+                                    <span class="setting-name">タブとセッションの保護</span>
+                                    <span class="setting-desc">複数のタブ、再読み込み、休止したタブへの切り替えで DUET がログアウトしないようにします</span>
+                                    <span class="setting-warn" id="protection-warn">オフにすると DUET 本来の動きに戻り、2つ目のタブや再読み込みでログアウトすることがあります</span>
+                                    <span class="setting-note">DUET の画面を次に移ったときから効きます</span>
+                                </span>
+                                <input type="checkbox" id="protection" class="switch" role="switch" aria-describedby="protection-warn" />
+                            </label>
+                        </li>
+                        <li class="setting">
+                            <label class="setting-row" for="back">
+                                <span class="setting-text">
+                                    <span class="setting-name">ブラウザの「戻る」</span>
+                                    <span class="setting-desc">「戻る」で、そのタブで1つ前に見ていた画面を開き直します</span>
+                                    <span class="setting-lock" id="back-lock" hidden>タブとセッションの保護がオフの間は使えません</span>
+                                    <span class="setting-note">DUET の画面を次に移ったときから効きます</span>
+                                </span>
+                                <input type="checkbox" id="back" class="switch" role="switch" />
+                            </label>
+                        </li>
+                    </ul>
+                </section>
+
+                <section class="panel" role="tabpanel" id="panel-links" aria-labelledby="tab-links" data-category="links" data-service="duet" hidden>
+                    <header class="panel-head">
+                        <h2 class="panel-title">リンク</h2>
+                        <p class="panel-summary">DUET の外のページへのリンクの開き方</p>
+                    </header>
+                    <ul class="settings">
+                        <li class="setting">
+                            <label class="setting-row" for="links">
+                                <span class="setting-text">
+                                    <span class="setting-name">外部リンクを新しいタブで開く</span>
+                                    <span class="setting-desc">参照URLやマニュアルの PDF を、別ウィンドウではなく新しいタブで開きます</span>
+                                    <span class="setting-note">DUET の画面を次に移ったときから効きます</span>
+                                </span>
+                                <input type="checkbox" id="links" class="switch" role="switch" />
+                            </label>
+                        </li>
+                    </ul>
+                </section>
+
                 <p class="empty" id="searchEmpty" hidden></p>
                 <p class="status" id="status" role="status" aria-live="polite"></p>
             </main>
         </div>
 
-        <script src="utils/settings.js"></script>
+        <script src="../base/coex-reader.js"></script>
+        <script src="../eclass/utils/settings.js"></script>
+        <script src="../duet/core.js"></script>
         <script src="popup.js"></script>
     </body>
 </html>

@@ -19,6 +19,7 @@
     --color-focus: oklch(54% 0.19 256);
     --color-danger: oklch(50% 0.17 27);
     --color-danger-soft: oklch(95% 0.025 27);
+    --color-warn: oklch(50% 0.13 60);
     --color-shadow: oklch(24% 0.02 258 / 0.18);
 
     --font-body: "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
@@ -66,6 +67,7 @@
         --color-focus: oklch(72% 0.15 256);
         --color-danger: oklch(72% 0.15 27);
         --color-danger-soft: oklch(26% 0.05 27);
+        --color-warn: oklch(78% 0.12 75);
         --color-shadow: oklch(8% 0.01 258 / 0.5);
 
         color-scheme: dark;
@@ -197,6 +199,13 @@ input {
     gap: var(--space-3xs);
     min-height: 0;
     overflow-y: auto;
+}
+
+.category-heading {
+    font-size: var(--text-2xs);
+    font-weight: 600;
+    color: var(--color-muted);
+    padding: var(--space-sm) var(--space-xs) var(--space-3xs);
 }
 
 .category {
@@ -362,6 +371,34 @@ input {
 
 .setting-note::before {
     content: "↻ ";
+}
+
+.setting-warn,
+.setting-lock {
+    font-size: var(--text-2xs);
+    color: var(--color-warn);
+}
+
+.setting-lock[hidden] {
+    display: none;
+}
+
+/* Back while protection is off (SET-003): still focusable so the reason can be read, but locked. */
+.setting-row:has(.switch[aria-disabled="true"]) {
+    cursor: not-allowed;
+}
+
+.setting-row:has(.switch[aria-disabled="true"]):hover {
+    background: transparent;
+}
+
+.setting-row:has(.switch[aria-disabled="true"]) :is(.setting-name, .setting-desc, .setting-note) {
+    opacity: 0.55;
+}
+
+.switch[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 .tag {
