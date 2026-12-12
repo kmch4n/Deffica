@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `BASE`、`UI`、`COEX`
-- 最終更新: 2026-12-11
+- 最終更新: 2026-12-12
 
 全サービスが共通に使う言葉、拡張機能の部品、全サービスに共通する要件を定めます。要件は3種類です。共通の土台（`BASE`）、設定画面（`UI`）、元の拡張機能と同時に有効になったときの扱い（`COEX`）です。サービスごとの仕組みは、各サービスのフォルダ（`services/duet/`、`services/eclass/`）にある文書が決めます。
 
@@ -191,7 +191,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 | `eclass_headers` | BetterE-class が有効になっていない。e-class には、このルールセットを切り替える設定がない |
 
 - 元の拡張機能が有効になっているかどうかは、COEX-001 の検知の結果（`deffica:base:coex`）で決める。検知できなかったときの扱いは COEX-001 が決める。BetterDuet は有効になっているものとして扱い、BetterE-class は有効になっていないものとして扱う
-- Service Worker は、次のときに上の表から状態を決め、`updateEnabledRulesets` で合わせる。起動したとき（`chrome.runtime.onInstalled`、`chrome.runtime.onStartup`）、設定が変わったとき、二重動作の検知の結果が変わったとき
+- Service Worker は、次のときに上の表から状態を決め、`updateEnabledRulesets` で合わせる。起動したとき（`chrome.runtime.onInstalled`、`chrome.runtime.onStartup`。Chrome が止めた Service Worker を、どのイベントであれ起こし直したときを含み、起動のたびに1回合わせる）、設定が変わったとき、二重動作の検知の結果が変わったとき
 - 合わせる処理は1つずつ順に行い、毎回その時点の設定と検知の結果を読み直す。古い値で上書きしないためである
 - 起動したときは、検知の結果と設定の両方を読んでから合わせる。設定だけを見て、ルールセットを有効に戻さない
 - 二重動作で止めている間は、設定の見張りも起動時の処理も、止めたルールセットを有効に戻さない。元の拡張機能が無効になるか、アンインストールされたら、上の表のとおりに戻す
@@ -199,7 +199,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - 二重動作で止めたサービスのコンテンツスクリプトの扱いは、`COEX` の要件が決める
 
 受け入れ条件:
-- Service Worker のテストで、`deffica:eclass:settings` だけが変わる変更を渡すと、`updateEnabledRulesets` は呼ばれない
+- Service Worker のテストで、起動を終えた Service Worker に `deffica:eclass:settings` だけが変わる変更を渡すと、`updateEnabledRulesets` は呼ばれない。止まっていた Service Worker がこの変更で起こされたときは、起動時の合わせ方が1回走り、変更の前と同じ状態になる
 - 同じテストで、元の拡張機能がない状態で `protection` をオンからオフにすると `duet_guard` を無効にする呼び出しが、オフからオンにすると有効にする呼び出しが、それぞれ起きる
 - 同じテストで、BetterDuet が有効だと検知した状態では、`protection` をオンに変えても、起動時の処理（`onInstalled`、`onStartup`）でも、`duet_guard` を有効にする呼び出しが起きない
 - 同じテストで、BetterDuet が無効になったと検知したとき、`protection` がオンなら `duet_guard` を有効にし、オフなら無効のままにする
