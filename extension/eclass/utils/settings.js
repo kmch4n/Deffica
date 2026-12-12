@@ -1,5 +1,5 @@
 // settings.js
-// Centralized settings management for BetterE-class extension
+// Settings of Deffica's e-class part
 
 (function () {
     "use strict";
@@ -36,11 +36,16 @@
         debugMode: false,
     };
 
-    // Storage key prefix to avoid conflicts
-    const STORAGE_PREFIX = "betterEclass_";
+    // The one storage key that holds every e-class setting
+    const SETTINGS_KEY = "deffica:eclass:settings";
 
     function hasOwn(object, key) {
         return Object.prototype.hasOwnProperty.call(object, key);
+    }
+
+    // A stored value that is not a plain object (array, null, string) counts as an empty object
+    function toObject(value) {
+        return value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
     }
 
     /**
@@ -61,40 +66,17 @@
     async function getSettings(keys = null) {
         try {
             const keysToGet = keys || Object.keys(DEFAULT_SETTINGS);
-            const prefixedKeys = keysToGet.map((key) => STORAGE_PREFIX + key);
-            const [localResult, syncResult] = await Promise.all([
-                chrome.storage.local.get([...prefixedKeys, ...keysToGet]),
-                chrome.storage.sync.get(keysToGet),
-            ]);
+            const result = await chrome.storage.local.get([SETTINGS_KEY]);
+            const stored = toObject(result[SETTINGS_KEY]);
             const settings = {};
-            const toMigrate = {};
 
             keysToGet.forEach((key) => {
-                const prefixedKey = STORAGE_PREFIX + key;
-                if (hasOwn(localResult, prefixedKey)) {
-                    settings[key] = localResult[prefixedKey];
-                } else if (hasOwn(localResult, key)) {
-                    settings[key] = localResult[key];
-                    toMigrate[key] = localResult[key];
-                } else if (hasOwn(syncResult, key)) {
-                    settings[key] = syncResult[key];
-                    toMigrate[key] = syncResult[key];
-                } else {
-                    settings[key] = DEFAULT_SETTINGS[key];
-                }
+                settings[key] = hasOwn(stored, key) ? stored[key] : DEFAULT_SETTINGS[key];
             });
-
-            if (Object.keys(toMigrate).length > 0) {
-                const migrationData = {};
-                Object.keys(toMigrate).forEach((key) => {
-                    migrationData[STORAGE_PREFIX + key] = toMigrate[key];
-                });
-                await chrome.storage.local.set(migrationData);
-            }
 
             return settings;
         } catch (error) {
-            console.error("[BetterE-class] Failed to get settings:", error);
+            console.error("[Deffica] Failed to get settings:", error);
             // Return defaults for requested keys
             const defaults = {};
             const keysToGet = keys || Object.keys(DEFAULT_SETTINGS);
@@ -112,37 +94,33 @@
      * @returns {Promise<boolean>} Success status
      */
     async function setSetting(key, value) {
+        return setSettings({ [key]: value });
+    }
+
+    // Writes run one after another so that two overlapping read-modify-write runs keep both changes
+    let writeQueue = Promise.resolve();
+
+    async function writeSettings(partial) {
         try {
-            const storageKey = STORAGE_PREFIX + key;
-            await chrome.storage.local.set({ [storageKey]: value });
+            const result = await chrome.storage.local.get([SETTINGS_KEY]);
+            const next = Object.assign({}, toObject(result[SETTINGS_KEY]), partial);
+            await chrome.storage.local.set({ [SETTINGS_KEY]: next });
             return true;
         } catch (error) {
-            console.error(`[BetterE-class] Failed to set setting ${key}:`, error);
+            console.error("[Deffica] Failed to set settings:", error);
             return false;
         }
     }
 
     /**
      * Set multiple settings
-     * @param {Object} settings - Object with setting key-value pairs
+     * @param {Object} partial - Object with setting key-value pairs
      * @returns {Promise<boolean>} Success status
      */
-    async function setSettings(settings) {
-        try {
-            // Add prefix to keys for new location
-            const storageData = {};
-            Object.keys(settings).forEach((key) => {
-                const storageKey = STORAGE_PREFIX + key;
-                storageData[storageKey] = settings[key];
-            });
-
-            await chrome.storage.local.set(storageData);
-
-            return true;
-        } catch (error) {
-            console.error("[BetterE-class] Failed to set settings:", error);
-            return false;
-        }
+    function setSettings(partial) {
+        const run = writeQueue.then(() => writeSettings(partial));
+        writeQueue = run;
+        return run;
     }
 
     /**
@@ -153,13 +131,18 @@
     function onSettingsChanged(callback) {
         const listener = (changes, area) => {
             if (area !== "local") return;
+            if (!changes || !hasOwn(changes, SETTINGS_KEY)) return;
 
-            // Filter only BetterE-class settings and remove prefix
+            // Compare the old and new object item by item over the known items only
+            const change = changes[SETTINGS_KEY] || {};
+            const oldSettings = toObject(change.oldValue);
+            const newSettings = toObject(change.newValue);
             const filteredChanges = {};
-            Object.keys(changes).forEach((storageKey) => {
-                if (storageKey.startsWith(STORAGE_PREFIX)) {
-                    const key = storageKey.replace(STORAGE_PREFIX, "");
-                    filteredChanges[key] = changes[storageKey];
+            Object.keys(DEFAULT_SETTINGS).forEach((key) => {
+                const oldValue = hasOwn(oldSettings, key) ? oldSettings[key] : undefined;
+                const newValue = hasOwn(newSettings, key) ? newSettings[key] : undefined;
+                if (oldValue !== newValue) {
+                    filteredChanges[key] = { oldValue, newValue };
                 }
             });
 
@@ -176,30 +159,15 @@
         };
     }
 
-    /**
-     * Migrate old settings from sync storage to local storage
-     * This should be called once on extension update
-     */
-    async function migrateFromSync() {
-        try {
-            await getSettings();
-            return true;
-        } catch (error) {
-            console.error("[BetterE-class] Failed to migrate settings:", error);
-            return false;
-        }
-    }
-
-    // Export to global scope for use in content scripts
-    const root = typeof window !== "undefined" ? window : globalThis;
-    root.BetterEclassUtils = root.BetterEclassUtils || {};
-    root.BetterEclassUtils.settings = {
+    // Export to the global scope for content scripts, the settings page and the Service Worker (no window)
+    globalThis.DefficaEclass = globalThis.DefficaEclass || {};
+    globalThis.DefficaEclass.settings = {
+        SETTINGS_KEY,
+        DEFAULT_SETTINGS,
         getSetting,
         getSettings,
         setSetting,
         setSettings,
         onSettingsChanged,
-        migrateFromSync,
-        DEFAULT_SETTINGS,
     };
 })();
