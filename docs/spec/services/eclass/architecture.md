@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `ECORE`
-- 最終更新: 2026-12-11
+- 最終更新: 2026-12-12
 
 e-class の各機能の仕様（`features/`）が共通して使う言葉、拡張機能の中の部品、共通の要件を定めます。全サービスに共通する土台（メッセージの振り分け、保存のキー、ページに追加する UI の名前、ルールセット、`manifest.json` の権限、設定画面の枠組み、元の拡張機能との二重動作）は [../../architecture.md](../../architecture.md) の BASE、UI、COEX の要件が決めます。この文書はそれらを言い直さず、引いて使います。e-class の目的と原則は [product.md](product.md) にあります。
 
@@ -71,16 +71,20 @@ e-class の設定は、`chrome.storage.local` のキー `deffica:eclass:settings
 - 設定の係は、`deffica:eclass:settings` を読み、オブジェクトにない項目を上の既定値で補って返す。キーそのものがないとき（Deffica を入れた直後など）は、13個すべてが既定値になる
 - 読み出しで例外が出たときは、例外を外に投げず、求められた項目の既定値を返す。機能は既定値のまま動き続ける（BetterE-class の `utils/settings.js:96-105` と同じ）
 - 元の拡張機能の保存データは読まない（BASE-002）。BetterE-class の `betterEclass_<項目>` のキー、接頭辞のない `chrome.storage.local` のキー、`chrome.storage.sync` は読まない。`chrome.storage.sync` は使わない
+- `deffica:eclass:settings` の値がオブジェクトでないとき（配列、`null`、文字列など）は、項目がないものとして読み、13個すべてを既定値にする
+- オブジェクトにある項目は、値が真偽値でなくても、そのまま返す（BetterE-class の `utils/settings.js:74-75` と同じ）。値を書くのは設定画面だけで、設定画面は真偽値だけを書く
 
 書き込み:
 
 - `deffica:eclass:settings` を書くのは設定画面だけにする。コンテンツスクリプトと Service Worker は読むだけにする
 - 設定画面は、スイッチを切り替えるたびに、その時点で保存されている値を読み、切り替えた項目だけを変えたオブジェクトを書く。ほかの項目の値は変えない。保存の失敗の知らせ方は UI-002 が決める
+- 書き込みの前の読み出しに失敗したときは、何も書かずに、保存の失敗として扱う（UI-002）
 
 変更の知らせ:
 
 - 設定の係は、`chrome.storage.onChanged` のうち、`local` の `deffica:eclass:settings` の変更だけを受ける（BASE-006）。変更の前と後のオブジェクトを項目ごとに比べ、値が変わった項目だけを、項目ごとの前の値と後の値として、登録した処理に渡す。変わった項目がなければ、処理を呼ばない
 - ほかのキー（`deffica:duet:settings`、`deffica:eclass:ui:` で始まるキーなど）の変更と、`local` 以外の変更では、処理を呼ばない
+- 前と後の値は、上の13個の項目だけを、保存されている値のまま（既定値で補わずに）比べる。値がオブジェクトでないときは、項目がないものとして比べる。項目がないときの値は `undefined` として渡す（BetterE-class で、項目ごとのキーがなかったときと同じ）
 
 受け入れ条件:
 - 設定の係のテストで、`chrome.storage.local` が空の状態で13個の項目を読むと、上の表の既定値がそのまま返る
