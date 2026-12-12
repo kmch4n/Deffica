@@ -69,7 +69,7 @@ e-class の機能は、DUET のタブを再読み込みせず、DUET のタブ�
 - 設定を変えたときに再読み込みし、メッセージを送るのは、e-class のタブだけにする（[../../architecture.md](../../architecture.md) の UI-003）
 - タブを探すときは、URL の指定を `*://eclass.doshisha.ac.jp/*` の中に収める
 - e-class の機能が自分から始めるリクエスト（Service Worker の保存とプレビュー、コンテンツスクリプトのファイルの取得、教材動画の取得、締切課題リストの締切の取得（DUE-004）、受信箱の「すべて既読にする」のフォームの送信（MSG-003、MSG-004））は、DUET の URL に向けない。Deffica は DUET のホストの権限も持つので、e-class の教材に DUET へのリンクがあると、DUET のセッションの Cookie が付いた GET が DUET に届くためである。BetterE-class はホストを確かめていなかったので、Deffica で確かめを足す（[architecture.md](architecture.md) の ECORE-008）
-- e-class 自身のボタンを押させる移動（教材の連続再生で次の節へ移る VIDEO-005、小テストの問題を集めるときの問題の切り替え QUIZ-003）は、送り先を e-class のページが決め、Deffica は URL を渡さない。ECORE-008 の確かめの対象にせず、残りの危険は [architecture.md](architecture.md) の Q-ECORE-14 に書く
+- e-class 自身のボタンを押させる移動（教材の連続再生で次の節へ移る VIDEO-005、小テストの問題を集めるときの問題の切り替え QUIZ-003）は、送り先を e-class のページが決め、Deffica は URL を渡さない。ECORE-008 の確かめの対象にせず、残りの危険は、BetterE-class と同じく受け入れる（[architecture.md](architecture.md) の Q-ECORE-14 の末尾）
 
 ## やらないこと
 

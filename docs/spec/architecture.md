@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `BASE`、`UI`、`COEX`
-- 最終更新: 2026-12-11
+- 最終更新: 2026-12-12
 
 全サービスが共通に使う言葉、拡張機能の部品、全サービスに共通する要件を定めます。要件は3種類です。共通の土台（`BASE`）、設定画面（`UI`）、元の拡張機能と同時に有効になったときの扱い（`COEX`）です。サービスごとの仕組みは、各サービスのフォルダ（`services/duet/`、`services/eclass/`）にある文書が決めます。
 
@@ -133,7 +133,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### BASE-005 `manifest.json` の権限と、対応する Chrome
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 統合後の `manifest.json` の権限、ホストの権限、対応する Chrome の最低バージョンは、この要件が決めます。サービスの仕様は、そのサービスの部品が必要とする分だけを書きます（DUET の CORE-008）。
@@ -166,7 +166,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - 同じテストで、`minimum_chrome_version` が `"111"` である
 - 同じテストで、`content_scripts` のすべての `matches` が、`eclass.doshisha.ac.jp` か `duet.doshisha.ac.jp` のページを指す
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js`（`tests/manifest.test.js`）。いまは `content_scripts` がないので、4番目の条件は行が加わるまで確かめるものがない。`chrome.tabs` の呼び出しが動くことは、段階 3b で確かめる
 
 ### BASE-006 設定の変更を伝え、二重動作の扱いを優先する
 
@@ -179,7 +179,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 設定の見張り:
 
-- Service Worker は `chrome.storage.onChanged` で、`local` にある各サービスの設定のキーを見張る。DUET の処理は `deffica:duet:settings` が変わったときだけ動き、`duet_guard` を合わせる（DUET の SET-007）。e-class の設定だけが変わったときは、DUET の処理は何もしない
+- Service Worker は `chrome.storage.onChanged` で、`local` にある各サービスの設定のキーを見張る。DUET の処理は `deffica:duet:settings` が変わったときだけ動き、`duet_guard` を合わせる（DUET の SET-007）。起動を終えた Service Worker で e-class の設定だけが変わったときは、DUET の処理は何もしない
 - コンテンツスクリプトも、見張るのは自分のサービスの設定のキーだけにする
 - 設定を変えたあと、どのタブにどう伝えるかは、サービスの仕様が決める。e-class は、e-class のタブにメッセージを送るか、e-class のタブを再読み込みする。DUET のタブは再読み込みしない。遮断ルール以外の DUET の設定は、DUET の画面を次に移ったときから効く。`duet_guard` は、下の表のとおり、設定が変わった直後に合わせる（DUET の SET-006）
 
@@ -191,7 +191,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 | `eclass_headers` | BetterE-class が有効になっていない。e-class には、このルールセットを切り替える設定がない |
 
 - 元の拡張機能が有効になっているかどうかは、COEX-001 の検知の結果（`deffica:base:coex`）で決める。検知できなかったときの扱いは COEX-001 が決める。BetterDuet は有効になっているものとして扱い、BetterE-class は有効になっていないものとして扱う
-- Service Worker は、次のときに上の表から状態を決め、`updateEnabledRulesets` で合わせる。起動したとき（`chrome.runtime.onInstalled`、`chrome.runtime.onStartup`）、設定が変わったとき、二重動作の検知の結果が変わったとき
+- Service Worker は、次のときに上の表から状態を決め、`updateEnabledRulesets` で合わせる。起動したとき（`chrome.runtime.onInstalled`、`chrome.runtime.onStartup`。Chrome が止めた Service Worker を、どのイベントであれ起こし直したときを含み、起動のたびに合わせ直す。同じ状態への呼び出しが重なることがある）、設定が変わったとき、二重動作の検知の結果が変わったとき
 - 合わせる処理は1つずつ順に行い、毎回その時点の設定と検知の結果を読み直す。古い値で上書きしないためである
 - 起動したときは、検知の結果と設定の両方を読んでから合わせる。設定だけを見て、ルールセットを有効に戻さない
 - 二重動作で止めている間は、設定の見張りも起動時の処理も、止めたルールセットを有効に戻さない。元の拡張機能が無効になるか、アンインストールされたら、上の表のとおりに戻す
@@ -199,7 +199,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - 二重動作で止めたサービスのコンテンツスクリプトの扱いは、`COEX` の要件が決める
 
 受け入れ条件:
-- Service Worker のテストで、`deffica:eclass:settings` だけが変わる変更を渡すと、`updateEnabledRulesets` は呼ばれない
+- Service Worker のテストで、起動を終えた Service Worker に `deffica:eclass:settings` だけが変わる変更を渡すと、`updateEnabledRulesets` は呼ばれない。止まっていた Service Worker がこの変更で起こされたときの起動時の合わせ方は、この条件の対象にしない
 - 同じテストで、元の拡張機能がない状態で `protection` をオンからオフにすると `duet_guard` を無効にする呼び出しが、オフからオンにすると有効にする呼び出しが、それぞれ起きる
 - 同じテストで、BetterDuet が有効だと検知した状態では、`protection` をオンに変えても、起動時の処理（`onInstalled`、`onStartup`）でも、`duet_guard` を有効にする呼び出しが起きない
 - 同じテストで、BetterDuet が無効になったと検知したとき、`protection` がオンなら `duet_guard` を有効にし、オフなら無効のままにする
@@ -211,7 +211,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### BASE-007 配布用の zip の中身
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 配布用の zip は、リポジトリのスクリプトで `extension/` から作ります。入れるファイルと入れないファイルはスクリプトが決め、中身はテストで確かめます（Q-BASE-7 の決定）。スクリプトの作り方と zip の置き場所は、実装計画（段階 2）で決めます。
@@ -224,7 +224,9 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - 同じ zip に `vendor/mux.js/LICENSE` がある
 - `node --test tests/*.test.js` の中のテストが、スクリプトの作る zip について上の2つを確かめ、`_metadata/` が入るか、`vendor/mux.js/LICENSE` が欠けると失敗する
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js`（`tests/build-zip.test.js`）と、次の手動確認。2026-12-11 に、メンテナーの依頼でエージェントが、使い捨てのプロファイルの Chrome 158（158.0.8127.109）に拡張機能を読み込んで確認した。
+- 拡張機能を読み込むと `extension/_metadata/` ができた。そこに空でないダミーのファイルを足して `node tools/build-zip.js` を実行し、zip を空のフォルダに展開した
+- 展開した15ファイルに `_metadata/` はなく、`vendor/mux.js/LICENSE` があった
 
 ### UI-001 サービスごとのまとまりを持つ設定画面を1つ置く
 
@@ -356,7 +358,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### COEX-001 元の拡張機能を名前で検知する
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧を読み、元の拡張機能が同じブラウザで有効になっているかを調べます（Q-COEX-1 の決定）。拡張機能の ID では見分けません。BetterE-class と BetterDuet は GitHub の zip から「パッケージ化されていない拡張機能」として読み込まれるので、ID がパソコンごとに違うためです。
@@ -378,6 +380,8 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 
 - 結果は、`chrome.storage.local` のキー `deffica:base:coex` に置く（BASE-002 の土台のキー）。値は `{ "betterDuet": <状態>, "betterEclass": <状態> }` の形で、`<状態>` は `"enabled"`（有効）、`"absent"`（ない、または無効）、`"unknown"`（不明）のどれかにする。拡張機能の名前と ID、一覧のほかの項目は保存しない（G-1）
 - 結果が前と変わったときだけ書く。ルールセットは、結果が変わったときに BASE-006 の表のとおりに合わせる
+- 保存した値が上の形でないとき（オブジェクトでない、項目がない、状態が3つのどれでもない）は、その項目を `"unknown"` として読む
+- `deffica:base:coex` の書き込みに失敗したときは、追加の処理をしない。前の値が残るので、次に検知して書けるまで、ルールセットは前の値で決まる。前の値の `betterDuet` が `"absent"` のままだと、BetterDuet が有効でも `duet_guard` が有効のままになることがある
 
 検知できなかったとき:
 
@@ -404,7 +408,13 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - `extension/` のコードを検索すると、`chrome.management` を呼ぶのは Service Worker が読み込むファイルだけで、拡張機能の ID（`a` から `p` の32文字）を書いた箇所がない
 - Chrome に BetterDuet を GitHub の zip から「パッケージ化されていない拡張機能」として読み込み、Deffica と両方を有効にすると、Deffica の Service Worker の DevTools で `chrome.storage.local.get("deffica:base:coex")` の `betterDuet` が `"enabled"` になる。BetterDuet を `chrome://extensions` で無効にすると、`"absent"` に変わる。BetterE-class でも同じになる
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js`（`tests/coex.test.js`、`tests/coex-reader.test.js`、`tests/service-worker.test.js`）と、次の手動確認。2026-12-11 に、メンテナーの依頼でエージェントが、使い捨てのプロファイルの Chrome 158（158.0.8127.109）に拡張機能を読み込んで確認した。BetterDuet v0.4.0 と BetterE-class v1.8.4 は、各リポジトリのタグから取り出したものを読み込み、`chrome://extensions` のスイッチで切り替えた。値は Deffica の Service Worker で `chrome.storage.local.get("deffica:base:coex")` と `getEnabledRulesets()` を実行して読んだ。
+- 両方オフ: `betterDuet`、`betterEclass` とも `absent`、ルールセットは `duet_guard` と `eclass_headers`
+- BetterDuet をオン: `betterDuet` が `enabled`、`eclass_headers` だけ。そのまま Deffica を再読み込みしても同じ。オフに戻すと `absent`、両方
+- BetterE-class をオン: `betterEclass` が `enabled`、`duet_guard` だけ。オフに戻すと `absent`、両方
+- BetterDuet が有効な状態で Deffica を新しく読み込んでも、`enabled` と `eclass_headers` だけになった
+- `chrome://extensions` に、Deffica の manifest のエラーと実行時のエラーはなかった
+- 7番目の条件（3秒と5秒）は `readCoex` だけで確かめた。コンテンツスクリプトを読み込んだ確認は、段階 3b でもう一度行う（実装計画の行 E1）
 
 ### COEX-002 BetterDuet が有効な間は、Deffica の DUET の機能を止める
 
@@ -520,7 +530,7 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - ルールセット：結果が変わったら、すぐに BASE-006 の表のとおりに合わせる。`duet_guard` は `deffica:duet:settings` の `protection` がオンなら有効にし、オフなら無効のままにする。`eclass_headers` は有効にする
 - DUET：Deffica は DUET のタブを再読み込みしない。再読み込みは DUET への GET になり、すべてのタブがログアウトする原因になるためである（DUET の SET-006）。止めている間に読み込まれた画面は、次に画面が移るまで止めたままにする。利用者が次に DUET の画面を移ったとき（その操作は、早期フックを止めた画面なので、COEX-002 の取っておいた関数を通って DUET に届く）、読み込まれた画面から Deffica の DUET の機能が動き出し、その画面を、止めた時点の番号より大きい番号で最新の画面として記録する（DUET の CORE-001）
 - 戻したときにまだ開いている、止める前に読み込まれた画面（Deffica の早期フックが入ったままの画面）からの送信は、送らずに取り消し、その画面に NOTICE-TAB-1 の帯を出す（DUET の TAB-002 と同じ扱い）。ログアウトした状態なら、DUET の TAB-005 のとおり NOTICE-TAB-2 を出す（COEX-002 のログアウトした状態の扱いと、下の「逆向きのずれ」と同じ）。共通の操作でも、DUET の CORE-004 のように最新の画面の型に書き換えて送ることはしない。その画面の番号は止めた時点の番号以下なので、最新の画面として扱わず（COEX-002）、止めている間に DUET の現在の画面が動いたかどうかを Deffica は知らないためである。止めている間に1回だけ渡せた画面も、戻したあとは渡せない。帯の「この画面を開き直す」は DUET の TAB-002 のとおり開き直す。最新の画面の記録がないときは、下の入り直しの制限に従う
-- 戻したあと、`protection` がオンなら、利用者が自分で DUET のタブを再読み込みしても、`duet_guard` が着地ページに付け替え、着地ページの係が開き直す（DUET の GUARD-001、GUARD-002）。戻したあとにまだ画面を移っていなければ、最新の画面の記録は COEX-002 で消してあり、下の入り直しの制限のとおり、入り直さずに NOTICE-GUARD-3 を出す。ログアウトした状態は COEX-002 で残してあるので、ログアウトしたあとなら、DUET の GUARD-002 のとおり入り直さずに NOTICE-TAB-2 の内容を出す。着地ページで止まっているタブ（`/deffica-landing`）は DUET に存在しないパスなので、再読み込みしても DUET のセッションに影響しない見込みである（DUET の platform.md の E-011。E-011 で確かめたのは別のパスで、`/deffica-landing` では確かめていない。「確かめていないこと」）。再読み込みすれば開き直される
+- 戻したあと、`protection` がオンなら、利用者が自分で DUET のタブを再読み込みしても、`duet_guard` が着地ページに付け替え、着地ページの係が開き直す（DUET の GUARD-001、GUARD-002）。戻したあとにまだ画面を移っていなければ、最新の画面の記録は COEX-002 で消してあり、下の入り直しの制限のとおり、入り直さずに NOTICE-GUARD-3 を出す。ログアウトした状態は COEX-002 で残してあるので、ログアウトしたあとなら、DUET の GUARD-002 のとおり入り直さずに NOTICE-TAB-2 の内容を出す。着地ページで止まっているタブ（`/deffica-landing`）は DUET に存在しないパスなので、再読み込みしても DUET のセッションに影響しない（DUET の platform.md の E-041）。再読み込みすれば開き直される
 - 止めている間に読み込まれ、戻したときにまだ開いている画面は、Deffica の早期フックが止まったままで、DUET 自身の送信がそのまま DUET に届く。ほかのタブで画面を移ったあとにその画面から送ると、古い画面からの POST になり、DUET からログアウトする。Deffica を入れていないときの DUET と同じ動き（G-2）で、Deffica は防がない（COEX-002 の「残るおそれ」、「確かめていないこと」）
 - 止めている間のログアウトは Deffica に届かないので、戻したときに Deffica のログアウトした状態が実際と合わないことがある。そのまま DUET の GUARD-003 が入り直すと、ログアウトした利用者を勝手に入り直させる（DUET の TAB-005 に反する）。そこで、戻したあとの入り直しを次のように限る（Q-COEX-4 の決定、選択肢 A）
   - DUET を止めるのをやめたとき（`betterDuet` が `"enabled"` か `"unknown"` から `"absent"` に変わったとき）、送信係は、入り直しを控えている印を、`chrome.storage.session` の DUET の記録に書く。止めた時点の番号と同じく、Service Worker のメモリだけには置かない
@@ -580,13 +590,10 @@ COEX-002 と COEX-003 で出すお知らせの文言です。どの拡張機能�
 
 ## 確かめていないこと
 
-`COEX` の要件が前提にしていて、まだ実際の Chrome と DUET で確かめていないことです。段階 3 で確かめ、前提が崩れていたら要件を見直します。
+`COEX` の要件が前提にしていて、まだ実際の Chrome と DUET で確かめていないことです。段階 3 で確かめ、前提が崩れていたら要件を見直します。2026-12-11 に、開いているタブには、無効から有効に切り替えた BetterDuet のコンテンツスクリプトが入らないこと（新しく読み込んだ場合は確かめていない）、BetterDuet を無効にしたあとも残った早期フックが DUET の送信を通すこと、`/deffica-landing` がセッションに影響しないことを確かめました（DUET の [platform.md](services/duet/platform.md) の E-040〜E-042）。
 
 | 内容 | 関係する要件 |
 |---|---|
-| BetterDuet のコンテンツスクリプトは、すでに開いているタブには入らない。BetterDuet v0.4.0 のコードには `chrome.scripting.executeScript` も `registerContentScripts` もなく、`manifest.json` の `content_scripts` だけで入るので、BetterDuet を有効にする前に読み込まれた画面には入らない（コードを読んで確かめた。実際の Chrome では確かめていない）。COEX-002 の「止める前に読み込まれた画面」の扱いは、この前提に立つ | COEX-002 |
-| BetterDuet を無効にしたあと、止めている間に読み込まれた画面に残った BetterDuet の早期フック（MAIN world）が、DUET の送信をそのまま通すか。コードを読むと、BetterDuet のページの係（`content/page.js`）は拡張機能が生きているか（`content/nav.js` の `isAlive`）を確かめ、生きていなければ早期フックを止めるので、送信は DUET にそのまま届く見込みである。実際の Chrome では確かめていない。COEX-004 の実際の Chrome での受け入れ条件（BetterDuet を無効にしたあと「ホーム」を押すとホームが表示される）は、この前提に立つ | COEX-004 |
-| 着地ページのパス `/deffica-landing` を開いても、DUET は 404 を返すだけでセッションに影響しないか。DUET の platform.md の E-011 で確かめたのは `/betterduet-landing` で、`/deffica-landing` では確かめていない | COEX-004、DUET の GUARD-001 |
 | 残るおそれ：BetterDuet を無効にしたあとも開いている、止めている間に読み込まれた画面は、Deffica の早期フックが止まっているので、DUET 自身の送信がそのまま DUET に届く。ほかのタブで画面を移ったあとにその画面から送ると、古い画面からの POST になり、DUET からログアウトする。Deffica を入れていないときの DUET と同じ動き（G-2）として受け入れる。実際にどのくらい起きるかは確かめていない | COEX-002、COEX-004 |
 | 止めている間に利用者が DUET からログアウトしても、Deffica には届かず、Deffica のログアウトした状態（DUET の TAB-005）は変わらない。戻したあとに、DUET の GUARD-003 がログアウトした利用者を入り直させるおそれがある。COEX-004 で、戻したあと新しい画面を記録するまで GUARD-003 の入り直しをしないことで防ぐ（Q-COEX-4 の決定） | COEX-002、COEX-004 |
 | 逆向きのずれ：止め始めたときにログアウトした状態で、止めている間に SSO ポータルから DUET に入り直した利用者は、戻したあともログアウトした状態が残り、次に SSO ポータルから入場するまで、どの送信にも NOTICE-TAB-2 が出る。DUET には何も送らないので安全で、手間が入場1回分増えるだけなので、受け入れる（COEX-004）。実際にどのくらい起きるかは確かめていない | COEX-002、COEX-004 |

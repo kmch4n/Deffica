@@ -4,11 +4,11 @@
 
 - Deffica is an unofficial Manifest V3 Chrome extension for Doshisha University's learning services: e-class (WebClass, `eclass.doshisha.ac.jp`) and DUET (`duet.doshisha.ac.jp`), the student tutorial system. It merges BetterE-class and BetterDuet into one extension and replaces both.
 - Support for testable is planned later but is out of scope. Keep the structure open to adding a service; do not build testable-specific parts.
-- Work proceeds in stages (see `docs/plan/2026-12-10-foundation-design.md`, section 作業の段階). Stages 0–2 add no `extension/` code; they produce the spec and the checks that guard it (`tools/spec-lint.js` and its tests). Extension code starts in stage 3, so `extension/` does not exist until then.
-- Once `extension/` exists, treat it as the distributable source and `extension/manifest.json` as the source of truth for permissions, URL matches, script order, frame scope, and runtime timing.
+- Work proceeds in stages (see `docs/plan/2026-12-10-foundation-design.md`, section 作業の段階). Stages 0–2 added no `extension/` code; they produced the spec and the checks that guard it (`tools/spec-lint.js` and its tests). Extension code starts in stage 3, and `extension/` now exists.
+- Treat `extension/` as the distributable source and `extension/manifest.json` as the source of truth for permissions, URL matches, script order, frame scope, and runtime timing.
 - There is no build step, no npm dependency, and no `package.json`. Write plain JavaScript and run tests with the Node.js built-in test runner.
 - Keep specs and user-facing documentation (README, CONTRIBUTING, SECURITY, templates) in Japanese. Keep code, identifiers, code comments, commit messages, and this file in English.
-- Save files as UTF-8 without BOM with LF line endings (`.gitattributes` enforces LF). Format with Prettier using the repository `.prettierrc` (printWidth 120, tabWidth 4), but only the files CI checks: JavaScript in `tools/` and `tests/`, plus JavaScript, JSON, and CSS in `extension/` once it exists. Never run Prettier on Markdown or YAML; `.prettierignore` excludes them.
+- Save files as UTF-8 without BOM with LF line endings (`.gitattributes` enforces LF). Format with Prettier using the repository `.prettierrc` (printWidth 120, tabWidth 4), but only the files CI checks: JavaScript in `tools/` and `tests/`, plus JavaScript, JSON, and CSS in `extension/`. Third-party files in `extension/vendor/` are not formatted. Never run Prettier on Markdown or YAML; `.prettierignore` excludes them and `extension/vendor/`.
 
 ## Spec-Driven Development
 
@@ -43,6 +43,7 @@
 - `docs/spec/services/eclass/README.md` — the inventory of BetterE-class features. The e-class requirements are written in stage 1.
 - `docs/plan/` — design documents and implementation plans. They are not specs; when they disagree with `docs/spec/`, the spec wins.
 - `tools/spec-lint.js` — the spec shape checker (Node built-ins only). Usage: `node tools/spec-lint.js docs/spec`.
+- `tools/build-zip.js` — writes the release zip of `extension/` to `release/deffica-<version>.zip` (BASE-007; Node built-ins only). Usage: `node tools/build-zip.js`.
 - `tests/` — tests for the Node.js built-in test runner.
 - `.github/workflows/test.yml` — CI: tests, syntax check, Prettier check, JSON syntax, spec shape. Steps for `extension/` run only once it exists.
 
@@ -52,7 +53,7 @@
   - BetterE-class v1.8.4 — https://github.com/kmch4n/BetterE-class
   - BetterDuet v0.4.0 — https://github.com/kmch4n/BetterDuet
 - Ask the maintainer where the local clones are, or read them from GitHub.
-- Real-DUET verification tooling stays in BetterDuet until the first unit of stage 3 (see `docs/plan/implementation-plan.md`) copies it into Deffica: `docs/DEVELOPMENT.md` (manual and agent-driven verification on real DUET), `tools/chrome-ext.ps1` (load, reload, and toggle unpacked extensions in the user's Chrome via UI Automation), and `experiments/probe/` (request-logging probe extension; keep it disabled unless investigating). Read them there; do not copy them in before then.
+- Real-DUET verification tooling was copied from BetterDuet v0.4.0 into this repository: `docs/DEVELOPMENT.md` (manual and agent-driven verification on real e-class and DUET), `tools/chrome-ext.ps1` (load, reload, and toggle unpacked extensions in the user's Chrome via UI Automation), and `experiments/probe/` (request-logging probe extension; keep it disabled unless investigating).
 
 ## Change Safety
 
@@ -88,10 +89,10 @@
 - Run `node tools/spec-lint.js docs/spec` after any change under `docs/spec/`.
 - Run `node --check` on every changed JavaScript file.
 - Parse changed JSON files to confirm valid syntax. Validate changed YAML with `npx --yes js-yaml <file>`.
-- Run Prettier as a check on the same globs as CI: `npx --yes prettier@3.3.3 --check "tools/**/*.js" "tests/**/*.js"`, and add `"extension/**/*.{js,json,css}"` once `extension/` exists. Do not pass Markdown or YAML files to Prettier, and do not introduce a package manager solely for formatting.
+- Run Prettier as a check on the same globs as CI: `npx --yes prettier@3.3.3 --check "tools/**/*.js" "tests/**/*.js" "extension/**/*.{js,json,css}"`. Do not pass Markdown or YAML files to Prettier, and do not introduce a package manager solely for formatting.
 - Confirm new and changed files are LF with `git ls-files --eol`.
 - When `extension/` exists and the change affects behavior:
   - Load `extension/` in the user's Chrome and test the affected real page of each affected service. For DUET, include multi-tab states when relevant; for e-class, include the relevant frames and settings states.
-  - Until the DUET verification tooling is copied in, follow BetterDuet's `docs/DEVELOPMENT.md` for agent-driven checks on real DUET.
+  - Follow `docs/DEVELOPMENT.md` for checks on real e-class and DUET, including the rule to disable Deffica after each check until stage 4 is merged.
   - Never print page text that may contain personal data (names, student IDs, grades, course names); read only the fields you need, such as the breadcrumb or error markers.
   - If real e-class or DUET access is unavailable, clearly report which behavior remains manually unverified.

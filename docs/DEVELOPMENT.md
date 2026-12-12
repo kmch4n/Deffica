@@ -1,0 +1,146 @@
+# 開発と確認の手順
+
+Deffica を開発し、実際の e-class と DUET で確かめるための手順をまとめます。人が手で行う手順と、AI エージェントが人の手を借りずに行う手順の両方を書いています。開発の進め方（仕様から始める）は [CONTRIBUTING.md](../CONTRIBUTING.md) と [仕様書](spec/README.md) を参照してください。
+
+最終更新: 2026-12-11
+
+> [!IMPORTANT]
+> [AGENTS.md](../AGENTS.md) の「Change Safety」は、このファイルより優先します。食い違うときは AGENTS.md に従ってください。このファイルの手順や過去の記録は、そこで禁じている操作や、許可が必要な操作の許可にはなりません。
+
+## 自動テスト
+
+```bash
+node --test tests/*.test.js
+node tools/spec-lint.js docs/spec
+dirs="tools tests"; [ -d extension ] && dirs="$dirs extension"
+find $dirs -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
+find . -name '*.json' -not -path './.git/*' -print0 | xargs -0 -r -n1 node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))'
+```
+
+書式は Prettier 3.3.3 でそろえています（`.prettierrc`：120桁、インデント4）。`package.json` は作らず、`npx` でバージョンを固定して実行します。Markdown と YAML は Prettier にかけません。
+
+```bash
+files=("tools/**/*.js" "tests/**/*.js")
+[ -d extension ] && files+=("extension/**/*.{js,json,css}")
+npx --yes prettier@3.3.3 --check "${files[@]}"
+# 直すときは --check を --write にする
+```
+
+GitHub Actions（`.github/workflows/test.yml`）も、`main` への push と Pull Request のたびに、テスト、構文、書式、JSON の構文、仕様書の形を確かめます。
+
+| テスト | 対象 |
+|---|---|
+| `tests/spec.test.js` | `tools/spec-lint.js`（仕様書の形の確認）を確かめる。あわせて、`docs/spec/` に問題がないことと、DUET の仕様に BetterDuet の古い名前が残っていないことを確かめる |
+| `tests/manifest.test.js` | `extension/manifest.json` の権限、対象ホスト、Chrome の下限、ルールセット、参照しているファイルの有無 |
+| `tests/service-worker.test.js` | `background.js` と読み込むファイルを `node:vm` の1つの文脈で動かし、起動時の読み込み、併用の検出、ルールセットの切り替えを確かめる |
+| `tests/router.test.js` | メッセージの振り分け（BASE-001） |
+| `tests/coex.test.js` | 元の拡張機能の検出と結果の保存（COEX-001） |
+| `tests/coex-reader.test.js` | 検出結果の読み取りと、結果がないときの待ち時間（COEX-001） |
+| `tests/rulesets.test.js` | 設定と検出結果に合わせたルールセットの切り替え（BASE-006、SET-007） |
+| `tests/rules.test.js` | DUET の遮断ルール `extension/duet/rules.json`（GUARD-001、GUARD-004） |
+| `tests/core.test.js` | `extension/duet/core.js` の判定と計算（DUET の仕様の要件） |
+| `tests/build-zip.test.js` | `tools/build-zip.js` が作る zip の中身（BASE-007） |
+
+テストで確かめられる範囲は限られるので、ページとのやり取りを変えたときは実機でも確かめてください。
+
+## 配布用の zip
+
+```bash
+node tools/build-zip.js
+```
+
+`extension/` から `release/deffica-<version>.zip` を作り、そのパスを表示します（BASE-007）。`<version>` は `extension/manifest.json` の値で、同じ名前のファイルがあれば上書きします。`.` で始まる名前のファイルとフォルダ、`extension/` の直下にある `_` で始まる名前（`_metadata/` など）は入れません。それ以外は、Git で追跡していないファイルも入ります。`release/` は Git で管理しません。
+
+## 段階 4 のマージまでの決まり
+
+> [!WARNING]
+> 3a から段階 4 のマージまで、遮断ルール `duet_guard` は有効になりますが、着地ページのスクリプトがまだありません。設定「タブとセッションの保護」（`protection`）がオンで BetterDuet が有効でないと、DUET を開いても何もないページになります。確認が終わるたびに、Deffica を無効にしてください（`pwsh tools/chrome-ext.ps1 -Action disable -Name Deffica`）。無効にできないときに限り、BetterDuet を有効のままにします。
+
+## 実機での確認（人が行う場合）
+
+DUET の手順です。e-class は「e-class での確認」を見てください。
+
+> [!WARNING]
+> 段階 4 のマージまでは、Deffica が有効な間は DUET を開かないでください。SSO ポータルから開くのも同じです。下の手順 2 と 3 の DUET を開く操作は、マージのあとに行います。AI エージェントが確認する場合も同じです。例外は、[3a の実装計画](plan/2026-12-11-phase3a-plan.md) の「Maintainer steps」にある観察（O5 など）だけです。その節に書かれた順番で行い、その操作についてメンテナーの承認を得てください。
+
+1. `chrome://extensions/` でデベロッパー モードをオンにし、「パッケージ化されていない拡張機能を読み込む」で `extension` フォルダを選ぶ
+2. SSO ポータルから DUET を開く
+3. コードを変えたら、`chrome://extensions/` で Deffica の再読み込みボタンを押す。開いている DUET のタブには古いスクリプトが残るので、SSO ポータルから開き直す
+
+DUET で確かめきれていないことは、[product.md](spec/services/duet/product.md) の「確かめきれていないこと」にあります。
+
+確認の観点は、各仕様の「受け入れ条件」と「確認の記録」の表です。次の順で行うと、セッションを壊す操作を最後に回せます。
+
+GUARD-001 → CORE-001/003 → TAB-001 → TAB-002 → TAB-003 → TAB-004 → BACK-001〜004 → GUARD-002 → GUARD-003 → NOTICE-001/002 → CORE-006 と TAB-005（ログアウト。最後に行う）
+
+> [!WARNING]
+> 登録やアンケートの送信など、DUET 側のデータを変える操作はしないでください。最新のタブでダウンロードのボタンを押すと、実際にファイルが保存されます。
+
+## e-class での確認
+
+1. `chrome://extensions/` で `extension` フォルダを読み込む（読み込み済みなら、Deffica の再読み込みボタンを押す）
+2. 開いている e-class のタブを再読み込みする。DUET のタブは再読み込みしない（再読み込みは GET なので、ログアウトする）
+3. 教材と小テストのページは、フレームごとに確かめる。フレームの入れ子は1段とは限らない
+4. 設定を切り替えて、オンとオフのそれぞれの状態を確かめる
+5. e-class へのリクエストは、DevTools のネットワークタブで観察する（`experiments/probe` の対象は DUET と SSO だけ）
+
+> [!WARNING]
+> 利用者の許可なしに、課題や小テストの解答を提出する、メッセージを送る、メッセージをまとめて既読にする、といった操作をしないでください。氏名、学生番号、成績、科目名は出力に出さないでください。
+
+## 実機での確認（AI エージェントが行う場合）
+
+BetterDuet の 2026-10-17 の実装では、Claude Code が人の手を借りずに実機確認まで行いました。そのときの手順と、はまった点です。
+
+### 道具
+
+| 道具 | 使いどころ |
+|---|---|
+| Claude in Chrome（`mcp__claude-in-chrome__*`） | 利用者の Chrome（DUET にログインしているプロフィール）でタブを開き、ページの中で JavaScript を実行する。DUET の確認の大半はこれで行う |
+| `tools/chrome-ext.ps1` | `chrome://extensions` の操作（読み込み、再読み込み、オン・オフ、状態の表示）。Claude in Chrome は `chrome://` のページに触れないため、Windows の UI Automation で操作する |
+| PowerShell からの本物の入力 | Chrome の「戻る」ボタン、Alt+←、確認ダイアログの OK は、本物のマウスやキーの入力でないと動かない。`SetCursorPos`／`mouse_event`／`keybd_event` を使う |
+| `experiments/probe` | DUET の通信を記録する検証用の拡張機能。新しい挙動を調べるときに一時的にオンにする（ふだんはオフ） |
+
+```powershell
+pwsh tools/chrome-ext.ps1 -Action status -Name Deffica
+pwsh tools/chrome-ext.ps1 -Action reload -Name Deffica
+pwsh tools/chrome-ext.ps1 -Action load -Path C:\path\to\extension
+pwsh tools/chrome-ext.ps1 -Action disable -Name "Deffica Probe"
+```
+
+### はまった点
+
+- **Chrome のプロフィールを間違えない**：DUET にログインしているのは「Univ」と名付けたプロフィール。Claude in Chrome に複数の Chrome がつながっているときは、利用者に選んでもらう
+- **タブグループのタブを閉じない**：Claude in Chrome のタブグループは、タブを閉じたり利用者がタブを出し入れしたりすると外れることがある。外れたら新しいグループを作り、必要なタブを移してもらうか、新しく開く
+- **`chrome://extensions` のウィンドウを前面に出す**：裏に隠れている間は、UI Automation でボタンを押しても何も起きず、状態も古いまま読める。`tools/chrome-ext.ps1` は最初に前面に出す
+- **フォルダ選択のダイアログを開いたままにしない**：「読み込む」のダイアログが残ると、管理画面全体が止まり、オン・オフも効かなくなる。ボタンは名前（「フォルダーの選択」）とクラス（`Button`）で探す。ID の `1` だけで探すと、一覧の項目を押してしまう
+- **画面の拡大率は 200%**：PowerShell からマウスを動かすときは `SetProcessDpiAwarenessContext(-4)` を先に呼び、物理ピクセルで指定する
+- **`chrome://extensions` は画面キャプチャで真っ黒に写ることがある**：状態は `tools/chrome-ext.ps1 -Action status` で読む
+- **Claude in Chrome から送るキー入力では、Chrome の「戻る」は動かない**：Alt+← は `keybd_event` で送る。対象のタブを前面にするには、UI Automation でタブを選び、ページの `document.visibilityState` が `visible` になったことを確かめる
+- **DUET の確認ダイアログ（`confirm`）**：Claude in Chrome の JavaScript 実行を止めてしまう。ボタンには `focus()` だけをして、本物の Enter で押す
+- **個人情報を出力に出さない**：DUET の画面には氏名、学生番号、成績、科目名がある。ページの文字を取得するときは、画面名（パンくず）やエラーの有無など、必要な項目に絞る。ツールが「Cookie/query string data」として出力を止めることがあるので、そのときは値ではなくハッシュや長さだけを出す
+- **前面化のために Alt を押すと、ページが「操作済み」になる**：`SetForegroundWindow` を通すために Alt を1回押す手がよく使われるが、Chrome がすでに前面にあると、そのキーがページに届いて `navigator.userActivation.hasBeenActive` が true になる。ページを操作していない状態を確かめる実験（E-031）では、Chrome が前面にないときだけ Alt を押す
+- **ダウンロードのあとは別のウィンドウが前面に出ることがある**：2026-10-19 の確認では、ダウンロードのたびに Explorer の「Downloads」が前面に出て、本物のキー入力がそちらに送られた。キーを送る直前に `GetForegroundWindow` で Chrome が前面かを確かめる
+- **DUET はボタンの上の Enter を自分で処理する**：LOGOUT ボタンに `focus()` して Enter を送っても押されない。ボタンは本物のマウスで押し、確認ダイアログの OK だけを Enter で押す
+- **どのタブが前面かは `visibilityState` では分からない**：Claude in Chrome のタブグループのタブは、裏にあっても `visible` を返すことがある。`requestAnimationFrame` の1秒あたりの回数（前面は約60、裏は約30）で見分ける。UI Automation でタブを選ぶときは、Claude in Chrome がタブを作った直後だと、そのタブがまだ選ばれていないことがある
+- **「デバッグを開始しました」の帯が消えると、ページの位置がずれる**：画面の座標でクリックするときは、直前に撮った画面で位置を確かめる
+- **SSO 切れ（GUARD-004）は、DUET 側の Shibboleth のログインだけを切って作れる**：次の操作は、行うたびにメンテナーの明示的な許可を得てから行う。LOGOUT のあと、DUET のページで `fetch('/Shibboleth.sso/Logout', { credentials: 'include', redirect: 'manual' })` を呼ぶ。大学の SSO（ex-tic）のログインは残るので、パスワードを入れ直さずに SSO の往復を確かめられる（E-035）。ex-tic まで切れるとパスワードが要るので、利用者がいるときに行う
+- **`chrome://restart` は、最後に使ったプロフィールのウィンドウしか開き直さないことがある**：Chrome の再起動と前回のタブの復元は、DUET のタブの再読み込み（GET）になり、保護が効いていなければログアウトする（E-034 では BetterDuet が有効で、GET は DUET に届かなかった）。行うたびにメンテナーの明示的な許可を得てから行う。Univ のプロフィール（`Profile 1`）は、`chrome.exe --profile-directory="Profile 1" --restore-last-session` で前回のタブごと開き直せる（E-034）。再起動のあと、Claude in Chrome は再起動の前に作ったタブグループを操作できない
+- **DevTools のコンソールには、自動操作の文字入力が届かないことがある**：2026-10-19 は `SendKeys` で入力しても何も入らなかった。ページの中の値は、なるべく Claude in Chrome の JavaScript 実行で読む
+- **設定画面は、ツールバーのアイコンを本物のマウスで押して開く**：Claude in Chrome は `chrome-extension://` のページを開けない。UI Automation でツールバーの「Deffica の設定」ボタンを探して押す（名前の後ろにサイトのアクセスの説明が付くことがあるので、前方一致で探す）。設定画面は OS の画面キャプチャで撮れ、スイッチも本物のクリックで切り替えられる。閉じるときは Esc
+- **DUET の「戻る」の警告は `alert`**：「戻る」をオフにした画面で「戻る」を押すと出て、Claude in Chrome の JavaScript 実行が止まる。警告が出ている間は JavaScript を実行せず、OS の画面キャプチャで確かめ、本物の Enter で閉じる（E-037）
+- **Claude in Chrome のタブを閉じると、グループごと外れることがある**：2026-10-19 は、SSO ポータルのタブを閉じたあと、DUET のタブで画面を移ったところでグループがなくなった。外れたタブは閉じられないので、確認が終わるまでタブを閉じないでおく
+- **過去の記録（行わないこと）**：BetterDuet の開発では、`fetch` で DUET のページを GET してセッションを壊す実験をした（遮断ルールは `main_frame` しか対象にしないため、拡張機能が有効でも壊れる）。AGENTS.md は DUET のページの URL への GET を禁じているので、この実験は行わない
+
+### DUET の見た目を測り直す
+
+NOTICE-002 の表の値は、Claude in Chrome で DUET の画面を開き、`getComputedStyle` で次の要素を測ったものです。
+
+- ホームの `#contents div.block`、その `h3`、`div.content`、`ul.data li`、`ul.data li a`
+- 授業評価アンケートの `p.message`（説明文の枠）と `input[type=button]`（検索ボタン）
+- 入力欄の `span.required`（「必須」バッジ。画像 `required_icon.png`）
+
+## 新しい挙動を調べるとき
+
+1. `experiments/probe` を一時的にオンにする（`tools/chrome-ext.ps1 -Action enable -Name "Deffica Probe"`）。Deffica や BetterDuet と同時に動かすと `addEventListener` の差し替えがぶつかるため、調べる内容によっては Deffica と BetterDuet の両方をオフにする
+2. 調べた結果は、[platform.md](spec/services/duet/platform.md) の観察ログに `E-NNN` として、日付、手順、結果を書く。本文も更新する
+3. 終わったらプローブをオフに戻す。手順 1 で BetterDuet をオフにしたときは、オンに戻す（Deffica は「段階 4 のマージまでの決まり」と、「実機での確認（人が行う場合）」の冒頭の注意に従う。段階 4 のマージまでは、Deffica が有効な間は DUET を開かない）

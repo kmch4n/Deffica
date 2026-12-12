@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `SET`
-- 最終更新: 2026-12-11
+- 最終更新: 2026-12-12
 
 ## この機能が解決すること
 
@@ -159,14 +159,14 @@ DUET の設定は、`chrome.storage.local` のキー `deffica:duet:settings` に
 
 ### SET-007 Service Worker の起動時に遮断ルールを合わせる
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
-`updateEnabledRulesets` で変えた状態は、拡張機能の更新で `manifest.json` の初期値（有効）に戻ることがある。Service Worker は、起動したとき（`chrome.runtime.onInstalled`、`chrome.runtime.onStartup`）と、`deffica:duet:settings` が変わったとき（`chrome.storage.onChanged`）に、ルールセット `duet_guard` の有効・無効を `protection` に合わせる。
+`updateEnabledRulesets` で変えた状態は、拡張機能の更新で `manifest.json` の初期値（有効）に戻ることがある。Service Worker は、起動したとき（`chrome.runtime.onInstalled`、`chrome.runtime.onStartup`）と、`deffica:duet:settings` が変わったとき（`chrome.storage.onChanged`）に、ルールセット `duet_guard` の有効・無効を `protection` に合わせる。「起動したとき」には、Chrome が止めた Service Worker を、どのイベントであれ起こし直したときも含む。起動のたびに、起動の理由を問わず合わせ直す。同じ状態への呼び出しが重なることがある。
 
 - 合わせ方は BASE-006 の表に従う。`duet_guard` を有効にするのは、`protection` がオンで、かつ二重動作で DUET の機能を止めていない（`deffica:base:coex` の `betterDuet` が `"absent"`）ときだけにする
 - 二重動作の扱い（COEX-002）は、`protection` との同期より優先する。止めている間は、`protection` がオンでも、設定が変わっても、起動しても、`duet_guard` を有効に戻さない。起動したときは、二重動作の検知の結果と設定の両方を読んでから合わせる（BASE-006）
-- `deffica:eclass:settings` だけが変わったときは、何もしない（BASE-006）
+- 起動を終えた Service Worker で `deffica:eclass:settings` だけが変わったときは、何もしない（BASE-006）
 - 合わせる処理は1つずつ順に行い、毎回その時点の設定と検知の結果を読み直す（BASE-006）
 - 二重動作の検知の結果が変わったときの合わせ方は、BASE-006 と COEX-004 が決める
 - 保存した `protection` の値は書き換えない
@@ -175,7 +175,9 @@ DUET の設定は、`chrome.storage.local` のキー `deffica:duet:settings` に
 - 元の拡張機能がない状態で、`protection` をオフにしたまま拡張機能を再読み込みしても、`duet_guard` が無効のままになる（`chrome.declarativeNetRequest.getEnabledRulesets` で確かめる）
 - Service Worker のテストで、`betterDuet` が `"absent"` のとき、起動時の処理（`onInstalled`、`onStartup`）と `deffica:duet:settings` の変更で、`protection` がオンなら `duet_guard` を有効にする呼び出しが、オフなら無効にする呼び出しが起きる
 - 同じテストで、`betterDuet` が `"enabled"` か `"unknown"` のときは、`protection` がオンでも、起動時の処理でも、`deffica:duet:settings` の変更でも、`duet_guard` を有効にする呼び出しが起きない。`deffica:duet:settings` の値は変わらない
-- 同じテストで、`deffica:eclass:settings` だけが変わる変更を渡すと、`updateEnabledRulesets` は呼ばれない
+- 同じテストで、起動を終えた Service Worker に `deffica:eclass:settings` だけが変わる変更を渡すと、`updateEnabledRulesets` は呼ばれない。止まっていた Service Worker がこの変更で起こされたときの起動時の合わせ方は、この条件の対象にしない
+
+確認方法: `node --test tests/*.test.js`（`tests/rulesets.test.js`、`tests/service-worker.test.js`）と、次の手動確認。2026-12-11 に、メンテナーの依頼でエージェントが、使い捨てのプロファイルの Chrome 158（158.0.8127.109）に拡張機能を読み込んで確認した。元の拡張機能を無効にして、Deffica の Service Worker で `chrome.storage.local.set` により `protection` を `false` にすると `duet_guard` が消え、拡張機能を再読み込みしても消えたままで、保存した値も `false` のままだった。キーを `remove` すると `duet_guard` が戻った。ただし、Service Worker の DevTools を開くと Service Worker が起動し、起動のたびに合わせ直すため、この確認で分かるのは起動したあとの状態である。拡張機能を無効にして有効に戻す手順の結果は、記録していない。Chrome 自身が状態を保つかどうかは、確かめていない
 
 ## ほかの仕様への変更
 
