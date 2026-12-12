@@ -164,7 +164,7 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 | 種類 | 探すもの | 置く場所と、重なりの確かめ | 保存に使う URL | 保存名 |
 |---|---|---|---|---|
 | 添付ファイル | `onclick` 属性に `filedownload` を含み、`href` 属性を持つ `<a>` | リンクにいちばん近い `<td>` の末尾。`<td>` がないか、すでにボタンの組があれば足さない | `href` 属性の値 | クエリの `file_name` の値（URL のデコードをする。デコードに失敗したらそのまま）。なければ `file` |
-| 「別ウインドウ」の PDF | `href` 属性に `.pdf` を含み、`target="_blank"` の `<a>`。探した時点で `onclick` 属性に `filedownload` を含むリンクは除く（下の注） | リンクの直後。直後の要素がボタンの組なら足さない | リンクの絶対の URL（`link.href`） | URL のクエリを除いたパスの最後の部分（デコードする） |
+| 「別ウインドウ」の PDF | `href` 属性に `.pdf` を含み、`target="_blank"` の `<a>`。この行の処理に入った時点（1行目の処理のあと）で、`onclick` 属性に `filedownload` を含むリンクは除く（下の注） | リンクの直後。直後の要素がボタンの組なら足さない | リンクの絶対の URL（`link.href`） | URL のクエリを除いたパスの最後の部分（デコードする） |
 | `loadit.php` の PDF | `href` 属性に `loadit.php` を含む `<a>` で、クエリの `file` の末尾が `.pdf`（大文字と小文字を区別しない。`.PDF` も当たる）か、`file` のどこかに小文字の `.pdf` を含み、`action` が `redirect` でないもの。ボタンの組の中のリンクは除く | リンクの親要素の末尾。親要素にすでにボタンの組があれば足さない | `href` 属性の値 | クエリの `file` の値の最後の部分（デコードする） |
 | フレームの PDF | `src` 属性に `loadit.php` を含む `<frame>` で、クエリの `file` に `.pdf` を含むもの | フレームの親要素に重ねて、右上に浮かせる（「プレビュー」なし）。親要素がフレームセットのとき、またはすでにボタンの組があるときは足さない | `src` 属性の値 | クエリの `file` の値の最後の部分（デコードする） |
 
@@ -303,7 +303,7 @@ PDF の URL の受け渡し（`textbook-loadit-extractor.js`、ECORE-005）:
 - テストで、章のフレームを見立てたページ（`#TOCLayout` の表に `data-page` が 1 と 2 の行、`script#json-data` に2つの節の `text_urls` を持ち、1の行がクラス `bkkhaki`、1の節の `file` が `〇〇演習.pdf`）で動かすと、表の直前にパネルが1つだけあり、`aria-label` が「Deffica: 教材の操作」で、「保存」「保存先」「表示」が並ぶ
 - 同じテストで、2の節の `file` を空にし、2の行にクラス `bkkhaki` を移すと、約 100 ms 後に上の段が隠れる
 - 同じテストで、「保存」を押すと、`chrome.runtime.sendMessage` に `type` が `eclass:downloadDirect`、`url` が `https://eclass.doshisha.ac.jp<contents_url>〇〇演習.pdf`、`filename` が `〇〇演習.pdf`、`rejectStreamManifest` が `true` のメッセージが渡る
-- 同じテストで、1の行に `file_down.php?file_name=sample.docx` のリンクを置くと、「保存」で送る `url` はその絶対の URL で、`filename` は `sample.docx` であり、「表示」は押せない状態で `title` が「プレビューはPDFファイルのみ対応しています」である。その「表示」を押しても、`chrome.runtime.sendMessage` は呼ばれず、パネルに知らせは出ない
+- 同じテストで、1の行に `file_down.php?file_name=sample.docx` のリンクを置くと、「保存」で送る `url` はその絶対の URL で、`filename` は `sample.docx` であり、「表示」は押せない状態で `title` が「プレビューはPDFファイルのみ対応しています」である。その「表示」を押しても、`chrome.runtime.sendMessage` の呼び出しの回数は増えず、パネルに知らせは出ない
 - 同じテストで、応答を `{ error: "DUET の URL のため、保存もプレビューもしませんでした。" }` にすると、パネルに「ダウンロードエラー: DUET の URL のため、保存もプレビューもしませんでした。」が `role="alert"` で出る
 - 同じテストで、`enableDirectDownload` をオフにすると、上の段は出ない。`enableVideoMergeDownload` もオフなら、パネルは置かれない
 - テストで、`loadit.php?action=providePDF` のページを見立て、いちばん上のページに `webclass_chapter` のフレームがある木で、ページに `<a href="https://eclass.doshisha.ac.jp/webclass/data/course01/sample.pdf" target="_blank">` を置くと、章のフレームに印付きの `pdfUrl`（`url` はその URL、`filename` は `sample.pdf`）が1回届く。`webclass_chapter` のフレームがない木では、何も送らない
