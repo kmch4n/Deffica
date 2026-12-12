@@ -76,6 +76,47 @@ class FakeText {
     }
 }
 
+// Index access, length, item() and iteration only: no Array methods, so code that would throw in Chrome
+// (for example querySelectorAll(...).filter or children.forEach) throws here too.
+class FakeCollection {
+    constructor(items) {
+        items.forEach((item, index) => {
+            Object.defineProperty(this, index, { value: item, enumerable: true });
+        });
+        Object.defineProperty(this, "length", { value: items.length });
+    }
+
+    item(index) {
+        return this[index] || null;
+    }
+
+    *[Symbol.iterator]() {
+        for (let index = 0; index < this.length; index++) yield this[index];
+    }
+}
+
+// What querySelectorAll returns in Chrome: a static NodeList, which also has forEach, entries, keys and values.
+class FakeNodeList extends FakeCollection {
+    forEach(callback, thisArg) {
+        for (let index = 0; index < this.length; index++) callback.call(thisArg, this[index], index, this);
+    }
+
+    *entries() {
+        for (let index = 0; index < this.length; index++) yield [index, this[index]];
+    }
+
+    *keys() {
+        for (let index = 0; index < this.length; index++) yield index;
+    }
+
+    *values() {
+        yield* this;
+    }
+}
+
+// What children returns in Chrome: an HTMLCollection (no forEach). This one is a snapshot, not live.
+class FakeHTMLCollection extends FakeCollection {}
+
 class FakeClassList {
     constructor(element) {
         this.element = element;
@@ -375,7 +416,7 @@ class FakeElement extends FakeNode {
     }
 
     get children() {
-        return this.childNodes.filter((node) => node instanceof FakeElement);
+        return new FakeHTMLCollection(this.childNodes.filter((node) => node instanceof FakeElement));
     }
 
     get parentElement() {
@@ -397,7 +438,7 @@ class FakeElement extends FakeNode {
     // Like browsers, the whole selector is matched against the document, but only descendants are returned.
     querySelectorAll(selector) {
         const groups = parseSelector(selector);
-        return descendants(this).filter((element) => matchesSelector(element, groups));
+        return new FakeNodeList(descendants(this).filter((element) => matchesSelector(element, groups)));
     }
 
     focus() {
@@ -437,7 +478,7 @@ class FakeDocument extends FakeNode {
 
     querySelectorAll(selector) {
         const groups = parseSelector(selector);
-        return descendants(this).filter((element) => matchesSelector(element, groups));
+        return new FakeNodeList(descendants(this).filter((element) => matchesSelector(element, groups)));
     }
 }
 

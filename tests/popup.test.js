@@ -31,7 +31,7 @@ function htmlFiles(directory, top = true) {
 }
 
 function switchIds(panel) {
-    return panel.querySelectorAll("input.switch").map((input) => input.id);
+    return Array.from(panel.querySelectorAll("input.switch"), (input) => input.id);
 }
 
 function tabFor(doc, panel) {
@@ -60,7 +60,7 @@ test("UI-001: one popup page, and every category is under one service heading", 
     assert.deepEqual(htmlFiles(EXTENSION_ROOT), ["popup/popup.html"]);
     const doc = readPopup();
     const nav = doc.querySelector("nav.categories");
-    const items = nav.children.map((child) => {
+    const items = Array.from(nav.children, (child) => {
         if (child.classList.contains("category-heading"))
             return `heading:${child.dataset.service}:${child.textContent}`;
         assert.equal(child.getAttribute("role"), "tab");
@@ -81,13 +81,13 @@ test("UI-001: one popup page, and every category is under one service heading", 
     ]);
 
     let service = null;
-    nav.children.forEach((child) => {
+    Array.from(nav.children).forEach((child) => {
         if (child.classList.contains("category-heading")) service = child.dataset.service;
         else assert.equal(child.dataset.service, service, child.id);
     });
     const tabs = doc.querySelectorAll('.category[role="tab"]');
     assert.equal(tabs.length, 8);
-    assert.equal(new Set(tabs.map((tab) => tab.dataset.category)).size, tabs.length);
+    assert.equal(new Set(Array.from(tabs, (tab) => tab.dataset.category)).size, tabs.length);
 });
 
 test("UI-001: each panel holds the switches of its own service only", () => {
@@ -109,7 +109,7 @@ test("UI-001: each panel holds the switches of its own service only", () => {
 test("UI-002: the two rail links are exact", () => {
     const links = readPopup().querySelectorAll(".rail-links a");
     assert.deepEqual(
-        links.map((link) => [link.textContent, link.getAttribute("href")]),
+        Array.from(links, (link) => [link.textContent, link.getAttribute("href")]),
         [
             ["使い方", "https://github.com/kmch4n/Deffica#readme"],
             ["不具合の報告", "https://github.com/kmch4n/Deffica/issues/new/choose"],
@@ -274,14 +274,41 @@ test("popup-dom: selectors match tags, classes, ids and attributes joined by des
             "</body></html>",
         ].join(""),
     );
-    const ids = (list) => list.map((element) => element.id);
+    const ids = (list) => Array.from(list, (element) => element.id);
     assert.deepEqual(ids(doc.querySelectorAll('.category[role="tab"]')), ["tab-a", "tab-b"]);
     assert.deepEqual(ids(doc.querySelectorAll('[data-category="b"]')), ["tab-b"]);
     assert.deepEqual(ids(doc.querySelectorAll("#tab-b, #tab-a")), ["tab-a", "tab-b"]);
     assert.deepEqual(ids(doc.querySelectorAll("nav button.other")), ["tab-b"]);
     assert.equal(doc.querySelector('label[for="x"] span#lock.lock').id, "lock");
     assert.equal(doc.querySelector("section button"), null);
-    assert.ok(Array.isArray(doc.querySelectorAll("button")));
+    // Like Chrome: querySelectorAll gives a static NodeList, children an HTMLCollection, not Arrays.
+    const list = doc.querySelectorAll("button");
+    assert.equal(Array.isArray(list), false);
+    assert.equal(list.length, 2);
+    assert.equal(list[1].id, "tab-b");
+    assert.equal(list.item(0).id, "tab-a");
+    assert.equal(list.item(5), null);
+    assert.deepEqual(
+        [...list].map((element) => element.id),
+        ["tab-a", "tab-b"],
+    );
+    const visited = [];
+    list.forEach((element, index) => visited.push(`${index}:${element.id}`));
+    assert.deepEqual(visited, ["0:tab-a", "1:tab-b"]);
+    const children = doc.querySelector("nav").children;
+    assert.equal(Array.isArray(children), false);
+    assert.equal(children.length, 2);
+    assert.equal(children[0].id, "tab-a");
+    assert.equal(children.item(1).id, "tab-b");
+    assert.deepEqual(
+        Array.from(children, (element) => element.id),
+        ["tab-a", "tab-b"],
+    );
+    ["map", "filter", "find", "some"].forEach((method) => {
+        assert.equal(list[method], undefined, `NodeList has no ${method}`);
+        assert.equal(children[method], undefined, `HTMLCollection has no ${method}`);
+    });
+    assert.equal(children.forEach, undefined);
     // Element queries look at descendants only, but the ancestors of a match may be outside the element.
     const tabA = doc.getElementById("tab-a");
     assert.equal(tabA.querySelector("nav .name").textContent, "A");

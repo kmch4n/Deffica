@@ -28,14 +28,14 @@ test("ECORE-002: the e-class categories, in order, with their switches in order"
     ];
     const tabs = doc.querySelectorAll('.category[role="tab"][data-service="eclass"]');
     assert.deepEqual(
-        tabs.map((tab) => tab.dataset.category),
+        Array.from(tabs, (tab) => tab.dataset.category),
         expected.map(([category]) => category),
     );
     expected.forEach(([category, ids]) => {
         const panel = doc.querySelector(`section.panel[data-category="${category}"]`);
         assert.equal(panel.dataset.service, "eclass", category);
         assert.deepEqual(
-            panel.querySelectorAll("input.switch").map((input) => input.id),
+            Array.from(panel.querySelectorAll("input.switch"), (input) => input.id),
             ids,
         );
     });
