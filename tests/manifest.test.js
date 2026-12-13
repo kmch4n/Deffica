@@ -121,9 +121,90 @@ test("ECORE-001: the e-class settings row comes first and runs in every frame at
     assert.equal(eclassRows[0], first);
 });
 
-test("BASE-005: no content script runs on DUET yet", () => {
-    for (const match of contentScripts.flatMap((cs) => cs.matches)) {
-        assert.doesNotMatch(match, /duet\.doshisha\.ac\.jp/);
+const DUET_PAGES = "https://duet.doshisha.ac.jp/gakusei/html/*";
+const DUET_LANDING = "https://duet.doshisha.ac.jp/deffica-landing*";
+const DUET_CSS = ["duet/content/tokens.css", "duet/content/notice.css"];
+const duetRows = contentScripts.filter((cs) => cs.matches.some((match) => match.includes("duet.doshisha.ac.jp")));
+const duetRow = (match) => duetRows.find((cs) => cs.matches.includes(match) && cs.world === undefined);
+
+test("CORE-004: the early hook runs alone in the MAIN world at document_start", () => {
+    assert.equal(duetRows.length, 3);
+    const hooks = contentScripts.filter((cs) => cs.world !== undefined);
+    assert.deepEqual(hooks, [
+        { matches: [DUET_PAGES], js: ["duet/content/early-hook.js"], run_at: "document_start", world: "MAIN" },
+    ]);
+});
+
+test("CORE-008: the DUET rows load their scripts in order", () => {
+    const shared = ["base/coex-reader.js", "duet/core.js", "duet/content/notice.js", "duet/content/nav.js"];
+    assert.deepEqual(duetRow(DUET_PAGES), {
+        matches: [DUET_PAGES],
+        js: [...shared, "duet/content/page.js", "duet/content/links.js"],
+        css: DUET_CSS,
+        run_at: "document_start",
+    });
+    assert.deepEqual(duetRow(DUET_LANDING), {
+        matches: [DUET_LANDING],
+        js: [...shared, "duet/content/landing.js"],
+        css: DUET_CSS,
+        run_at: "document_start",
+    });
+});
+
+test("CORE-008: DUET code uses no downloads, management or clipboard API", () => {
+    const duetDir = path.join(extensionDir, "duet");
+    const files = fs.readdirSync(duetDir, { recursive: true }).filter((file) => file.endsWith(".js"));
+    assert.ok(files.length >= 8, "the DUET scripts are there");
+    for (const file of files) {
+        const source = fs.readFileSync(path.join(duetDir, file), "utf8");
+        assert.doesNotMatch(source, /chrome\.(downloads|management)|clipboard|execCommand/i, file);
+    }
+});
+
+test("COEX-002: every selector of the DUET styles contains dfd- or deffica-landing", () => {
+    for (const file of DUET_CSS) {
+        const css = fs.readFileSync(path.join(extensionDir, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+        const selectors = [...css.matchAll(/([^{}]+)\{/g)]
+            .map((match) => match[1].split(";").pop().trim())
+            .filter((selector) => !selector.startsWith("@"))
+            .flatMap((selector) => selector.split(","));
+        assert.ok(selectors.length > 0, file);
+        for (const selector of selectors) {
+            assert.match(selector, /dfd-|deffica-landing/, `${file}: ${selector.trim()}`);
+        }
+    }
+});
+
+test("COEX-002: the D2 and D3 scripts load in one context each", () => {
+    for (const match of [DUET_PAGES, DUET_LANDING]) {
+        const sandbox = {
+            chrome: {
+                storage: {
+                    local: { get: async () => ({}) },
+                    onChanged: { addListener() {}, removeListener() {} },
+                },
+            },
+            // While the document is loading, page.js and landing.js only register for DOMContentLoaded.
+            document: { readyState: "loading", addEventListener() {}, dispatchEvent() {}, documentElement: {} },
+            location: { origin: "https://duet.doshisha.ac.jp", search: "" },
+            crypto: { randomUUID: () => "nonce" },
+            CustomEvent: class {},
+            sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+            setTimeout: () => 0,
+            clearTimeout() {},
+            setInterval: () => 0,
+            clearInterval() {},
+            addEventListener() {},
+            postMessage() {},
+        };
+        sandbox.window = sandbox;
+        const context = vm.createContext(sandbox);
+        for (const file of duetRow(match).js) {
+            vm.runInContext(fs.readFileSync(path.join(extensionDir, file), "utf8"), context, { filename: file });
+        }
+        for (const global of ["DefficaCoexReader", "DefficaDuetNav", "DefficaDuetNotice"]) {
+            assert.equal(typeof context[global], "object", `${match}: ${global}`);
+        }
     }
 });
 
