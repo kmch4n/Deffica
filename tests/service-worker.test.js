@@ -56,8 +56,9 @@ const fakeDnr = () => {
 const fakeChrome = () => {
     const onChanged = fakeEvent();
     return {
-        runtime: { onMessage: fakeEvent(), onInstalled: fakeEvent(), onStartup: fakeEvent() },
-        storage: { local: fakeArea(onChanged), onChanged },
+        runtime: { onMessage: fakeEvent(), onConnect: fakeEvent(), onInstalled: fakeEvent(), onStartup: fakeEvent() },
+        storage: { local: fakeArea(onChanged), session: { get: async () => ({}), set: async () => {} }, onChanged },
+        tabs: { onRemoved: fakeEvent() },
         declarativeNetRequest: fakeDnr(),
         management: {
             getAll: async () => [],

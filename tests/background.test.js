@@ -3,7 +3,7 @@
 // Runs extension/duet/background.js in node:vm with a fake chrome.* and a fake clock.
 // Covers CORE-003 (one job at a time), CORE-004 / TAB-001 / TAB-002 (send, rewrite, block),
 // CORE-005 (download settle), CORE-006 / TAB-005 (logout), GUARD-003 (revive and its loop guard),
-// SET-007 (the GET-blocking ruleset follows the protection switch).
+// BASE-001 (messages arrive through the router). The rulesets are covered by rulesets.test.js.
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -14,11 +14,13 @@ const vm = require("node:vm");
 const Core = require("../extension/duet/core.js");
 
 const EXT_DIR = path.join(__dirname, "..", "extension");
-const BG_PATH = path.join(EXT_DIR, "duet", "background.js");
-const BG_SOURCE = fs.readFileSync(BG_PATH, "utf8");
-const CORE_PATH = path.join(EXT_DIR, "duet", "core.js");
-const CORE_SOURCE = fs.readFileSync(CORE_PATH, "utf8");
+// The files background.js loads for the sender, in its order.
+const SOURCES = ["base/router.js", "base/coex-reader.js", "duet/core.js", "duet/background.js"].map((file) => ({
+    filename: path.join(EXT_DIR, ...file.split("/")),
+    source: fs.readFileSync(path.join(EXT_DIR, ...file.split("/")), "utf8"),
+}));
 const STATE_KEY = "deffica:duet:state";
+const COEX_KEY = "deffica:base:coex";
 
 const HOME_PATH = "fb/fb020/FB02001G.html";
 const NOTICES_PATH = "fb/fb017/FB01701G.html";
@@ -47,14 +49,15 @@ async function settle() {
 }
 
 async function makeEnv(stored, settings) {
-    const env = { now: 1_000_000, timers: [], nextTimer: 1, store: {}, local: {}, nextJob: 1, rulesetCalls: [] };
+    const env = { now: 1_000_000, timers: [], nextTimer: 1, store: {}, local: {}, nextJob: 1 };
+    env.local[COEX_KEY] = { betterDuet: "absent", betterEclass: "absent" };
     if (stored) {
         env.store[STATE_KEY] = JSON.parse(JSON.stringify(stored));
     }
     if (settings !== undefined) {
         env.local[Core.SETTINGS_KEY] = settings;
     }
-    const listeners = { message: null, connect: null, removed: null, installed: null, startup: null, changed: null };
+    const listeners = { message: null, connect: null, removed: null, changed: [] };
 
     const sandbox = {
         console,
@@ -73,16 +76,9 @@ async function makeEnv(stored, settings) {
             runtime: {
                 onMessage: { addListener: (fn) => (listeners.message = fn) },
                 onConnect: { addListener: (fn) => (listeners.connect = fn) },
-                onInstalled: { addListener: (fn) => (listeners.installed = fn) },
-                onStartup: { addListener: (fn) => (listeners.startup = fn) },
-            },
-            declarativeNetRequest: {
-                updateEnabledRulesets: async (options) => {
-                    env.rulesetCalls.push(JSON.parse(JSON.stringify(options)));
-                },
             },
             storage: {
-                onChanged: { addListener: (fn) => (listeners.changed = fn) },
+                onChanged: { addListener: (fn) => listeners.changed.push(fn) },
                 local: {
                     get: async (key) => (key in env.local ? { [key]: env.local[key] } : {}),
                 },
@@ -99,11 +95,12 @@ async function makeEnv(stored, settings) {
         },
     };
     const context = vm.createContext(sandbox);
-    sandbox.importScripts = (name) => {
-        assert.equal(name, "core.js");
-        vm.runInContext(CORE_SOURCE, context, { filename: CORE_PATH });
-    };
-    vm.runInContext(BG_SOURCE, context, { filename: BG_PATH });
+    for (const { filename, source } of SOURCES) {
+        vm.runInContext(source, context, { filename });
+    }
+    sandbox.DefficaRouter.install(sandbox.chrome.runtime);
+    sandbox.DefficaDuetSender.start({ coexReady: Promise.resolve() });
+    env.dispatch = (msg, sender, sendResponse) => listeners.message(msg, sender, sendResponse);
 
     /** Sends one runtime message as tab `tabId`; the promise resolves with the service worker's reply. */
     env.send = (msg, tabId, documentId) => {
@@ -133,15 +130,6 @@ async function makeEnv(stored, settings) {
         await settle();
     };
     env.state = () => env.store[STATE_KEY];
-    env.fire = async (name, ...args) => {
-        listeners[name](...args);
-        await settle();
-    };
-    /** Saves settings the way the popup does and fires storage.onChanged. */
-    env.saveSettings = async (value) => {
-        env.local[Core.SETTINGS_KEY] = value;
-        await env.fire("changed", { [Core.SETTINGS_KEY]: { newValue: value } }, "local");
-    };
     env.load = async (tabId, screenPath) => {
         const reply = await env.send(
             { type: "duet:page:loaded", screenId: Core.screenIdFromAction(screenPath), forms: formsAt(screenPath) },
@@ -428,33 +416,17 @@ test("CORE-003: closing the tab of the running job releases the queue", async ()
     assert.equal((await waiting).type, "send");
 });
 
-test("CORE-008: messages from outside a tab and unknown types are rejected", async () => {
+test("CORE-008: a message from outside a tab is rejected", async () => {
     const env = await makeEnv();
-    const unknown = await env.send({ type: "nope" }, 1);
-    assert.equal(unknown.type, "error");
     const noTab = await env.send({ type: "duet:state:get" }, undefined);
     assert.equal(noTab.type, "error");
 });
 
-test("SET-007: the ruleset follows the protection switch on install, startup, and change", async () => {
-    const env = await makeEnv(undefined, { protection: false, back: true, links: true });
-    assert.deepEqual(env.rulesetCalls, [], "nothing happens before an event");
-    await env.fire("installed", { reason: "update" });
-    assert.deepEqual(env.rulesetCalls.pop(), { disableRulesetIds: ["guard"] });
-    await env.saveSettings({ protection: true, back: true, links: true });
-    assert.deepEqual(env.rulesetCalls.pop(), { enableRulesetIds: ["guard"] });
-    await env.saveSettings({ protection: true, back: false, links: false });
-    assert.deepEqual(env.rulesetCalls.pop(), { enableRulesetIds: ["guard"] });
-    env.local[Core.SETTINGS_KEY] = { protection: false };
-    await env.fire("startup");
-    assert.deepEqual(env.rulesetCalls.pop(), { disableRulesetIds: ["guard"] });
-});
-
-test("SET-007: missing settings keep the ruleset on; other storage changes are ignored", async () => {
+test("BASE-001: an unknown duet type gets no reply", async () => {
     const env = await makeEnv();
-    await env.fire("startup");
-    assert.deepEqual(env.rulesetCalls, [{ enableRulesetIds: ["guard"] }]);
-    await env.fire("changed", { other: { newValue: 1 } }, "local");
-    await env.fire("changed", { [Core.SETTINGS_KEY]: { newValue: {} } }, "sync");
-    assert.equal(env.rulesetCalls.length, 1);
+    let replied = false;
+    const kept = env.dispatch({ type: "duet:nope" }, { tab: { id: 1 } }, () => (replied = true));
+    await settle();
+    assert.equal(kept, false);
+    assert.equal(replied, false);
 });
