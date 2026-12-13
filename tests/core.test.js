@@ -400,6 +400,9 @@ test("NOTICE-001 NOTICES has verbatim texts, kinds, and buttons", () => {
         "GUARD-3",
         "GUARD-4",
         "BACK-1",
+        "COEX-1",
+        "COEX-3",
+        "COEX-4",
     ]);
     assert.equal(core.NOTICES["BACK-1"].text, "これより前の画面はありません。");
     assert.equal(core.NOTICES["BACK-1"].button, null);
@@ -509,4 +512,51 @@ test("SET-002: readSettings falls back to the defaults when storage fails", asyn
     assert.deepEqual(await core.readSettings({ get: async () => ({}) }), all);
     assert.deepEqual(await core.readSettings({ get: async () => Promise.reject(new Error("x")) }), all);
     assert.deepEqual(await core.readSettings(null), all);
+});
+
+test("COEX-005: the three DUET texts are verbatim", () => {
+    const expected = {
+        "COEX-1":
+            "BetterDuet が有効になっているため、Deffica の DUET の機能を止めています。2つが同時に動くと DUET からログアウトすることがあるためです。Deffica を使うには、Chrome の拡張機能の管理画面（chrome://extensions）で BetterDuet を無効にしてください。無効にしたあと、DUET の画面を次に移ったときから Deffica が動きます。",
+        "COEX-3":
+            "拡張機能の一覧を読めなかったため、Deffica の DUET の機能を止めています。DUET は、Deffica を入れていないときと同じ動きになります。BetterDuet が有効なら、Chrome の拡張機能の管理画面（chrome://extensions）で無効にしてください。",
+        "COEX-4":
+            "Deffica の DUET の機能を止めたため、この画面での操作を取り消しました。この画面は古くなっていることがあり、このまま送ると DUET からログアウトするためです。続けるには、SSO ポータルから DUET を開き直してください。",
+    };
+    for (const [id, text] of Object.entries(expected)) {
+        assert.equal(core.NOTICES[id].text, text, id);
+        assert.equal(core.NOTICES[id].kind, "warning", id);
+    }
+    assert.equal(core.NOTICES["COEX-1"].button, null);
+    assert.equal(core.NOTICES["COEX-3"].button, null);
+    assert.deepEqual(core.NOTICES["COEX-4"].button, { label: "SSO ポータルを開く", action: "openPortal" });
+    assert.equal(core.coexNoticeId("enabled"), "COEX-1");
+    assert.equal(core.coexNoticeId("unknown"), "COEX-3");
+    assert.equal(core.coexNoticeId("absent"), null);
+});
+
+test("COEX-002: a stopped submit is sent once from the screen that was latest", () => {
+    const base = { pageGen: 5, handoffGen: 5, handoffUsed: false, loggedOut: false };
+    assert.equal(core.decideStoppedSubmit(base), "send");
+    assert.equal(core.decideStoppedSubmit({ ...base, handoffUsed: true }), "cancel");
+    assert.equal(core.decideStoppedSubmit({ ...base, pageGen: 4 }), "cancel");
+    assert.equal(core.decideStoppedSubmit({ ...base, handoffGen: null }), "cancel");
+    assert.equal(core.decideStoppedSubmit({ ...base, pageGen: 0, handoffGen: null }), "cancel");
+});
+
+test("COEX-002: a logged out stop sends nothing", () => {
+    const base = { pageGen: 5, handoffGen: 5, handoffUsed: false, loggedOut: true };
+    assert.equal(core.decideStoppedSubmit(base), "loggedOut");
+    assert.equal(core.decideStoppedSubmit({ ...base, pageGen: 4, handoffGen: null }), "loggedOut");
+});
+
+test("COEX-004: a screen at or below the stop number is blocked, common forms too", () => {
+    const base = { latestGen: 9, loggedOut: false, formId: "menuform", stopGen: 5 };
+    assert.equal(core.decideSubmit({ ...base, pageGen: 5 }), "block");
+    assert.equal(core.decideSubmit({ ...base, pageGen: 3 }), "block");
+    assert.equal(core.decideSubmit({ ...base, pageGen: 6 }), "rewrite");
+    assert.equal(core.decideSubmit({ ...base, pageGen: 9 }), "send");
+    assert.equal(core.decideSubmit({ ...base, pageGen: 5, latestGen: 5 }), "block");
+    assert.equal(core.decideSubmit({ ...base, pageGen: 5, loggedOut: true }), "loggedOut");
+    assert.equal(core.decideSubmit({ ...base, pageGen: 5, stopGen: null }), "rewrite");
 });
