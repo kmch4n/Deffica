@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `GUARD`
-- 最終更新: 2026-12-13
+- 最終更新: 2026-12-14
 
 ## この機能が解決すること
 
@@ -195,4 +195,4 @@ GUARD-003 の入り直しと GUARD-004 の往復は、どちらも `FB01090G.htm
 | GUARD-001 | 実機：再読み込みと、送信元のない遷移（Claude in Chrome の navigate）で開いた `FB01002G.html` は、DUET に届かず着地ページに移った。SSO ポータルから開いた着地ページにだけ `via=portal` が付いた。例外の URL（`?deffica=sso`）は着地ページから開いて DUET に届いた（送信元が ex-tic の場合は `tests/rules.test.js`）。拡張機能を無効にした条件は未確認（DUET のセッションを壊すので、メンテナーが手で操作する） |
 | GUARD-002 | 実機：成績の画面の再読み込みで同じ画面が開き、詳細画面の再読み込みでは一覧が開いて NOTICE-GUARD-1 が出た。着地ページは 404 の本文で止まらなかった。`via=portal` のない `FB01001G.html` は入場として扱われ、ホームが開いた。DUET のタブもセッションもない状態でポータルから「お知らせ」が開く条件は未確認。テスト：`tests/core.test.js`、`tests/background.test.js` |
 | GUARD-003 | 実機の2つの条件は未確認（DUET のセッションを壊すので、メンテナーが手で操作する）。拡張機能を再読み込みして記録がない状態では、ポータルから開いて画面が表示された。テスト：`tests/background.test.js`、`tests/core.test.js` |
-| GUARD-004 | 実機：拡張機能を再読み込みした直後で、DUET 側の SSO のログインが切れていた状態で、ポータルから開くと、例外の URL を経て入場ページが表示された（E-043）。ほかの4つの条件は未確認。テスト：`tests/background.test.js`、`tests/core.test.js`、`tests/rules.test.js` |
+| GUARD-004 | 実機：拡張機能を再読み込みした直後で、DUET 側の SSO のログインが切れていた状態で、ポータルから開くと、例外の URL を経て入場ページが表示された（E-043）。2026-12-14 に、LOGOUT のあと SSO ポータルから DUET を開くと、DUET の画面が表示された（E-044）。ほかの3つの条件は未確認。テスト：`tests/background.test.js`、`tests/core.test.js`、`tests/rules.test.js` |

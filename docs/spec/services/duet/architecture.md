@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `CORE`、`NOTICE`
-- 最終更新: 2026-12-13
+- 最終更新: 2026-12-14
 
 各機能の仕様が共通して使う言葉、拡張機能の中の部品、保存する情報、画面に出すお知らせを定めます。機能ごとの仕様（`features/`）は、この文書の言葉を使って書きます。DUET 側の挙動は [platform.md](platform.md) を前提にします。
 
@@ -356,7 +356,7 @@ NOTICE-002 の表と箇条書きは、利用者に見える文字として、お
 | CORE-003 | 実機：2つのタブでサイドメニューをほぼ同時に押すと、両方の画面が開き、エラー画面にならなかった。テスト：`tests/background.test.js` |
 | CORE-004 | 実機：最新のタブのサイドメニューと、一覧から詳細画面を開く操作は、そのまま通った。`checkOnceTime` による二重送信の防止と `hakiCheck` の確認ダイアログは未確認（データを変えずに出せる画面を通らなかった）。テスト：`tests/early-hook.test.js`、`tests/background.test.js` |
 | CORE-005 | 実機：最新のタブで登録科目一覧の「登録科目確認表ダウンロード」を本物のマウス操作で押すと、PDF が1つ保存された。約5秒後に「戻る」を押し、続けてサイドメニューの「登録科目一覧」を押しても、エラー画面にならなかった。ポータルからもう1つ DUET を開いて元のタブを古いタブにし、同じボタンを押すと、ファイルは保存されず、そのタブから DUET への要求もなく、NOTICE-TAB-1 の帯が出た。帯の「この画面を開き直す」で登録科目一覧が開き直された。なお、先にブラウザー操作ツールのクリックで1回押したときは、ファイルが保存されなかった（原因は分かっていない。本物のマウス操作では、最新のタブでも古いタブでも1回目で反応した）。テスト：`tests/early-hook.test.js`、`tests/background.test.js` |
-| CORE-006 | 実機は未確認（LOGOUT は押していない）。テスト：`tests/early-hook.test.js`、`tests/core.test.js`、`tests/background.test.js` |
+| CORE-006 | 実機（2026-12-14、コミット 2468645）：DUET を2つのタブで開き、片方でヘッダーの LOGOUT を押して確認ダイアログの「OK」を押すと、そのタブは閉じ、記録はログアウトした状態になって最新の画面の記録は消えた。テスト：`tests/early-hook.test.js`、`tests/core.test.js`、`tests/background.test.js` |
 | CORE-007 | 実機：登録科目一覧のシラバスのリンクを押すと、シラバス（`syllabus.doshisha.ac.jp`）がポップアップのウィンドウで開き、元の画面はそのままだった |
 | CORE-008 | テスト：`tests/manifest.test.js`（権限、ホスト権限、ルールセット、使わない API）。実機：画面を何度か移ったあと、`storage.local` の `deffica:duet:` のキーは `deffica:duet:settings` だけで、値は真偽値の3項目だった。ブラウザを閉じて開き直す条件は未確認 |
 | CORE-009 | テスト：`tests/manifest.test.js`（`minimum_chrome_version` が `"111"`）。実機：Chrome 158 で読み込み直し、エラーの表示はなかった。README の導入手順に Chrome 111 以降が必要と書いた |
