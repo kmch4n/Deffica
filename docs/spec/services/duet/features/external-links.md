@@ -84,5 +84,5 @@ DUET の画面の `<a>` のうち、`onclick` が `return openUrl(…)` の形�
 
 | 要件 | 確認方法 |
 |---|---|
-| LINK-001 | 実機：マニュアルの画面の PDF のリンクは、`target="_blank"`、`rel="noopener noreferrer"` になり、`onclick` がなかった。1つを押すと PDF が新しいタブで開き、元の画面はそのままだった。メッセージ詳細の「参照URL」の2つの条件は未確認（開くと既読になるおそれがある）。テスト：`tests/links.test.js`、`tests/core.test.js` |
+| LINK-001 | 実機：マニュアルの画面の PDF のリンクは、`target="_blank"`、`rel="noopener noreferrer"` になり、`onclick` がなかった。1つを押すと PDF が新しいタブで開き、元の画面はそのままだった。既読のメッセージの詳細で「参照URL」は書き換わっていて、押すと参照先が同じウィンドウの新しいタブで開いた。右クリックの「新しいタブで開く」（本物のマウス操作）でも参照先が開き、元のタブから DUET への要求はなく、「戻る」ボタンでメッセージ一覧に戻れた。最初の1回は押してもタブが開かなかった（原因は分かっていない。画面を開き直したあとは1回目で開いた）。テスト：`tests/links.test.js`、`tests/core.test.js` |
 | LINK-002 | テスト：`tests/core.test.js`、`tests/links.test.js` |
