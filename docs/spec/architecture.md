@@ -267,7 +267,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
 - テスト：`tests/manifest.test.js`「UI-001, SET-001: the toolbar icon opens popup/popup.html, and every file it loads exists」（条件1）。`tests/popup.test.js`「UI-001: one popup page, and every category is under one service heading」（条件1、2、4）、「UI-001: each panel holds the switches of its own service only」（条件3）、「UI-001, BASE-002: a switch writes only its own service's key」「SET-002: the popup writes only the three DUET items」（条件5）
-- 使い捨てのプロファイル（元の拡張機能は読み込まない。画面あり。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：設定画面が1つ開いた（640×560）。左の列には、アイコン、「Deffica」、`v0.1.0`、検索欄、「e-class」の見出しと6つのカテゴリ、「DUET」の見出しと2つのカテゴリ、「使い方」「不具合の報告」が並んだ。8つのカテゴリのスイッチと順は仕様の表と一致し、2つのサービスは混ざらなかった
+- 使い捨てのプロファイル（元の拡張機能は読み込まない。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：設定画面が1つ開いた（640×560）。左の列には、アイコン、「Deffica」、`v0.1.0`、検索欄、「e-class」の見出しと6つのカテゴリ、「DUET」の見出しと2つのカテゴリ、「使い方」「不具合の報告」が並んだ。8つのカテゴリのスイッチと順は仕様の表と一致し、2つのサービスは混ざらなかった
 - メンテナー自身のプロファイル（入っている BetterDuet はオンのまま）：ツールバーのアイコンをマウスで押すと、設定画面が開いた
 
 ### UI-002 設定画面の見た目は BetterE-class の設定画面にならう
@@ -297,12 +297,12 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
 - テスト（`tests/popup.test.js`）：「UI-001, UI-002: the rail shows Deffica and the manifest version」（条件1）、「UI-002: the two rail links are exact」（条件2）、「UI-002: the count follows the switch at once」（条件3）、「UI-004: only the selected category is in the tab order」（条件4のカテゴリの部分）、「UI-002: every switch is a role=switch checkbox inside its label」（条件5）、「UI-002: a failed e-class save reverts the switch and shows the message for about 4 s」「UI-002, SET-002: a failed DUET save reverts the switch the same way」（条件6）、「UI-002: language, list label, width, focus, color scheme and motion」（暗い配色の指定があること）
-- 使い捨てのプロファイル（元の拡張機能は読み込まない。画面あり。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：
+- 使い捨てのプロファイル（元の拡張機能は読み込まない。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：
   - 左の列に、アイコン、「Deffica」、`v0.1.0`、検索欄、カテゴリ、リンクが縦に並んだ
   - 「外観」の数は `0/1` から `1/1` になり、オフに戻すと `0/1` になった
   - 「ファイル・リンク」を選んで検索欄から Tab キーを押すと、検索欄、選んでいるカテゴリ、「使い方」、「不具合の報告」、4つのスイッチの順に移り、検索欄に戻った。どこで止まっても 2px の輪郭線が見え、Space キーでスイッチが切り替わった
   - `chrome.storage.local.set` を失敗する関数に置き換え（`toString()` で置き換わったことを確かめた）、`enableNewTab` と `links` を切り替えると、どちらも元に戻り、「設定を保存できませんでした。もう一度切り替えてください」が出て、5秒後には消えていた（約4秒で消えることはテストで確かめた）
-  - DevTools の `prefers-color-scheme` の模擬で `dark` と `light` を切り替えると、背景、文字、左の列の色が変わった（OS の設定は変えていない）
+  - DevTools の `prefers-color-scheme` の模擬で `dark` と `light` を切り替えると、背景、文字、左の列の色が変わった（DevTools の模擬による）
 - メンテナー自身のプロファイル（入っている BetterDuet はオンのまま）：OS の配色が暗い状態で、設定画面は暗い配色で表示された
 
 ### UI-003 設定を変えたときの再読み込みは e-class のタブに限る
@@ -361,7 +361,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
 - テスト（`tests/popup.test.js`）：「UI-004: ダーク, ﾀﾞｰｸ and ダー ク find only the dark mode switch」（条件1）、「UI-004: a word only in a DUET description shows that switch while an e-class category is open」（条件2）、「UI-004: no match shows the message and Escape restores the category」（条件3）、「UI-004: choosing a category during a search clears it」（条件4）、「UI-004: arrow keys, Home and End move through both services as one list」（条件5）、「UI-004: only the selected category is in the tab order」（条件6）、「UI-004: the search covers the whole item text, as BetterE-class does」（項目全体の文）
-- 使い捨てのプロファイル（元の拡張機能は読み込まない。画面あり。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：
+- 使い捨てのプロファイル（元の拡張機能は読み込まない。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：
   - 「ダーク」「ﾀﾞｰｸ」「ダー ク」は `enableDarkMode`、「休止」は `protection` のスイッチが表示された。「zzz」では「「zzz」に一致する設定はありません」が出て、Escape（CDP で送ったキー）で検索欄が空になり、設定画面は開いたままだった
   - 「ログアウトすることがあります」では `protection`、「使えません」では `back` が表示された
   - 下矢印と上矢印は見出しをまたいで移り、端では反対の端に回った。End で「リンク」、Home で「動画」に移り、左右の矢印では何も起きなかった
@@ -389,7 +389,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
 - テスト（`tests/popup.test.js`）：「UI-005: the stored category is restored and each choice is stored」（条件1）、「UI-005: a missing, unknown or old-style key shows the first category」（条件2、3）、「UI-005: a throwing localStorage still shows the first category and saves switches」（条件4）
-- 使い捨てのプロファイル（元の拡張機能は読み込まない。画面あり。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：「外観」と「リンク」のそれぞれを選んで開き直すと、同じカテゴリが選ばれていた。`localStorage` にあるのは `deffica:base:popupCategory`（値は `appearance`、`links`）だけだった
+- 使い捨てのプロファイル（元の拡張機能は読み込まない。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：「外観」と「リンク」のそれぞれを選んで開き直すと、同じカテゴリが選ばれていた。`localStorage` にあるのは `deffica:base:popupCategory`（値は `appearance`、`links`）だけだった
 
 ### COEX-001 元の拡張機能を名前で検知する
 

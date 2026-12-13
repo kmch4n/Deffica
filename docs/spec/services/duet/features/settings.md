@@ -73,7 +73,7 @@ Deffica の設定画面の「DUET」の見出しの下に並べる、カテゴ�
 
 確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
 - テスト（`tests/popup.test.js`）：「UI-001: one popup page, and every category is under one service heading」（条件1）、「SET-001: the DUET categories hold their switches」（条件2）、「SET-001: DUET texts are exact」（条件3）、「UI-005: the stored category is restored and each choice is stored」（条件4）。`tests/manifest.test.js`「SET-001: the popup has one role=switch checkbox per DUET setting, each inside its label」
-- 使い捨てのプロファイル（元の拡張機能は読み込まない。画面あり。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：「DUET」の見出しの下に「保護と操作」「リンク」が順に並び、1行の説明、スイッチの名前、説明、補足、`protection` の注意は仕様のとおりだった。「リンク」を選んで開き直すと「リンク」が選ばれ、`deffica:base:popupCategory` は `links` だった
+- 使い捨てのプロファイル（元の拡張機能は読み込まない。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：「DUET」の見出しの下に「保護と操作」「リンク」が順に並び、1行の説明、スイッチの名前、説明、補足、`protection` の注意は仕様のとおりだった。「リンク」を選んで開き直すと「リンク」が選ばれ、`deffica:base:popupCategory` は `links` だった
 
 ### SET-002 設定の保存
 
@@ -98,7 +98,7 @@ DUET の設定は、`chrome.storage.local` のキー `deffica:duet:settings` に
 確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
 - 条件1のテスト：`tests/core.test.js`「SET-002: settings are read as three booleans, defaulting to on」「SET-002: readSettings falls back to the defaults when storage fails」
 - 設定画面のテスト（`tests/popup.test.js`）：「SET-002: invalid stored DUET values show the defaults」「SET-002: the popup writes only the three DUET items」「SET-002: two quick DUET toggles are both saved」
-- 条件2の手動確認（使い捨てのプロファイル（元の拡張機能は読み込まない。画面あり。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた））：`links` をオフにして設定画面を開き直すと、オフのままだった。`deffica:duet:settings` は `protection`、`back`、`links` の3項目だけを持っていた
+- 条件2の手動確認（使い捨てのプロファイル（元の拡張機能は読み込まない。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた））：`links` をオフにして設定画面を開き直すと、オフのままだった。`deffica:duet:settings` は `protection`、`back`、`links` の3項目だけを持っていた
 - DUET のコンテンツスクリプトが共通の読み取りを使うことは、そのスクリプトを足す段階 4 で確かめる
 
 ### SET-003 「タブとセッションの保護」をオフにする

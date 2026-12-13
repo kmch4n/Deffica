@@ -50,7 +50,7 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 
 確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
 - テスト（`tests/eclass-popup-settings.test.js`）：「MSG-001: the message switch text」（条件1）。条件2は 「ECORE-002: the e-class categories, in order, with their switches in order」 と 「ECORE-001, ECORE-002: an empty storage shows every e-class switch at its default」
-- 使い捨てのプロファイル（元の拡張機能は読み込まない。画面あり。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：`preventMessagePopup` は「ファイル・リンク」の4つ目に並び、名前、説明、補足は仕様のとおりで、最初はオンだった
+- 使い捨てのプロファイル（元の拡張機能は読み込まない。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：`preventMessagePopup` は「ファイル・リンク」の4つ目に並び、名前、説明、補足は仕様のとおりで、最初はオンだった
 - このスイッチで e-class のページの動きが変わることは、そのスクリプトの要件を実装するときに確かめる
 
 ### MSG-002 メッセージの画面をタブで開く

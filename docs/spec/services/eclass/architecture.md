@@ -132,7 +132,7 @@ Deffica の設定画面の「e-class」の見出しの下に並べる、カテ�
 
 確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
 - テスト：`tests/popup.test.js`「UI-001: one popup page, and every category is under one service heading」（条件1）。`tests/eclass-popup-settings.test.js`「ECORE-002: the e-class categories, in order, with their switches in order」（条件2）、「ECORE-002: category names, summaries and the debugMode texts are exact」（条件3）、「ECORE-002: the stored category appearance is restored」（条件4）
-- 使い捨てのプロファイル（元の拡張機能は読み込まない。画面あり。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：「e-class」の見出しの下に6つのカテゴリが順に並び、名前、1行の説明、スイッチと順が仕様の表と一致した。「外観」を選んで開き直すと「外観」が選ばれ、`deffica:base:popupCategory` は `appearance` だった
+- 使い捨てのプロファイル（元の拡張機能は読み込まない。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：「e-class」の見出しの下に6つのカテゴリが順に並び、名前、1行の説明、スイッチと順が仕様の表と一致した。「外観」を選んで開き直すと「外観」が選ばれ、`deffica:base:popupCategory` は `appearance` だった
 
 ### ECORE-003 設定の変更を e-class のタブに伝える
 

@@ -52,7 +52,7 @@ ECORE-002 の「外観」（`appearance`）のカテゴリに並べるスイッ�
 
 確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
 - テスト（`tests/eclass-popup-settings.test.js`）：「LOOK-001: the dark mode switch text」（条件1）。条件2は 「ECORE-002: the e-class categories, in order, with their switches in order」 と 「ECORE-001, ECORE-002: an empty storage shows every e-class switch at its default」
-- 使い捨てのプロファイル（元の拡張機能は読み込まない。画面あり。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：「外観」にはスイッチが1つだけ並び、名前、「Beta」の札、説明は仕様のとおりで、最初はオフだった
+- 使い捨てのプロファイル（元の拡張機能は読み込まない。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：「外観」にはスイッチが1つだけ並び、名前、「Beta」の札、説明は仕様のとおりで、最初はオフだった
 - このスイッチで e-class のページの動きが変わることは、そのスクリプトの要件を実装するときに確かめる
 
 ### LOOK-002 ページを暗い配色にする
