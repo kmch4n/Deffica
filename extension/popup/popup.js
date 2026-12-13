@@ -302,6 +302,36 @@ function setupDuetSwitches() {
     });
 }
 
+// COEX-002: while the DUET features are stopped, both DUET categories say so above their switches.
+function renderCoexNotes(stored) {
+    const id = DefficaDuetCore.coexNoticeId(DefficaCoexReader.normalizeCoex(stored).betterDuet);
+    document.querySelectorAll(".coex-note").forEach((note) => {
+        note.textContent = id ? DefficaDuetCore.NOTICES[id].text : "";
+        note.hidden = !id;
+    });
+}
+
+// Follows the detection result while the settings screen is open (COEX-004).
+async function setupCoexNotes() {
+    const key = DefficaCoexReader.COEX_KEY;
+    let changed = false;
+    chrome.storage.onChanged.addListener((changes, area) => {
+        if (area === "local" && changes[key]) {
+            changed = true;
+            renderCoexNotes(changes[key].newValue);
+        }
+    });
+    let stored;
+    try {
+        const result = await chrome.storage.local.get(key);
+        stored = result ? result[key] : undefined;
+    } catch (_) {
+        stored = undefined;
+    }
+    // A change that arrived during the read is newer than what was read.
+    if (!changed) renderCoexNotes(stored);
+}
+
 // Initialize UI
 async function initializeUI() {
     const manifest = chrome.runtime.getManifest();
@@ -405,5 +435,6 @@ document.addEventListener("DOMContentLoaded", () => {
     setupSearch();
     setupSwitches();
     setupDuetSwitches();
+    setupCoexNotes();
     initializeUI();
 });
