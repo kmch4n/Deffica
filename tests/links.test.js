@@ -1,6 +1,6 @@
 "use strict";
 
-// Runs extension/content/links.js in node:vm with a small fake DOM (LINK-001/002, SET-005).
+// Runs extension/duet/content/links.js in node:vm with a small fake DOM (LINK-001/002, SET-005).
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -8,7 +8,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-const EXT_DIR = path.join(__dirname, "..", "extension");
+const EXT_DIR = path.join(__dirname, "..", "extension", "duet");
 const CORE_SOURCE = fs.readFileSync(path.join(EXT_DIR, "core.js"), "utf8");
 const LINKS_PATH = path.join(EXT_DIR, "content", "links.js");
 const LINKS_SOURCE = fs.readFileSync(LINKS_PATH, "utf8");
@@ -57,7 +57,7 @@ async function run({ anchors, byId = {}, byClass = {}, settings }) {
             clickListeners.push(fn);
         },
     };
-    const local = settings === undefined ? {} : { "betterduet:settings": settings };
+    const local = settings === undefined ? {} : { "deffica:duet:settings": settings };
     const chrome = { runtime: { id: "ext" }, storage: { local: { get: async (key) => ({ [key]: local[key] }) } } };
     const context = vm.createContext({ document, window, URL, chrome });
     vm.runInContext(CORE_SOURCE, context);
@@ -84,7 +84,7 @@ async function run({ anchors, byId = {}, byClass = {}, settings }) {
 /** Adds closest() so the click guard can find the link from the clicked node. */
 function withClosest(anchor) {
     anchor.closest = (selector) =>
-        selector === "a[data-bd-link]" && anchor.hasAttribute("data-bd-link") ? anchor : null;
+        selector === "a[data-dfd-link]" && anchor.hasAttribute("data-dfd-link") ? anchor : null;
     return anchor;
 }
 

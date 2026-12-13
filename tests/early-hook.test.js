@@ -1,6 +1,6 @@
 "use strict";
 
-// Runs extension/content/early-hook.js in node:vm with small fakes (plan section 9).
+// Runs extension/duet/content/early-hook.js in node:vm with small fakes (plan section 9).
 // Covers CORE-004 (submit hook), CORE-006 (logout pattern), BACK-001/002 (popstate),
 // SET-003/004 (giving DUET its Back handling back when a switch is off).
 
@@ -10,9 +10,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-const Core = require("../extension/core.js");
+const Core = require("../extension/duet/core.js");
 
-const HOOK_PATH = path.join(__dirname, "..", "extension", "content", "early-hook.js");
+const HOOK_PATH = path.join(__dirname, "..", "extension", "duet", "content", "early-hook.js");
 const HOOK_SOURCE = fs.readFileSync(HOOK_PATH, "utf8");
 const NONCE = "test-nonce";
 const LINK = "menuform:__link_clicked__";
@@ -82,18 +82,18 @@ function makeEnv() {
     };
     // Delivers a message from the ISOLATED world to the hook.
     env.deliver = (type, payload) => {
-        const data = Object.assign({ __betterduet: type, nonce: NONCE }, payload);
+        const data = Object.assign({ __deffica_duet: type, nonce: NONCE }, payload);
         for (const fn of sandbox.__listeners.message || []) {
             fn({ source: env.win, data });
         }
     };
-    env.sent = (type) => env.posted.map((p) => p.message).filter((m) => m.__betterduet === type);
+    env.sent = (type) => env.posted.map((p) => p.message).filter((m) => m.__deffica_duet === type);
 
     const context = vm.createContext(sandbox);
     // Inside the context, `window` is the global proxy, not the sandbox object; the hook compares against it.
     env.win = vm.runInContext("window", context);
     vm.runInContext(HOOK_SOURCE, context, { filename: HOOK_PATH });
-    sandbox.document.dispatchEvent({ type: "betterduet:init", detail: NONCE });
+    sandbox.document.dispatchEvent({ type: "deffica:duet:init", detail: NONCE });
     return env;
 }
 
@@ -109,20 +109,20 @@ function makeForm(env, id, actionName) {
     return { form, link, view, other };
 }
 
-test("CORE-006: the inlined logout pattern equals BetterDuetCore.LOGOUT_PATTERN", () => {
+test("CORE-006: the inlined logout pattern equals DefficaDuetCore.LOGOUT_PATTERN", () => {
     const match = /const LOGOUT_PATTERN = \/(.+)\/i;/.exec(HOOK_SOURCE);
     assert.ok(match, "LOGOUT_PATTERN literal not found in early-hook.js");
     assert.equal(match[1], Core.LOGOUT_PATTERN.source);
     assert.equal(Core.LOGOUT_PATTERN.flags, "i");
 });
 
-test("CORE-004: the inlined DUET_FORM_IDS equals BetterDuetCore.DUET_FORM_IDS", () => {
+test("CORE-004: the inlined DUET_FORM_IDS equals DefficaDuetCore.DUET_FORM_IDS", () => {
     const match = /const DUET_FORM_IDS = (\[[^\]]*\]);/.exec(HOOK_SOURCE);
     assert.ok(match, "DUET_FORM_IDS literal not found in early-hook.js");
     assert.deepEqual(JSON.parse(match[1]), [...Core.DUET_FORM_IDS]);
 });
 
-test("CORE-004: the inlined ACK_TIMEOUT_MS equals BetterDuetCore.ACK_TIMEOUT_MS", () => {
+test("CORE-004: the inlined ACK_TIMEOUT_MS equals DefficaDuetCore.ACK_TIMEOUT_MS", () => {
     const match = /const ACK_TIMEOUT_MS = (\d+);/.exec(HOOK_SOURCE);
     assert.ok(match, "ACK_TIMEOUT_MS literal not found in early-hook.js");
     assert.equal(Number(match[1]), Core.ACK_TIMEOUT_MS);
@@ -206,8 +206,8 @@ test("CORE-004: messages with a wrong nonce or foreign source are ignored", () =
     const [request] = env.sent("submit:intercepted");
 
     for (const fn of env.sandbox.__listeners.message) {
-        fn({ source: {}, data: { __betterduet: "submit:execute", nonce: NONCE, reqId: request.reqId } });
-        fn({ source: env.win, data: { __betterduet: "submit:execute", nonce: "wrong", reqId: request.reqId } });
+        fn({ source: {}, data: { __deffica_duet: "submit:execute", nonce: NONCE, reqId: request.reqId } });
+        fn({ source: env.win, data: { __deffica_duet: "submit:execute", nonce: "wrong", reqId: request.reqId } });
     }
     assert.equal(env.nativeSubmits.length, 0);
 });
@@ -406,7 +406,7 @@ test("BACK-002: an earlier download's timer does not lift a later submit's suppr
     assert.equal(env.sent("back:requested").length, 0);
 });
 
-test("CORE-005: the inlined DOWNLOAD_SETTLE_MS equals BetterDuetCore.DOWNLOAD_SETTLE_MS", () => {
+test("CORE-005: the inlined DOWNLOAD_SETTLE_MS equals DefficaDuetCore.DOWNLOAD_SETTLE_MS", () => {
     const match = /const DOWNLOAD_SETTLE_MS = (\d+);/.exec(HOOK_SOURCE);
     assert.ok(match, "DOWNLOAD_SETTLE_MS literal not found in early-hook.js");
     assert.equal(Number(match[1]), Core.DOWNLOAD_SETTLE_MS);

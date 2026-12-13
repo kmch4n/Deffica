@@ -3,8 +3,8 @@
 (() => {
     "use strict";
 
-    const C = globalThis.BetterDuetCore;
-    const MARK = "data-bd-link";
+    const C = globalThis.DefficaDuetCore;
+    const MARK = "data-dfd-link";
 
     /** Reads the URL from where the onclick says DUET keeps it. */
     function resolve(source) {

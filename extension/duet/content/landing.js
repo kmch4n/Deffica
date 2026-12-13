@@ -1,22 +1,22 @@
-// ISOLATED world, /betterduet-landing* (plan 7.4, GUARD-002).
+// ISOLATED world, /deffica-landing* (plan 7.4, GUARD-002).
 (() => {
     "use strict";
 
-    const C = globalThis.BetterDuetCore;
-    const Nav = globalThis.BetterDuetNav;
-    const Notice = globalThis.BetterDuetNotice;
+    const C = globalThis.DefficaDuetCore;
+    const Nav = globalThis.DefficaDuetNav;
+    const Notice = globalThis.DefficaDuetNotice;
     const session = Nav.session;
 
     const DEBUG = false;
     const log = (...args) => {
         if (DEBUG) {
-            console.debug("[BetterDuet]", ...args);
+            console.debug("[Deffica]", ...args);
         }
     };
 
-    const KEY_TAB = "betterduet:tab";
-    const KEY_NOTICE = "betterduet:notice";
-    const KEY_SSO_TRIED = "betterduet:ssoTried";
+    const KEY_TAB = "deffica:duet:tab";
+    const KEY_NOTICE = "deffica:duet:notice";
+    const KEY_SSO_TRIED = "deffica:duet:ssoTried";
 
     // Hide DUET's 404 body until the panel replaces it.
     try {
@@ -36,22 +36,22 @@
 
         // A single DUET-style block (NOTICE-002): blue heading band, white message box.
         panel = document.createElement("main");
-        panel.id = "betterduet-landing";
-        panel.className = "bd-scope bd-landing";
+        panel.id = "deffica-landing";
+        panel.className = "dfd-scope dfd-landing";
 
         status = document.createElement("div");
-        status.className = "bd-notice";
+        status.className = "dfd-notice";
         const head = document.createElement("div");
-        head.className = "bd-notice__head";
+        head.className = "dfd-notice__head";
         const title = document.createElement("h1");
-        title.className = "bd-notice__title";
+        title.className = "dfd-notice__title";
         title.textContent = "DUET";
         head.appendChild(title);
         status.appendChild(head);
         const body = document.createElement("div");
-        body.className = "bd-notice__body";
+        body.className = "dfd-notice__body";
         const text = document.createElement("p");
-        text.className = "bd-landing__status";
+        text.className = "dfd-landing__status";
         text.setAttribute("role", "status");
         text.textContent = "DUET を開いています…";
         body.appendChild(text);
@@ -59,8 +59,8 @@
         panel.appendChild(status);
 
         const brand = document.createElement("p");
-        brand.className = "bd-landing__brand";
-        brand.textContent = "BetterDuet";
+        brand.className = "dfd-landing__brand";
+        brand.textContent = "Deffica";
         panel.appendChild(brand);
 
         document.body.appendChild(panel);
@@ -83,7 +83,7 @@
         buildPanel();
         try {
             const params = new URLSearchParams(location.search);
-            const state = await Nav.send({ type: "state:get" });
+            const state = await Nav.send({ type: "duet:state:get" });
             const target = C.landingTarget({
                 from: params.get("from"),
                 via: params.get("via"),
@@ -115,14 +115,14 @@
             };
             let request;
             if (target.kind === "entry") {
-                request = { type: "open:request", screenId: C.HOME, reason: "entry" };
+                request = { type: "duet:open:request", screenId: C.HOME, reason: "entry" };
             } else {
                 if (target.hadDetail) {
                     session.set(KEY_NOTICE, "GUARD-1");
                 }
                 // A revival on this path overrides GUARD-1.
                 options.onRevived = () => session.set(KEY_NOTICE, "GUARD-2");
-                request = { type: "open:request", screenId: target.screenId, reason: "landing" };
+                request = { type: "duet:open:request", screenId: target.screenId, reason: "landing" };
             }
             const reply = await Nav.send(request);
             const result = await Nav.handleReply(reply, options);

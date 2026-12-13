@@ -4,175 +4,175 @@
  * contrast: block-ink on block 5.9:1 · ink on message grey 19:1 · badge ink on warning 4.6:1 · focus ring ≥ 3:1 on both surfaces
  */
 
-.bd-notice {
+.dfd-notice {
     box-sizing: border-box;
-    margin: 0 0 var(--bd-space-lg);
+    margin: 0 0 var(--dfd-space-lg);
     padding: 0;
-    background: var(--bd-color-block);
+    background: var(--dfd-color-block);
     text-align: left;
 }
 
-.bd-notice__head {
+.dfd-notice__head {
     display: flex;
     align-items: center;
-    gap: var(--bd-space-sm);
+    gap: var(--dfd-space-sm);
     margin: 0;
-    padding: var(--bd-space-md) var(--bd-space-md) var(--bd-space-md) var(--bd-space-lg);
+    padding: var(--dfd-space-md) var(--dfd-space-md) var(--dfd-space-md) var(--dfd-space-lg);
 }
 
-.bd-notice__title {
+.dfd-notice__title {
     flex: 1 1 auto;
     min-width: 0;
     margin: 0;
     padding: 0;
-    color: var(--bd-color-block-ink);
-    font-size: var(--bd-text-heading);
+    color: var(--dfd-color-block-ink);
+    font-size: var(--dfd-text-heading);
     font-weight: 700;
-    line-height: var(--bd-leading-heading);
+    line-height: var(--dfd-leading-heading);
     overflow-wrap: anywhere;
 }
 
-.bd-notice__body {
-    padding: 0 var(--bd-space-md) var(--bd-space-md);
+.dfd-notice__body {
+    padding: 0 var(--dfd-space-md) var(--dfd-space-md);
 }
 
-.bd-notice__message {
+.dfd-notice__message {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--bd-space-sm) var(--bd-space-md);
+    gap: var(--dfd-space-sm) var(--dfd-space-md);
     margin: 0;
-    padding: var(--bd-space-md);
-    background: var(--bd-color-message);
-    border: 1px solid var(--bd-color-paper);
-    border-radius: var(--bd-radius-message);
-    color: var(--bd-color-ink);
+    padding: var(--dfd-space-md);
+    background: var(--dfd-color-message);
+    border: 1px solid var(--dfd-color-paper);
+    border-radius: var(--dfd-radius-message);
+    color: var(--dfd-color-ink);
 }
 
 /* Warning label in the spirit of DUET's orange "必須" badge. */
-.bd-badge {
+.dfd-badge {
     display: inline-block;
-    margin: 0 var(--bd-space-sm) 0 0;
-    padding: 0 var(--bd-space-2xs);
-    background: var(--bd-color-warning);
-    color: var(--bd-color-warning-ink);
-    font-size: var(--bd-text-small);
+    margin: 0 var(--dfd-space-sm) 0 0;
+    padding: 0 var(--dfd-space-2xs);
+    background: var(--dfd-color-warning);
+    color: var(--dfd-color-warning-ink);
+    font-size: var(--dfd-text-small);
     font-weight: 700;
-    line-height: var(--bd-leading-body);
+    line-height: var(--dfd-leading-body);
     border-radius: 2px;
     vertical-align: baseline;
 }
 
-.bd-notice__text {
+.dfd-notice__text {
     flex: 1 1 240px;
     min-width: 0;
     margin: 0;
 }
 
 /* DUET-style button: grey gradient, thin rule, square corners. */
-.bd-button {
+.dfd-button {
     box-sizing: border-box;
-    min-width: var(--bd-control-min-width);
-    min-height: var(--bd-control-height);
+    min-width: var(--dfd-control-min-width);
+    min-height: var(--dfd-control-height);
     margin: 0;
-    padding: 0 var(--bd-space-md) 0 var(--bd-space-lg);
-    border: 1px solid var(--bd-color-button-rule);
+    padding: 0 var(--dfd-space-md) 0 var(--dfd-space-lg);
+    border: 1px solid var(--dfd-color-button-rule);
     border-radius: 0;
     /* DUET's button image carries the left chevron; it is drawn once, not tiled. */
-    background: var(--bd-color-button) var(--bd-image-button) no-repeat -2px 2px;
-    color: var(--bd-color-ink);
+    background: var(--dfd-color-button) var(--dfd-image-button) no-repeat -2px 2px;
+    color: var(--dfd-color-ink);
     font: inherit;
     white-space: nowrap;
     cursor: pointer;
 }
 
-.bd-button:hover,
-.bd-button.is-hover {
-    border-color: var(--bd-color-button-rule-strong);
-    background-color: var(--bd-color-button-hover);
+.dfd-button:hover,
+.dfd-button.dfd-is-hover {
+    border-color: var(--dfd-color-button-rule-strong);
+    background-color: var(--dfd-color-button-hover);
 }
 
-.bd-button:active,
-.bd-button.is-active {
-    background-color: var(--bd-color-button-active);
+.dfd-button:active,
+.dfd-button.dfd-is-active {
+    background-color: var(--dfd-color-button-active);
     background-image: none;
 }
 
-.bd-button:focus-visible,
-.bd-button.is-focus {
-    outline: 2px solid var(--bd-color-focus);
+.dfd-button:focus-visible,
+.dfd-button.dfd-is-focus {
+    outline: 2px solid var(--dfd-color-focus);
     outline-offset: 2px;
 }
 
 /* Disabled covers the loading state: the action is running and a navigation usually follows. */
-.bd-button:disabled,
-.bd-button[aria-busy="true"] {
+.dfd-button:disabled,
+.dfd-button[aria-busy="true"] {
     cursor: default;
     opacity: 0.6;
 }
 
 /* Close control sits on the blue heading band, like text on DUET's h3. */
-.bd-notice__close {
+.dfd-notice__close {
     flex: 0 0 auto;
-    min-width: var(--bd-control-height);
-    min-height: var(--bd-control-height);
+    min-width: var(--dfd-control-height);
+    min-height: var(--dfd-control-height);
     margin: 0;
-    padding: 0 var(--bd-space-2xs);
+    padding: 0 var(--dfd-space-2xs);
     border: 1px solid transparent;
     border-radius: 0;
     background: transparent;
-    color: var(--bd-color-block-ink);
+    color: var(--dfd-color-block-ink);
     font: inherit;
-    font-size: var(--bd-text-heading);
+    font-size: var(--dfd-text-heading);
     line-height: 1;
     cursor: pointer;
 }
 
-.bd-notice__close:hover,
-.bd-notice__close.is-hover {
-    border-color: var(--bd-color-block-ink);
+.dfd-notice__close:hover,
+.dfd-notice__close.dfd-is-hover {
+    border-color: var(--dfd-color-block-ink);
 }
 
-.bd-notice__close:active,
-.bd-notice__close.is-active {
-    background: var(--bd-color-link);
+.dfd-notice__close:active,
+.dfd-notice__close.dfd-is-active {
+    background: var(--dfd-color-link);
 }
 
-.bd-notice__close:focus-visible,
-.bd-notice__close.is-focus {
-    outline: 2px solid var(--bd-color-focus-on-block);
+.dfd-notice__close:focus-visible,
+.dfd-notice__close.dfd-is-focus {
+    outline: 2px solid var(--dfd-color-focus-on-block);
     outline-offset: 1px;
 }
 
 /* Landing page: one DUET-style block on an otherwise empty page (GUARD-002). */
-.bd-landing {
+.dfd-landing {
     box-sizing: border-box;
     max-width: 640px;
     margin: 15vh auto 0;
-    padding: 0 var(--bd-space-lg);
+    padding: 0 var(--dfd-space-lg);
 }
 
-.bd-landing .bd-notice {
-    margin-top: var(--bd-space-lg);
+.dfd-landing .dfd-notice {
+    margin-top: var(--dfd-space-lg);
 }
 
-.bd-landing__status {
+.dfd-landing__status {
     margin: 0;
-    padding: var(--bd-space-md);
-    background: var(--bd-color-message);
-    border: 1px solid var(--bd-color-paper);
-    border-radius: var(--bd-radius-message);
+    padding: var(--dfd-space-md);
+    background: var(--dfd-color-message);
+    border: 1px solid var(--dfd-color-paper);
+    border-radius: var(--dfd-radius-message);
 }
 
-.bd-landing__brand {
-    margin: var(--bd-space-sm) 0 0;
-    color: var(--bd-color-link);
-    font-size: var(--bd-text-small);
+.dfd-landing__brand {
+    margin: var(--dfd-space-sm) 0 0;
+    color: var(--dfd-color-link);
+    font-size: var(--dfd-text-small);
     text-align: right;
 }
 
 @media (max-width: 480px) {
-    .bd-notice__text {
+    .dfd-notice__text {
         flex-basis: 100%;
     }
 }

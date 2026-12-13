@@ -2,23 +2,23 @@
 (() => {
     "use strict";
 
-    const C = globalThis.BetterDuetCore;
-    const Nav = globalThis.BetterDuetNav;
-    const Notice = globalThis.BetterDuetNotice;
+    const C = globalThis.DefficaDuetCore;
+    const Nav = globalThis.DefficaDuetNav;
+    const Notice = globalThis.DefficaDuetNotice;
     const session = Nav.session;
 
     const DEBUG = false;
     const log = (...args) => {
         if (DEBUG) {
-            console.debug("[BetterDuet]", ...args);
+            console.debug("[Deffica]", ...args);
         }
     };
 
-    const KEY_TAB = "betterduet:tab";
-    const KEY_PENDING_BACK = "betterduet:pendingBack";
-    const KEY_NOTICE = "betterduet:notice";
-    const KEY_REVIVED = "betterduet:revived";
-    const KEY_SSO_TRIED = "betterduet:ssoTried";
+    const KEY_TAB = "deffica:duet:tab";
+    const KEY_PENDING_BACK = "deffica:duet:pendingBack";
+    const KEY_NOTICE = "deffica:duet:notice";
+    const KEY_REVIVED = "deffica:duet:revived";
+    const KEY_SSO_TRIED = "deffica:duet:ssoTried";
     const ALIVE_CHECK_MS = 5000;
 
     const nonce = crypto.randomUUID();
@@ -29,11 +29,11 @@
     // ---- Channel to the MAIN world hook (plan 7.1) ----
 
     function post(type, payload) {
-        window.postMessage(Object.assign({ __betterduet: type, nonce: nonce }, payload), location.origin);
+        window.postMessage(Object.assign({ __deffica_duet: type, nonce: nonce }, payload), location.origin);
     }
 
     function sendInit() {
-        document.dispatchEvent(new CustomEvent("betterduet:init", { detail: nonce }));
+        document.dispatchEvent(new CustomEvent("deffica:duet:init", { detail: nonce }));
     }
 
     function disableHook() {
@@ -44,7 +44,7 @@
     }
 
     // Whichever document_start script runs first, the hook gets the nonce.
-    document.addEventListener("betterduet:hook-ready", sendInit);
+    document.addEventListener("deffica:duet:hook-ready", sendInit);
     sendInit();
 
     // The settings this page was loaded with; later changes wait for the next screen (SET-006).
@@ -125,7 +125,7 @@
         ensureAlive();
         const record = session.getJson(KEY_TAB);
         const screenId = record && record.menuScreenId ? record.menuScreenId : C.HOME;
-        const reply = await Nav.send({ type: "open:request", screenId: screenId, reason: "reopen" });
+        const reply = await Nav.send({ type: "duet:open:request", screenId: screenId, reason: "reopen" });
         await Nav.handleReply(reply, replyOptions);
     }
 
@@ -143,7 +143,7 @@
             return;
         }
         try {
-            const state = await Nav.send({ type: "state:get" });
+            const state = await Nav.send({ type: "duet:state:get" });
             ownTabId = typeof state.tabId === "number" ? state.tabId : null;
 
             const menuform = document.getElementById("menuform");
@@ -163,21 +163,21 @@
                     showNotice("GUARD-3");
                     // Tell the service worker so this tab's nav job ends; it must not revive again.
                     await Nav.send({
-                        type: "page:error",
+                        type: "duet:page:error",
                         errorKind: errorKind,
                         targetScreenId: target,
                         revived: true,
                     }).catch(() => {});
                     return;
                 }
-                const reply = await Nav.send({ type: "page:error", errorKind: errorKind, targetScreenId: target });
+                const reply = await Nav.send({ type: "duet:page:error", errorKind: errorKind, targetScreenId: target });
                 await Nav.handleReply(reply, replyOptions);
                 return;
             }
 
             // 2. Entry page shown directly.
             if (isEntryPage()) {
-                const reply = await Nav.send({ type: "page:entry", forms: Nav.collectForms(document) });
+                const reply = await Nav.send({ type: "duet:page:entry", forms: Nav.collectForms(document) });
                 session.remove(KEY_REVIVED);
                 session.remove(KEY_SSO_TRIED);
                 settleGen(reply.gen);
@@ -188,7 +188,7 @@
             if (screenId) {
                 const pendingBack = session.getJson(KEY_PENDING_BACK);
                 const reply = await Nav.send({
-                    type: "page:loaded",
+                    type: "duet:page:loaded",
                     screenId: screenId,
                     forms: Nav.collectForms(document),
                 });
@@ -213,7 +213,7 @@
 
             // 4. Anything else.
             settleGen(null);
-            await Nav.send({ type: "page:other" });
+            await Nav.send({ type: "duet:page:other" });
         } catch (error) {
             // Never block the page: submits fall back to native behaviour through the exception path.
             settleGen(null);
@@ -238,7 +238,7 @@
                 throw new Error("Page generation is unknown");
             }
             const reply = await Nav.send({
-                type: "submit:request",
+                type: "duet:submit:request",
                 pageGen: gen,
                 formId: data.formId,
                 actionName: data.actionName,
@@ -286,7 +286,7 @@
                 return;
             }
             session.setJson(KEY_PENDING_BACK, { nextIndex: plan.nextIndex, target: plan.targetScreenId });
-            const reply = await Nav.send({ type: "open:request", screenId: plan.targetScreenId, reason: "back" });
+            const reply = await Nav.send({ type: "duet:open:request", screenId: plan.targetScreenId, reason: "back" });
             const result = await Nav.handleReply(reply, replyOptions);
             if (result !== "submitted") {
                 session.remove(KEY_PENDING_BACK);
@@ -300,7 +300,7 @@
     }
 
     function onLogout(data) {
-        Nav.send({ type: "xhr:logout" })
+        Nav.send({ type: "duet:xhr:logout" })
             .catch(() => {})
             .finally(() => post("logout:ack", { reqId: data.reqId }));
     }
@@ -310,10 +310,10 @@
             return;
         }
         const data = event.data;
-        if (!data || typeof data !== "object" || typeof data.__betterduet !== "string" || data.nonce !== nonce) {
+        if (!data || typeof data !== "object" || typeof data.__deffica_duet !== "string" || data.nonce !== nonce) {
             return;
         }
-        switch (data.__betterduet) {
+        switch (data.__deffica_duet) {
             case "submit:intercepted":
                 onIntercepted(data);
                 break;

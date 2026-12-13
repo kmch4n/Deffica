@@ -1,7 +1,7 @@
 // MAIN world, document_start. Runs before DUET's own scripts (plan 7.1).
 // Cannot use core.js: DUET_FORM_IDS, LOGOUT_PATTERN, ACK_TIMEOUT_MS and DOWNLOAD_SETTLE_MS are inlined
-// and must stay identical to extension/core.js (tests/early-hook.test.js checks each of them).
-// isDownloadLink() mirrors BetterDuetCore.isDownloadAction().
+// and must stay identical to extension/duet/core.js (tests/early-hook.test.js checks each of them).
+// isDownloadLink() mirrors DefficaDuetCore.isDownloadAction().
 (() => {
     "use strict";
 
@@ -22,7 +22,7 @@
     let enabled = true;
     // BACK-001..004 run only while this is true; page.js turns it off by the user's settings (SET-004).
     let backEnabled = true;
-    // DUET's own popstate listeners, held back while BetterDuet handles Back (BACK-001).
+    // DUET's own popstate listeners, held back while Deffica handles Back (BACK-001).
     const heldPopstate = [];
     let popstateReleased = false;
     let nonce = null;
@@ -43,7 +43,7 @@
     }
 
     function post(type, payload) {
-        window.postMessage(Object.assign({ __betterduet: type, nonce: nonce }, payload), location.origin);
+        window.postMessage(Object.assign({ __deffica_duet: type, nonce: nonce }, payload), location.origin);
     }
 
     function snapshotOnclicks() {
@@ -236,14 +236,14 @@
             return;
         }
         const data = event.data;
-        if (!data || typeof data !== "object" || typeof data.__betterduet !== "string") {
+        if (!data || typeof data !== "object" || typeof data.__deffica_duet !== "string") {
             return;
         }
         if (!nonce || data.nonce !== nonce) {
             return;
         }
         let entry;
-        switch (data.__betterduet) {
+        switch (data.__deffica_duet) {
             case "submit:ack":
                 entry = pending.get(String(data.reqId));
                 if (entry) {
@@ -284,14 +284,14 @@
         }
     });
 
-    // First init wins. page.js re-sends it when it sees "betterduet:hook-ready", so the order of the
+    // First init wins. page.js re-sends it when it sees "deffica:duet:hook-ready", so the order of the
     // two document_start scripts does not matter.
-    document.addEventListener("betterduet:init", (event) => {
+    document.addEventListener("deffica:duet:init", (event) => {
         if (!nonce && event && typeof event.detail === "string" && event.detail) {
             nonce = event.detail;
         }
     });
-    document.dispatchEvent(new CustomEvent("betterduet:hook-ready"));
+    document.dispatchEvent(new CustomEvent("deffica:duet:hook-ready"));
 
     // ---- Popstate (BACK-001/002) ----
 

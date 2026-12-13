@@ -1,9 +1,9 @@
-// ISOLATED world. Shared helpers for page.js and landing.js (plan 7.2). Exposes globalThis.BetterDuetNav.
+// ISOLATED world. Shared helpers for page.js and landing.js (plan 7.2). Exposes globalThis.DefficaDuetNav.
 (() => {
     "use strict";
 
-    const C = globalThis.BetterDuetCore;
-    const KEY_REVIVED = "betterduet:revived";
+    const C = globalThis.DefficaDuetCore;
+    const KEY_REVIVED = "deffica:duet:revived";
     const FORM_URLENCODED = "application/x-www-form-urlencoded";
 
     function isAlive() {
@@ -58,7 +58,7 @@
         let port = null;
         let timer = null;
         try {
-            port = chrome.runtime.connect({ name: "keepalive" });
+            port = chrome.runtime.connect({ name: "duet:keepalive" });
             timer = setInterval(() => {
                 try {
                     port.postMessage({ ping: true });
@@ -148,7 +148,7 @@
      */
     async function revive(jobId) {
         const report = (result, forms) => {
-            const message = { type: "revive:done", jobId, result };
+            const message = { type: "duet:revive:done", jobId, result };
             if (forms) {
                 message.forms = forms;
             }
@@ -261,5 +261,5 @@
         }
     }
 
-    globalThis.BetterDuetNav = { isAlive, session, send, submitPlan, collectForms, revive, handleReply };
+    globalThis.DefficaDuetNav = { isAlive, session, send, submitPlan, collectForms, revive, handleReply };
 })();

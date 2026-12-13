@@ -1,10 +1,10 @@
-// ISOLATED world. Notice bar renderer (NOTICE-001). Exposes globalThis.BetterDuetNotice.
+// ISOLATED world. Notice bar renderer (NOTICE-001). Exposes globalThis.DefficaDuetNotice.
 (() => {
     "use strict";
 
-    const C = globalThis.BetterDuetCore;
-    const NOTICE_ID = "betterduet-notice";
-    const TITLE = "BetterDuet からのお知らせ";
+    const C = globalThis.DefficaDuetCore;
+    const NOTICE_ID = "dfd-notice";
+    const TITLE = "Deffica からのお知らせ";
 
     function dismiss() {
         const existing = document.getElementById(NOTICE_ID);
@@ -40,7 +40,7 @@
     }
 
     /**
-     * @param {string} id notice ID from BetterDuetCore.NOTICES
+     * @param {string} id notice ID from DefficaDuetCore.NOTICES
      * @param {{ onReopen?: Function, onOpenPortal?: Function, container?: Element }} [options]
      * @returns {Element|null}
      */
@@ -59,21 +59,21 @@
         // Same shape as DUET's own .block > h3 + .content > p.messageBox (NOTICE-002).
         const root = document.createElement("div");
         root.id = NOTICE_ID;
-        root.className = "bd-scope bd-notice";
-        root.setAttribute("data-kind", definition.kind);
+        root.className = "dfd-scope dfd-notice";
+        root.setAttribute("data-dfd-kind", definition.kind);
         root.setAttribute("role", definition.kind === "warning" ? "alert" : "status");
-        root.setAttribute("data-notice-id", id);
+        root.setAttribute("data-dfd-notice-id", id);
 
         const head = document.createElement("div");
-        head.className = "bd-notice__head";
+        head.className = "dfd-notice__head";
         const title = document.createElement("p");
-        title.className = "bd-notice__title";
+        title.className = "dfd-notice__title";
         title.textContent = TITLE;
         head.appendChild(title);
 
         const close = document.createElement("button");
         close.type = "button";
-        close.className = "bd-notice__close";
+        close.className = "dfd-notice__close";
         close.setAttribute("aria-label", "閉じる");
         close.textContent = "×";
         close.addEventListener("click", dismiss);
@@ -81,14 +81,14 @@
         root.appendChild(head);
 
         const body = document.createElement("div");
-        body.className = "bd-notice__body";
+        body.className = "dfd-notice__body";
         const message = document.createElement("div");
-        message.className = "bd-notice__message";
+        message.className = "dfd-notice__message";
         const text = document.createElement("p");
-        text.className = "bd-notice__text";
+        text.className = "dfd-notice__text";
         if (definition.kind === "warning") {
             const badge = document.createElement("span");
-            badge.className = "bd-badge";
+            badge.className = "dfd-badge";
             badge.textContent = "注意";
             text.appendChild(badge);
         }
@@ -98,7 +98,7 @@
         if (definition.button) {
             const action = document.createElement("button");
             action.type = "button";
-            action.className = "bd-button";
+            action.className = "dfd-button";
             action.textContent = definition.button.label;
             action.addEventListener("click", () => runAction(definition.button.action, opts, action));
             message.appendChild(action);
@@ -110,5 +110,5 @@
         return root;
     }
 
-    globalThis.BetterDuetNotice = { show, dismiss };
+    globalThis.DefficaDuetNotice = { show, dismiss };
 })();

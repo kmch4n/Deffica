@@ -1,17 +1,17 @@
 importScripts("core.js");
-const C = globalThis.BetterDuetCore;
+const C = globalThis.DefficaDuetCore;
 
 // Service worker: holds the latest-screen record, serializes every DUET-bound action
 // through one job queue (CORE-003), and decides send / rewrite / block (CORE-004, TAB-001/002).
 // It never receives form1 field values and never logs forms, fields, or tokens.
 
 const DEBUG = false;
-const STATE_KEY = "betterduet:state";
+const STATE_KEY = "deffica:duet:state";
 
 /** Logs message types, job kinds, job IDs, and screen IDs only. */
 function log(...parts) {
     if (DEBUG) {
-        console.log("[BetterDuet]", ...parts);
+        console.log("[Deffica]", ...parts);
     }
 }
 
@@ -437,25 +437,25 @@ async function onStateGet(msg, tabId, reply) {
 }
 
 const HANDLERS = {
-    "page:loaded": onPageLoaded,
-    "page:entry": onPageEntry,
-    "page:other": onPageOther,
-    "page:error": onPageError,
-    "submit:request": onSubmitRequest,
-    "open:request": onOpenRequest,
-    "revive:done": onReviveDone,
-    "xhr:logout": onXhrLogout,
-    "state:get": onStateGet,
+    "duet:page:loaded": onPageLoaded,
+    "duet:page:entry": onPageEntry,
+    "duet:page:other": onPageOther,
+    "duet:page:error": onPageError,
+    "duet:submit:request": onSubmitRequest,
+    "duet:open:request": onOpenRequest,
+    "duet:revive:done": onReviveDone,
+    "duet:xhr:logout": onXhrLogout,
+    "duet:state:get": onStateGet,
 };
 
 const DOCUMENT_BOUND_TYPES = new Set([
-    "page:loaded",
-    "page:entry",
-    "page:other",
-    "page:error",
-    "state:get",
-    "open:request",
-    "submit:request",
+    "duet:page:loaded",
+    "duet:page:entry",
+    "duet:page:other",
+    "duet:page:error",
+    "duet:state:get",
+    "duet:open:request",
+    "duet:submit:request",
 ]);
 
 /**
@@ -469,7 +469,7 @@ async function reconcileDocument(tabId, docId, type) {
         return;
     }
     dropQueuedFor(tabId, docId);
-    const isRequest = type === "open:request" || type === "submit:request";
+    const isRequest = type === "duet:open:request" || type === "duet:submit:request";
     if (
         isRequest &&
         active &&
@@ -513,7 +513,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
 // Content scripts hold this port open while they wait; the activity itself keeps the SW alive.
 chrome.runtime.onConnect.addListener((port) => {
-    if (port.name !== "keepalive") {
+    if (port.name !== "duet:keepalive") {
         return;
     }
     port.onMessage.addListener(() => {});
