@@ -78,7 +78,7 @@ Deffica の DUET 向けの機能の設計の前提になる、DUET 側の挙動�
 
 ### ログアウト
 
-ヘッダーの「LOGOUT」は `ssoCloseWindowWithHakiCheck` を呼びます（E-021）。`common.js` の処理では、確認ダイアログで「OK」を押すと、`unloadform:closeWindow` を Ajax（XHR）で POST し、応答を待ってウィンドウを閉じます。Ajax が失敗したときは、同じアクションをフォームで送信してから閉じます。ログアウトのあとも大学の SSO ポータルのログインは残ります（E-044）。DUET 側の Shibboleth のログインも終わるかは、観測が分かれています（E-027、E-045）。
+ヘッダーの「LOGOUT」は `ssoCloseWindowWithHakiCheck` を呼びます（E-021）。`common.js` の処理では、確認ダイアログで「OK」を押すと、`unloadform:closeWindow` を Ajax（XHR）で POST し、応答を待ってウィンドウを閉じます。Ajax が失敗したときは、同じアクションをフォームで送信してから閉じます。ログアウトのあとも大学の SSO ポータルのログインは残ります（E-044）。DUET 側の Shibboleth のログインも終わるかは、はっきりしません。E-027 では終わったと考えられる回と入り直しが通った回があり、E-045 では残っていたと推定しています。
 
 ### 画面から開くほかのページ
 
@@ -480,7 +480,7 @@ DUET 側の Shibboleth のログインがログアウトで終わったかは確
 
 Chrome 158。Deffica（コミット 2468645）を読み込んで有効にした状態。拡張機能の記録は、`chrome://extensions` のスイッチをオフにしてからオンに戻して消した。
 
-1. LOGOUT でログアウトして記録を消し、DUET のタブがない状態でポータルの「DUET」を押した。`?deffica=sso` への往復はなく、「お知らせ」（`FB01701G`）が開いた。`fetch` での入り直しが通ったと考えられ、このときは DUET 側の Shibboleth のログインがログアウトのあとも残っていた（推定）
+1. LOGOUT でログアウトして記録を消し、DUET のタブがない状態でポータルの「DUET」を押した。開いたのは入場ページではなく、サイドメニューのある「お知らせ」（`FB01701G`）だった。`document.referrer` は読んでいないので、往復の有無は直接確かめていない。`?deffica=sso` への往復はなく `fetch` での入り直しが通り、DUET 側の Shibboleth のログインがログアウトのあとも残っていたと推定する
 2. DUET の画面で `fetch('/Shibboleth.sso/Logout', { credentials: 'include', redirect: 'manual' })` を呼ぶと、200 で「Local Logout」が返った。タブを閉じて記録を消し、ポータルの「DUET」を押すと、`FB01090G.html?deffica=sso` を経てホームが開き、NOTICE-GUARD-2 が出た
 3. 2 と同じ状態をもう一度作り、新しいタブで、アドレスバーに相当する操作（Claude in Chrome の navigate）で `FB01002G.html` を開いた。同じく `?deffica=sso` を経てホームが開き、NOTICE-GUARD-2 が出た。サイドメニューで「お知らせ」に移れた
 
