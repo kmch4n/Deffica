@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `BASE`、`UI`、`COEX`
-- 最終更新: 2026-12-12
+- 最終更新: 2026-12-13
 
 全サービスが共通に使う言葉、拡張機能の部品、全サービスに共通する要件を定めます。要件は3種類です。共通の土台（`BASE`）、設定画面（`UI`）、元の拡張機能と同時に有効になったときの扱い（`COEX`）です。サービスごとの仕組みは、各サービスのフォルダ（`services/duet/`、`services/eclass/`）にある文書が決めます。
 
@@ -166,11 +166,16 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - 同じテストで、`minimum_chrome_version` が `"111"` である
 - 同じテストで、`content_scripts` のすべての `matches` が、`eclass.doshisha.ac.jp` か `duet.doshisha.ac.jp` のページを指す
 
-確認方法: `node --test tests/*.test.js`（`tests/manifest.test.js`）。いまは `content_scripts` がないので、4番目の条件は行が加わるまで確かめるものがない。`chrome.tabs` の呼び出しが動くことは、段階 3b で確かめる
+確認方法: `node --test tests/*.test.js`（`tests/manifest.test.js`）。4番目の条件は、段階 3b で加わった e-class の行（E1）について確かめている。`chrome.tabs` の呼び出しは、2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）の使い捨てのプロファイル（画面なし。元の拡張機能は読み込まない）に段階 3b の拡張機能（`permissions` に `tabs` はない）を読み込んで確かめた。
+- e-class の URL を指定した `chrome.tabs.query` は、開いていた2つのタブを返した
+- `chrome.tabs.reload` はエラーにならなかった
+- 受け手のないタブへの `chrome.tabs.sendMessage` は「Could not establish connection. Receiving end does not exist.」で失敗した。権限のエラーではない。受け手に届くことは、段階 5a で確かめる（UI-003）
+- `index: 1` を指定した `chrome.tabs.create` はエラーにならなかった
+- 設定画面からの再読み込みが e-class のタブだけに起きることは、ECORE-003 の確認方法に書いた
 
 ### BASE-006 設定の変更を伝え、二重動作の扱いを優先する
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 この要件は、Q-BASE-6 と Q-COEX-3 の決定（2026-12-11 にメンテナーが承認した BASE-006 の案）を書いたものです。
@@ -207,7 +212,17 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - Chrome で BetterDuet と Deffica を両方有効にし、`protection` がオンのまま Deffica を再読み込みすると、`getEnabledRulesets` の結果に `duet_guard` が入らない。`deffica:duet:settings` の `protection` はオンのままである
 - 設定画面で設定を切り替えても、DUET のタブは再読み込みされない
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
+- 条件1のテスト：`tests/rulesets.test.js`「SET-007: an e-class settings change does nothing」、`tests/service-worker.test.js`「SET-007: an e-class settings change makes no call」
+- 条件2のテスト：`tests/rulesets.test.js`「SET-007: protection decides duet_guard at startup and on change」、`tests/service-worker.test.js`「SET-007: with BetterDuet absent, startup and a settings change follow protection」
+- 条件3のテスト：`tests/rulesets.test.js`「SET-007: BetterDuet enabled or unknown never enables duet_guard」、`tests/service-worker.test.js`「SET-007: with BetterDuet enabled or unknown, nothing enables duet_guard」
+- 条件4のテスト：`tests/rulesets.test.js`「BASE-006: duet_guard follows protection once BetterDuet is absent again」、`tests/service-worker.test.js`「BASE-006: a later detection result reaches the rulesets through storage」
+- 条件5のテスト：`tests/rulesets.test.js`「BASE-006: BetterE-class decides eclass_headers」
+- 条件6の手動確認（使い捨てのプロファイル、画面なし。デベロッパーモードをオンにし、BetterDuet v0.4.0 を読み込んだ）：`betterDuet` は `enabled` だった。Deffica を再読み込みすると有効のままで、有効なルールセットは再読み込みの前もあとも `eclass_headers` だけだった（`duet_guard` は入らなかった）。保存した `protection` は `true` のままで、`links` の切り替えは保存され、エラーはなかった
+- 条件6の手動確認（メンテナー自身のプロファイル（入っている BetterDuet はオンのまま））：`chrome://extensions` で Deffica を再読み込みした。エラーは出ず、保護はオンのままで、`links` は切り替えられ、DUET の `/deffica-landing` のタブは再読み込みされなかった。このプロファイルでは、有効なルールセットを読んでいない
+- 条件7のテスト：`tests/popup.test.js`「BASE-006, SET-001: a DUET switch touches no tab」「BASE-006: an e-class switch never reloads or messages a DUET tab」
+- 条件7の手動確認（メンテナー自身のプロファイル（入っている BetterDuet はオンのまま）。BetterE-class はオフ）：DUET の3つのスイッチをそれぞれ切って戻しても、どのタブも再読み込みされなかった。「レポートを新しいタブで開く」を切り替えても、DUET の `/deffica-landing` のタブは再読み込みされなかった
+- 注記：コンテンツスクリプトの見張りは、いまは e-class の側だけがある（`deffica:eclass:settings` だけを受ける。`tests/eclass-settings.test.js`「ECORE-001: other keys, other areas and unchanged items do not call back」）。段階 4 で足す DUET のコンテンツスクリプトも、見張るのは `deffica:duet:settings` だけにする（2026-12-12 にメンテナーが決定）
 
 ### BASE-007 配布用の zip の中身
 
@@ -230,7 +245,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### UI-001 サービスごとのまとまりを持つ設定画面を1つ置く
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 `manifest.json` の `action.default_popup` に設定画面を1つだけ置き、ツールバーのアイコンから開けるようにします。全サービスの設定を、サービスごとのまとまりに分けて並べます（Q-UI-1 の決定、選択肢 A）。
@@ -250,11 +265,14 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - テストで、設定画面の HTML のカテゴリの `data-category` がすべて異なり、すべてのカテゴリがサービスの見出しのどれか1つに属する
 - 設定画面で DUET のスイッチを1つ切り替えたあとに `chrome.storage.local` を調べると、変わったのは `deffica:duet:settings` だけである
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
+- テスト：`tests/manifest.test.js`「UI-001, SET-001: the toolbar icon opens popup/popup.html, and every file it loads exists」（条件1）。`tests/popup.test.js`「UI-001: one popup page, and every category is under one service heading」（条件1、2、4）、「UI-001: each panel holds the switches of its own service only」（条件3）、「UI-001, BASE-002: a switch writes only its own service's key」「SET-002: the popup writes only the three DUET items」（条件5）
+- 使い捨てのプロファイル（元の拡張機能は読み込まない。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：設定画面が1つ開いた（640×560）。左の列には、アイコン、「Deffica」、`v0.1.0`、検索欄、「e-class」の見出しと6つのカテゴリ、「DUET」の見出しと2つのカテゴリ、「使い方」「不具合の報告」が並んだ。8つのカテゴリのスイッチと順は仕様の表と一致し、2つのサービスは混ざらなかった
+- メンテナー自身のプロファイル（入っている BetterDuet はオンのまま）：ツールバーのアイコンをマウスで押すと、設定画面が開いた
 
 ### UI-002 設定画面の見た目は BetterE-class の設定画面にならう
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 設定画面の見た目と部品は、BetterE-class v1.8.4 の設定画面（`popup.html`、`popup.css`、`popup.js`）にならいます。BetterDuet の設定画面もこれにならっていたので、3つの画面の見た目がそろいます。
@@ -272,12 +290,20 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - 設定画面を開くと、左の列と右の列に分かれ、左の列に「Deffica」とバージョン、検索欄、カテゴリが縦に並ぶ。バージョンは `manifest.json` の `version` と同じである
 - テストで、左の列の下の「使い方」と「不具合の報告」のリンクが、どちらも `target="_blank"` と `rel="noopener"` を持ち、`href` がそれぞれ `https://github.com/kmch4n/Deffica#readme` と `https://github.com/kmch4n/Deffica/issues/new/choose` に過不足なく一致する
 - e-class の「外観」でダークモードのスイッチをオンにすると、左の列の「外観」の数が `0/1` から `1/1` に変わる
-- Tab キーで検索欄、選んでいるカテゴリ、スイッチへ順に移り、そのたびにフォーカスの輪郭が見える。スイッチは Space キーで切り替わる
+- Tab キーで、検索欄、選んでいるカテゴリ、「使い方」、「不具合の報告」、表示しているスイッチの順に移り、そのたびにフォーカスの輪郭が見える。カテゴリのうち Tab キーが止まるのは、選んでいるカテゴリだけである。スイッチは Space キーで切り替わる（BetterE-class の設定画面の並びのとおりで、2つのリンクはカテゴリとスイッチの間になる。2026-12-12 にメンテナーが決定）
 - テストで、設定画面の HTML のすべてのスイッチが `type="checkbox"` と `role="switch"` を持ち、`<label>` の中にある
 - `chrome.storage.local.set` を失敗させた状態でスイッチを切り替えると、スイッチが元の状態に戻り、`aria-invalid="true"` が付き、保存できなかった旨の文が出て、約4秒後に消える。保存に成功したときは、文は出ない
 - OS の配色を暗くして設定画面を開くと、背景が暗くなる。配色を明るくして開くと、背景が明るくなる
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
+- テスト（`tests/popup.test.js`）：「UI-001, UI-002: the rail shows Deffica and the manifest version」（条件1）、「UI-002: the two rail links are exact」（条件2）、「UI-002: the count follows the switch at once」（条件3）、「UI-004: only the selected category is in the tab order」（条件4のカテゴリの部分）、「UI-002: every switch is a role=switch checkbox inside its label」（条件5）、「UI-002: a failed e-class save reverts the switch and shows the message for about 4 s」「UI-002, SET-002: a failed DUET save reverts the switch the same way」（条件6）、「UI-002: language, list label, width, focus, color scheme and motion」（暗い配色の指定があること）
+- 使い捨てのプロファイル（元の拡張機能は読み込まない。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：
+  - 左の列に、アイコン、「Deffica」、`v0.1.0`、検索欄、カテゴリ、リンクが縦に並んだ
+  - 「外観」の数は `0/1` から `1/1` になり、オフに戻すと `0/1` になった
+  - 「ファイル・リンク」を選んで検索欄から Tab キーを押すと、検索欄、選んでいるカテゴリ、「使い方」、「不具合の報告」、4つのスイッチの順に移り、検索欄に戻った。どこで止まっても 2px の輪郭線が見え、Space キーでスイッチが切り替わった
+  - `chrome.storage.local.set` を失敗する関数に置き換え（`toString()` で置き換わったことを確かめた）、`enableNewTab` と `links` を切り替えると、どちらも元に戻り、「設定を保存できませんでした。もう一度切り替えてください」が出て、5秒後には消えていた（約4秒で消えることはテストで確かめた）
+  - DevTools の `prefers-color-scheme` の模擬で `dark` と `light` を切り替えると、背景、文字、左の列の色が変わった（DevTools の模擬による）
+- メンテナー自身のプロファイル（入っている BetterDuet はオンのまま）：OS の配色が暗い状態で、設定画面は暗い配色で表示された
 
 ### UI-003 設定を変えたときの再読み込みは e-class のタブに限る
 
@@ -305,7 +331,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### UI-004 設定の検索と、カテゴリの矢印キー操作
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 左の列に設定の検索欄を置き、すべてのサービスの設定を横断して探せるようにします。カテゴリは矢印キーで移れます。どちらも BetterE-class の設定画面（`popup.js` の `applySearch`、`setupCategories`）の動きにならいます。
@@ -313,7 +339,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 検索:
 
 - 検索欄の名前（`<label>`）と `placeholder` は「設定を検索」にする。`type="search"`、`autocomplete="off"`、`spellcheck="false"` を付ける
-- 入力のたびに、すべてのサービスのすべてのスイッチの文（名前、説明、補足）から探す。比べるときは、全角と半角、大文字と小文字、空白の違いを無視する（Unicode の NFKC に正規化し、小文字にして、空白を取り除く）
+- 入力のたびに、すべてのサービスのすべてのスイッチの項目の文から探す。BetterE-class と同じく、項目全体の文が対象で、名前、説明、補足のほかに、「Beta」の札、`protection` の注意、`back` を押せないときの添え書き（SET-003。隠れている間も含む）も含む。このため、保護がオンで添え書きが出ていなくても、「使えません」で `back` が見つかる（2026-12-12 にメンテナーが決定）。比べるときは、全角と半角、大文字と小文字、空白の違いを無視する（Unicode の NFKC に正規化し、小文字にして、空白を取り除く）
 - 一致しないスイッチは隠し、一致するスイッチが1つもないカテゴリの右の列の表示は出さない。一致したスイッチは、サービスやカテゴリが違っても、まとめて表示する
 - 検索中は、カテゴリの一覧を検索中の見た目（`is-searching`）にして、選んでいるカテゴリの強調を弱める
 - 一致する設定がないときは、「「（入力した文字）」に一致する設定はありません」を出す
@@ -333,11 +359,18 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - カテゴリにフォーカスを置いて下矢印を押すと次のカテゴリが選ばれて表示が替わり、フォーカスも移る。e-class の最後のカテゴリで下矢印を押すと、「DUET」の下の最初のカテゴリに移る。全カテゴリの最後で下矢印を押すと最初のカテゴリに、最初で上矢印を押すと最後のカテゴリに移る。Home と End も同じように動く
 - テストで、選んでいるカテゴリだけが `tabindex="0"` と `aria-selected="true"` を持ち、ほかは `tabindex="-1"` と `aria-selected="false"` である
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
+- テスト（`tests/popup.test.js`）：「UI-004: ダーク, ﾀﾞｰｸ and ダー ク find only the dark mode switch」（条件1）、「UI-004: a word only in a DUET description shows that switch while an e-class category is open」（条件2）、「UI-004: no match shows the message and Escape restores the category」（条件3）、「UI-004: choosing a category during a search clears it」（条件4）、「UI-004: arrow keys, Home and End move through both services as one list」（条件5）、「UI-004: only the selected category is in the tab order」（条件6）、「UI-004: the search covers the whole item text, as BetterE-class does」（項目全体の文）
+- 使い捨てのプロファイル（元の拡張機能は読み込まない。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：
+  - 「ダーク」「ﾀﾞｰｸ」「ダー ク」は `enableDarkMode`、「休止」は `protection` のスイッチが表示された。「zzz」では「「zzz」に一致する設定はありません」が出て、Escape（CDP で送ったキー）で検索欄が空になり、設定画面は開いたままだった
+  - 「ログアウトすることがあります」では `protection`、「使えません」では `back` が表示された
+  - 下矢印と上矢印は見出しをまたいで移り、端では反対の端に回った。End で「リンク」、Home で「動画」に移り、左右の矢印では何も起きなかった
+- メンテナー自身のプロファイル（入っている BetterDuet はオンのまま）：ツールバーから開いた設定画面に「zzz」を入れてキーボードの Escape を押すと、設定画面は開いたまま検索欄が空になり、スイッチの表示が戻った。もう一度押すと設定画面が閉じた
+- 「Beta」の札が検索の対象に含まれることは、テストでも手動でも確かめていない（`popup.js` が項目全体の文を読むことによる）
 
 ### UI-005 最後に開いたカテゴリを覚える
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 設定画面は、最後に開いたカテゴリを覚え、次に開いたときに同じカテゴリを表示します。
@@ -354,7 +387,9 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - 設定画面の `localStorage` に `betterEclass_popupCategory` を書いてから、`deffica:base:popupCategory` を消して開くと、最初のカテゴリが表示される
 - `localStorage` の読み書きで例外が出るようにしたテストで、設定画面は最初のカテゴリを表示し、スイッチは切り替えられて保存される
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
+- テスト（`tests/popup.test.js`）：「UI-005: the stored category is restored and each choice is stored」（条件1）、「UI-005: a missing, unknown or old-style key shows the first category」（条件2、3）、「UI-005: a throwing localStorage still shows the first category and saves switches」（条件4）
+- 使い捨てのプロファイル（元の拡張機能は読み込まない。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：「外観」と「リンク」のそれぞれを選んで開き直すと、同じカテゴリが選ばれていた。`localStorage` にあるのは `deffica:base:popupCategory`（値は `appearance`、`links`）だけだった
 
 ### COEX-001 元の拡張機能を名前で検知する
 
@@ -414,7 +449,11 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - BetterE-class をオン: `betterEclass` が `enabled`、`duet_guard` だけ。オフに戻すと `absent`、両方
 - BetterDuet が有効な状態で Deffica を新しく読み込んでも、`enabled` と `eclass_headers` だけになった
 - `chrome://extensions` に、Deffica の manifest のエラーと実行時のエラーはなかった
-- 7番目の条件（3秒と5秒）は `readCoex` だけで確かめた。コンテンツスクリプトを読み込んだ確認は、段階 3b でもう一度行う（実装計画の行 E1）
+- 7番目の条件（3秒と5秒）は、この時点では `readCoex` だけで確かめた。段階 3b で E1 の行（`base/coex-reader.js`、`eclass/utils/settings.js`）を `manifest.json` に足し、コンテンツスクリプトの環境でもう一度確かめた
+  - テスト：`tests/manifest.test.js`「COEX-001: the E1 scripts load in one content-script context and the reader waits for a later write」
+  - 手動確認：2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）の使い捨てのプロファイル（画面なし）にバージョン 0.1.0（コミット e2a8782）を読み込み、e-class のページの「Deffica」のコンテンツスクリプトの環境で確かめた。`DefficaEclass.settings.getSettings` と `DefficaCoexReader.readCoex` は関数で、`readCoex()` は保存された値（両方 `absent`）を返した。キーを消して3秒後に書くと、書いた値が返った（3149 ミリ秒）。書かないと、前面のタブでは 5009 ミリ秒で両方 `unknown` になった（背面のタブでは 6002 ミリ秒。背面のタブのタイマーは1秒単位に丸められる）
+  - 書いた値で e-class の機能の動きが決まることは、その値を読むスクリプトを足す段階 5a と 5d で確かめる（COEX-003 のコンテンツスクリプトのテスト）
+  - E1 が実際の e-class のフレームの中でも動くことは、未確認である（段階 3b の実装計画の未決の点 14。フレームを持つ、ログインした e-class のページがなかった）。テストが確かめるのは、manifest の行が全フレーム（`all_frames`）の指定を持つことまでである（`tests/manifest.test.js`「ECORE-001: the e-class settings row comes first and runs in every frame at document_start」）
 
 ### COEX-002 BetterDuet が有効な間は、Deffica の DUET の機能を止める
 

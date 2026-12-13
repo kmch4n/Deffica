@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `ECORE`
-- 最終更新: 2026-12-11
+- 最終更新: 2026-12-13
 
 e-class の各機能の仕様（`features/`）が共通して使う言葉、拡張機能の中の部品、共通の要件を定めます。全サービスに共通する土台（メッセージの振り分け、保存のキー、ページに追加する UI の名前、ルールセット、`manifest.json` の権限、設定画面の枠組み、元の拡張機能との二重動作）は [../../architecture.md](../../architecture.md) の BASE、UI、COEX の要件が決めます。この文書はそれらを言い直さず、引いて使います。e-class の目的と原則は [product.md](product.md) にあります。
 
@@ -43,7 +43,7 @@ e-class の機能は次の部品で動きます。部品の分け方はファイ
 
 ### ECORE-001 設定の項目と既定値
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 e-class の設定は、`chrome.storage.local` のキー `deffica:eclass:settings` に、項目名と値を並べた1つのオブジェクトとして保存します。キーの付け方と、サービスごとに1つのキーにまとめることは BASE-002 が決めます。この要件は、キーの中身を決めます。
@@ -71,16 +71,20 @@ e-class の設定は、`chrome.storage.local` のキー `deffica:eclass:settings
 - 設定の係は、`deffica:eclass:settings` を読み、オブジェクトにない項目を上の既定値で補って返す。キーそのものがないとき（Deffica を入れた直後など）は、13個すべてが既定値になる
 - 読み出しで例外が出たときは、例外を外に投げず、求められた項目の既定値を返す。機能は既定値のまま動き続ける（BetterE-class の `utils/settings.js:96-105` と同じ）
 - 元の拡張機能の保存データは読まない（BASE-002）。BetterE-class の `betterEclass_<項目>` のキー、接頭辞のない `chrome.storage.local` のキー、`chrome.storage.sync` は読まない。`chrome.storage.sync` は使わない
+- `deffica:eclass:settings` の値がオブジェクトでないとき（配列、`null`、文字列など）は、項目がないものとして読み、13個すべてを既定値にする
+- オブジェクトにある項目は、値が真偽値でなくても、そのまま返す（BetterE-class の `utils/settings.js:74-75` と同じ）。値を書くのは設定画面だけで、設定画面は真偽値だけを書く
 
 書き込み:
 
 - `deffica:eclass:settings` を書くのは設定画面だけにする。コンテンツスクリプトと Service Worker は読むだけにする
 - 設定画面は、スイッチを切り替えるたびに、その時点で保存されている値を読み、切り替えた項目だけを変えたオブジェクトを書く。ほかの項目の値は変えない。保存の失敗の知らせ方は UI-002 が決める
+- 書き込みの前の読み出しに失敗したときは、何も書かずに、保存の失敗として扱う（UI-002）
 
 変更の知らせ:
 
 - 設定の係は、`chrome.storage.onChanged` のうち、`local` の `deffica:eclass:settings` の変更だけを受ける（BASE-006）。変更の前と後のオブジェクトを項目ごとに比べ、値が変わった項目だけを、項目ごとの前の値と後の値として、登録した処理に渡す。変わった項目がなければ、処理を呼ばない
 - ほかのキー（`deffica:duet:settings`、`deffica:eclass:ui:` で始まるキーなど）の変更と、`local` 以外の変更では、処理を呼ばない
+- 前と後の値は、上の13個の項目だけを、保存されている値のまま（既定値で補わずに）比べる。値がオブジェクトでないときは、項目がないものとして比べる。項目がないときの値は `undefined` として渡す（BetterE-class で、項目ごとのキーがなかったときと同じ）
 
 受け入れ条件:
 - 設定の係のテストで、`chrome.storage.local` が空の状態で13個の項目を読むと、上の表の既定値がそのまま返る
@@ -91,11 +95,14 @@ e-class の設定は、`chrome.storage.local` のキー `deffica:eclass:settings
 - 設定画面のテストで、`deffica:eclass:settings` に `{ "enableDarkMode": true }` を置いた状態で `hideSaturday` のスイッチをオンにすると、書かれたオブジェクトの `hideSaturday` が `true`、`enableDarkMode` が `true` のままである
 - `extension/` のコードを検索すると、`chrome.storage.sync` の呼び出しがなく、`betterEclass_` で始まる文字列がない
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js`。
+- `tests/eclass-settings.test.js`：「ECORE-001: an empty storage gives the thirteen defaults」（条件1）、「ECORE-001: one stored item is used and the other twelve are defaults」（条件2）、「ECORE-001: a failing read returns the defaults and does not throw」（条件3）、「ECORE-001, BASE-002: the originals' keys and chrome.storage.sync are not read」（条件4）、「ECORE-001: a change passes only the items that changed」「ECORE-001: other keys, other areas and unchanged items do not call back」（条件5）、「ECORE-001: extension/ has no storage.sync call and no betterEclass_ string」（条件7）
+- `tests/eclass-popup-settings.test.js`「ECORE-001: toggling hideSaturday keeps the stored enableDarkMode」（条件6）
+- 読み出しと書き込みの箇条書き：`tests/eclass-settings.test.js`「ECORE-001: a stored value of the wrong shape reads as the defaults」「ECORE-001: a missing old value is passed as undefined」「ECORE-001: a failed read or write is reported and a failed read writes nothing」
 
 ### ECORE-002 設定画面の「e-class」のまとまり
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 Deffica の設定画面の「e-class」の見出しの下に並べる、カテゴリと、カテゴリごとのスイッチを決めます。設定画面の枠組み（見出しの並べ方、見た目、検索、キーボード操作、保存に失敗したときの知らせ方、最後に開いたカテゴリの記憶）は UI-001〜UI-005 が決めます。この要件は、e-class が UI-001 の枠組みに渡す中身だけを決めます。
@@ -123,11 +130,13 @@ Deffica の設定画面の「e-class」の見出しの下に並べる、カテ�
 - テストで、6つのカテゴリの名前と1行の説明、`debugMode` のスイッチの名前と説明が、上の表と箇条書きの文言と1文字も違わない
 - 設定画面で「外観」を選んで閉じ、開き直すと「外観」が選ばれていて、設定画面の `localStorage` の `deffica:base:popupCategory` の値が `appearance` である
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
+- テスト：`tests/popup.test.js`「UI-001: one popup page, and every category is under one service heading」（条件1）。`tests/eclass-popup-settings.test.js`「ECORE-002: the e-class categories, in order, with their switches in order」（条件2）、「ECORE-002: category names, summaries and the debugMode texts are exact」（条件3）、「ECORE-002: the stored category appearance is restored」（条件4）
+- 使い捨てのプロファイル（元の拡張機能は読み込まない。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：「e-class」の見出しの下に6つのカテゴリが順に並び、名前、1行の説明、スイッチと順が仕様の表と一致した。「外観」を選んで開き直すと「外観」が選ばれ、`deffica:base:popupCategory` は `appearance` だった
 
 ### ECORE-003 設定の変更を e-class のタブに伝える
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 設定画面でスイッチを切り替えたあと、開いている e-class のタブにどう反映するかを、項目ごとに決めます。設定画面の側の規則（再読み込みは e-class のタブに限る、DUET のタブには触れない、`tabs` 権限を使わない）は UI-003 が決めます。対応は BetterE-class v1.8.4 の `popup.js:37-47`（`applySettingChange`）のとおりです。
@@ -157,7 +166,13 @@ Deffica の設定画面の「e-class」の見出しの下に並べる、カテ�
 - 同じテストで、`chrome.storage.local.set` を失敗させてから `enableNewTab` を切り替えると、`chrome.tabs.reload` は呼ばれない
 - 同じテストで、`chrome.tabs.sendMessage` が1つ目のタブで失敗するようにして `enableDarkMode` を切り替えると、2つ目のタブにも送られ、設定画面にエラーの文は出ない
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
+- テスト（`tests/eclass-popup-settings.test.js`。元の拡張機能がない状態は、見立ての `deffica:base:coex` で作る）：「ECORE-003: enableNewTab reloads every e-class tab once」「ECORE-003: enableTocSidebar reloads course pages only」「ECORE-003: enableDarkMode sends the dark mode message and reloads nothing」「ECORE-003: hideSaturday sends both schedule values」「ECORE-003, VIDEO-001: the video switches and debugMode touch no tab」「ECORE-003: a failed save reaches no tab」「ECORE-003: a failed message does not stop the next one or show an error」、ほかの再読み込みの項目は「ECORE-003: the five reload items reload e-class tabs only」
+- 二重動作のときのテスト（同じファイル）：「ECORE-003: nothing reaches the tabs while BetterE-class is enabled」「ECORE-003: an unknown or missing detection result does not stop it」「ECORE-003: a failed detection read does not stop it」
+- 手動確認はメンテナー自身のプロファイル（入っている BetterDuet はオンのまま）で行った。元の拡張機能が両方オフの状態ではない。e-class にはログインしておらず、e-class の2つのタブは `/webclass/login.php` だった。再読み込みは、ページに付けた印が消えるかで見た
+  - BetterE-class をオフにして「レポートを新しいタブで開く」を切り替えると、e-class の2つのタブが再読み込みされ、DUET の `/deffica-landing` のタブは再読み込みされなかった。そのあと元に戻した。ダークモードのオンとオフ、DUET の各スイッチの切り替えでは、どのタブも再読み込みされなかった。`chrome://extensions` の Deffica にエラーはなかった
+  - BetterE-class をオンにして「レポートを新しいタブで開く」を切り替えると、スイッチは切り替わり、e-class の2つのタブも DUET のタブも再読み込みされなかった。そのあと元に戻した。このとき、検知の結果と保存した値は読んでいない
+- メッセージが受け手に届くことは、受け手のスクリプトを足す段階 5a で確かめる（UI-003）
 
 ### ECORE-004 e-class のメッセージ
 
@@ -363,7 +378,7 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 |---|---|
 | `http` の e-class のページと `https` のフレームが混ざる場合があるか。BetterE-class の受け手が、自分のページのオリジンに加えて `https://eclass.doshisha.ac.jp` を受けている理由は、コードからは分からない | ECORE-005、Q-ECORE-11 |
 | BetterE-class のダークモードがオンのとき、BetterE-class が `button` に当てる指定（`!important` 付き）で、帯の「×」の色が変わるか。変わっても本文の読みやすさには関わらないので、受け入れる | ECORE-007 |
-| `tabs` 権限なしで、設定画面の `chrome.tabs.query`、`chrome.tabs.reload`、`chrome.tabs.sendMessage` と、保存の係の `chrome.tabs.create` が動くこと（Q-BASE-9 の決定。段階 3 で確かめる） | ECORE-003、ECORE-004 |
+| `tabs` 権限なしで、設定画面の `chrome.tabs.sendMessage` が、受け手のある e-class のタブに届くこと（Q-BASE-9 の決定。段階 5a で確かめる）。`tabs.query`、`tabs.reload`、`index` を指定した `tabs.create` が動くことと、`sendMessage` が権限のエラーにならないことは、2026-12-13 に確かめた（[../../architecture.md](../../architecture.md) の BASE-005） | ECORE-003、ECORE-004 |
 
 ## 未決事項
 

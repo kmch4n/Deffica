@@ -31,7 +31,7 @@ GitHub Actions（`.github/workflows/test.yml`）も、`main` への push と Pul
 | テスト | 対象 |
 |---|---|
 | `tests/spec.test.js` | `tools/spec-lint.js`（仕様書の形の確認）を確かめる。あわせて、`docs/spec/` に問題がないことと、DUET の仕様に BetterDuet の古い名前が残っていないことを確かめる |
-| `tests/manifest.test.js` | `extension/manifest.json` の権限、対象ホスト、Chrome の下限、ルールセット、参照しているファイルの有無 |
+| `tests/manifest.test.js` | `extension/manifest.json` の権限、対象ホスト、Chrome の下限、ルールセット、参照しているファイルの有無。あわせて、ツールバーのアイコンで設定画面（`popup/popup.html`）が開くことと、その画面が読むファイルがそろっていること、行 E1 のスクリプトが1つの文脈で動くこと（UI-001、SET-001、COEX-001） |
 | `tests/service-worker.test.js` | `background.js` と読み込むファイルを `node:vm` の1つの文脈で動かし、起動時の読み込み、併用の検出、ルールセットの切り替えを確かめる |
 | `tests/router.test.js` | メッセージの振り分け（BASE-001） |
 | `tests/coex.test.js` | 元の拡張機能の検出と結果の保存（COEX-001） |
@@ -40,6 +40,11 @@ GitHub Actions（`.github/workflows/test.yml`）も、`main` への push と Pul
 | `tests/rules.test.js` | DUET の遮断ルール `extension/duet/rules.json`（GUARD-001、GUARD-004） |
 | `tests/core.test.js` | `extension/duet/core.js` の判定と計算（DUET の仕様の要件） |
 | `tests/build-zip.test.js` | `tools/build-zip.js` が作る zip の中身（BASE-007） |
+| `tests/eclass-settings.test.js` | e-class の設定の係 `extension/eclass/utils/settings.js`（ECORE-001） |
+| `tests/eclass-popup-settings.test.js` | 設定画面の e-class のまとまりと、e-class のタブへの伝え方（ECORE-002、ECORE-003） |
+| `tests/popup.test.js` | 設定画面の枠組みと DUET のまとまり（UI-001、UI-002、UI-004、UI-005、SET-001、SET-002）。あわせて、偽の DOM `tests/popup-dom.js` を確かめる |
+
+`tests/popup-dom.js` はテストではありません。設定画面の2つのテスト（`tests/eclass-popup-settings.test.js` と `tests/popup.test.js`）が使う偽の DOM です。
 
 テストで確かめられる範囲は限られるので、ページとのやり取りを変えたときは実機でも確かめてください。
 

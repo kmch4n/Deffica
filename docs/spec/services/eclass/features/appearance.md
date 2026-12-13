@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `LOOK`
-- 最終更新: 2026-12-11
+- 最終更新: 2026-12-13
 
 ## この機能が解決すること
 
@@ -34,7 +34,7 @@ Deffica は、e-class のページを暗い配色で表示するダークモー�
 
 ### LOOK-001 設定画面の「ダークモード」のスイッチ
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 ECORE-002 の「外観」（`appearance`）のカテゴリに並べるスイッチの名前と説明を決めます。文言は BetterE-class の `popup.html:216-217` のとおりで、製品名は含みません。再読み込みをしないので、補足はありません（UI-003）。
@@ -50,7 +50,10 @@ ECORE-002 の「外観」（`appearance`）のカテゴリに並べるスイッ�
 - テストで、設定画面の HTML の `appearance` のカテゴリにある `enableDarkMode` のスイッチの名前が「ダークモード」と札「Beta」、説明が上の表と1文字も違わず、補足がない
 - 設定画面で「外観」を開くと、`enableDarkMode` のスイッチが1つだけ並び、最初はオフである
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
+- テスト（`tests/eclass-popup-settings.test.js`）：「LOOK-001: the dark mode switch text」（条件1）。条件2は 「ECORE-002: the e-class categories, in order, with their switches in order」 と 「ECORE-001, ECORE-002: an empty storage shows every e-class switch at its default」
+- 使い捨てのプロファイル（元の拡張機能は読み込まない。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：「外観」にはスイッチが1つだけ並び、名前、「Beta」の札、説明は仕様のとおりで、最初はオフだった
+- このスイッチで e-class のページの動きが変わることは、そのスクリプトの要件を実装するときに確かめる
 
 ### LOOK-002 ページを暗い配色にする
 

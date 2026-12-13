@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `TOP`
-- 最終更新: 2026-12-11
+- 最終更新: 2026-12-13
 
 ## この機能が解決すること
 
@@ -38,7 +38,7 @@ Deffica は、よく使う科目をピン留めして右の列にまとめ、科
 
 ### TOP-001 設定画面の「土曜日を非表示」「6・7限を非表示」のスイッチ
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 ECORE-002 の「トップページ」（`top`）のカテゴリに並べるスイッチのうち、この文書の機能のものの名前と説明を決めます。文言は BetterE-class の `popup.html:170-171`、`:179-180` のとおりで、製品名は含みません。どちらも再読み込みをしないので、補足はありません（UI-003）。同じカテゴリの `enableDeadlineHighlight` の文言は [deadlines.md](deadlines.md) の DUE-001 が決めます。
@@ -54,7 +54,10 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 - テストで、設定画面の HTML の `top` のカテゴリにある2つのスイッチの名前と説明が、上の表と1文字も違わず、補足がない
 - 設定画面で「トップページ」を開くと、2つのスイッチが `enableDeadlineHighlight` のあとに上の表の順で並び、どちらも最初はオフである
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
+- テスト（`tests/eclass-popup-settings.test.js`）：「TOP-001: the two timetable switch texts」（条件1）。条件2は 「ECORE-002: the e-class categories, in order, with their switches in order」 と 「ECORE-001, ECORE-002: an empty storage shows every e-class switch at its default」
+- 使い捨てのプロファイル（元の拡張機能は読み込まない。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：「トップページ」の2つのスイッチは `enableDeadlineHighlight` のあとに順に並び、名前と説明は仕様のとおりで、どちらも最初はオフだった
+- このスイッチで e-class のページの動きが変わることは、そのスクリプトの要件を実装するときに確かめる
 
 ### TOP-002 時間割表の土曜日と6・7限を隠す
 
