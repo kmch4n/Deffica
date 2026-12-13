@@ -683,6 +683,63 @@ test("COEX-002: a stop during a job start cancels a pending revival", async () =
     assert.deepEqual(env.duetBound(), []);
 });
 
+/** Starts `request` with storage writes held, then stops and restores before they finish. */
+async function overtaken(env, request) {
+    const release = env.holdWrites();
+    const reply = request();
+    await settle();
+    await env.setCoex("enabled");
+    await env.setCoex("absent");
+    await release();
+    return reply;
+}
+
+test("COEX-004: a stop and a restore during a job start still cancel a pending send", async () => {
+    const env = await twoTabs();
+    await assertNotice(
+        overtaken(env, () => submit(env, 1, 5)),
+        "TAB-1",
+    );
+    assert.deepEqual(env.duetBound(), []);
+    assert.equal(env.state().job, null);
+    assert.equal(env.state().stopped, false);
+});
+
+test("COEX-004: a stop and a restore during a job start still cancel a pending plan", async () => {
+    const env = await twoTabs();
+    await assertNotice(
+        overtaken(env, () => open(env, 1, "landing")),
+        "GUARD-3",
+    );
+    assert.deepEqual(env.duetBound(), []);
+    assert.equal(env.state().job, null);
+});
+
+test("COEX-004: a stop and a restore during a job start still cancel a pending revival", async () => {
+    const env = await makeEnv();
+    await assertNotice(
+        overtaken(env, () => open(env, 1, "landing")),
+        "GUARD-3",
+    );
+    assert.deepEqual(env.duetBound(), []);
+    assert.equal(env.state().job, null);
+});
+
+test("COEX-004: a stop and a restore while a revival finishes still cancel the plan", async () => {
+    const env = await makeEnv();
+    const revive = await open(env, 1, "landing");
+    const done = { type: "duet:revive:done", jobId: revive.jobId, result: "ok", forms: formsAt(HOME_PATH) };
+    await assertNotice(
+        overtaken(env, () => env.send(done, 1)),
+        "GUARD-3",
+    );
+    assert.deepEqual(
+        env.duetBound().map((r) => r.type),
+        ["revive"],
+    );
+    assert.equal(env.state().job, null);
+});
+
 test("COEX-002: a stop while a revival finishes cancels the plan", async () => {
     const env = await makeEnv();
     const revive = await open(env, 1, "landing");

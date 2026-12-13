@@ -143,7 +143,7 @@ globalThis.DefficaDuetSender = (() => {
     }
 
     async function startJob(kind, tabId, meta) {
-        active = {
+        const job = {
             jobId: crypto.randomUUID(),
             tabId,
             docId: meta && meta.docId ? meta.docId : null,
@@ -151,13 +151,14 @@ globalThis.DefficaDuetSender = (() => {
             kind,
             deadline: Date.now() + jobDuration(kind),
         };
+        active = job;
         activeMeta = { target: null, reply: null, ...meta };
         armTimer();
         await updateState((s) => {
             s.job = { ...active };
         });
-        log("job start", kind, active.jobId);
-        return active.jobId;
+        log("job start", kind, job.jobId);
+        return job;
     }
 
     /** Turns the active revive job into a nav job with the same jobId. */
@@ -330,6 +331,7 @@ globalThis.DefficaDuetSender = (() => {
             s.latest = null;
         });
         if (active) {
+            active.endedByStop = true; // its pending reply stays cancelled, even after a restore
             await endActive(false); // lets the queue drain through answerStopped
         }
     }
@@ -382,13 +384,21 @@ globalThis.DefficaDuetSender = (() => {
         reply({ type: "send" });
     }
 
-    /** Last check before a DUET-bound reply: a stop may have landed during the storage write. */
-    async function answeredAsStopped(msg, reply) {
+    /**
+     * Last check before a DUET-bound reply: a stop may have landed during the storage write.
+     * A stop that is already over counts too: the reply was decided before it (COEX-004).
+     */
+    async function answeredAsStopped(msg, reply, job) {
         await syncStop();
-        if (!state.stopped) {
+        if (state.stopped) {
+            await answerStopped(msg, reply);
+            return true;
+        }
+        if (!job.endedByStop) {
             return false;
         }
-        await answerStopped(msg, reply);
+        const restored = msg.type === "duet:submit:request" ? "TAB-1" : "GUARD-3";
+        reply(noticeReply(state.loggedOut ? "TAB-2" : restored));
         return true;
     }
 
@@ -403,11 +413,11 @@ globalThis.DefficaDuetSender = (() => {
             return;
         }
         const target = typeof targetScreenId === "string" && targetScreenId ? targetScreenId : C.HOME;
-        const jobId = await startJob("revive", tabId, { target, reply, docId });
-        if (await answeredAsStopped(msg, reply)) {
+        const job = await startJob("revive", tabId, { target, reply, docId });
+        if (await answeredAsStopped(msg, reply, job)) {
             return;
         }
-        reply({ type: "revive", jobId, targetScreenId: target });
+        reply({ type: "revive", jobId: job.jobId, targetScreenId: target });
     }
 
     async function runSubmit(tabId, docId, msg, reply) {
@@ -442,10 +452,11 @@ globalThis.DefficaDuetSender = (() => {
 
         const actionName = String(msg.actionName == null ? "" : msg.actionName);
         const kind = C.isDownloadAction(actionName) ? "download" : "nav";
-        const jobId = await startJob(kind, tabId, { docId });
-        if (await answeredAsStopped(msg, reply)) {
+        const job = await startJob(kind, tabId, { docId });
+        if (await answeredAsStopped(msg, reply, job)) {
             return;
         }
+        const { jobId } = job;
         const menuTarget = C.screenIdFromActionName(actionName);
         if (menuTarget) {
             pendingTargets.set(tabId, menuTarget);
@@ -471,12 +482,12 @@ globalThis.DefficaDuetSender = (() => {
         if (state.latest) {
             const plan = C.buildOpenPlan(isEntry ? C.HOME : msg.screenId, state.latest.forms);
             if (plan) {
-                const jobId = await startJob("nav", tabId, { docId });
-                if (await answeredAsStopped(msg, reply)) {
+                const job = await startJob("nav", tabId, { docId });
+                if (await answeredAsStopped(msg, reply, job)) {
                     return;
                 }
                 pendingTargets.set(tabId, isEntry ? C.HOME : msg.screenId);
-                reply({ type: "plan", jobId, plan });
+                reply({ type: "plan", jobId: job.jobId, plan });
                 return;
             }
         }
@@ -556,7 +567,8 @@ globalThis.DefficaDuetSender = (() => {
             reply({ type: "stale" });
             return;
         }
-        const jobId = active.jobId;
+        const job = active;
+        const { jobId } = job;
         if (msg.result === "ssoExpired") {
             reply(noticeReply("GUARD-4"));
             await endActive(true);
@@ -579,11 +591,11 @@ globalThis.DefficaDuetSender = (() => {
             s.holdRevive = false;
             s.latest = { gen: s.gen, tabId: null, screenId: C.HOME, forms: msg.forms };
         });
-        if (await answeredAsStopped(msg, reply)) {
+        if (await answeredAsStopped(msg, reply, job)) {
             return;
         }
         await convertToNav();
-        if (await answeredAsStopped(msg, reply)) {
+        if (await answeredAsStopped(msg, reply, job)) {
             return;
         }
         reply({ type: "plan", jobId, plan });
