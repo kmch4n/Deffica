@@ -480,8 +480,9 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
   - 渡してよい画面の番号は、止め始めたとき（BetterDuet が有効だと検知したとき）の最新の画面の記録の番号（BetterDuet の `latest.gen`）にする。止め始めたときに最新の画面の記録がなければ、どの画面にも渡させない
   - 渡してよいかの確かめと、もう渡したという記録は、DUET の CORE-003 の1つずつ順に送る経路の中で、1つの手順として続けて行う。もう渡したという記録は、DUET に渡させる前に `chrome.storage.session` に書き終える。ほぼ同時に2つの送信が回ってきても、先に受け付けた1つだけが確かめを通り、次の送信は記録を書き終えてから確かめるので、両方が通ることはない
   - この1回だけの受け渡しは、DUET の CORE-003 の列の中の1つの仕事として扱い、もう渡したという記録を `chrome.storage.session` に書き終え、その画面に DUET へ渡すよう知らせた時点で終わる。DUET の CORE-001 の画面の記録も、CORE-003 の30秒の待ちも待たない。止めている間、送信係は画面を記録しないので、記録を待つと、列のあとの送信がどれも30秒ずつ止まるためである
-  - 止め始めたときにログアウトした状態（DUET の TAB-005。BetterDuet の `loggedOut`）なら、どの画面にも渡させない。止め始めた時点で最新のタブだった画面からの送信も取り消し、DUET の TAB-005 と同じく NOTICE-TAB-2 の帯を出す。ほかの画面からの送信も、NOTICE-COEX-4 ではなく NOTICE-TAB-2 を出す。止めている間のログアウトは Deffica に届かないので（下の「止めている間に読み込まれた画面」）、この状態は止めている間は変わらない（Q-COEX-4）
+  - 止め始めたときにログアウトした状態（DUET の TAB-005。BetterDuet の `loggedOut`）なら、どの画面にも渡させない。止め始めた時点で最新のタブだった画面からの送信も取り消し、DUET の TAB-005 と同じく NOTICE-TAB-2 の帯を出す。ほかの画面からの送信も、NOTICE-COEX-4 ではなく NOTICE-TAB-2 を出す。止めている間に読み込まれた画面のログアウトは Deffica に届かない（下の「止めている間に読み込まれた画面」、Q-COEX-4）。止める前に読み込まれた画面で止めている間にログアウトしたときは、送信係に届くので、DUET の TAB-005 のとおり記録し、そのあとはどの画面にも渡させずに NOTICE-TAB-2 の帯を出す（Q-COEX-6）
   - 残るおそれ：止め始めてから利用者がその画面で操作するまでの間に、BetterDuet が別のタブで DUET の現在の画面を動かしていると、最新のタブだった画面から渡した1回も、古い画面からの送信になり、DUET からログアウトする。Deffica はこれを知る手段を持たないので、このおそれは受け入れる
+- 止める前に読み込まれた画面の「戻る」（DUET の BACK-002）と、帯の「この画面を開き直す」（DUET の TAB-002）：送信係は DUET に何も送らず、その画面に NOTICE-COEX-4 の帯を出す。ログアウトした状態なら NOTICE-TAB-2 を出す（Q-COEX-5）
 - 止めている間に読み込まれた画面：画面の見張りと早期フックは、DUET の SET-003 で `protection` がオフのときと同じく、送信係に何も知らせず、早期フックを止め（`hook:disable`）、DUET 自身の `popstate` の処理を登録し直す。SET-003 と違い、ログアウトの XHR も送信係に知らせない。`back` と `links` の働き（BACK-001〜004、LINK-001／002）も行わない
   - 残るおそれ：この画面では Deffica の早期フックが止まっているので、DUET 自身の送信はそのまま DUET に届く。BetterDuet が無効になったあと（COEX-004）、この画面に残った BetterDuet の部品も働かなくなると、ほかのタブで画面を移ったあとに古くなったこの画面から送れば、古い画面からの POST になり、DUET からログアウトする。これは Deffica を入れていないときの DUET と同じ動き（G-2）で、Deffica は防がない（「確かめていないこと」）
   - 止めている間のログアウトは送信係に届かないので、Deffica のログアウトした状態は変わらない。戻したあとの入り直しは、COEX-004 が限る（Q-COEX-4 の決定）
@@ -515,6 +516,8 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - 同じテストで、ログアウトした状態と、番号 5 のタブ A を最新の画面として記録しておき、`betterDuet` を `"enabled"` にする。タブ A の送信を回すと取り消しを返し、タブ A に NOTICE-TAB-2 が出る。タブ B の送信にも取り消しを返し、NOTICE-TAB-2 が出る。DUET に渡させる送信は1つもない
 - 同じテストで、ログアウトした状態で、最新の画面の記録がない状態（DUET の CORE-006 のとおり、ログアウトすると最新の画面の記録は消える）にしてから、`betterDuet` を `"enabled"` にする。タブ A とタブ B のどの送信にも取り消しを返し、どちらにも NOTICE-COEX-4 ではなく NOTICE-TAB-2 が出る。DUET に渡させる送信は1つもない
 - 同じテストで、`betterDuet` を `"enabled"` にしてタブ A の送信を1回渡させると、その仕事は、もう渡したことを `chrome.storage.session` に書き、タブ A に渡すよう知らせた時点で終わる。続けて回したタブ B の送信には、画面の記録を待たず、30秒の待ちもなく、すぐに取り消しを返す
+- 同じテストで、`betterDuet` を `"enabled"` にしたあと、タブ A の画面から「戻る」と「この画面を開き直す」の要求を回すと、どちらにも NOTICE-COEX-4 を返し、送信係の `fetch` も、タブでの送信も起きない
+- 同じテストで、`betterDuet` を `"enabled"` にしたあと、タブ A の画面からログアウトの知らせを回すと、ログアウトした状態になり、続けて回したタブ A の送信には取り消しを返して NOTICE-TAB-2 が出る
 - `betterDuet` が `"enabled"` の状態で、アドレスバーから `https://duet.doshisha.ac.jp/deffica-landing` を開くと、着地ページの中央に NOTICE-COEX-1 が出て、Deffica の Service Worker から DUET への要求は起きない
 - テストで、Deffica の DUET 用の CSS のすべてのセレクターが、`dfd-` か `deffica-landing` を含む
 
@@ -589,7 +592,7 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - 同じテストで、結果が変わったときに、`chrome.tabs.reload` は1回も呼ばれない
 - 送信係のテストで、止めた時点の番号を 5 として、`betterDuet` を `"enabled"` から `"absent"` に戻す。番号 5 の画面（止め始めた時点で最新だった画面）と番号 4 の画面からの送信は、画面固有の操作でも共通の操作でも取り消しになり、その画面に NOTICE-TAB-1 が出る。戻したあとに読み込まれた画面は番号 6 で記録され、その画面からの送信は DUET の CORE-004 のとおり送られる
 - 同じテストで、止めている間に Service Worker のメモリを捨てて起動し直した状態にしてから（`chrome.storage.session` の値だけを残す）`"absent"` に戻しても、番号 4 と 5 の画面の共通の操作は書き換えて送られず、取り消しになる
-- Chrome で BetterDuet と Deffica を両方有効にして、DUET の「お知らせ」に NOTICE-COEX-1 の帯が出ている状態で、`chrome://extensions` で BetterDuet を無効にする。DUET のタブは再読み込みされず、帯もそのまま残る。そのタブでサイドメニューの「ホーム」を押すと、ホームが表示され、帯は出ず、Deffica の Service Worker で `chrome.storage.session` の最新の画面の記録が `FB01002G` になる。続けてそのタブを再読み込みすると、着地ページを通ってホームが開き直される
+- Chrome で BetterDuet と Deffica を両方有効にして、DUET の「お知らせ」に NOTICE-COEX-1 の帯が出ている状態で、`chrome://extensions` で BetterDuet を無効にする。DUET のタブは再読み込みされず、帯もそのまま残る。そのタブでサイドメニューの「ホーム」を押すと、ホームが表示され、帯は出ず、Deffica の Service Worker で `chrome.storage.session` の最新の画面の記録が `FB02001G` になる。続けてそのタブを再読み込みすると、着地ページを通ってホームが開き直される
 - Chrome で BetterE-class と Deffica を両方有効にして、e-class のトップページに帯が出ている状態で、`chrome://extensions` で BetterE-class を無効にする。e-class のタブは再読み込みされない。そのタブを再読み込みすると、帯は出ず、Deffica の e-class の機能（締め切りの一覧など）が表示される
 - 上の2つの操作のあと、`deffica:duet:settings` と `deffica:eclass:settings` の値は、操作の前と同じである
 - 送信係と着地ページの係のテストで、止めた時点の番号を 5、ログアウトしていない状態にして、`betterDuet` を `"enabled"` から `"absent"` に戻すと、`chrome.storage.session` の DUET の記録に入り直しを控えている印が書かれる。`via=portal` のない着地ページで画面を開こうとすると、入り直しの `fetch` は起きず、着地ページに NOTICE-GUARD-3 が出る。番号 4 の画面の NOTICE-TAB-1 の帯の「この画面を開き直す」を押しても、入り直しの `fetch` は起きず、NOTICE-GUARD-3 が出る
@@ -611,7 +614,7 @@ COEX-002 と COEX-003 で出すお知らせの文言です。どの拡張機能�
 | NOTICE-COEX-1 | DUET の画面、着地ページ、設定画面の DUET のカテゴリ | 注意 | BetterDuet が有効になっているため、Deffica の DUET の機能を止めています。2つが同時に動くと DUET からログアウトすることがあるためです。Deffica を使うには、Chrome の拡張機能の管理画面（chrome://extensions）で BetterDuet を無効にしてください。無効にしたあと、DUET の画面を次に移ったときから Deffica が動きます。 | なし |
 | NOTICE-COEX-2 | e-class のいちばん上のページ、設定画面の e-class のカテゴリ | 情報（e-class の ECORE-007） | BetterE-class が有効になっているため、Deffica の e-class の機能を止めています。Deffica を使うには、Chrome の拡張機能の管理画面（chrome://extensions）で BetterE-class を無効にしてください。無効にしたあと、e-class のページを開き直すと Deffica が動きます。 | なし |
 | NOTICE-COEX-3 | DUET の画面、着地ページ、設定画面の DUET のカテゴリ | 注意 | 拡張機能の一覧を読めなかったため、Deffica の DUET の機能を止めています。DUET は、Deffica を入れていないときと同じ動きになります。BetterDuet が有効なら、Chrome の拡張機能の管理画面（chrome://extensions）で無効にしてください。 | なし |
-| NOTICE-COEX-4 | 止める前に読み込まれ、送信を取り消した DUET の画面（COEX-002） | 注意 | Deffica の DUET の機能を止めたため、この画面での操作を取り消しました。この画面は古くなっていることがあり、このまま送ると DUET からログアウトするためです。続けるには、SSO ポータルから DUET を開き直してください。 | SSO ポータルを開く（`https://doshisha.ex-tic.com/idm/user/portal/` を新しいタブで開く。DUET の NOTICE-TAB-2 と同じ） |
+| NOTICE-COEX-4 | 止める前に読み込まれ、操作（送信、戻る、開き直し）を取り消した DUET の画面（COEX-002） | 注意 | Deffica の DUET の機能を止めたため、この画面での操作を取り消しました。この画面は古くなっていることがあり、このまま送ると DUET からログアウトするためです。続けるには、SSO ポータルから DUET を開き直してください。 | SSO ポータルを開く（`https://doshisha.ex-tic.com/idm/user/portal/` を新しいタブで開く。DUET の NOTICE-TAB-2 と同じ） |
 
 - 種類の「注意」は DUET の NOTICE-001 のとおりで、帯は `role="alert"` を持つ。e-class の帯は COEX-003 のとおり `role="status"` にする
 - NOTICE-COEX-3 は、COEX-001 で検知できなかったときの文言である。BetterDuet があるかどうか分からないので、「BetterDuet が有効」とは書かない
@@ -861,3 +864,21 @@ COEX-002 は、DUET の機能を止めている間に読み込まれた画面か
 決定（2026-12-11、メンテナー。2026-12-10 の Q-COEX-4 の案を承認）：選択肢 A。戻したあと、Deffica が新しく読み込まれた DUET の画面を記録するまでは、GUARD-003 の入り直しをしない。新しい画面が記録できたことは、その時点で DUET のセッションが生きていることを示すので、そのあとは DUET の GUARD-003 のとおりに入り直してよい。C より、ログアウトしていなかった利用者の手間が少なく、B のように止めている間の動きを変えずに済む。
 
 補足（2026-12-11）：逆向きのずれもある。止め始めたときにログアウトした状態で、止めている間に SSO ポータルから DUET に入り直した利用者は、戻したあともログアウトした状態が残り、次に SSO ポータルから入場するまで、どの送信にも NOTICE-TAB-2 が出る。安全で、手間が入場1回分増えるだけなので、受け入れる（COEX-004、「確かめていないこと」）。
+
+### Q-COEX-5 止めている間の、止める前の画面の「戻る」と開き直し
+
+COEX-002 は、止める前に読み込まれた画面の送信の扱いを決めていますが、同じ画面の「戻る」（DUET の BACK-002）と、帯の「この画面を開き直す」（DUET の TAB-002）は決めていません。どちらも、移植元では送信係が DUET への送信を組み立てます。
+
+- 選択肢 A：DUET に何も送らず、NOTICE-COEX-4 を出す（ログアウトした状態なら NOTICE-TAB-2）
+- 選択肢 B：何も出さず、何もしない
+
+決定（2026-12-13、メンテナー。単位 4 の実装計画の D1 の案を承認）：選択肢 A。
+
+### Q-COEX-6 止めている間の、止める前の画面からのログアウト
+
+止める前に読み込まれた画面には Deffica の早期フックが入ったままなので、止めている間にその画面で LOGOUT を押すと、ログアウトの知らせは送信係に届きます。
+
+- 選択肢 A：DUET の TAB-005 のとおり記録する（BetterDuet と同じ。DUET には何も送らない）
+- 選択肢 B：捨てる
+
+決定（2026-12-13、メンテナー。単位 4 の実装計画の D2 の案を承認）：選択肢 A。
