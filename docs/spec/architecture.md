@@ -457,7 +457,7 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 
 ### COEX-002 BetterDuet が有効な間は、Deffica の DUET の機能を止める
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 `deffica:base:coex` の `betterDuet` が `"enabled"` か `"unknown"` の間（以下、DUET を止めている間）、Deffica は DUET の画面に何もせず、DUET に何も送りません。2つの拡張機能が別々の送信の列から DUET に送ると、DUET のセッションが壊れるためです（Q-COEX-3 の方向）。利用者には、お知らせ帯と設定画面で知らせます。
@@ -522,6 +522,8 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - テストで、Deffica の DUET 用の CSS のすべてのセレクターが、`dfd-` か `deffica-landing` を含む
 
 確認方法: （Implemented にするときに書く）
+
+確認方法: `node --test tests/*.test.js`（`tests/duet-content.test.js`、`tests/background.test.js`、`tests/early-hook.test.js`、`tests/links.test.js`、`tests/popup.test.js`、`tests/manifest.test.js`）。BetterDuet と Deffica を両方有効にする実機の条件は、2026-12-13 の時点で未確認。
 
 ### COEX-003 BetterE-class が有効な間は、Deffica の e-class の機能を止める
 
@@ -601,6 +603,8 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - 同じテストで、印を書いたあとに Service Worker のメモリを捨てて起動し直した状態にしても（`chrome.storage.session` の値だけを残す）、`via=portal` のない着地ページでは入り直しの `fetch` は起きない
 
 確認方法: （Implemented にするときに書く）
+
+補足（2026-12-13）：DUET の側は段階 4 で実装し、テスト（`tests/duet-content.test.js`、`tests/background.test.js`、`tests/popup.test.js`、`tests/core.test.js`）で確かめた。実機の条件は未確認。状態は、e-class の側を作る単位で変える。
 
 ### COEX-005 二重動作を知らせる文言
 

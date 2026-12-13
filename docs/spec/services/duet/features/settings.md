@@ -99,11 +99,11 @@ DUET の設定は、`chrome.storage.local` のキー `deffica:duet:settings` に
 - 条件1のテスト：`tests/core.test.js`「SET-002: settings are read as three booleans, defaulting to on」「SET-002: readSettings falls back to the defaults when storage fails」
 - 設定画面のテスト（`tests/popup.test.js`）：「SET-002: invalid stored DUET values show the defaults」「SET-002: the popup writes only the three DUET items」「SET-002: two quick DUET toggles are both saved」
 - 条件2の手動確認（使い捨てのプロファイル（元の拡張機能は読み込まない。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた））：`links` をオフにして設定画面を開き直すと、オフのままだった。`deffica:duet:settings` は `protection`、`back`、`links` の3項目だけを持っていた
-- DUET のコンテンツスクリプトが共通の読み取りを使うことは、そのスクリプトを足す段階 4 で確かめる
+- DUET のコンテンツスクリプトが共通の読み取りを使うことのテスト（`tests/duet-content.test.js`）：「SET-002: the content scripts read the switches through DefficaDuetCore.readSettings」
 
 ### SET-003 「タブとセッションの保護」をオフにする
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 `protection` がオフのとき、拡張機能は DUET の画面に何もしない。拡張機能を外した場合と同じ動きにする（P-5）。
@@ -126,7 +126,7 @@ DUET の設定は、`chrome.storage.local` のキー `deffica:duet:settings` に
 
 ### SET-004 「戻る」をオフにする
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 `back` がオフのとき（`protection` がオフの場合を含む）、BACK-001〜004 をすべて行わない。
@@ -141,7 +141,7 @@ DUET の設定は、`chrome.storage.local` のキー `deffica:duet:settings` に
 
 ### SET-005 「外部リンクを新しいタブで開く」をオフにする
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 `links` がオフのとき、LINK-001 の書き換えをしない。リンクは DUET 本来の動き（別ウィンドウ）になる。
@@ -152,7 +152,7 @@ DUET の設定は、`chrome.storage.local` のキー `deffica:duet:settings` に
 
 ### SET-006 切り替えが効き始める時点
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 - 遮断ルール（ルールセット `duet_guard`）のオン・オフは、`protection` を切り替えた直後から効く（SET-007）。ただし、二重動作で DUET の機能を止めている間は、`protection` をオンにしても `duet_guard` は無効のままで、止めるのをやめたときから効く（BASE-006、COEX-002）
@@ -239,3 +239,14 @@ SET-003〜SET-005（機能ごとにオフにしたときの挙動）は、画面
 | SET-005 | 実機：オフにしてマニュアルを開くと、11件のリンクがどれも `?newwindow=true#` のままだった。テスト：`tests/links.test.js` |
 | SET-006 | 実機：マニュアルを開いたまま外部リンクをオンに戻しても、その画面のリンクは書き換わらず、画面を移ってから「戻る」でマニュアルを開くと11件が書き換わった。切り替えで DUET のタブは再読み込みされなかった。ネットワークの記録は取っていないが、設定画面のコードは `chrome.storage.local` に書くだけで、DUET には触れない |
 | SET-007 | 実機：保護をオンに戻したあと、SSO ポータルから入り直して再読み込みすると、着地ページを通って画面が開き直された（遮断ルールが戻った）。テスト：`tests/background.test.js`、`tests/manifest.test.js`。オフのまま拡張機能を再読み込みする確認は、実機では行っていない |
+
+## 確認の記録
+
+2026-12-13 に、メンテナーの承認を得て、エージェントが Univ のプロフィールの Chrome 158（158.0.8127.109）に段階 4 の拡張機能（コミット 2468645）を読み込み、元の拡張機能を無効にして実際の DUET で確かめました。`node --test tests/*.test.js` もすべて通っています。「未確認」と書いた条件は、実機では確かめていません。
+
+| 要件 | 確認方法 |
+|---|---|
+| SET-003 | 実機：`protection` をオフにして画面を移ったあと、「戻る」を押すと DUET の警告が出た。記録の番号と画面 ID は変わらなかった。再読み込みでエラー画面になる条件は未確認（DUET のセッションを壊すので、メンテナーが手で操作する）。テスト：`tests/early-hook.test.js`、`tests/popup.test.js` |
+| SET-004 | 実機：`back` をオフにして画面を移ったあと、「戻る」では DUET の警告が出て画面は移らず、Alt+← では警告も出ず画面は移らなかった。テスト：`tests/early-hook.test.js` |
+| SET-005 | テスト：`tests/links.test.js`。メッセージ詳細の条件は実機では未確認 |
+| SET-006 | 実機：`protection` の切り替えで `duet_guard` が消えて戻った。`links` をオフにしても開いたままの画面は書き換わったままで、移り直すと書き換わらなくなった。`protection` をオフに切り替えたとき、DUET のタブの通信に DUET への要求はなく、`links` を切り替えてもタブは再読み込みされなかった |
