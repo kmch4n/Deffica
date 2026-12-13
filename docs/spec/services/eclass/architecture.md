@@ -169,9 +169,9 @@ Deffica の設定画面の「e-class」の見出しの下に並べる、カテ�
 確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
 - テスト（`tests/eclass-popup-settings.test.js`。元の拡張機能がない状態は、見立ての `deffica:base:coex` で作る）：「ECORE-003: enableNewTab reloads every e-class tab once」「ECORE-003: enableTocSidebar reloads course pages only」「ECORE-003: enableDarkMode sends the dark mode message and reloads nothing」「ECORE-003: hideSaturday sends both schedule values」「ECORE-003, VIDEO-001: the video switches and debugMode touch no tab」「ECORE-003: a failed save reaches no tab」「ECORE-003: a failed message does not stop the next one or show an error」、ほかの再読み込みの項目は「ECORE-003: the five reload items reload e-class tabs only」
 - 二重動作のときのテスト（同じファイル）：「ECORE-003: nothing reaches the tabs while BetterE-class is enabled」「ECORE-003: an unknown or missing detection result does not stop it」「ECORE-003: a failed detection read does not stop it」
-- 手動確認は メンテナー自身のプロファイル（入っている BetterDuet はオンのまま）で行った。元の拡張機能が両方オフの状態ではない。e-class にはログインしておらず、e-class の2つのタブは `/webclass/login.php` だった。再読み込みは、ページに付けた印が消えるかで見た
+- 手動確認はメンテナー自身のプロファイル（入っている BetterDuet はオンのまま）で行った。元の拡張機能が両方オフの状態ではない。e-class にはログインしておらず、e-class の2つのタブは `/webclass/login.php` だった。再読み込みは、ページに付けた印が消えるかで見た
   - BetterE-class をオフにして「レポートを新しいタブで開く」を切り替えると、e-class の2つのタブが再読み込みされ、DUET の `/deffica-landing` のタブは再読み込みされなかった。そのあと元に戻した。ダークモードのオンとオフ、DUET の各スイッチの切り替えでは、どのタブも再読み込みされなかった。`chrome://extensions` の Deffica にエラーはなかった
-  - BetterE-class をオンにして「レポートを新しいタブで開く」を切り替えると、スイッチは切り替わり、e-class の2つのタブも DUET のタブも再読み込みされなかった。そのあと元に戻した
+  - BetterE-class をオンにして「レポートを新しいタブで開く」を切り替えると、スイッチは切り替わり、e-class の2つのタブも DUET のタブも再読み込みされなかった。そのあと元に戻した。このとき、検知の結果と保存した値は読んでいない
 - メッセージが受け手に届くことは、受け手のスクリプトを足す段階 5a で確かめる（UI-003）
 
 ### ECORE-004 e-class のメッセージ

@@ -218,7 +218,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - 条件3のテスト：`tests/rulesets.test.js`「SET-007: BetterDuet enabled or unknown never enables duet_guard」、`tests/service-worker.test.js`「SET-007: with BetterDuet enabled or unknown, nothing enables duet_guard」
 - 条件4のテスト：`tests/rulesets.test.js`「BASE-006: duet_guard follows protection once BetterDuet is absent again」、`tests/service-worker.test.js`「BASE-006: a later detection result reaches the rulesets through storage」
 - 条件5のテスト：`tests/rulesets.test.js`「BASE-006: BetterE-class decides eclass_headers」
-- 条件6の手動確認（使い捨てのプロファイル、画面なし。BetterDuet v0.4.0 を読み込んだ）：`betterDuet` は `enabled` だった。有効なルールセットは、Deffica の再読み込みの前も、再読み込みして有効にし直したあとも `eclass_headers` だけで、`duet_guard` は入らなかった。CDP で読み込んだ拡張機能は再読み込みで無効のままになるため、有効にし直した（Service Worker は新しく起動する）。保存した `protection` は `true` のままで、`links` の切り替えは保存され、エラーはなかった
+- 条件6の手動確認（使い捨てのプロファイル、画面なし。デベロッパーモードをオンにし、BetterDuet v0.4.0 を読み込んだ）：`betterDuet` は `enabled` だった。Deffica を再読み込みすると有効のままで、有効なルールセットは再読み込みの前もあとも `eclass_headers` だけだった（`duet_guard` は入らなかった）。保存した `protection` は `true` のままで、`links` の切り替えは保存され、エラーはなかった
 - 条件6の手動確認（メンテナー自身のプロファイル（入っている BetterDuet はオンのまま））：`chrome://extensions` で Deffica を再読み込みした。エラーは出ず、保護はオンのままで、`links` は切り替えられ、DUET の `/deffica-landing` のタブは再読み込みされなかった。このプロファイルでは、有効なルールセットを読んでいない
 - 条件7のテスト：`tests/popup.test.js`「BASE-006, SET-001: a DUET switch touches no tab」「BASE-006: an e-class switch never reloads or messages a DUET tab」
 - 条件7の手動確認（メンテナー自身のプロファイル（入っている BetterDuet はオンのまま）。BetterE-class はオフ）：DUET の3つのスイッチをそれぞれ切って戻しても、どのタブも再読み込みされなかった。「レポートを新しいタブで開く」を切り替えても、DUET の `/deffica-landing` のタブは再読み込みされなかった
