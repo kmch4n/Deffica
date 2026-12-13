@@ -3,6 +3,7 @@
     "use strict";
 
     const C = globalThis.DefficaDuetCore;
+    const Coex = globalThis.DefficaCoexReader;
     const KEY_REVIVED = "deffica:duet:revived";
     const FORM_URLENCODED = "application/x-www-form-urlencoded";
 
@@ -89,6 +90,11 @@
         }
     }
 
+    /** True while the DUET features are stopped (COEX-002). Reads the stored result again. */
+    async function isStopped() {
+        return (await Coex.readCoex()).betterDuet !== "absent";
+    }
+
     /** Posts a ready-made plan from a detached form. The isolated-world prototype is not hooked. */
     function submitPlan(plan) {
         const form = document.createElement("form");
@@ -144,7 +150,7 @@
 
     /**
      * GUARD-003 executor. Runs the entry fetch and the goHome POST, then reports to the service worker.
-     * @returns {Promise<{ type: string }>} the service worker's reply to revive:done
+     * @returns {Promise<{ type: string }>} the service worker's reply to revive:done, or { type: "stopped" }
      */
     async function revive(jobId) {
         const report = (result, forms) => {
@@ -155,12 +161,20 @@
             return send(message);
         };
 
+        // COEX-002: a stop may land at any point, so every request to DUET asks first.
+        const stopped = { type: "stopped" };
+        if (await isStopped()) {
+            return stopped;
+        }
         let html = await fetchEntryHtml();
         if (html === null) {
             return report("ssoExpired");
         }
         let kind = C.classifyEntryHtml(html);
         if (kind === "duetError") {
+            if (await isStopped()) {
+                return stopped;
+            }
             html = await fetchEntryHtml();
             if (html === null) {
                 return report("ssoExpired");
@@ -182,6 +196,9 @@
             body.append(name, name === "form1:__link_clicked__" ? "form1:goHome" : value);
         }
 
+        if (await isStopped()) {
+            return stopped;
+        }
         let homeHtml;
         try {
             const url = new URL(template.action, location.origin + C.ENTRY_PATH).href;
@@ -211,9 +228,10 @@
     /**
      * Acts on a service worker reply.
      * @param {{ type: string }} reply
-     * @param {{ onNotice?: (id: string) => void, onRevived?: (jobId: string) => void, onBeforePlan?: () => void }} [options]
+     * @param {{ onNotice?: (id: string) => void, onRevived?: (jobId: string) => void, onBeforePlan?: () => void,
+     *     onStopped?: () => void }} [options]
      * @param {string} [revivedJobId] set internally when the reply follows a revival
-     * @returns {Promise<"submitted"|"notice"|"stale"|"error"|"ignored">}
+     * @returns {Promise<"submitted"|"notice"|"stale"|"error"|"stopped"|"ignored">}
      */
     async function handleReply(reply, options, revivedJobId) {
         const opts = options || {};
@@ -222,11 +240,20 @@
                 opts.onNotice(id);
             }
         };
+        const stop = () => {
+            if (typeof opts.onStopped === "function") {
+                opts.onStopped();
+            }
+            return "stopped";
+        };
         switch (reply && reply.type) {
             case "plan":
                 if (!reply.plan) {
                     notify("GUARD-3");
                     return "error";
+                }
+                if (await isStopped()) {
+                    return stop();
                 }
                 if (revivedJobId) {
                     session.set(KEY_REVIVED, revivedJobId);
@@ -248,6 +275,8 @@
                 }
                 return handleReply(next, opts, reply.jobId);
             }
+            case "stopped":
+                return stop();
             case "notice":
                 notify(reply.id);
                 return "notice";
@@ -261,5 +290,5 @@
         }
     }
 
-    globalThis.DefficaDuetNav = { isAlive, session, send, submitPlan, collectForms, revive, handleReply };
+    globalThis.DefficaDuetNav = { isAlive, isStopped, session, send, submitPlan, collectForms, revive, handleReply };
 })();

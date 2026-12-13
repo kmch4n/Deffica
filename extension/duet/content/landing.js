@@ -3,6 +3,7 @@
     "use strict";
 
     const C = globalThis.DefficaDuetCore;
+    const Coex = globalThis.DefficaCoexReader;
     const Nav = globalThis.DefficaDuetNav;
     const Notice = globalThis.DefficaDuetNotice;
     const session = Nav.session;
@@ -79,9 +80,19 @@
         });
     }
 
+    /** The notice for a stopped page, or null while the DUET features run (COEX-002). */
+    async function stopNoticeId() {
+        return C.coexNoticeId((await Coex.readCoex()).betterDuet);
+    }
+
     async function run() {
         buildPanel();
         try {
+            const stopId = await stopNoticeId();
+            if (stopId) {
+                showNotice(stopId);
+                return;
+            }
             const params = new URLSearchParams(location.search);
             const state = await Nav.send({ type: "duet:state:get" });
             const target = C.landingTarget({
@@ -101,9 +112,15 @@
             // The Shibboleth session may be gone (logout E-027, browser start E-038). A fetch cannot follow the
             // cross-site SSO redirect, so let DUET's own entry page do the round trip once (GUARD-004). A landing
             // tab shows no DUET screen and holds no input, so this applies whatever the tab was opening.
+            const showStopped = async () => showNotice((await stopNoticeId()) || "GUARD-3");
             const options = {
-                onNotice: (id) => {
+                onStopped: showStopped,
+                onNotice: async (id) => {
                     if (C.shouldRetrySso(id, !!session.get(KEY_SSO_TRIED))) {
+                        if (await Nav.isStopped()) {
+                            await showStopped();
+                            return;
+                        }
                         session.set(KEY_SSO_TRIED, "1");
                         // The round trip shows the entry page, not the screen this tab meant to reopen.
                         session.remove(KEY_NOTICE);

@@ -4,6 +4,7 @@
     "use strict";
 
     const C = globalThis.DefficaDuetCore;
+    const Coex = globalThis.DefficaCoexReader;
     const MARK = "data-dfd-link";
 
     /** Reads the URL from where the onclick says DUET keeps it. */
@@ -56,9 +57,9 @@
     );
 
     const alive = typeof chrome !== "undefined" && !!(chrome.runtime && chrome.runtime.id);
-    C.readSettings(alive ? chrome.storage.local : null).then((settings) => {
-        // SET-005: with the switch off, DUET keeps its own popup.
-        if (!settings.links) {
+    Promise.all([Coex.readCoex(), C.readSettings(alive ? chrome.storage.local : null)]).then(([coex, settings]) => {
+        // SET-005: with the switch off, DUET keeps its own popup. COEX-002: so does a stopped page.
+        if (!settings.links || C.coexNoticeId(coex.betterDuet)) {
             return;
         }
         if (document.readyState === "loading") {

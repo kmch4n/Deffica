@@ -10,6 +10,7 @@ const vm = require("node:vm");
 
 const EXT_DIR = path.join(__dirname, "..", "extension", "duet");
 const CORE_SOURCE = fs.readFileSync(path.join(EXT_DIR, "core.js"), "utf8");
+const COEX_SOURCE = fs.readFileSync(path.join(EXT_DIR, "..", "base", "coex-reader.js"), "utf8");
 const LINKS_PATH = path.join(EXT_DIR, "content", "links.js");
 const LINKS_SOURCE = fs.readFileSync(LINKS_PATH, "utf8");
 
@@ -38,7 +39,7 @@ async function settle() {
 }
 
 /** Builds a page with the given anchors and URL holders, runs links.js, and returns the anchors. */
-async function run({ anchors, byId = {}, byClass = {}, settings }) {
+async function run({ anchors, byId = {}, byClass = {}, settings, betterDuet = "absent" }) {
     const document = {
         readyState: "complete",
         querySelectorAll: (selector) => {
@@ -57,9 +58,16 @@ async function run({ anchors, byId = {}, byClass = {}, settings }) {
             clickListeners.push(fn);
         },
     };
-    const local = settings === undefined ? {} : { "deffica:duet:settings": settings };
-    const chrome = { runtime: { id: "ext" }, storage: { local: { get: async (key) => ({ [key]: local[key] }) } } };
-    const context = vm.createContext({ document, window, URL, chrome });
+    const local = { "deffica:base:coex": { betterDuet }, "deffica:duet:settings": settings };
+    const chrome = {
+        runtime: { id: "ext" },
+        storage: {
+            onChanged: { addListener() {}, removeListener() {} },
+            local: { get: async (key) => ({ [key]: local[key] }) },
+        },
+    };
+    const context = vm.createContext({ document, window, URL, chrome, setTimeout, clearTimeout });
+    vm.runInContext(COEX_SOURCE, context);
     vm.runInContext(CORE_SOURCE, context);
     vm.runInContext(LINKS_SOURCE, context, { filename: LINKS_PATH });
     await settle();
@@ -147,4 +155,13 @@ test("SET-005: the links switch works whatever the protection switch says", asyn
     const anchor = duetLink("return openUrl($('#u').val());");
     await run({ anchors: [anchor], byId: { u: { value: PANOPTO } }, settings: { protection: false } });
     assert.equal(anchor.getAttribute("href"), PANOPTO);
+});
+
+test("COEX-002: links are left alone", async () => {
+    for (const betterDuet of ["enabled", "unknown"]) {
+        const anchor = duetLink("return openUrl($('#u').val());");
+        await run({ anchors: [anchor], byId: { u: { value: PANOPTO } }, betterDuet });
+        assert.equal(anchor.hasAttribute("onclick"), true, betterDuet);
+        assert.equal(anchor.hasAttribute("data-dfd-link"), false, betterDuet);
+    }
 });

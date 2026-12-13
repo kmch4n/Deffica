@@ -3,6 +3,7 @@
     "use strict";
 
     const C = globalThis.DefficaDuetCore;
+    const Coex = globalThis.DefficaCoexReader;
     const Nav = globalThis.DefficaDuetNav;
     const Notice = globalThis.DefficaDuetNotice;
     const session = Nav.session;
@@ -47,9 +48,18 @@
     document.addEventListener("deffica:duet:hook-ready", sendInit);
     sendInit();
 
-    // The settings this page was loaded with; later changes wait for the next screen (SET-006).
-    const settingsReady = C.readSettings(Nav.isAlive() ? chrome.storage.local : null).then((settings) => {
-        if (!settings.protection) {
+    let stopNoticeId = null; // set when the DUET features are stopped for this page (COEX-002)
+    let handedOver = false;
+
+    // The result and the settings this page was loaded with; later changes wait for the next screen (SET-006).
+    const settingsReady = Promise.all([
+        Coex.readCoex(),
+        C.readSettings(Nav.isAlive() ? chrome.storage.local : null),
+    ]).then(([coex, settings]) => {
+        stopNoticeId = C.coexNoticeId(coex.betterDuet);
+        if (stopNoticeId) {
+            disableHook();
+        } else if (!settings.protection) {
             // SET-003: plain DUET for this page. Only the logout is still reported.
             disableHook();
         } else if (!settings.back) {
@@ -119,6 +129,8 @@
         onRevived: () => session.set(KEY_NOTICE, "GUARD-2"),
         // DUET's own _doAction3 clears forceClose before submitting (nav:prepare is MAIN-world only).
         onBeforePlan: () => post("nav:prepare", {}),
+        // A stop began while this page was asking for a screen.
+        onStopped: () => showNotice("COEX-4"),
     };
 
     async function reopen() {
@@ -139,7 +151,15 @@
     }
 
     async function onLoaded() {
-        if (!(await settingsReady).protection) {
+        const settings = await settingsReady;
+        if (stopNoticeId) {
+            // This notice is only shown inside DUET's content area (COEX-002).
+            if (document.getElementById("contents")) {
+                showNotice(stopNoticeId);
+            }
+            return;
+        }
+        if (!settings.protection) {
             return;
         }
         try {
@@ -226,7 +246,18 @@
     async function onIntercepted(data) {
         const reqId = data.reqId;
         post("submit:ack", { reqId: reqId });
-        if (!(await settingsReady).protection) {
+        const settings = await settingsReady;
+        if (stopNoticeId) {
+            // COEX-002: only the first submit made while the result was being read goes to DUET.
+            if (handedOver) {
+                post("submit:restore", { reqId: reqId });
+            } else {
+                handedOver = true;
+                post("submit:execute", { reqId: reqId, rewrite: null });
+            }
+            return;
+        }
+        if (!settings.protection) {
             // A submit made before the settings were read goes to DUET as is (SET-003).
             post("submit:execute", { reqId: reqId, rewrite: null });
             return;
@@ -276,7 +307,7 @@
         }
         backBusy = true;
         try {
-            if (!(await settingsReady).back) {
+            if (!(await settingsReady).back || stopNoticeId) {
                 return;
             }
             ensureAlive();
@@ -300,7 +331,8 @@
     }
 
     function onLogout(data) {
-        Nav.send({ type: "duet:xhr:logout" })
+        settingsReady
+            .then(() => (stopNoticeId ? null : Nav.send({ type: "duet:xhr:logout" })))
             .catch(() => {})
             .finally(() => post("logout:ack", { reqId: data.reqId }));
     }
