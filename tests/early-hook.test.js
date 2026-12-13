@@ -17,7 +17,8 @@ const HOOK_SOURCE = fs.readFileSync(HOOK_PATH, "utf8");
 const NONCE = "test-nonce";
 const LINK = "menuform:__link_clicked__";
 
-function makeEnv() {
+// `before` runs ahead of the hook, so it can stand in for an extension whose hook loaded first.
+function makeEnv(before) {
     const env = { posted: [], nativeSubmits: [], pushStates: [], timers: [], nextTimer: 1 };
 
     const addTo = (target) => {
@@ -92,6 +93,9 @@ function makeEnv() {
     const context = vm.createContext(sandbox);
     // Inside the context, `window` is the global proxy, not the sandbox object; the hook compares against it.
     env.win = vm.runInContext("window", context);
+    if (before) {
+        before(sandbox, env);
+    }
     vm.runInContext(HOOK_SOURCE, context, { filename: HOOK_PATH });
     sandbox.document.dispatchEvent({ type: "deffica:duet:init", detail: NONCE });
     return env;
@@ -471,4 +475,70 @@ test("SET-003: the ack timeout also gives DUET its held popstate listeners", () 
     env.flush(Core.ACK_TIMEOUT_MS);
     assert.equal(env.nativeSubmits.length, 1);
     assert.ok(env.sandbox.__listeners.popstate.includes(pageListener));
+});
+
+// COEX-002: two extensions wrap the same functions, in either order.
+test("COEX-002: a handed submit goes through a wrapper installed earlier, and hook:disable puts it back", () => {
+    let calls = 0;
+    let earlierSubmit;
+    let earlierAdd;
+    const env = makeEnv((sandbox) => {
+        const submit = sandbox.HTMLFormElement.prototype.submit;
+        earlierSubmit = function () {
+            calls += 1;
+            return submit.apply(this, arguments);
+        };
+        sandbox.HTMLFormElement.prototype.submit = earlierSubmit;
+        const add = sandbox.addEventListener;
+        earlierAdd = function () {
+            return add.apply(this, arguments);
+        };
+        sandbox.addEventListener = earlierAdd;
+    });
+    const { form } = makeForm(env, "menuform", "goHome");
+    form.submit();
+    env.deliver("submit:execute", { reqId: env.sent("submit:intercepted")[0].reqId });
+    assert.equal(calls, 1);
+    assert.equal(env.nativeSubmits.length, 1);
+
+    env.deliver("hook:disable", {});
+    assert.equal(env.sandbox.HTMLFormElement.prototype.submit, earlierSubmit);
+    assert.equal(env.win.addEventListener, earlierAdd);
+});
+
+test("COEX-002: a submit wrapper installed later is left in place and submits pass through once", () => {
+    const env = makeEnv();
+    const ownSubmit = env.sandbox.HTMLFormElement.prototype.submit;
+    let calls = 0;
+    const laterSubmit = function () {
+        calls += 1;
+        return ownSubmit.apply(this, arguments);
+    };
+    env.sandbox.HTMLFormElement.prototype.submit = laterSubmit;
+    env.deliver("hook:disable", {});
+    assert.equal(env.sandbox.HTMLFormElement.prototype.submit, laterSubmit);
+
+    const { form } = makeForm(env, "menuform", "goHome");
+    form.submit();
+    assert.equal(calls, 1);
+    assert.equal(env.nativeSubmits.length, 1);
+    assert.equal(env.sent("submit:intercepted").length, 0);
+});
+
+test("COEX-002: an addEventListener wrapper installed later is left in place", () => {
+    const env = makeEnv();
+    const ownAdd = env.win.addEventListener;
+    let calls = 0;
+    const laterAdd = function () {
+        calls += 1;
+        return ownAdd.apply(this, arguments);
+    };
+    env.sandbox.addEventListener = laterAdd;
+    env.deliver("hook:disable", {});
+    assert.equal(env.win.addEventListener, laterAdd);
+
+    const pageListener = () => {};
+    env.win.addEventListener("popstate", pageListener);
+    assert.equal(calls, 1);
+    assert.equal(env.sandbox.__listeners.popstate.filter((fn) => fn === pageListener).length, 1);
 });

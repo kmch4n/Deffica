@@ -88,7 +88,7 @@
         post("submit:intercepted", { reqId: reqId, formId: formId, actionName: actionName, isEvent: isEvent });
     }
 
-    HTMLFormElement.prototype.submit = function submit() {
+    const ownSubmit = function submit() {
         if (enabled && isDuetForm(this.id)) {
             if (isCloseWindowSubmit(this)) {
                 post("xhr:logout", {});
@@ -99,6 +99,7 @@
         }
         return nativeSubmit.apply(this, arguments);
     };
+    HTMLFormElement.prototype.submit = ownSubmit;
 
     document.addEventListener(
         "submit",
@@ -218,6 +219,13 @@
 
     function disable() {
         enabled = false;
+        // Put back only what is still ours: another early hook may have wrapped these since (COEX-002).
+        if (HTMLFormElement.prototype.submit === ownSubmit) {
+            HTMLFormElement.prototype.submit = nativeSubmit;
+        }
+        if (window.addEventListener === ownAddEventListener) {
+            window.addEventListener = nativeAdd;
+        }
         releasePopstate();
     }
 
@@ -295,7 +303,7 @@
 
     // ---- Popstate (BACK-001/002) ----
 
-    window.addEventListener = function addEventListener(type, listener, options) {
+    const ownAddEventListener = function addEventListener(type, listener, options) {
         const onWindow = this === window || this === undefined || this === null;
         if (enabled && backEnabled && type === "popstate" && onWindow) {
             heldPopstate.push([listener, options]);
@@ -303,6 +311,7 @@
         }
         return nativeAdd.call(onWindow ? window : this, type, listener, options);
     };
+    window.addEventListener = ownAddEventListener;
 
     nativeAdd.call(window, "popstate", () => {
         if (!enabled || !backEnabled) {
