@@ -527,6 +527,8 @@ Not decided by the spec, or where the original differs from the spec. The mainta
 
 ## Maintainer steps
 
+Note (2026-12-13): at the maintainer's order, the checks ran partly in the maintainer's own Chrome profile and partly in a throw-away profile, not exactly as written below. The 確認方法 lines in `docs/spec/` record where each observation was made.
+
 Not for subagents. Each numbered step has one approval point: an agent that helps with a step asks first and waits for a clear yes, and no approval carries over to the next step. Never record names, student IDs, grades, course names, tokens or query values.
 
 **Rules for every step** (as in 3a, PQ-3): use a throw-away Chrome profile; load only the branch head with passing tests; never sign in to DUET or e-class in this profile, and never open a DUET page URL (`duet_guard` is on and the landing page has no script until unit 4); end every step by disabling Deffica. Use BetterDuet v0.4.0 and BetterE-class v1.8.4 extracted from their tags. Submit nothing, register nothing, mark nothing as read, log nothing out.

@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `PAGE`
-- 最終更新: 2026-12-11
+- 最終更新: 2026-12-13
 
 ## この機能が解決すること
 
@@ -36,7 +36,7 @@ Deffica は、コースページの左の列に、教材の種類、未読、新
 
 ### PAGE-001 設定画面の「目次を表示」のスイッチ
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 ECORE-002 の「コース」（`course`）のカテゴリに並べるスイッチの名前、説明、補足を決めます。文言は BetterE-class の `popup.html:197-199` のとおりで、製品名は含みません。
@@ -52,7 +52,10 @@ ECORE-002 の「コース」（`course`）のカテゴリに並べるスイッ�
 - テストで、設定画面の HTML の `course` のカテゴリにある `enableTocSidebar` のスイッチの名前、説明、補足が、上の表と1文字も違わない
 - 設定画面で「コース」を開くと、`enableTocSidebar` のスイッチが1つだけ並び、最初はオンである
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
+- テスト（`tests/eclass-popup-settings.test.js`）：「PAGE-001: the table-of-contents switch text」（条件1）。条件2は 「ECORE-002: the e-class categories, in order, with their switches in order」 と 「ECORE-001, ECORE-002: an empty storage shows every e-class switch at its default」
+- 使い捨てのプロファイル（元の拡張機能は読み込まない。画面あり。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：「コース」にはスイッチが1つだけ並び、名前、説明、補足は仕様のとおりで、最初はオンだった
+- このスイッチで e-class のページの動きが変わることは、そのスクリプトの要件を実装するときに確かめる
 
 ### PAGE-002 コースの目次を左の列に出す
 

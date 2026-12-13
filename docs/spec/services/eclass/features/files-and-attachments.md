@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `FILE`
-- 最終更新: 2026-12-11
+- 最終更新: 2026-12-13
 
 ## この機能が解決すること
 
@@ -37,7 +37,7 @@ Deffica は、これらのファイルを新しいタブで開き、添付ファ
 
 ### FILE-001 設定画面の「ファイル・リンク」の3つのスイッチ
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べるスイッチのうち、この文書の機能のものの名前、説明、補足を決めます。文言は BetterE-class の `popup.html:111-113`、`:121-123`、`:131-133` のとおりで、製品名は含みません。同じカテゴリの `preventMessagePopup` の文言は、メッセージの仕様（`MSG`）が決めます。
@@ -55,7 +55,10 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 - テストで、設定画面の HTML の `files` のカテゴリにある上の3つのスイッチの名前、説明、補足が、上の表と1文字も違わない
 - 設定画面で「ファイル・リンク」を開くと、上の3つのスイッチが ECORE-002 の順に並び、どれも最初はオンである
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）に段階 3b の拡張機能（バージョン 0.1.0、コミット e2a8782）を読み込んで確認した。
+- テスト（`tests/eclass-popup-settings.test.js`）：「FILE-001: the three file switch texts」（条件1）。条件2は 「ECORE-002: the e-class categories, in order, with their switches in order」 と 「ECORE-001, ECORE-002: an empty storage shows every e-class switch at its default」
+- 使い捨てのプロファイル（元の拡張機能は読み込まない。画面あり。CDP で操作し、設定画面は `Extensions.triggerAction`（ツールバーのアイコンと同じ操作）で開いた）：「ファイル・リンク」の3つのスイッチは ECORE-002 の順に並び、名前、説明、補足は仕様のとおりで、どれも最初はオンだった
+- このスイッチで e-class のページの動きが変わることは、そのスクリプトの要件を実装するときに確かめる
 
 ### FILE-002 提出済みレポートのファイルをブラウザの中で表示する
 
@@ -504,13 +507,14 @@ DUET の URL を選んだとき:
 
 ## 確かめていないこと
 
+`tabs` 権限なしで `chrome.tabs.create` に `index` を指定して呼べることは、2026-12-13 に確かめました（[../../../architecture.md](../../../architecture.md) の BASE-005 の確認方法）。保存の係がプレビューのタブを開くことは、FILE-010 を実装するときに確かめます。
+
 | 内容 | 関係する要件 |
 |---|---|
 | フレームの PDF のボタン（FILE-005 の表の4行目）は、`<frame>` の親がフレームセットのときは足さない。`<frame>` は HTML の決まりではフレームセットの中にしか置けないので、BetterE-class でもこのボタンが出る場面はないとみられる。実際の e-class で出る画面があるかは確かめていない | FILE-005 |
 | 添付ファイルのリンクで、`href` 属性に `.pdf` を含み `target="_blank"` も持つものが実在するか。あれば、`enableAttachmentTab` がオンのとき、FILE-005 の組が1つのリンクに2つ付く（BetterE-class の動きのとおりに移し、確かめるまで重ならない処理は足さない） | FILE-005 |
 | 課題・小テストの `answer` のフレームの添付ファイルのリンクが、`onclick` に `filedownload` を持つか。持つなら、FILE-005 と FILE-009 の両方のボタンが同じリンクに付く | FILE-005、FILE-009 |
 | `loadit.php?action=providePDF` のページの最初の `target="_blank"` のリンクが、いつも資料の PDF を指すか | FILE-007 |
-| `tabs` 権限なしで、保存の係の `chrome.tabs.create` に `index` を渡せること（BASE-005。段階 3 で確かめる） | FILE-010 |
 
 ## 未決事項
 
