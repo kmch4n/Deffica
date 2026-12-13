@@ -3,7 +3,8 @@
 // Runs extension/duet/background.js in node:vm with a fake chrome.* and a fake clock.
 // Covers CORE-003 (one job at a time), CORE-004 / TAB-001 / TAB-002 (send, rewrite, block),
 // CORE-005 (download settle), CORE-006 / TAB-005 (logout), GUARD-003 (revive and its loop guard),
-// BASE-001 (messages arrive through the router). The rulesets are covered by rulesets.test.js.
+// BASE-001 (messages arrive through the router), COEX-002 / COEX-004 (stop and restore).
+// The rulesets are covered by rulesets.test.js.
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -48,9 +49,9 @@ async function settle() {
     }
 }
 
-async function makeEnv(stored, settings) {
-    const env = { now: 1_000_000, timers: [], nextTimer: 1, store: {}, local: {}, nextJob: 1 };
-    env.local[COEX_KEY] = { betterDuet: "absent", betterEclass: "absent" };
+async function makeEnv(stored, settings, betterDuet = "absent") {
+    const env = { now: 1_000_000, timers: [], nextTimer: 1, store: {}, local: {}, nextJob: 1, replies: [] };
+    env.local[COEX_KEY] = { betterDuet, betterEclass: "absent" };
     if (stored) {
         env.store[STATE_KEY] = JSON.parse(JSON.stringify(stored));
     }
@@ -85,6 +86,10 @@ async function makeEnv(stored, settings) {
                 session: {
                     get: async (key) => (key in env.store ? { [key]: JSON.parse(JSON.stringify(env.store[key])) } : {}),
                     set: async (items) => {
+                        await env.hold;
+                        if (env.failWrites) {
+                            throw new Error("write failed");
+                        }
                         for (const [key, value] of Object.entries(items)) {
                             env.store[key] = JSON.parse(JSON.stringify(value));
                         }
@@ -111,6 +116,7 @@ async function makeEnv(stored, settings) {
             listeners.message(msg, sender, (reply) => {
                 settled = true;
                 value = reply;
+                env.replies.push({ ...reply });
                 resolve(reply);
             });
         });
@@ -130,6 +136,25 @@ async function makeEnv(stored, settings) {
         await settle();
     };
     env.state = () => env.store[STATE_KEY];
+    /** Writes a detection result the way base/coex.js does. */
+    env.setCoex = async (value) => {
+        env.local[COEX_KEY] = { betterDuet: value, betterEclass: "absent" };
+        const change = { [COEX_KEY]: { newValue: env.local[COEX_KEY] } };
+        listeners.changed.forEach((fn) => fn(change, "local"));
+        await settle();
+    };
+    /** Makes storage.session writes wait; returns the function that lets them finish. */
+    env.holdWrites = () => {
+        let release;
+        env.hold = new Promise((resolve) => (release = resolve));
+        return async () => {
+            env.hold = null;
+            release();
+            await settle();
+        };
+    };
+    /** Replies that make a page send something to DUET. */
+    env.duetBound = () => env.replies.filter((r) => ["send", "rewrite", "plan", "revive"].includes(r.type));
     env.load = async (tabId, screenPath) => {
         const reply = await env.send(
             { type: "duet:page:loaded", screenId: Core.screenIdFromAction(screenPath), forms: formsAt(screenPath) },
@@ -429,4 +454,311 @@ test("BASE-001: an unknown duet type gets no reply", async () => {
     await settle();
     assert.equal(kept, false);
     assert.equal(replied, false);
+});
+
+// ---------------------------------------------------------------------------
+// COEX-002 / COEX-004: the sender stops while BetterDuet may be running
+// ---------------------------------------------------------------------------
+
+const COEX_4 = { type: "notice", id: "COEX-4" };
+
+/** Tab B's screen is number 4 and tab A's (tab 1) is number 5, the latest. */
+async function twoTabs() {
+    const env = await makeEnv({ gen: 3 });
+    assert.equal(await env.load(2, HOME_PATH), 4);
+    assert.equal(await env.load(1, HOME_PATH), 5);
+    return env;
+}
+
+/** The Service Worker started again: only storage survives. */
+const restart = (env, betterDuet) => makeEnv(env.state(), undefined, betterDuet);
+
+const submit = (env, tabId, pageGen, formId = "form1", actionName = "doSomething") =>
+    env.send({ type: "duet:submit:request", pageGen, formId, actionName }, tabId);
+
+const open = (env, tabId, reason, screenId = "FB01601G") =>
+    env.send({ type: "duet:open:request", screenId, reason }, tabId);
+
+const assertNotice = async (promise, id) => assert.deepEqual({ ...(await promise) }, { type: "notice", id });
+
+test("COEX-002: only the screen that was latest sends, once", async () => {
+    const env = await twoTabs();
+    await env.setCoex("enabled");
+    await assertNotice(submit(env, 2, 4), "COEX-4");
+    assert.deepEqual({ ...(await submit(env, 1, 5)) }, { type: "send" });
+    assert.deepEqual({ ...(await submit(env, 1, 5)) }, COEX_4);
+    assert.equal(env.duetBound().length, 1);
+    assert.equal(env.state().latest, null);
+});
+
+test("COEX-002: a stop during a running send cancels every screen", async () => {
+    const env = await twoTabs();
+    await submit(env, 1, 5);
+    await env.setCoex("enabled");
+    await assertNotice(submit(env, 1, 5), "COEX-4");
+    await assertNotice(submit(env, 2, 4), "COEX-4");
+    assert.equal(env.duetBound().length, 1);
+    assert.equal(env.state().job, null);
+});
+
+test("COEX-002: the used handoff survives a worker restart", async () => {
+    const env = await twoTabs();
+    await env.setCoex("enabled");
+    await submit(env, 1, 5);
+    const next = await restart(env, "enabled");
+    await assertNotice(submit(next, 1, 5), "COEX-4");
+    assert.equal(next.state().stopGen, 5);
+    assert.equal(next.state().handoffUsed, true);
+    assert.deepEqual(next.duetBound(), []);
+});
+
+test("COEX-002: a restart before the handoff still allows it once", async () => {
+    const env = await twoTabs();
+    await env.setCoex("enabled");
+    const next = await restart(env, "enabled");
+    assert.equal((await submit(next, 1, 5)).type, "send");
+    await assertNotice(submit(next, 2, 4), "COEX-4");
+    assert.equal(next.duetBound().length, 1);
+});
+
+test("COEX-002: with no latest screen nothing is handed over", async () => {
+    const env = await makeEnv();
+    await env.setCoex("enabled");
+    await assertNotice(submit(env, 1, 1), "COEX-4");
+    await assertNotice(submit(env, 2, 1), "COEX-4");
+    assert.deepEqual(env.duetBound(), []);
+});
+
+test("COEX-002: two submits at once hand over one, stored before the reply", async () => {
+    const env = await twoTabs();
+    await env.setCoex("enabled");
+    const release = env.holdWrites();
+    const first = submit(env, 1, 5);
+    const second = submit(env, 1, 5);
+    await settle();
+    assert.deepEqual(env.duetBound(), [], "nothing is handed over before the write");
+    await release();
+    assert.equal((await first).type, "send");
+    assert.deepEqual({ ...(await second) }, COEX_4);
+    assert.equal(env.state().handoffUsed, true);
+    assert.equal(env.duetBound().length, 1);
+});
+
+test("COEX-002: a logged out stop with a latest screen shows NOTICE-TAB-2", async () => {
+    const latest = { gen: 5, tabId: 1, screenId: "FB02001G", forms: formsAt(HOME_PATH) };
+    const env = await makeEnv({ gen: 5, loggedOut: true, latest }, undefined, "enabled");
+    await assertNotice(submit(env, 1, 5), "TAB-2");
+    await assertNotice(submit(env, 2, 4), "TAB-2");
+    assert.deepEqual(env.duetBound(), []);
+});
+
+test("COEX-002: a logged out stop with no latest screen shows NOTICE-TAB-2", async () => {
+    const env = await twoTabs();
+    await env.send({ type: "duet:xhr:logout" }, 1);
+    await env.setCoex("enabled");
+    await assertNotice(submit(env, 1, 5), "TAB-2");
+    await assertNotice(submit(env, 2, 4), "TAB-2");
+    assert.deepEqual(env.duetBound(), []);
+});
+
+test("COEX-002: the handoff ends at once and the next submit does not wait", async () => {
+    const env = await twoTabs();
+    await env.setCoex("enabled");
+    await submit(env, 1, 5);
+    assert.equal(env.state().job, null);
+    const next = submit(env, 2, 4);
+    await settle();
+    assert.deepEqual({ ...next.peek() }, COEX_4);
+});
+
+test("COEX-002: back and reopen from a pre-stop screen send nothing", async () => {
+    const env = await twoTabs();
+    await env.setCoex("enabled");
+    await assertNotice(open(env, 1, "back"), "COEX-4");
+    await assertNotice(open(env, 1, "reopen"), "COEX-4");
+    assert.deepEqual(env.duetBound(), []);
+});
+
+test("COEX-002: a logout while stopped is recorded and the next submit shows NOTICE-TAB-2", async () => {
+    const env = await twoTabs();
+    await env.setCoex("enabled");
+    await env.send({ type: "duet:xhr:logout" }, 1);
+    assert.equal(env.state().loggedOut, true);
+    await assertNotice(submit(env, 1, 5), "TAB-2");
+    await assertNotice(open(env, 1, "back"), "TAB-2");
+    assert.deepEqual(env.duetBound(), []);
+});
+
+test("COEX-002: a queued request is answered at once when a stop begins", async () => {
+    const env = await twoTabs();
+    await submit(env, 1, 5, "menuform", "goFb01701g");
+    const waiting = submit(env, 2, 4, "menuform", "goFb01601g");
+    await settle();
+    assert.equal(waiting.peek(), undefined);
+    await env.setCoex("enabled");
+    assert.deepEqual({ ...waiting.peek() }, COEX_4);
+    assert.equal(env.duetBound().length, 1);
+});
+
+test("COEX-002: a late page:loaded is not recorded and its submit is cancelled", async () => {
+    const env = await twoTabs();
+    await env.setCoex("enabled");
+    const reply = await env.send({ type: "duet:page:loaded", screenId: "FB02001G", forms: formsAt(HOME_PATH) }, 3);
+    assert.deepEqual({ ...reply }, { type: "loaded", gen: 0 });
+    assert.equal(env.state().gen, 5);
+    assert.equal(env.state().latest, null);
+    await assertNotice(submit(env, 3, 0), "COEX-4");
+});
+
+test("COEX-002: the other messages send and record nothing while stopped", async () => {
+    const env = await twoTabs();
+    await env.setCoex("enabled");
+    const ask = async (msg) => ({ ...(await env.send(msg, 1)) });
+    const forms = formsAt(HOME_PATH);
+    assert.deepEqual(await ask({ type: "duet:page:entry", forms }), { type: "loaded", gen: 0 });
+    assert.deepEqual(await ask({ type: "duet:page:other" }), { type: "ok" });
+    assert.deepEqual(await ask({ type: "duet:page:error", targetScreenId: "FB02001G" }), { type: "ok" });
+    assert.deepEqual(await ask({ type: "duet:revive:done", jobId: "job-1", result: "ok", forms }), { type: "stopped" });
+    assert.equal((await ask({ type: "duet:state:get" })).type, "state");
+    await assertNotice(open(env, 1, "landing"), "COEX-1");
+    await assertNotice(open(env, 1, "entry"), "COEX-1");
+    assert.equal(env.state().gen, 5);
+    assert.equal(env.state().latest, null);
+    assert.deepEqual(env.duetBound(), []);
+});
+
+test("COEX-002: a failed handoff write cancels the submit", async () => {
+    const env = await twoTabs();
+    await env.setCoex("enabled");
+    env.failWrites = true;
+    await assertNotice(submit(env, 1, 5), "COEX-4");
+    env.failWrites = false;
+    await assertNotice(submit(env, 1, 5), "COEX-4");
+    assert.deepEqual(env.duetBound(), []);
+});
+
+test("COEX-002: enabled then unknown keeps the stop number and the used handoff", async () => {
+    const env = await twoTabs();
+    await env.setCoex("enabled");
+    await submit(env, 1, 5);
+    await env.setCoex("unknown");
+    assert.equal(env.state().stopGen, 5);
+    assert.equal(env.state().handoffUsed, true);
+    await assertNotice(submit(env, 1, 5), "COEX-4");
+    await assertNotice(open(env, 1, "landing"), "COEX-3");
+    assert.equal(env.duetBound().length, 1);
+});
+
+test("COEX-002: a stop during a job start cancels a pending send", async () => {
+    const env = await twoTabs();
+    const release = env.holdWrites();
+    const reply = submit(env, 1, 5);
+    await settle();
+    await env.setCoex("enabled");
+    await release();
+    assert.deepEqual({ ...(await reply) }, COEX_4);
+    assert.deepEqual(env.duetBound(), []);
+    assert.equal(env.state().job, null);
+});
+
+test("COEX-002: a stop during a job start cancels a pending plan", async () => {
+    const env = await twoTabs();
+    const release = env.holdWrites();
+    const reply = open(env, 1, "landing");
+    await settle();
+    await env.setCoex("enabled");
+    await release();
+    await assertNotice(reply, "COEX-1");
+    assert.deepEqual(env.duetBound(), []);
+});
+
+test("COEX-002: a stop during a job start cancels a pending revival", async () => {
+    const env = await makeEnv();
+    const release = env.holdWrites();
+    const reply = open(env, 1, "landing");
+    await settle();
+    await env.setCoex("enabled");
+    await release();
+    await assertNotice(reply, "COEX-1");
+    assert.deepEqual(env.duetBound(), []);
+});
+
+test("COEX-002: a stop while a revival finishes cancels the plan", async () => {
+    const env = await makeEnv();
+    const revive = await open(env, 1, "landing");
+    const release = env.holdWrites();
+    const reply = env.send(
+        { type: "duet:revive:done", jobId: revive.jobId, result: "ok", forms: formsAt(HOME_PATH) },
+        1,
+    );
+    await settle();
+    await env.setCoex("enabled");
+    await release();
+    assert.deepEqual({ ...(await reply) }, { type: "stopped" });
+    assert.deepEqual(
+        env.duetBound().map((r) => r.type),
+        ["revive"],
+    );
+    assert.equal(env.state().job, null);
+});
+
+test("COEX-004: after the restore, screens from before the stop are blocked, common forms too", async () => {
+    const env = await twoTabs();
+    await env.setCoex("enabled");
+    await env.setCoex("absent");
+    await assertNotice(submit(env, 1, 5, "menuform", "goFb01701g"), "TAB-1");
+    await assertNotice(submit(env, 2, 4), "TAB-1");
+    assert.deepEqual(env.duetBound(), []);
+    assert.equal(await env.load(3, HOME_PATH), 6);
+    assert.equal((await submit(env, 3, 6)).type, "send");
+});
+
+test("COEX-004: a restart while stopped still blocks the old screens after the restore", async () => {
+    const env = await twoTabs();
+    await env.setCoex("enabled");
+    const next = await restart(env, "enabled");
+    await next.setCoex("absent");
+    await assertNotice(submit(next, 1, 5, "menuform", "goFb01701g"), "TAB-1");
+    await assertNotice(submit(next, 2, 4, "menuform", "goFb01701g"), "TAB-1");
+    assert.deepEqual(next.duetBound(), []);
+});
+
+test("COEX-004: the restore holds revivals until a new screen is recorded", async () => {
+    const env = await twoTabs();
+    await env.setCoex("enabled");
+    await env.setCoex("absent");
+    assert.equal(env.state().holdRevive, true);
+    await assertNotice(open(env, 1, "landing"), "GUARD-3");
+    await assertNotice(open(env, 2, "reopen"), "GUARD-3");
+    await assertNotice(env.send({ type: "duet:page:error", targetScreenId: "FB02001G" }, 1), "GUARD-3");
+    assert.deepEqual(env.duetBound(), []);
+    assert.equal(env.state().job, null);
+});
+
+test("COEX-004: a portal entry revives despite the hold", async () => {
+    const env = await twoTabs();
+    await env.setCoex("enabled");
+    await env.setCoex("absent");
+    const reply = await open(env, 1, "entry", "FB02001G");
+    assert.equal(reply.type, "revive");
+    assert.equal(reply.targetScreenId, "FB01701G");
+});
+
+test("COEX-004: a new screen ends the hold", async () => {
+    const env = await twoTabs();
+    await env.setCoex("enabled");
+    await env.setCoex("absent");
+    await env.load(3, HOME_PATH);
+    assert.equal(env.state().holdRevive, false);
+    const reply = await env.send({ type: "duet:page:error", targetScreenId: "FB02001G" }, 3);
+    assert.equal(reply.type, "revive");
+});
+
+test("COEX-004: the hold survives a worker restart", async () => {
+    const env = await twoTabs();
+    await env.setCoex("enabled");
+    await env.setCoex("absent");
+    const next = await restart(env, "absent");
+    await assertNotice(open(next, 1, "landing"), "GUARD-3");
+    assert.deepEqual(next.duetBound(), []);
 });

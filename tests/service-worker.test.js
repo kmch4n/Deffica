@@ -279,7 +279,8 @@ test("SET-007: every start syncs once detection is done", async () => {
         // Registered synchronously: Chrome starts the worker at browser launch only for an onStartup listener.
         assert.equal(fake.runtime.onInstalled.listeners.length, 1, label);
         assert.equal(fake.runtime.onStartup.listeners.length, 1, label);
-        assert.equal(fake.storage.onChanged.listeners.length, 1, label);
+        // The ruleset sync and the DUET sender each follow the stored values.
+        assert.equal(fake.storage.onChanged.listeners.length, 2, label);
         await settle();
 
         assert.equal(fake.declarativeNetRequest.calls.length, 1, label);
