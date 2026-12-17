@@ -86,7 +86,31 @@ const DefficaDuetCore = (() => {
             PORTAL,
         ),
         "BACK-1": notice("info", "これより前の画面はありません。", null),
+        // DUET features stop while BetterDuet may be running (COEX-002, texts of COEX-005).
+        "COEX-1": notice(
+            "warning",
+            "BetterDuet が有効になっているため、Deffica の DUET の機能を止めています。2つが同時に動くと DUET からログアウトすることがあるためです。Deffica を使うには、Chrome の拡張機能の管理画面（chrome://extensions）で BetterDuet を無効にしてください。無効にしたあと、DUET の画面を次に移ったときから Deffica が動きます。",
+            null,
+        ),
+        "COEX-3": notice(
+            "warning",
+            "拡張機能の一覧を読めなかったため、Deffica の DUET の機能を止めています。DUET は、Deffica を入れていないときと同じ動きになります。BetterDuet が有効なら、Chrome の拡張機能の管理画面（chrome://extensions）で無効にしてください。",
+            null,
+        ),
+        "COEX-4": notice(
+            "warning",
+            "Deffica の DUET の機能を止めたため、この画面での操作を取り消しました。この画面は古くなっていることがあり、このまま送ると DUET からログアウトするためです。続けるには、SSO ポータルから DUET を開き直してください。",
+            PORTAL,
+        ),
     });
+
+    /** The notice that says why the DUET features are stopped, or null while they run (COEX-002). */
+    function coexNoticeId(betterDuet) {
+        if (betterDuet === "absent") {
+            return null;
+        }
+        return betterDuet === "enabled" ? "COEX-1" : "COEX-3";
+    }
 
     const NAV_TIMEOUT_MS = 30000;
     const DOWNLOAD_SETTLE_MS = 3000;
@@ -213,14 +237,26 @@ const DefficaDuetCore = (() => {
         return { action: latestTemplate.action, viewKeyedName: field[0] };
     }
 
-    function decideSubmit({ pageGen, latestGen, loggedOut, formId }) {
+    function decideSubmit({ pageGen, latestGen, loggedOut, formId, stopGen = null }) {
         if (loggedOut) {
             return "loggedOut";
+        }
+        // A screen loaded before the last stop is never treated as current again (COEX-004).
+        if (stopGen !== null && pageGen <= stopGen) {
+            return "block";
         }
         if (pageGen === latestGen) {
             return "send";
         }
         return isCommonForm(formId) ? "rewrite" : "block";
+    }
+
+    /** What a screen loaded before the stop may do with a submit while the features are stopped (COEX-002). */
+    function decideStoppedSubmit({ pageGen, handoffGen, handoffUsed, loggedOut }) {
+        if (loggedOut) {
+            return "loggedOut";
+        }
+        return handoffGen !== null && !handoffUsed && pageGen === handoffGen ? "send" : "cancel";
     }
 
     /** @param {TabRecord|null} record @returns {TabRecord} */
@@ -408,6 +444,7 @@ const DefficaDuetCore = (() => {
         SSO_RETRY_URL,
         LOGOUT_PATTERN,
         NOTICES,
+        coexNoticeId,
         NAV_TIMEOUT_MS,
         DOWNLOAD_SETTLE_MS,
         REVIVE_TIMEOUT_MS,
@@ -430,6 +467,7 @@ const DefficaDuetCore = (() => {
         buildOpenPlan,
         rewriteTemplateFor,
         decideSubmit,
+        decideStoppedSubmit,
         applyLoad,
         planBack,
         landingTarget,

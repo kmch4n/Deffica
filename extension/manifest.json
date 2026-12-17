@@ -26,6 +26,37 @@
             "js": ["base/coex-reader.js", "eclass/utils/settings.js"],
             "run_at": "document_start",
             "all_frames": true
+        },
+        {
+            "matches": ["https://duet.doshisha.ac.jp/gakusei/html/*"],
+            "js": ["duet/content/early-hook.js"],
+            "run_at": "document_start",
+            "world": "MAIN"
+        },
+        {
+            "matches": ["https://duet.doshisha.ac.jp/gakusei/html/*"],
+            "js": [
+                "base/coex-reader.js",
+                "duet/core.js",
+                "duet/content/notice.js",
+                "duet/content/nav.js",
+                "duet/content/page.js",
+                "duet/content/links.js"
+            ],
+            "css": ["duet/content/tokens.css", "duet/content/notice.css"],
+            "run_at": "document_start"
+        },
+        {
+            "matches": ["https://duet.doshisha.ac.jp/deffica-landing*"],
+            "js": [
+                "base/coex-reader.js",
+                "duet/core.js",
+                "duet/content/notice.js",
+                "duet/content/nav.js",
+                "duet/content/landing.js"
+            ],
+            "css": ["duet/content/tokens.css", "duet/content/notice.css"],
+            "run_at": "document_start"
         }
     ],
     "background": {

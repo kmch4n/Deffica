@@ -1,0 +1,54 @@
+/* Hallmark · design tokens for Deffica injected UI · genre: modern-minimal · tone: utilitarian
+ * theme: custom (host-matched to DUET, measured 2026-10-17: block blue band, grey rounded p.message box,
+ *        navy underlined links, grey gradient buttons with a chevron, orange "required" badge, Meiryo 13px body)
+ * Every colour below mirrors a computed style on duet.doshisha.ac.jp; see docs/spec/architecture.md (NOTICE-002).
+ */
+
+/* Scoped to the extension's own UI so DUET's styles stay untouched. */
+.dfd-scope {
+    /* DUET .block background and h3 text */
+    --dfd-color-block: oklch(49.2% 0.097 250);
+    --dfd-color-block-ink: oklch(100% 0 0);
+    /* DUET .messageBox / ul.data li */
+    --dfd-color-paper: oklch(100% 0 0);
+    --dfd-color-ink: oklch(0% 0 0);
+    /* DUET p.message (explanation box inside a block) */
+    --dfd-color-message: oklch(96.4% 0 0);
+    --dfd-radius-message: 5px;
+    /* DUET content links */
+    --dfd-color-link: oklch(32.7% 0.094 262);
+    /* DUET input[type=button] */
+    --dfd-color-button: oklch(89.8% 0 0);
+    --dfd-color-button-hover: oklch(85% 0 0);
+    --dfd-color-button-active: oklch(80% 0 0);
+    --dfd-color-button-rule: oklch(84.5% 0 0);
+    --dfd-color-button-rule-strong: oklch(70% 0 0);
+    --dfd-image-button: url("/front/images/global/button_bg.png");
+    /* Warning badge, modelled on DUET's orange "必須" badge but dark enough for 4.5:1 white text. */
+    --dfd-color-warning: oklch(52% 0.15 45);
+    --dfd-color-warning-ink: oklch(100% 0 0);
+    --dfd-color-focus: oklch(32.7% 0.094 262);
+    --dfd-color-focus-on-block: oklch(100% 0 0);
+
+    --dfd-font-body: Meiryo, "メイリオ", "Hiragino Kaku Gothic ProN", "ヒラギノ角ゴ ProN W3", arial, helvetica, clean,
+        sans-serif;
+    --dfd-text-small: 12px;
+    --dfd-text-body: 13px;
+    --dfd-text-heading: 18px;
+    --dfd-leading-body: 20px;
+    --dfd-leading-heading: 30px;
+
+    --dfd-space-3xs: 1px;
+    --dfd-space-2xs: 4px;
+    --dfd-space-sm: 8px;
+    --dfd-space-md: 10px;
+    --dfd-space-lg: 15px;
+
+    --dfd-control-height: 24px;
+    --dfd-control-min-width: 104px;
+
+    font-family: var(--dfd-font-body);
+    font-size: var(--dfd-text-body);
+    line-height: var(--dfd-leading-body);
+    color: var(--dfd-color-ink);
+}

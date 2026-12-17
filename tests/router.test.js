@@ -106,7 +106,8 @@ test("BASE-001: only the router listens to runtime.onMessage", () => {
     const imported = calls.flatMap((call) => [...call[1].matchAll(/["']([^"']+)["']/g)].map((match) => match[1]));
     assert.ok(imported.includes("base/router.js"), "background.js imports base/router.js");
 
-    const listens = (file) => (readSource(file).match(/onMessage\.addListener/g) ?? []).map(() => file);
+    // A port's own onMessage (the DUET keep-alive) is not the runtime message channel.
+    const listens = (file) => (readSource(file).match(/(?<!port\.)onMessage\.addListener/g) ?? []).map(() => file);
     assert.deepEqual(["background.js", ...imported].flatMap(listens), ["base/router.js"]);
 
     const popupDir = path.join(extensionDir, "popup");

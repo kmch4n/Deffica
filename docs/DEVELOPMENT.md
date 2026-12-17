@@ -2,7 +2,7 @@
 
 Deffica を開発し、実際の e-class と DUET で確かめるための手順をまとめます。人が手で行う手順と、AI エージェントが人の手を借りずに行う手順の両方を書いています。開発の進め方（仕様から始める）は [CONTRIBUTING.md](../CONTRIBUTING.md) と [仕様書](spec/README.md) を参照してください。
 
-最終更新: 2026-12-11
+最終更新: 2026-12-13
 
 > [!IMPORTANT]
 > [AGENTS.md](../AGENTS.md) の「Change Safety」は、このファイルより優先します。食い違うときは AGENTS.md に従ってください。このファイルの手順や過去の記録は、そこで禁じている操作や、許可が必要な操作の許可にはなりません。
@@ -39,6 +39,10 @@ GitHub Actions（`.github/workflows/test.yml`）も、`main` への push と Pul
 | `tests/rulesets.test.js` | 設定と検出結果に合わせたルールセットの切り替え（BASE-006、SET-007） |
 | `tests/rules.test.js` | DUET の遮断ルール `extension/duet/rules.json`（GUARD-001、GUARD-004） |
 | `tests/core.test.js` | `extension/duet/core.js` の判定と計算（DUET の仕様の要件） |
+| `tests/background.test.js` | DUET の送信係 `extension/duet/background.js`。1つずつ順に送る列、書き換えと取り消し、入り直し、二重動作のときの停止と再開（COEX-002、COEX-004） |
+| `tests/early-hook.test.js` | DUET の早期フック `extension/duet/content/early-hook.js`。送信の横取り、ログアウトの検知、「戻る」、差し替えた関数の戻し方 |
+| `tests/links.test.js` | DUET の外部リンクの書き換え `extension/duet/content/links.js`（LINK-001、LINK-002） |
+| `tests/duet-content.test.js` | DUET の画面側の `page.js`、`nav.js`、着地ページの `landing.js`、お知らせ帯 `notice.js`。二重動作のときに何もしないことと、戻したあとの入り直しの制限 |
 | `tests/build-zip.test.js` | `tools/build-zip.js` が作る zip の中身（BASE-007） |
 | `tests/eclass-settings.test.js` | e-class の設定の係 `extension/eclass/utils/settings.js`（ECORE-001） |
 | `tests/eclass-popup-settings.test.js` | 設定画面の e-class のまとまりと、e-class のタブへの伝え方（ECORE-002、ECORE-003） |
@@ -56,17 +60,9 @@ node tools/build-zip.js
 
 `extension/` から `release/deffica-<version>.zip` を作り、そのパスを表示します（BASE-007）。`<version>` は `extension/manifest.json` の値で、同じ名前のファイルがあれば上書きします。`.` で始まる名前のファイルとフォルダ、`extension/` の直下にある `_` で始まる名前（`_metadata/` など）は入れません。それ以外は、Git で追跡していないファイルも入ります。`release/` は Git で管理しません。
 
-## 段階 4 のマージまでの決まり
-
-> [!WARNING]
-> 3a から段階 4 のマージまで、遮断ルール `duet_guard` は有効になりますが、着地ページのスクリプトがまだありません。設定「タブとセッションの保護」（`protection`）がオンで BetterDuet が有効でないと、DUET を開いても何もないページになります。確認が終わるたびに、Deffica を無効にしてください（`pwsh tools/chrome-ext.ps1 -Action disable -Name Deffica`）。無効にできないときに限り、BetterDuet を有効のままにします。
-
 ## 実機での確認（人が行う場合）
 
 DUET の手順です。e-class は「e-class での確認」を見てください。
-
-> [!WARNING]
-> 段階 4 のマージまでは、Deffica が有効な間は DUET を開かないでください。SSO ポータルから開くのも同じです。下の手順 2 と 3 の DUET を開く操作は、マージのあとに行います。AI エージェントが確認する場合も同じです。例外は、[3a の実装計画](plan/2026-12-11-phase3a-plan.md) の「Maintainer steps」にある観察（O5 など）だけです。その節に書かれた順番で行い、その操作についてメンテナーの承認を得てください。
 
 1. `chrome://extensions/` でデベロッパー モードをオンにし、「パッケージ化されていない拡張機能を読み込む」で `extension` フォルダを選ぶ
 2. SSO ポータルから DUET を開く
@@ -148,4 +144,4 @@ NOTICE-002 の表の値は、Claude in Chrome で DUET の画面を開き、`get
 
 1. `experiments/probe` を一時的にオンにする（`tools/chrome-ext.ps1 -Action enable -Name "Deffica Probe"`）。Deffica や BetterDuet と同時に動かすと `addEventListener` の差し替えがぶつかるため、調べる内容によっては Deffica と BetterDuet の両方をオフにする
 2. 調べた結果は、[platform.md](spec/services/duet/platform.md) の観察ログに `E-NNN` として、日付、手順、結果を書く。本文も更新する
-3. 終わったらプローブをオフに戻す。手順 1 で BetterDuet をオフにしたときは、オンに戻す（Deffica は「段階 4 のマージまでの決まり」と、「実機での確認（人が行う場合）」の冒頭の注意に従う。段階 4 のマージまでは、Deffica が有効な間は DUET を開かない）
+3. 終わったらプローブをオフに戻す。手順 1 で Deffica や BetterDuet をオフにしたときは、元の状態に戻す

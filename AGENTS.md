@@ -45,6 +45,7 @@
 - `tools/spec-lint.js` — the spec shape checker (Node built-ins only). Usage: `node tools/spec-lint.js docs/spec`.
 - `tools/build-zip.js` — writes the release zip of `extension/` to `release/deffica-<version>.zip` (BASE-007; Node built-ins only). Usage: `node tools/build-zip.js`.
 - `tests/` — tests for the Node.js built-in test runner.
+- `extension/duet/` — the DUET features (stage 4): `background.js` (the only sender of DUET requests), `core.js`, `rules.json`, and `content/` (early hook, page watcher, landing page, links, notices).
 - `extension/popup/` — the settings screen for both services (UI-001). `tests/popup-dom.js` — the fake DOM for the popup tests (not a test file).
 - `.github/workflows/test.yml` — CI: tests, syntax check, Prettier check, JSON syntax, spec shape. Steps for `extension/` run only once it exists.
 
@@ -94,6 +95,6 @@
 - Confirm new and changed files are LF with `git ls-files --eol`.
 - When `extension/` exists and the change affects behavior:
   - Load `extension/` in the user's Chrome and test the affected real page of each affected service. For DUET, include multi-tab states when relevant; for e-class, include the relevant frames and settings states.
-  - Follow `docs/DEVELOPMENT.md` for checks on real e-class and DUET, including the rule to disable Deffica after each check until stage 4 is merged.
+  - Follow `docs/DEVELOPMENT.md` for checks on real e-class and DUET.
   - Never print page text that may contain personal data (names, student IDs, grades, course names); read only the fields you need, such as the breadcrumb or error markers.
   - If real e-class or DUET access is unavailable, clearly report which behavior remains manually unverified.

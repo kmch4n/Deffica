@@ -889,3 +889,55 @@ test("popup-dom: match patterns, the clock and the fake chrome of loadPopup", as
     assert.throws(() => broken.window.localStorage.getItem(CATEGORY_KEY), /localStorage/);
     assert.deepEqual(broken.localStorageItems, {});
 });
+
+// COEX-002 / COEX-004: the DUET categories say why their switches have no effect.
+const COEX_KEY = "deffica:base:coex";
+const coexOf = (betterDuet) => ({ [COEX_KEY]: { betterDuet, betterEclass: "absent" } });
+const coexNotes = (doc) =>
+    Array.from(doc.querySelectorAll(".coex-note")).map((note) => ({
+        panel: note.closest("section.panel").id,
+        text: note.textContent,
+        hidden: note.hidden,
+    }));
+
+test("COEX-002: both DUET categories show the text above the switches", async () => {
+    for (const [betterDuet, id] of [
+        ["enabled", "COEX-1"],
+        ["unknown", "COEX-3"],
+    ]) {
+        const h = await load({ local: coexOf(betterDuet) });
+        const text = CORE.NOTICES[id].text;
+        assert.deepEqual(coexNotes(h.document), [
+            { panel: "panel-protection", text, hidden: false },
+            { panel: "panel-links", text, hidden: false },
+        ]);
+        for (const panel of ["panel-protection", "panel-links"]) {
+            const classes = Array.from(h.document.getElementById(panel).children).map((child) => child.className);
+            assert.deepEqual(classes, ["panel-head", "coex-note", "settings"], panel);
+        }
+    }
+});
+
+test("COEX-002: the switches still save while stopped", async () => {
+    const h = await load({ local: coexOf("enabled") });
+    await h.toggle("links");
+    assert.deepEqual(h.storage.items[DUET_KEY], { protection: true, back: true, links: false });
+    assert.deepEqual(h.calls.sendMessage, []);
+    assert.deepEqual(h.calls.reload, []);
+});
+
+test("COEX-004: the text goes away when the result changes to absent", async () => {
+    const h = await load({ local: coexOf("enabled") });
+    await h.chrome.storage.local.set(coexOf("absent"));
+    await h.settle();
+    assert.deepEqual(
+        coexNotes(h.document).map(({ text, hidden }) => [text, hidden]),
+        [
+            ["", true],
+            ["", true],
+        ],
+    );
+    await h.chrome.storage.local.set(coexOf("unknown"));
+    await h.settle();
+    assert.equal(coexNotes(h.document)[0].text, CORE.NOTICES["COEX-3"].text);
+});

@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `CORE`、`NOTICE`
-- 最終更新: 2026-12-11
+- 最終更新: 2026-12-18
 
 各機能の仕様が共通して使う言葉、拡張機能の中の部品、保存する情報、画面に出すお知らせを定めます。機能ごとの仕様（`features/`）は、この文書の言葉を使って書きます。DUET 側の挙動は [platform.md](platform.md) を前提にします。
 
@@ -42,7 +42,7 @@
 
 ### CORE-001 画面を記録する
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 DUET の画面（`/gakusei/html/` 以下でエラー画面でないもの）が読み込まれるたびに、その画面 ID とすべてのフォームの型を記録し、最新の画面とする。そのタブを最新のタブとする。
@@ -55,7 +55,7 @@ DUET の画面（`/gakusei/html/` 以下でエラー画面でないもの）が�
 
 ### CORE-002 タブごとの画面を記録する
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 タブごとに、表示している画面 ID、戻り先のメニュー画面、そのタブで表示した画面の履歴（「戻る」で使う。[back-navigation.md](features/back-navigation.md)）を記録する。
@@ -70,7 +70,7 @@ DUET の画面（`/gakusei/html/` 以下でエラー画面でないもの）が�
 
 ### CORE-003 DUET への送信を1つずつ順に送る
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 DUET への POST（画面の送信と、拡張機能の `fetch`）は、送信係が1つずつ順に送る。前の送信の応答が返り、最新の画面を更新し終えてから、次の送信を始める。待っている送信は、受け付けた順に送る。
@@ -82,7 +82,7 @@ DUET への POST（画面の送信と、拡張機能の `fetch`）は、送信�
 
 ### CORE-004 DUET の送信を横取りする
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 DUET の画面で送信が起きたら（DUET の `_doAction3` などから `form.submit()` が呼ばれたとき）、すぐには送らずに送信係に回す。送信係は、送信元のタブと操作の種類から次のどれかを選ぶ。
@@ -101,7 +101,7 @@ DUET の画面で送信が起きたら（DUET の `_doAction3` などから `for
 
 ### CORE-005 ダウンロードの送信
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 アクション名に `Download` を含む `form1` の送信（`doDownload`、`doTyuiZikoDownload` など。E-018）は、ダウンロードとして扱う。ダウンロードは画面が移らないため、CORE-003 の「記録が済んだ時点」が来ない。送信係は、送信してから3秒たった時点で、この送信を終わったものとする。最新の画面は変えない。
@@ -114,7 +114,7 @@ DUET の画面で送信が起きたら（DUET の `_doAction3` などから `for
 
 ### CORE-006 ログアウトを見分ける
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 DUET のログアウトは、フォームの送信ではなく Ajax で `unloadform:closeWindow` を送る（E-021）。早期フックで、DUET の画面からの XHR のうち、送信内容の `unloadform:__link_clicked__` が `unloadform:closeWindow` のものを見分け、送信係に知らせる。送信係は、この時点でログアウトした状態とし（TAB-005）、あわせて最新の画面の記録を消す。元の拡張機能 v0.4.0 も同じ動きである（[`background.js:427-431`](https://github.com/kmch4n/BetterDuet/blob/v0.4.0/extension/background.js#L427-L431) の `loggedOut = true; latest = null`）。この記録の消し方は仕様を元のコードに合わせて書いたもので、動きは変わらない。ログアウトしたあとに着地ページで画面を開こうとしても、GUARD-002 と GUARD-003 のとおり入り直さず、入場のときだけ GUARD-003 で入り直す。
@@ -128,7 +128,7 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 
 ### CORE-007 ポップアップには手を加えない
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 シラバス、得点分布、授業公開など、DUET がポップアップで開くページ（E-018）には手を加えない。これらは `/gakusei/html/` の画面ではないため、遮断ルールにも当たらない。
@@ -140,7 +140,7 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 
 ### CORE-008 権限とデータの扱い
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 この要件は、DUET の部品が必要とする権限と、DUET の部品が保存するデータの扱いを決めます。統合後の `manifest.json` の権限、ホストの権限、対応する Chrome の最低バージョンは、拡張機能全体の分を BASE-005 が決めます（[../../architecture.md](../../architecture.md)）。
@@ -168,7 +168,7 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 
 ### CORE-009 対応する Chrome の最低バージョン
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 `manifest.json` に `"minimum_chrome_version": "111"` を書き、それより古い Chrome には入れられないようにする。
@@ -187,7 +187,7 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 
 ### NOTICE-001 お知らせ帯の表示
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 - 帯には、種類に応じた色、本文、必要ならボタンを1つ置く
@@ -209,10 +209,10 @@ E-018 の範囲では、ログアウト以外に Ajax で DUET に送る操作�
 
 ### NOTICE-002 見た目を DUET にそろえる
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
-拡張機能が画面に出すもの（お知らせ帯、着地ページ）は、DUET の画面の一部に見えるようにする。BetterE-class が e-class にそろえたのと同じ考え方で、DUET の実際のスタイルを測った値をデザイントークン（`extension/content/tokens.css` の `--dfd-*`）にし、部品はトークンだけを参照する。
+拡張機能が画面に出すもの（お知らせ帯、着地ページ）は、DUET の画面の一部に見えるようにする。BetterE-class が e-class にそろえたのと同じ考え方で、DUET の実際のスタイルを測った値をデザイントークン（`extension/duet/content/tokens.css` の `--dfd-*`）にし、部品はトークンだけを参照する。
 
 | 部品 | DUET でまねる要素 | 主な値（2026-10-17 に実測。E-029） |
 |---|---|---|
@@ -344,3 +344,21 @@ NOTICE-002 の表と箇条書きは、利用者に見える文字として、お
 | CORE-009 | テスト：`tests/manifest.test.js`（`minimum_chrome_version` が `"111"`）。実機：2026-10-19 に Chrome 155 で読み込み直し、エラーなく有効になった。README の導入手順に Chrome 111 以降が必要と書いた |
 | NOTICE-001 | 実機：帯は `#contents` の先頭に1つだけ出て、`role` が種類どおり。ボタンは `<button>` で、フォーカスして Enter で押せた |
 | NOTICE-002 | 実機：情報の帯（NOTICE-BACK-1）と注意の帯（NOTICE-TAB-1）を DUET のホームと授業評価アンケートの画面で表示し、隣の DUET のブロックと並べて見た目がそろっていることをスクリーンショットで確かめた |
+
+## 確認の記録
+
+2026-12-13 に、メンテナーの承認を得て、エージェントが Univ のプロフィールの Chrome 158（158.0.8127.109）に段階 4 の拡張機能（コミット 2468645）を読み込み、`deffica:base:coex` の `betterDuet` が `"absent"` の状態で、実際の DUET で確かめました。`node --test tests/*.test.js` もすべて通っています。「未確認」と書いた条件は、実機では確かめていません。
+
+| 要件 | 確認方法 |
+|---|---|
+| CORE-001 | 実機：サイドメニューで「成績」に移ると、記録の画面 ID が `FB20001G` になった（設定画面のタブの DevTools で読んだ）。`storage.local` に画面の記録はなかった。「お知らせ」での値と、最新のタブの ID は読んでいないので未確認。テスト：`tests/core.test.js`、`tests/background.test.js` |
+| CORE-002 | 実機：詳細画面まで進んだタブの記録は、画面が詳細画面（`FB17002G`、`FB10001G`）、戻り先のメニュー画面が `FB17001G` だった。再読み込みと複製のあとも、着地ページで記録が読まれて画面が開き直された |
+| CORE-003 | 実機：2つのタブでサイドメニューをほぼ同時に押すと、両方の画面が開き、エラー画面にならなかった。テスト：`tests/background.test.js` |
+| CORE-004 | 実機：最新のタブのサイドメニューと、一覧から詳細画面を開く操作は、そのまま通った。`checkOnceTime` による二重送信の防止と `hakiCheck` の確認ダイアログは未確認（データを変えずに出せる画面を通らなかった）。テスト：`tests/early-hook.test.js`、`tests/background.test.js` |
+| CORE-005 | 実機：最新のタブで登録科目一覧の「登録科目確認表ダウンロード」を本物のマウス操作で押すと、PDF が1つ保存された。約5秒後に「戻る」を押し、続けてサイドメニューの「登録科目一覧」を押しても、エラー画面にならなかった。ポータルからもう1つ DUET を開いて元のタブを古いタブにし、同じボタンを押すと、ファイルは保存されず、そのタブから DUET への要求もなく、NOTICE-TAB-1 の帯が出た。帯の「この画面を開き直す」で登録科目一覧が開き直された。なお、先にブラウザー操作ツールのクリックで1回押したときは、ファイルが保存されなかった（原因は分かっていない。本物のマウス操作では、最新のタブでも古いタブでも1回目で反応した）。テスト：`tests/early-hook.test.js`、`tests/background.test.js` |
+| CORE-006 | 実機（2026-12-14、コミット 2468645）：DUET を2つのタブで開き、片方でヘッダーの LOGOUT を押して確認ダイアログの「OK」を押すと、そのタブは閉じ、記録はログアウトした状態になって最新の画面の記録は消えた。テスト：`tests/early-hook.test.js`、`tests/core.test.js`、`tests/background.test.js` |
+| CORE-007 | 実機：登録科目一覧のシラバスのリンクを押すと、シラバス（`syllabus.doshisha.ac.jp`）がポップアップのウィンドウで開き、元の画面はそのままだった |
+| CORE-008 | テスト：`tests/manifest.test.js`（権限、ホスト権限、ルールセット、使わない API）。実機：画面を何度か移ったあと、`storage.local` の `deffica:duet:` のキーは `deffica:duet:settings` だけで、値は真偽値の3項目だった。2026-12-18（コミット 2468645）：DUET を開いて `storage.session` に `deffica:duet:state`（最新の画面の記録あり）がある状態で、DUET のタブを閉じて `chrome://restart` で Chrome を再起動した。再起動のあと、DUET のページを開く前に読むと、`storage.session` のキーは1つもなく（最新の画面もフォームの型も残っていない）、`storage.local` の設定はそのままだった |
+| CORE-009 | テスト：`tests/manifest.test.js`（`minimum_chrome_version` が `"111"`）。実機：Chrome 158 で読み込み直し、エラーの表示はなかった。README の導入手順に Chrome 111 以降が必要と書いた |
+| NOTICE-001 | 実機：帯は1つだけ出て、注意の帯は `role="alert"`、情報の帯は `role="status"` だった。Tab キーで「×」と「この画面を開き直す」に移り、Enter で押せた。「×」で閉じられ、画面を移ると消えた。帯は通常の配置（`position: static`）で、画面に重ならない。テスト：`tests/duet-content.test.js`、`tests/core.test.js` |
+| NOTICE-002 | 実機：注意の帯（NOTICE-TAB-1）を拡大したスクリーンショットで見て、DUET のブロックと見た目がそろっていることを確かめた。「この画面を開き直す」の背景と枠は「検索」ボタンと同じ色だった。注意の帯に「注意」のバッジがあった。情報の帯にバッジが付かないことはコードで確認した（実機では未確認） |
