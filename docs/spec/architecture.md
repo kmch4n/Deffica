@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `BASE`、`UI`、`COEX`
-- 最終更新: 2026-12-14
+- 最終更新: 2026-12-18
 
 全サービスが共通に使う言葉、拡張機能の部品、全サービスに共通する要件を定めます。要件は3種類です。共通の土台（`BASE`）、設定画面（`UI`）、元の拡張機能と同時に有効になったときの扱い（`COEX`）です。サービスごとの仕組みは、各サービスのフォルダ（`services/duet/`、`services/eclass/`）にある文書が決めます。
 
@@ -521,7 +521,7 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - `betterDuet` が `"enabled"` の状態で、アドレスバーから `https://duet.doshisha.ac.jp/deffica-landing` を開くと、着地ページの中央に NOTICE-COEX-1 が出て、Deffica の Service Worker から DUET への要求は起きない
 - テストで、Deffica の DUET 用の CSS のすべてのセレクターが、`dfd-` か `deffica-landing` を含む
 
-確認方法: `node --test tests/*.test.js`（`tests/duet-content.test.js`、`tests/background.test.js`、`tests/early-hook.test.js`、`tests/links.test.js`、`tests/popup.test.js`、`tests/manifest.test.js`）。実機：2026-12-14 に、Univ の Chrome 158 で BetterDuet と Deffica（コミット 2468645）を両方有効にして確かめた。SSO ポータルから DUET を開いて「お知らせ」と「登録科目一覧」に移ると、`#contents` の先頭に NOTICE-COEX-1 の帯が1つだけ出た（`role="alert"`）。`deffica:base:coex` の `betterDuet` は `"enabled"`、`duet_guard` は無効で、`chrome.storage.session` に最新の画面の記録はなく、DUET のタブの `deffica:duet:tab` は書かれなかった。Service Worker の DevTools で `performance.getEntriesByType("resource")` を読むと 0 件だった（ネットワークの画面は見ていない）。設定画面の「DUET」の「リンク」ではスイッチの上に NOTICE-COEX-1 の文が出て、`links` の切り替えは `deffica:duet:settings` に反映され、DUET のタブは再読み込みされなかった。`/deffica-landing` を開くと、横の中央に NOTICE-COEX-1 が出た。
+確認方法: `node --test tests/*.test.js`（`tests/duet-content.test.js`、`tests/background.test.js`、`tests/early-hook.test.js`、`tests/links.test.js`、`tests/popup.test.js`、`tests/manifest.test.js`）。実機：2026-12-14 に、Univ の Chrome 158 で BetterDuet と Deffica（コミット 2468645）を両方有効にして確かめた。SSO ポータルから DUET を開いて「お知らせ」と「登録科目一覧」に移ると、`#contents` の先頭に NOTICE-COEX-1 の帯が1つだけ出た（`role="alert"`）。`deffica:base:coex` の `betterDuet` は `"enabled"`、`duet_guard` は無効で、`chrome.storage.session` に最新の画面の記録はなく、DUET のタブの `deffica:duet:tab` は書かれなかった。Service Worker の DevTools で `performance.getEntriesByType("resource")` を読むと 0 件だった（ネットワークの画面は見ていない）。設定画面の「DUET」の「リンク」ではスイッチの上に NOTICE-COEX-1 の文が出て、`links` の切り替えは `deffica:duet:settings` に反映され、DUET のタブは再読み込みされなかった。`/deffica-landing` を開くと、横の中央に NOTICE-COEX-1 が出た（縦方向の位置と、このときの Service Worker からの要求は記録していないので未確認）。
 
 ### COEX-003 BetterE-class が有効な間は、Deffica の e-class の機能を止める
 
@@ -602,7 +602,7 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 
 確認方法: （Implemented にするときに書く）
 
-補足（2026-12-13）：DUET の側は段階 4 で実装し、テスト（`tests/duet-content.test.js`、`tests/background.test.js`、`tests/popup.test.js`、`tests/core.test.js`）で確かめた。実機：2026-12-14 に、上の状態から DUET のタブを開いたまま BetterDuet を無効にした。`duet_guard` は有効になり、タブは再読み込みされなかった（そのあとも帯が残っていたかは読んでいない）。そのタブの「ホーム」のリンクを押すとホームが表示されて帯は出ず、最新の画面の記録が `FB02001G`（番号1）になった。続けて再読み込みすると、ホームが開き直され（番号2）、ログアウトしなかった。操作の前後で `deffica:duet:settings` の値は同じだった。e-class の側の条件は未確認。状態は、e-class の側を作る単位で変える。
+補足（2026-12-13〜14）：DUET の側は段階 4 で実装し、テスト（`tests/duet-content.test.js`、`tests/background.test.js`、`tests/popup.test.js`、`tests/core.test.js`）で確かめた。実機：2026-12-14 に、上の状態から DUET のタブを開いたまま BetterDuet を無効にした。`duet_guard` は有効になり、タブは再読み込みされなかった（そのあとも帯が残っていたかは読んでいない）。そのタブの「ホーム」のリンクを押すとホームが表示されて帯は出ず、最新の画面の記録が `FB02001G`（番号1）になった。続けて再読み込みすると、ホームが開き直され（番号2）、ログアウトしなかった。操作の前後で `deffica:duet:settings` の値は同じだった。e-class の側の条件は未確認。状態は、e-class の側を作る単位で変える。
 
 ### COEX-005 二重動作を知らせる文言
 

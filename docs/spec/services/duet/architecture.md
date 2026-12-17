@@ -351,7 +351,7 @@ NOTICE-002 の表と箇条書きは、利用者に見える文字として、お
 
 | 要件 | 確認方法 |
 |---|---|
-| CORE-001 | 実機：サイドメニューで「成績」に移ると、記録の画面 ID が `FB20001G` になった（設定画面のタブの DevTools で読んだ）。`storage.local` に画面の記録はなかった。「お知らせ」での値と、最新のタブの ID は読んでいない。テスト：`tests/core.test.js`、`tests/background.test.js` |
+| CORE-001 | 実機：サイドメニューで「成績」に移ると、記録の画面 ID が `FB20001G` になった（設定画面のタブの DevTools で読んだ）。`storage.local` に画面の記録はなかった。「お知らせ」での値と、最新のタブの ID は読んでいないので未確認。テスト：`tests/core.test.js`、`tests/background.test.js` |
 | CORE-002 | 実機：詳細画面まで進んだタブの記録は、画面が詳細画面（`FB17002G`、`FB10001G`）、戻り先のメニュー画面が `FB17001G` だった。再読み込みと複製のあとも、着地ページで記録が読まれて画面が開き直された |
 | CORE-003 | 実機：2つのタブでサイドメニューをほぼ同時に押すと、両方の画面が開き、エラー画面にならなかった。テスト：`tests/background.test.js` |
 | CORE-004 | 実機：最新のタブのサイドメニューと、一覧から詳細画面を開く操作は、そのまま通った。`checkOnceTime` による二重送信の防止と `hakiCheck` の確認ダイアログは未確認（データを変えずに出せる画面を通らなかった）。テスト：`tests/early-hook.test.js`、`tests/background.test.js` |
@@ -361,4 +361,4 @@ NOTICE-002 の表と箇条書きは、利用者に見える文字として、お
 | CORE-008 | テスト：`tests/manifest.test.js`（権限、ホスト権限、ルールセット、使わない API）。実機：画面を何度か移ったあと、`storage.local` の `deffica:duet:` のキーは `deffica:duet:settings` だけで、値は真偽値の3項目だった。2026-12-18（コミット 2468645）：DUET を開いて `storage.session` に `deffica:duet:state`（最新の画面の記録あり）がある状態で、DUET のタブを閉じて `chrome://restart` で Chrome を再起動した。再起動のあと、DUET のページを開く前に読むと、`storage.session` のキーは1つもなく（最新の画面もフォームの型も残っていない）、`storage.local` の設定はそのままだった |
 | CORE-009 | テスト：`tests/manifest.test.js`（`minimum_chrome_version` が `"111"`）。実機：Chrome 158 で読み込み直し、エラーの表示はなかった。README の導入手順に Chrome 111 以降が必要と書いた |
 | NOTICE-001 | 実機：帯は1つだけ出て、注意の帯は `role="alert"`、情報の帯は `role="status"` だった。Tab キーで「×」と「この画面を開き直す」に移り、Enter で押せた。「×」で閉じられ、画面を移ると消えた。帯は通常の配置（`position: static`）で、画面に重ならない。テスト：`tests/duet-content.test.js`、`tests/core.test.js` |
-| NOTICE-002 | 実機：注意の帯（NOTICE-TAB-1）を拡大したスクリーンショットで見て、DUET のブロックと見た目がそろっていることを確かめた。「この画面を開き直す」の背景と枠は「検索」ボタンと同じ色だった。注意の帯に「注意」のバッジがあった。情報の帯にバッジが付かないことはコードで確認した |
+| NOTICE-002 | 実機：注意の帯（NOTICE-TAB-1）を拡大したスクリーンショットで見て、DUET のブロックと見た目がそろっていることを確かめた。「この画面を開き直す」の背景と枠は「検索」ボタンと同じ色だった。注意の帯に「注意」のバッジがあった。情報の帯にバッジが付かないことはコードで確認した（実機では未確認） |
