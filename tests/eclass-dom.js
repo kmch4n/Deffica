@@ -1,10 +1,14 @@
 // A fake page for the e-class screen tests (not a test file: the test glob skips it).
 // It builds on the parser of popup-dom.js, so the markup has the same limits: no comments, no "&",
 // double-quoted attribute values only, and "/>" on void elements only.
+// createPage() is one page; createFrames() is a tree of same-origin frames that share chrome.storage and
+// the clock. Each frame has its own vm context.
 // What it does not model: layout (tests set rect, scrollHeight and clientHeight themselves), the CSS
-// cascade (getComputedStyle sees only the style and bgcolor attributes), capture and once listeners
-// (asking for one throws), and the value normalisation a browser applies to values written through
-// element.style. Date in the page follows the fake clock that advance() moves.
+// cascade (getComputedStyle sees only the style and bgcolor attributes), the signal listener option,
+// stopImmediatePropagation, moving a node between documents, and the value normalisation a browser applies
+// to values written through element.style. Date in the page follows the fake clock that advance() moves.
+// Navigating a frame keeps its window object (as a WindowProxy does) and resets what its scripts left there,
+// but a promise that was still pending would go on to see the new document.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -17,6 +21,11 @@ const DEFAULT_URL = "https://eclass.doshisha.ac.jp/webclass/";
 const COEX_KEY = "deffica:base:coex";
 // 2026-04-01 12:00 in Japan, the "now" of the spec's deadline examples.
 const DEFAULT_START = Date.parse("2026-04-01T03:00:00Z");
+// The internals of the page behind a test's object, for load().
+const FRAME = Symbol("eclass-dom frame");
+const MEDIA_EVENTS = new Set(["play", "pause", "ended", "volumechange", "loadedmetadata"]);
+const VOID_TAGS = new Set(["meta", "link", "img", "input", "br"]);
+const FORM_CONTROLS = new Set(["button", "input", "select", "textarea"]);
 
 // popup-dom exports no classes, so they are taken from a parsed document.
 const sample = parseHtml("<html><body>x</body></html>");
@@ -27,7 +36,7 @@ const NodeList = sample.querySelectorAll("body").constructor;
 
 // ---- Selectors -------------------------------------------------------------
 // Comma lists of compound selectors (tag, *, .class, #id, [attr], [attr="v"], [attr*="v"], [attr^="v"],
-// :not(compound), :scope) joined by the descendant or ">" combinator. Anything else throws.
+// :not(compound), :has(compound), :scope) joined by the descendant or ">" combinator. Anything else throws.
 
 function parseSelector(source) {
     let index = 0;
@@ -70,8 +79,17 @@ function parseSelector(source) {
         return { name, operator, value };
     };
 
+    // The argument of :not( and :has(, one compound selector.
+    const argument = () => {
+        space();
+        const result = compound();
+        space();
+        if (!eat(")")) fail();
+        return result;
+    };
+
     const compound = () => {
-        const result = { tag: null, ids: [], classes: [], attributes: [], nots: [], scope: false };
+        const result = { tag: null, ids: [], classes: [], attributes: [], nots: [], has: [], scope: false };
         const start = index;
         if (!eat("*")) {
             const tag = /^[A-Za-z][A-Za-z0-9-]*/.exec(source.slice(index));
@@ -85,12 +103,9 @@ function parseSelector(source) {
             else if (eat("#")) result.ids.push(ident());
             else if (eat("[")) result.attributes.push(attribute());
             else if (eat(":scope")) result.scope = true;
-            else if (eat(":not(")) {
-                space();
-                result.nots.push(compound());
-                space();
-                if (!eat(")")) fail();
-            } else break;
+            else if (eat(":not(")) result.nots.push(argument());
+            else if (eat(":has(")) result.has.push(argument());
+            else break;
         }
         if (index === start) fail();
         return result;
@@ -132,7 +147,11 @@ function matchesCompound(element, compound, scope) {
         if (operator === "^=") return value !== "" && actual.startsWith(value);
         return true;
     });
-    return attributesMatch && !compound.nots.some((inner) => matchesCompound(element, inner, scope));
+    return (
+        attributesMatch &&
+        !compound.nots.some((inner) => matchesCompound(element, inner, scope)) &&
+        compound.has.every((inner) => descendants(element).some((child) => matchesCompound(child, inner, scope)))
+    );
 }
 
 function matchesSteps(element, steps, last, scope) {
@@ -237,11 +256,90 @@ function getComputedStyle(element) {
     };
 }
 
-// Only the passive option is accepted; once, capture and a boolean third argument would be silently wrong.
-function assertListenerOptions(options) {
-    const unsupported =
-        options !== undefined && (typeof options !== "object" || Object.keys(options).some((key) => key !== "passive"));
-    if (unsupported) throw new TypeError("eclass-dom: only the passive listener option is supported");
+// ---- Events ----------------------------------------------------------------
+// Listeners are kept as Map(type → [{ listener, capture, once }]), one per node and one per window.
+
+function listenerOptions(options) {
+    if (options === undefined) return { capture: false, once: false };
+    if (typeof options === "boolean") return { capture: options, once: false };
+    const known = ["passive", "capture", "once"];
+    if (typeof options !== "object" || Object.keys(options).some((key) => !known.includes(key))) {
+        throw new TypeError("eclass-dom: only the passive, capture and once listener options are supported");
+    }
+    return { capture: Boolean(options.capture), once: Boolean(options.once) };
+}
+
+function addListener(map, type, listener, options) {
+    const { capture, once } = listenerOptions(options);
+    if (typeof listener !== "function") throw new TypeError("eclass-dom: a listener must be a function");
+    const list = map.get(type) || [];
+    if (!list.some((entry) => entry.listener === listener && entry.capture === capture)) {
+        list.push({ listener, capture, once });
+    }
+    map.set(type, list);
+}
+
+function removeListener(map, type, listener, options) {
+    const { capture } = listenerOptions(options);
+    const list = map.get(type) || [];
+    const index = list.findIndex((entry) => entry.listener === listener && entry.capture === capture);
+    if (index >= 0) list.splice(index, 1);
+}
+
+// The listeners of one step of the path. All of them run, even when one stops the propagation.
+function invoke({ listeners, self }, event, capture) {
+    event.currentTarget = self;
+    for (const entry of [...(listeners.get(event.type) || [])]) {
+        if (entry.capture !== capture || !(listeners.get(event.type) || []).includes(entry)) continue;
+        if (entry.once) removeListener(listeners, event.type, entry.listener, capture);
+        entry.listener.call(self, event);
+    }
+}
+
+// The onclick attribute runs in the context of the element's page; returning false cancels the click.
+function runOnclick(element, event) {
+    const code = event.type === "click" && element.nodeType === 1 ? element.getAttribute("onclick") : null;
+    if (code === null) return;
+    event.currentTarget = element;
+    const handler = vm.runInContext(`(function (event) {\n${code}\n})`, element.ownerDocument.frame.context);
+    if (handler.call(element, event) === false) event.preventDefault();
+}
+
+// Capture from the far end of the path to the target, then the target and, for bubbling events, onwards.
+function runPath(steps, event) {
+    for (let index = steps.length - 1; index >= 0 && !event.propagationStopped; index--) {
+        invoke(steps[index], event, true);
+    }
+    for (let index = 0; index < steps.length && !event.propagationStopped; index++) {
+        if (index > 0 && !event.bubbles) break;
+        runOnclick(steps[index].self, event);
+        invoke(steps[index], event, false);
+    }
+    event.currentTarget = null;
+    return !event.defaultPrevented;
+}
+
+// From a node up to its document and, for the page's current document, the window (which gets no "load").
+function dispatchFrom(target, event) {
+    if (!(event instanceof FakeEvent)) throw new TypeError("eclass-dom: dispatchEvent needs a FakeEvent");
+    const steps = [];
+    let root = null;
+    for (let node = target; node; node = node.parentNode) {
+        steps.push({ listeners: node.listeners, self: node });
+        root = node;
+    }
+    if (event.type !== "load" && root instanceof EclassDocument && root === root.frame.document) {
+        steps.push({ listeners: root.frame.windowListeners, self: root.frame.global });
+    }
+    event.target = target;
+    return runPath(steps, event);
+}
+
+// An event that does not bubble (FakeEvent always starts as bubbling).
+function localEvent(type, init) {
+    const event = new FakeEvent(type, init);
+    event.bubbles = false;
+    return event;
 }
 
 // ---- Nodes -----------------------------------------------------------------
@@ -251,7 +349,7 @@ function detach(node) {
     if (!parent) return;
     parent.childNodes.splice(parent.childNodes.indexOf(node), 1);
     node.parentNode = null;
-    parent.ownerDocument.notify("childList", parent);
+    parent.ownerDocument.notify("childList", parent, null, [], [node]);
 }
 
 // Strings become text nodes. reference null means "at the end".
@@ -264,7 +362,7 @@ function insert(parent, items, reference) {
     nodes.forEach((node) => {
         node.parentNode = parent;
     });
-    if (nodes.length > 0) parent.ownerDocument.notify("childList", parent);
+    if (nodes.length > 0) parent.ownerDocument.notify("childList", parent, null, nodes, []);
 }
 
 const siblingsOf = (node) => (node.parentNode ? node.parentNode.childNodes : []);
@@ -273,6 +371,24 @@ const siblingsOf = (node) => (node.parentNode ? node.parentNode.childNodes : [])
 function nextOutside(node, moved) {
     const siblings = siblingsOf(node);
     return siblings.slice(siblings.indexOf(node) + 1).find((sibling) => !moved.includes(sibling)) || null;
+}
+
+const escapeText = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+function serialize(node) {
+    if (node.nodeType !== 1) return escapeText(node.data);
+    const attributes = Array.from(
+        node.attributes,
+        ([name, value]) => ` ${name}="${value.replaceAll("&", "&amp;").replaceAll('"', "&quot;")}"`,
+    ).join("");
+    const open = `<${node.localName}${attributes}>`;
+    return VOID_TAGS.has(node.localName) ? open : `${open}${node.innerHTML}</${node.localName}>`;
+}
+
+function isSubmitButton(element) {
+    const type = (element.getAttribute("type") || "").toLowerCase();
+    if (element.localName === "button") return type === "" || type === "submit";
+    return element.localName === "input" && (type === "submit" || type === "image");
 }
 
 class EclassText extends BaseText {
@@ -348,6 +464,34 @@ class EclassElement extends BaseElement {
         this.setAttribute("rel", value);
     }
 
+    get download() {
+        return this.getAttribute("download") || "";
+    }
+
+    set download(value) {
+        this.setAttribute("download", value);
+    }
+
+    get disabled() {
+        return this.hasAttribute("disabled");
+    }
+
+    set disabled(value) {
+        if (value) this.setAttribute("disabled", "");
+        else this.removeAttribute("disabled");
+    }
+
+    // Like browsers, a button without a formaction attribute reports the page's own URL.
+    get formAction() {
+        if (this.localName !== "button" && this.localName !== "input") return undefined;
+        const value = this.getAttribute("formaction");
+        return value ? new URL(value, this.ownerDocument.url).href : this.ownerDocument.url;
+    }
+
+    set formAction(value) {
+        this.setAttribute("formaction", value);
+    }
+
     get textContent() {
         return super.textContent;
     }
@@ -355,6 +499,14 @@ class EclassElement extends BaseElement {
     set textContent(value) {
         const text = value === null || value === undefined ? "" : String(value);
         this.replaceChildren(...(text ? [text] : []));
+    }
+
+    get innerHTML() {
+        return this.childNodes.map(serialize).join("");
+    }
+
+    set innerHTML(value) {
+        throw new Error("eclass-dom: writing innerHTML is not supported");
     }
 
     get isConnected() {
@@ -414,6 +566,17 @@ class EclassElement extends BaseElement {
         return node;
     }
 
+    insertAdjacentElement(position, element) {
+        const where = String(position).toLowerCase();
+        if (where === "afterbegin") insert(this, [element], this.childNodes[0] || null);
+        else if (where === "beforeend") insert(this, [element], null);
+        else if (where !== "beforebegin" && where !== "afterend") {
+            throw new SyntaxError(`eclass-dom: unsupported position ${JSON.stringify(position)}`);
+        } else if (!this.parentNode) return null;
+        else insert(this.parentNode, [element], where === "beforebegin" ? this : nextOutside(this, [element]));
+        return element;
+    }
+
     removeChild(node) {
         if (node.parentNode !== this) throw new Error("eclass-dom: removeChild of a node that is not a child");
         detach(node);
@@ -446,8 +609,79 @@ class EclassElement extends BaseElement {
     }
 
     addEventListener(type, listener, options) {
-        assertListenerOptions(options);
-        super.addEventListener(type, listener);
+        addListener(this.listeners, type, listener, options);
+    }
+
+    removeEventListener(type, listener, options) {
+        removeListener(this.listeners, type, listener, options);
+    }
+
+    dispatchEvent(event) {
+        return dispatchFrom(this, event);
+    }
+
+    // A disabled form control ignores the click. Otherwise the click runs, then unless it was cancelled:
+    // a checkbox flips (after the listeners, unlike a browser), a link is recorded, a submit button submits.
+    click() {
+        if (FORM_CONTROLS.has(this.localName) && this.disabled) return;
+        const event = new FakeEvent("click");
+        this.dispatchEvent(event);
+        if (event.defaultPrevented) return;
+        if (this.localName === "input" && this.type.toLowerCase() === "checkbox") {
+            this.checked = !this.checked;
+            this.dispatchEvent(new FakeEvent("change"));
+            return;
+        }
+        const link = this.closest("a[href]");
+        if (link) {
+            this.ownerDocument.frame.linkClicks.push({
+                href: link.href,
+                download: link.getAttribute("download"),
+                target: link.target,
+                connected: link.isConnected,
+            });
+            return;
+        }
+        const form = isSubmitButton(this) && this.closest("form");
+        if (form) form.requestSubmit(this);
+    }
+
+    // Records { form, submitter } in the page's submissions unless a submit listener cancels.
+    requestSubmit(submitter) {
+        if (this.localName !== "form") throw new TypeError("eclass-dom: requestSubmit is only for forms");
+        if (submitter && (!isSubmitButton(submitter) || submitter.closest("form") !== this)) {
+            throw new TypeError("eclass-dom: the submitter is not a submit button of this form");
+        }
+        const event = new FakeEvent("submit", { submitter: submitter || null });
+        if (this.dispatchEvent(event)) {
+            this.ownerDocument.frame.submissions.push({ form: this, submitter: submitter || null });
+        }
+    }
+
+    // Empty for an element that is not rendered: detached, or itself or an ancestor hidden or display: none.
+    getClientRects() {
+        if (!this.isConnected) return [];
+        for (let element = this; element; element = element.parentElement) {
+            if (element.hidden || getComputedStyle(element).display === "none") return [];
+        }
+        return [this.getBoundingClientRect()];
+    }
+
+    focus() {
+        if (this.localName !== "textarea" && this.localName !== "select") return super.focus();
+        for (let element = this; element; element = element.parentElement) {
+            if (element.hidden) return undefined;
+        }
+        this.ownerDocument.activeElement = this;
+        return undefined;
+    }
+
+    // Remembers the control whose text execCommand("copy") would take.
+    select() {
+        if (this.localName !== "textarea" && this.localName !== "input") {
+            throw new TypeError("eclass-dom: select() is only for text controls");
+        }
+        this.ownerDocument.selectedControl = this;
     }
 
     matches(selector) {
@@ -479,9 +713,96 @@ class EclassElement extends BaseElement {
     }
 }
 
+// The media classes of one page, so that instanceof works with the page's own globals only.
+function createMediaClasses() {
+    class HTMLMediaElement extends EclassElement {
+        init() {
+            super.init();
+            this.readyState = 0;
+            this.paused = true;
+            this.mutedState = this.hasAttribute("muted");
+            // One { muted } entry per play() call.
+            this.playCalls = [];
+            this.playErrors = [];
+            return this;
+        }
+
+        get muted() {
+            return this.mutedState;
+        }
+
+        set muted(value) {
+            if (Boolean(value) === this.mutedState) return;
+            this.mutedState = Boolean(value);
+            this.emitLater("volumechange");
+        }
+
+        emitLater(type) {
+            queueMicrotask(() => this.dispatchEvent(new FakeEvent(type)));
+        }
+
+        // The next play() rejects with an error of this name (several calls queue up).
+        failPlayOnce(name) {
+            this.playErrors.push(name);
+        }
+
+        play() {
+            this.playCalls.push({ muted: this.muted });
+            const name = this.playErrors.shift();
+            if (name) return Promise.reject(Object.assign(new Error(`eclass-dom: play() failed (${name})`), { name }));
+            if (this.paused) {
+                this.paused = false;
+                this.emitLater("play");
+            }
+            return Promise.resolve();
+        }
+
+        pause() {
+            if (!this.paused) this.emitLater("pause");
+            this.paused = true;
+        }
+
+        // Media events do not bubble, whoever dispatches them.
+        dispatchEvent(event) {
+            if (MEDIA_EVENTS.has(event.type)) event.bubbles = false;
+            if (event.type === "ended") this.paused = true;
+            return super.dispatchEvent(event);
+        }
+    }
+    Object.assign(HTMLMediaElement, {
+        HAVE_NOTHING: 0,
+        HAVE_METADATA: 1,
+        HAVE_CURRENT_DATA: 2,
+        HAVE_FUTURE_DATA: 3,
+        HAVE_ENOUGH_DATA: 4,
+    });
+    class HTMLVideoElement extends HTMLMediaElement {}
+    return { HTMLMediaElement, HTMLVideoElement };
+}
+
 class EclassDocument extends BaseDocument {
-    notify(type, target, attributeName = null) {
-        this.observers.forEach((observer) => observer.collect(type, target, attributeName));
+    notify(type, target, attributeName = null, added = [], removed = []) {
+        this.observers.forEach((observer) => observer.collect(type, target, attributeName, added, removed));
+    }
+
+    addEventListener(type, listener, options) {
+        addListener(this.listeners, type, listener, options);
+    }
+
+    removeEventListener(type, listener, options) {
+        removeListener(this.listeners, type, listener, options);
+    }
+
+    dispatchEvent(event) {
+        return dispatchFrom(this, event);
+    }
+
+    // Records the command and the text of the selected control; the test sets the result.
+    execCommand(command) {
+        const control = this.selectedControl;
+        const { commands } = this.frame;
+        commands.calls.push({ command, text: control && control.isConnected ? control.value : null });
+        return commands.result;
     }
 
     contains(node) {
@@ -492,7 +813,9 @@ class EclassDocument extends BaseDocument {
     }
 
     createElement(tagName) {
-        return new EclassElement(this, String(tagName).toLowerCase(), []).init();
+        const name = String(tagName).toLowerCase();
+        const Element = name === "video" ? this.frame.media.HTMLVideoElement : EclassElement;
+        return new Element(this, name, []).init();
     }
 
     createElementNS(namespace, tagName) {
@@ -510,7 +833,8 @@ class EclassDocument extends BaseDocument {
     }
 
     get body() {
-        return this.documentElement.childNodes.find((node) => node.localName === "body") || null;
+        const names = ["body", "frameset"];
+        return this.documentElement.childNodes.find((node) => names.includes(node.localName)) || null;
     }
 
     querySelector(selector) {
@@ -523,10 +847,11 @@ class EclassDocument extends BaseDocument {
 }
 
 // A whole document, or the content of <body>.
-function createDocument(html, url) {
+function createDocument(html, url, frame) {
     const whole = /^\s*<(!doctype|html[\s>])/i.test(html);
     const document = parseHtml(whole ? html : `<html><head></head><body>${html}</body></html>`);
     Object.setPrototypeOf(document, EclassDocument.prototype);
+    document.frame = frame;
     document.url = url;
     document.readyState = "complete";
     document.observers = new Set();
@@ -535,7 +860,8 @@ function createDocument(html, url) {
             Object.setPrototypeOf(node, EclassText.prototype);
             return;
         }
-        Object.setPrototypeOf(node, EclassElement.prototype);
+        const Element = node.localName === "video" ? frame.media.HTMLVideoElement : EclassElement;
+        Object.setPrototypeOf(node, Element.prototype);
         node.init();
         node.childNodes.forEach(upgrade);
     };
@@ -543,26 +869,34 @@ function createDocument(html, url) {
     return document;
 }
 
-function createMutationObserver(document) {
+// An observer may watch the document of another frame; it is registered with the document it watches.
+function createMutationObserver(frame) {
     return class MutationObserver {
         constructor(callback) {
             this.callback = callback;
             this.targets = new Map();
+            this.documents = new Set();
             this.records = [];
         }
 
         observe(target, options) {
+            const document = target instanceof EclassDocument ? target : target?.ownerDocument;
+            if (!document) throw new TypeError("eclass-dom: observe needs an element or a document");
             this.targets.set(target, options);
+            this.documents.add(document);
             document.observers.add(this);
+            frame.observers.add(this);
         }
 
         disconnect() {
             this.targets.clear();
             this.records = [];
-            document.observers.delete(this);
+            this.documents.forEach((document) => document.observers.delete(this));
+            this.documents.clear();
+            frame.observers.delete(this);
         }
 
-        collect(type, target, attributeName) {
+        collect(type, target, attributeName, added, removed) {
             const wanted = Array.from(this.targets).some(([root, options]) => {
                 if (root !== target && !(options.subtree && root.contains(target))) return false;
                 if (type === "childList") return Boolean(options.childList);
@@ -571,7 +905,13 @@ function createMutationObserver(document) {
             });
             if (!wanted) return;
             if (this.records.length === 0) queueMicrotask(() => this.deliver());
-            this.records.push({ type, target, attributeName });
+            this.records.push({
+                type,
+                target,
+                attributeName,
+                addedNodes: new NodeList(added),
+                removedNodes: new NodeList(removed),
+            });
         }
 
         deliver() {
@@ -587,16 +927,18 @@ function createMutationObserver(document) {
 // Values from the vm context have another Object.prototype; copies compare with assert.deepEqual.
 const plain = (value) => (value === undefined ? undefined : structuredClone(value));
 
+const originOf = (url) => new URL(url).origin;
+
 function createClock() {
     const timers = new Map();
     let nextId = 1;
     const clock = {
         now: 0,
         timers,
-        add(callback, delay, args, repeat) {
+        add(callback, delay, args, repeat, owner) {
             const id = nextId++;
             const wait = Math.max(repeat ? 1 : 0, Number(delay) || 0);
-            timers.set(id, { at: clock.now + wait, every: repeat ? wait : 0, callback, args });
+            timers.set(id, { at: clock.now + wait, every: repeat ? wait : 0, callback, args, owner });
             return id;
         },
         next(end) {
@@ -616,16 +958,18 @@ function createClock() {
     return clock;
 }
 
-function createChrome(storage, messages) {
-    const changeListeners = [];
+function createChrome(tree, changeListeners, messages) {
+    const { storage } = tree;
     const remove = (list, item) => {
         const index = list.indexOf(item);
         if (index >= 0) list.splice(index, 1);
     };
-    // Like Chrome, a write that leaves every value as it was reports nothing.
+    // Like Chrome, a write that leaves every value as it was reports nothing. Every frame hears the others.
     const emit = (changes) => {
         if (Object.keys(changes).length === 0) return;
-        queueMicrotask(() => [...changeListeners].forEach((listener) => listener(changes, "local")));
+        queueMicrotask(() =>
+            tree.frames.flatMap((frame) => frame.changeListeners).forEach((listener) => listener(changes, "local")),
+        );
     };
     const pick = (keys) => {
         let wanted;
@@ -716,18 +1060,173 @@ function createPageStorage() {
     };
 }
 
-/**
- * @param {string} html - a whole document, or the content of <body>
- * @param {{url?: string, innerHeight?: number, innerWidth?: number, start?: number}} [options]
- *   start: the time, in ms since the epoch, that Date shows in the page before any advance()
- */
-function createPage(html, { url = DEFAULT_URL, innerHeight = 800, innerWidth = 1280, start = DEFAULT_START } = {}) {
-    const document = createDocument(html, url);
-    const storage = {
-        items: { [COEX_KEY]: { betterDuet: "absent", betterEclass: "absent" } },
-        gets: [],
-        sets: [],
-        removes: [],
+// What one tree of frames shares: the clock, chrome.storage, the page's localStorage and the task queue.
+function createTree({ start = DEFAULT_START, items = {}, innerHeight = 800, innerWidth = 1280 } = {}) {
+    const tree = {
+        start,
+        innerHeight,
+        innerWidth,
+        clock: createClock(),
+        storage: {
+            items: { [COEX_KEY]: { betterDuet: "absent", betterEclass: "absent" }, ...items },
+            gets: [],
+            sets: [],
+            removes: [],
+        },
+        pageStorage: createPageStorage(),
+        // The live frames; the first one is the top.
+        frames: [],
+        // postMessage deliveries and frame load events, run one by one by flush().
+        tasks: [],
+        // Every postMessage call of a page script, also those that never arrive.
+        posts: [],
+        animations: new Map(),
+        nextAnimation: 1,
+        nextUuid: 1,
+    };
+
+    const drain = async () => {
+        for (let round = 0; round < 3; round++) await new Promise((resolve) => setImmediate(resolve));
+    };
+
+    // Runs pending promise jobs, tasks and animation frames until none are left. Timers do not move.
+    tree.flush = async () => {
+        for (let round = 0; round < 1000; round++) {
+            await drain();
+            if (tree.tasks.length > 0) {
+                const { frame, generation, run } = tree.tasks.shift();
+                // A task for a document that has gone away is dropped.
+                if (tree.frames.includes(frame) && frame.generation === generation) run();
+                continue;
+            }
+            if (tree.animations.size === 0) return;
+            const due = [...tree.animations.values()];
+            tree.animations.clear();
+            due.forEach(({ callback }) => callback(tree.clock.now));
+        }
+        throw new Error("eclass-dom: tasks or animation frames keep being requested");
+    };
+
+    // Moves the fake clock, running every timer that becomes due, earliest first.
+    tree.advance = async (ms) => {
+        const end = tree.clock.now + ms;
+        for (;;) {
+            await tree.flush();
+            const timer = tree.clock.next(end);
+            if (!timer) break;
+            tree.clock.run(timer);
+        }
+        tree.clock.now = end;
+    };
+
+    return tree;
+}
+
+const queueTask = (tree, frame, run) => tree.tasks.push({ frame, generation: frame.generation, run });
+
+// The frame whose script created an object; this is how postMessage learns who is calling it.
+function creatorOf(tree, value) {
+    if (value === null || typeof value !== "object") return null;
+    const prototype = Object.getPrototypeOf(value);
+    return (
+        tree.frames.find(
+            (frame) => prototype === frame.realm.objectPrototype || prototype === frame.realm.arrayPrototype,
+        ) || null
+    );
+}
+
+function dispatchMessage(frame, data, origin, source) {
+    const event = localEvent("message", { data: frame.realm.copy(structuredClone(data)), origin, source });
+    frame.windowTarget(event);
+}
+
+function post(tree, receiver, data, targetOrigin) {
+    const sender = creatorOf(tree, data);
+    if (!sender) {
+        throw new Error(
+            "eclass-dom: postMessage cannot tell the sender; post an object literal from a page script, or use deliver()",
+        );
+    }
+    if (typeof targetOrigin !== "string") throw new TypeError("eclass-dom: postMessage needs a target origin");
+    const origin = originOf(sender.location.href);
+    let wanted = null;
+    if (targetOrigin === "/") wanted = origin;
+    else if (targetOrigin !== "*") wanted = originOf(targetOrigin);
+    // Copied now, so that later changes by the sender are not seen.
+    const copy = structuredClone(data);
+    const sent = { from: sender.name, to: receiver.name, data: copy, targetOrigin, delivered: false };
+    tree.posts.push(sent);
+    queueTask(tree, receiver, () => {
+        if (wanted !== null && wanted !== originOf(receiver.location.href)) return;
+        sent.delivered = true;
+        dispatchMessage(receiver, copy, origin, sender.global);
+    });
+}
+
+// window.location: reading parts of href, and recording what is assigned to it.
+function createLocation(url) {
+    let href = url;
+    const location = {
+        reloads: 0,
+        reload() {
+            location.reloads += 1;
+        },
+        assignments: [],
+        // A new document: not an assignment by the page.
+        show(next) {
+            href = next;
+        },
+    };
+    Object.defineProperty(location, "href", {
+        enumerable: true,
+        get: () => href,
+        set(value) {
+            location.assignments.push(String(value));
+            href = new URL(value, href).href;
+        },
+    });
+    for (const part of ["origin", "pathname", "search"]) {
+        Object.defineProperty(location, part, { enumerable: true, get: () => new URL(href)[part] });
+    }
+    return location;
+}
+
+function createFrameList(frame) {
+    return new Proxy(
+        {},
+        {
+            get(target, property) {
+                if (property === "length") return frame.children.length;
+                if (typeof property !== "string") return undefined;
+                if (/^\d+$/.test(property)) return frame.children[Number(property)]?.global;
+                return frame.children.find((child) => child.name === property)?.global;
+            },
+        },
+    );
+}
+
+function createFrame(tree, { url, html, name = "" }, parent) {
+    const frame = {
+        tree,
+        parent,
+        name,
+        children: [],
+        element: null,
+        generation: 0,
+        media: createMediaClasses(),
+        observers: new Set(),
+        // Scripts with top-level const, let or class that have run here: filename → generation.
+        declaring: new Map(),
+        windowListeners: new Map(),
+        changeListeners: [],
+        logs: [],
+        opened: [],
+        clipboard: { writes: [], failure: null },
+        commands: { calls: [], result: true },
+        objectUrls: { created: [], revoked: [] },
+        linkClicks: [],
+        submissions: [],
+        location: createLocation(url),
     };
     const messages = {
         listeners: [],
@@ -740,34 +1239,69 @@ function createPage(html, { url = DEFAULT_URL, innerHeight = 800, innerWidth = 1
             return { returned, responses };
         },
     };
-    const chrome = createChrome(storage, messages);
-    const clock = createClock();
-    const frames = new Map();
-    let nextFrame = 1;
-    const windowListeners = new Map();
-    const logs = [];
-    const pageStorage = createPageStorage();
+    frame.messages = messages;
+    frame.chrome = createChrome(tree, frame.changeListeners, messages);
     const record =
         (level) =>
         (...args) =>
-            logs.push([level, ...args]);
-    const location = {
-        href: url,
-        reloads: 0,
-        reload() {
-            location.reloads += 1;
-        },
+            frame.logs.push([level, ...args]);
+
+    class PageURL extends URL {
+        static createObjectURL(blob) {
+            const objectUrl = `blob:${originOf(frame.location.href)}/${frame.objectUrls.created.length + 1}`;
+            frame.objectUrls.created.push({ url: objectUrl, blob });
+            return objectUrl;
+        }
+
+        static revokeObjectURL(objectUrl) {
+            frame.objectUrls.revoked.push(objectUrl);
+        }
+    }
+
+    // content holds the text, which Blob itself only gives back through a promise.
+    class PageBlob extends Blob {
+        constructor(parts = [], options) {
+            super(parts, options);
+            this.content = parts.map(String).join("");
+        }
+    }
+
+    frame.windowTarget = (event) => {
+        if (event instanceof FakeEvent) event.target = frame.global;
+        return runPath([{ listeners: frame.windowListeners, self: frame.global }], event);
     };
 
     const window = {
-        document,
-        chrome,
-        location,
-        innerHeight,
-        innerWidth,
+        chrome: frame.chrome,
+        location: frame.location,
+        name,
+        innerHeight: tree.innerHeight,
+        innerWidth: tree.innerWidth,
         scrollY: 0,
-        localStorage: pageStorage.api,
-        URL,
+        localStorage: tree.pageStorage.api,
+        URL: PageURL,
+        URLSearchParams,
+        Blob: PageBlob,
+        Node: { ELEMENT_NODE: 1, TEXT_NODE: 3 },
+        HTMLMediaElement: frame.media.HTMLMediaElement,
+        HTMLVideoElement: frame.media.HTMLVideoElement,
+        crypto: {
+            randomUUID: () => `00000000-0000-4000-8000-${String(tree.nextUuid++).padStart(12, "0")}`,
+        },
+        navigator: {
+            clipboard: {
+                async writeText(text) {
+                    frame.clipboard.writes.push(text);
+                    const name = frame.clipboard.failure;
+                    if (name) throw Object.assign(new Error(`eclass-dom: writeText failed (${name})`), { name });
+                },
+            },
+        },
+        open(...args) {
+            frame.opened.push(args);
+            return null;
+        },
+        postMessage: (data, targetOrigin) => post(tree, frame, data, targetOrigin),
         console: {
             log: record("log"),
             info: record("info"),
@@ -775,38 +1309,47 @@ function createPage(html, { url = DEFAULT_URL, innerHeight = 800, innerWidth = 1
             warn: record("warn"),
             error: record("error"),
         },
-        performance: { now: () => clock.now },
+        performance: { now: () => tree.clock.now },
         getComputedStyle,
-        MutationObserver: createMutationObserver(document),
-        setTimeout: (callback, delay, ...args) => clock.add(callback, delay, args, false),
-        clearTimeout: (id) => clock.timers.delete(id),
-        setInterval: (callback, delay, ...args) => clock.add(callback, delay, args, true),
-        clearInterval: (id) => clock.timers.delete(id),
+        MutationObserver: createMutationObserver(frame),
+        setTimeout: (callback, delay, ...args) => tree.clock.add(callback, delay, args, false, frame),
+        clearTimeout: (id) => tree.clock.timers.delete(id),
+        setInterval: (callback, delay, ...args) => tree.clock.add(callback, delay, args, true, frame),
+        clearInterval: (id) => tree.clock.timers.delete(id),
         requestAnimationFrame(callback) {
-            const id = nextFrame++;
-            frames.set(id, callback);
+            const id = tree.nextAnimation++;
+            tree.animations.set(id, { callback, owner: frame });
             return id;
         },
-        cancelAnimationFrame: (id) => frames.delete(id),
-        addEventListener(type, listener, options) {
-            assertListenerOptions(options);
-            const list = windowListeners.get(type) || [];
-            if (!list.includes(listener)) list.push(listener);
-            windowListeners.set(type, list);
-        },
-        removeEventListener(type, listener) {
-            windowListeners.set(
-                type,
-                (windowListeners.get(type) || []).filter((entry) => entry !== listener),
-            );
-        },
-        dispatchEvent(event) {
-            (windowListeners.get(event.type) || []).forEach((listener) => listener(event));
-            return !event.defaultPrevented;
-        },
+        cancelAnimationFrame: (id) => tree.animations.delete(id),
+        addEventListener: (type, listener, options) => addListener(frame.windowListeners, type, listener, options),
+        removeEventListener: (type, listener, options) =>
+            removeListener(frame.windowListeners, type, listener, options),
+        dispatchEvent: (event) => frame.windowTarget(event),
     };
+    frame.context = window;
     vm.createContext(window);
     vm.runInContext("var window = globalThis;", window);
+    // What scripts see as window, parent, top, a member of frames and event.source.
+    frame.global = vm.runInContext("globalThis", window);
+    frame.realm = vm.runInContext(
+        `(() => {
+            const copy = (value) => {
+                if (value === null || typeof value !== "object") return value;
+                if (Array.isArray(value)) return Array.from(value, copy);
+                if (Object.prototype.toString.call(value) !== "[object Object]") {
+                    throw new TypeError("eclass-dom: only plain objects and arrays can be posted");
+                }
+                return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, copy(entry)]));
+            };
+            // Only a delete from inside removes a global that a script added.
+            const forget = (keys) => keys.forEach((key) => {
+                if (!delete globalThis[key]) throw new Error("eclass-dom: cannot reset the declared global " + key);
+            });
+            return { objectPrototype: Object.prototype, arrayPrototype: Array.prototype, copy, forget };
+        })()`,
+        window,
+    );
     // The context has its own Date; this one reads the fake clock.
     vm.runInContext(
         `(readNow) => {
@@ -821,60 +1364,179 @@ function createPage(html, { url = DEFAULT_URL, innerHeight = 800, innerWidth = 1
             };
         }`,
         window,
-    )(() => start + clock.now);
+    )(() => tree.start + tree.clock.now);
 
-    const drain = async () => {
-        for (let round = 0; round < 3; round++) await new Promise((resolve) => setImmediate(resolve));
-    };
+    Object.assign(window, {
+        parent: parent ? parent.global : frame.global,
+        top: tree.frames.length > 0 ? tree.frames[0].global : frame.global,
+        frames: createFrameList(frame),
+        frameElement: null,
+        document: null,
+    });
+    frame.baseline = new Set(Object.keys(window));
+    frame.document = createDocument(html, url, frame);
+    window.document = frame.document;
+    tree.frames.push(frame);
+    return frame;
+}
 
-    // Runs pending promise jobs and animation frames until none are left. Timers do not move.
-    async function flush() {
-        for (let round = 0; round < 100; round++) {
-            await drain();
-            if (frames.size === 0) return;
-            const due = [...frames];
-            frames.clear();
-            due.forEach(([, callback]) => callback(clock.now));
-        }
-        throw new Error("eclass-dom: animation frames keep being requested");
+// Gives the child an element in the parent document: the parent's own <frame> or <iframe> of that name, or a
+// new <iframe> at the end of the body.
+function attachChild(parent, spec) {
+    const url = new URL(spec.url ?? "", parent.location.href).href;
+    const name = spec.name ?? "";
+    const { document } = parent;
+    let element = name ? document.querySelector(`frame[name="${name}"], iframe[name="${name}"]`) : null;
+    if (!element) {
+        element = document.createElement("iframe");
+        if (name) element.setAttribute("name", name);
+        (document.body || document.documentElement).append(element);
     }
+    const child = createFrame(parent.tree, { ...spec, url }, parent);
+    child.element = element;
+    child.context.frameElement = element;
+    parent.children.push(child);
+    (spec.frames || []).forEach((inner) => attachChild(child, inner));
+    return child;
+}
 
-    // Moves the fake clock, running every timer that becomes due, earliest first.
-    async function advance(ms) {
-        const end = clock.now + ms;
-        for (;;) {
-            await flush();
-            const timer = clock.next(end);
-            if (!timer) break;
-            clock.run(timer);
-        }
-        clock.now = end;
-    }
+// Removes what the scripts of a frame's document left running.
+function unload(frame) {
+    const { tree } = frame;
+    frame.generation += 1;
+    frame.windowListeners.clear();
+    frame.messages.listeners.length = 0;
+    frame.changeListeners.length = 0;
+    [...frame.observers].forEach((observer) => observer.disconnect());
+    tree.clock.timers.forEach((timer, id) => {
+        if (timer.owner === frame) tree.clock.timers.delete(id);
+    });
+    tree.animations.forEach((animation, id) => {
+        if (animation.owner === frame) tree.animations.delete(id);
+    });
+}
 
+function dispose(frame) {
+    frame.children.forEach(dispose);
+    frame.children = [];
+    unload(frame);
+    frame.tree.frames.splice(frame.tree.frames.indexOf(frame), 1);
+}
+
+// Replaces a frame's document. Child frames go away; globals added since the page was made are deleted.
+function navigate(frame, html, { url = frame.location.href, frames = [] } = {}) {
+    frame.children.forEach(dispose);
+    frame.children = [];
+    unload(frame);
+    frame.realm.forget(Object.keys(frame.context).filter((key) => !frame.baseline.has(key)));
+    const next = new URL(url, frame.location.href).href;
+    frame.location.show(next);
+    frame.document = createDocument(html, next, frame);
+    frame.context.document = frame.document;
+    frames.forEach((spec) => attachChild(frame, spec));
+    // Asynchronous, so that scripts loaded right after navigate() run before it, as at document_end.
+    const { element } = frame;
+    if (element) queueTask(frame.tree, frame, () => element.dispatchEvent(localEvent("load")));
+}
+
+// The object tests use for one frame.
+function createHandle(frame, window) {
+    const { tree } = frame;
     return {
+        [FRAME]: frame,
         window,
-        document,
-        chrome,
-        storage,
-        messages,
-        logs,
-        pageStorage,
-        windowListeners,
-        flush,
-        advance,
+        get document() {
+            return frame.document;
+        },
+        chrome: frame.chrome,
+        storage: tree.storage,
+        messages: frame.messages,
+        posts: tree.posts,
+        logs: frame.logs,
+        pageStorage: tree.pageStorage,
+        windowListeners: frame.windowListeners,
+        opened: frame.opened,
+        clipboard: frame.clipboard,
+        commands: frame.commands,
+        objectUrls: frame.objectUrls,
+        linkClicks: frame.linkClicks,
+        submissions: frame.submissions,
+        navigate: (html, options) => navigate(frame, html, options),
+        // A message event with any origin and source, for forged messages; it runs at once.
+        deliver({ data, origin, source = null }) {
+            const from = tree.frames.find((other) => other.context === source);
+            dispatchMessage(frame, data, origin, from ? from.global : source);
+        },
+        flush: tree.flush,
+        advance: tree.advance,
     };
 }
 
 /**
+ * @param {string} html - a whole document, or the content of <body>
+ * @param {{url?: string, innerHeight?: number, innerWidth?: number, start?: number}} [options]
+ *   start: the time, in ms since the epoch, that Date shows in the page before any advance()
+ */
+function createPage(html, { url = DEFAULT_URL, innerHeight, innerWidth, start } = {}) {
+    const tree = createTree({ start, innerHeight, innerWidth });
+    const frame = createFrame(tree, { url, html }, null);
+    return createHandle(frame, frame.context);
+}
+
+/**
+ * A tree of same-origin frames. A child's url is resolved against its parent's and defaults to it.
+ * @typedef {{url?: string, html: string, name?: string, frames?: FrameSpec[]}} FrameSpec
+ * @param {FrameSpec} spec - the top page
+ * @param {{storage?: object, start?: number}} [options] storage: items already in chrome.storage.local
+ */
+function createFrames(spec, { storage, start } = {}) {
+    const tree = createTree({ start, items: storage });
+    const root = createFrame(tree, { ...spec, url: spec.url ?? DEFAULT_URL }, null);
+    (spec.frames || []).forEach((child) => attachChild(root, child));
+    const handles = new Map();
+    const handle = (frame) => {
+        if (!handles.has(frame)) handles.set(frame, createHandle(frame, frame.global));
+        return handles.get(frame);
+    };
+    const find = (name) => {
+        const found = tree.frames.filter((frame) => frame.name === name);
+        if (found.length !== 1) throw new Error(`eclass-dom: ${found.length} frames are named ${name}`);
+        return handle(found[0]);
+    };
+    return {
+        top: handle(root),
+        frame: find,
+        load: (name, files) => load(find(name), files),
+        flush: tree.flush,
+        advance: tree.advance,
+    };
+}
+
+const TOP_LEVEL_DECLARATION = /^(?:const|let|class)\s+([A-Za-z_$][\w$]*)/gm;
+
+/**
  * Runs extension scripts, in order, in the page's one context.
- * @param {ReturnType<typeof createPage>} page
+ * @param {ReturnType<typeof createPage>} page - a page, or a frame of createFrames()
  * @param {string[]} files - paths below extension/
  */
 function load(page, files) {
+    const frame = page[FRAME];
     files.forEach((file) => {
         const filename = path.join(EXTENSION, ...file.split("/"));
-        vm.runInContext(fs.readFileSync(filename, "utf8"), page.window, { filename });
+        const source = fs.readFileSync(filename, "utf8");
+        const names = Array.from(source.matchAll(TOP_LEVEL_DECLARATION), (match) => match[1]);
+        const ran = frame.declaring.get(filename);
+        // After navigate() the old declarations are still there and cannot be made again; only the globals
+        // are put back. Loading twice into one document throws, as in a browser.
+        if (ran !== undefined && ran !== frame.generation) {
+            const restore = names.map((name) => `globalThis.${name} = ${name};`).join("\n");
+            vm.runInContext(restore, frame.context);
+            frame.declaring.set(filename, frame.generation);
+            return;
+        }
+        vm.runInContext(source, frame.context, { filename });
+        if (names.length > 0) frame.declaring.set(filename, frame.generation);
     });
 }
 
-module.exports = { FakeEvent, createPage, load };
+module.exports = { FakeEvent, createPage, createFrames, load };
