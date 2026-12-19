@@ -165,7 +165,6 @@ ECORE-002 の「外観」（`appearance`）のカテゴリに並べるスイッ�
 確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
 
 - テスト（`tests/eclass-appearance.test.js`）：「LOOK-004: the message page gets the banner instead of dark mode」、「LOOK-004: the banner leaves after 5.5 s and a second on message adds none」、「LOOK-004: with the switch off no banner appears」
-- テスト（`tests/eclass-coex.test.js`）：「COEX-003: with BetterE-class enabled no 5a script touches the page, storage or listeners」
 - 未確認：旧いメッセージ画面の実機の条件。トップページ、コースページ、受信箱の一覧のどこにも、`msg_viewer.php` と `msg_editor.php` を開くリンクがなかった（仕様のとおり、見立てのページのテストで確かめた）
 
 ### LOOK-005 フッターに Deffica の名前と版を出す
@@ -195,6 +194,7 @@ e-class のページ下部の「Powered by WebClass」の後ろに、Deffica の
 確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
 
 - テスト（`tests/eclass-appearance.test.js`）：「LOOK-005: the footer gains the Deffica link with the manifest version」、「LOOK-005: running twice leaves one link」、「LOOK-005: without the footer nothing happens」
+- テスト（`tests/eclass-coex.test.js`）：「COEX-003: with BetterE-class enabled no 5a script touches the page, storage or listeners」
 - 実際の e-class：フッターに「Deffica v0.1.0」が1つ出た。版は `manifest.json` の版と同じで、リンク先は Deffica のリポジトリだった
 - 未確認：リンクを押して新しいタブで開くこと（`target="_blank"` はコードで確かめた）
 

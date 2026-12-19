@@ -334,7 +334,8 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - 条件2：テスト `tests/popup.test.js`「BASE-006, SET-001: a DUET switch touches no tab」
 - 条件3：テスト `tests/eclass-popup-settings.test.js`「ECORE-003: every tabs.query in the popup names an e-class url」
 - 条件4：e-class のタブ2つ（トップページとコースページ）と DUET のタブ1つを開き、「締切の強調表示」を切り替えると e-class の2つのタブが、「目次を表示」を切り替えるとコースページのタブだけが再読み込みされた。DUET のタブは再読み込みされず（`performance.timeOrigin` が変わらない）、ログインしたままだった
-- 条件5：同じ状態で「ダークモード」を切り替えると、e-class の2つのタブが再読み込みなしで切り替わり、DUET のタブは変わらなかった。`chrome://extensions` の Deffica に「エラー」は出なかった（設定画面と Service Worker の DevTools のコンソールは開いていない）
+- 条件5：同じ状態で「ダークモード」を切り替えると、e-class の2つのタブが再読み込みなしで切り替わり、DUET のタブは変わらなかった。`chrome://extensions` の Deffica に「エラー」は出なかった
+- 未確認：設定画面と Service Worker の DevTools のコンソールにエラーが出ないこと（開いていない）
 
 ### UI-004 設定の検索と、カテゴリの矢印キー操作
 
