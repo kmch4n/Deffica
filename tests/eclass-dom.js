@@ -2,17 +2,21 @@
 // It builds on the parser of popup-dom.js, so the markup has the same limits: no comments, no "&",
 // double-quoted attribute values only, and "/>" on void elements only.
 // What it does not model: layout (tests set rect, scrollHeight and clientHeight themselves), the CSS
-// cascade (getComputedStyle sees only the style and bgcolor attributes), capture and once listeners,
-// and the value normalisation a browser applies to values written through element.style.
+// cascade (getComputedStyle sees only the style and bgcolor attributes), capture and once listeners
+// (asking for one throws), and the value normalisation a browser applies to values written through
+// element.style. Date in the page follows the fake clock that advance() moves.
 
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { isDeepStrictEqual } = require("node:util");
 const { FakeEvent, parseHtml } = require("./popup-dom");
 
 const EXTENSION = path.join(__dirname, "..", "extension");
 const DEFAULT_URL = "https://eclass.doshisha.ac.jp/webclass/";
 const COEX_KEY = "deffica:base:coex";
+// 2026-04-01 12:00 in Japan, the "now" of the spec's deadline examples.
+const DEFAULT_START = Date.parse("2026-04-01T03:00:00Z");
 
 // popup-dom exports no classes, so they are taken from a parsed document.
 const sample = parseHtml("<html><body>x</body></html>");
@@ -233,6 +237,13 @@ function getComputedStyle(element) {
     };
 }
 
+// Only the passive option is accepted; once, capture and a boolean third argument would be silently wrong.
+function assertListenerOptions(options) {
+    const unsupported =
+        options !== undefined && (typeof options !== "object" || Object.keys(options).some((key) => key !== "passive"));
+    if (unsupported) throw new TypeError("eclass-dom: only the passive listener option is supported");
+}
+
 // ---- Nodes -----------------------------------------------------------------
 
 function detach(node) {
@@ -435,10 +446,7 @@ class EclassElement extends BaseElement {
     }
 
     addEventListener(type, listener, options) {
-        const unsupported =
-            options !== undefined &&
-            (typeof options !== "object" || Object.keys(options).some((key) => key !== "passive"));
-        if (unsupported) throw new TypeError("eclass-dom: only the passive listener option is supported");
+        assertListenerOptions(options);
         super.addEventListener(type, listener);
     }
 
@@ -614,7 +622,9 @@ function createChrome(storage, messages) {
         const index = list.indexOf(item);
         if (index >= 0) list.splice(index, 1);
     };
+    // Like Chrome, a write that leaves every value as it was reports nothing.
     const emit = (changes) => {
+        if (Object.keys(changes).length === 0) return;
         queueMicrotask(() => [...changeListeners].forEach((listener) => listener(changes, "local")));
     };
     const pick = (keys) => {
@@ -652,7 +662,11 @@ function createChrome(storage, messages) {
                     storage.sets.push(copy);
                     const changes = {};
                     Object.entries(copy).forEach(([key, value]) => {
-                        changes[key] = { oldValue: plain(storage.items[key]), newValue: plain(value) };
+                        const existed = Object.prototype.hasOwnProperty.call(storage.items, key);
+                        if (!existed || !isDeepStrictEqual(plain(storage.items[key]), value)) {
+                            changes[key] = { newValue: plain(value) };
+                            if (existed) changes[key].oldValue = plain(storage.items[key]);
+                        }
                         storage.items[key] = value;
                     });
                     emit(changes);
@@ -704,9 +718,10 @@ function createPageStorage() {
 
 /**
  * @param {string} html - a whole document, or the content of <body>
- * @param {{url?: string, innerHeight?: number, innerWidth?: number}} [options]
+ * @param {{url?: string, innerHeight?: number, innerWidth?: number, start?: number}} [options]
+ *   start: the time, in ms since the epoch, that Date shows in the page before any advance()
  */
-function createPage(html, { url = DEFAULT_URL, innerHeight = 800, innerWidth = 1280 } = {}) {
+function createPage(html, { url = DEFAULT_URL, innerHeight = 800, innerWidth = 1280, start = DEFAULT_START } = {}) {
     const document = createDocument(html, url);
     const storage = {
         items: { [COEX_KEY]: { betterDuet: "absent", betterEclass: "absent" } },
@@ -773,7 +788,8 @@ function createPage(html, { url = DEFAULT_URL, innerHeight = 800, innerWidth = 1
             return id;
         },
         cancelAnimationFrame: (id) => frames.delete(id),
-        addEventListener(type, listener) {
+        addEventListener(type, listener, options) {
+            assertListenerOptions(options);
             const list = windowListeners.get(type) || [];
             if (!list.includes(listener)) list.push(listener);
             windowListeners.set(type, list);
@@ -791,6 +807,21 @@ function createPage(html, { url = DEFAULT_URL, innerHeight = 800, innerWidth = 1
     };
     vm.createContext(window);
     vm.runInContext("var window = globalThis;", window);
+    // The context has its own Date; this one reads the fake clock.
+    vm.runInContext(
+        `(readNow) => {
+            const RealDate = Date;
+            globalThis.Date = class Date extends RealDate {
+                constructor(...args) {
+                    super(...(args.length > 0 ? args : [readNow()]));
+                }
+                static now() {
+                    return readNow();
+                }
+            };
+        }`,
+        window,
+    )(() => start + clock.now);
 
     const drain = async () => {
         for (let round = 0; round < 3; round++) await new Promise((resolve) => setImmediate(resolve));
@@ -828,6 +859,7 @@ function createPage(html, { url = DEFAULT_URL, innerHeight = 800, innerWidth = 1
         messages,
         logs,
         pageStorage,
+        windowListeners,
         flush,
         advance,
     };
