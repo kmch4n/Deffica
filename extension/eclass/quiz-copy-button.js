@@ -83,10 +83,53 @@
         return true;
     }
 
+    // Searches downwards by name. A frame that throws when touched is given up, the others are still searched.
+    function findFrame(rootWindow, name, visited, depth = 0) {
+        if (!rootWindow || visited.has(rootWindow) || depth > 6) return null;
+        visited.add(rootWindow);
+
+        try {
+            if (rootWindow.name === name) return rootWindow;
+            const directFrame = rootWindow.frames?.[name] || rootWindow[name];
+            if (directFrame) return directFrame;
+
+            const frameCount = rootWindow.frames?.length || 0;
+            for (let index = 0; index < frameCount; index++) {
+                const nestedFrame = findFrame(rootWindow.frames[index], name, visited, depth + 1);
+                if (nestedFrame) return nestedFrame;
+            }
+        } catch (_error) {
+            return null;
+        }
+        return null;
+    }
+
+    // QUIZ-001 (Q-QUIZ-3): the answer frame is searched for as the export controller does it, from the
+    // outermost of the frames up to 6 levels from this one, not only among the parent's children.
+    function findAnswerFrame() {
+        const roots = [];
+        let current = window;
+        for (let depth = 0; depth < 6; depth++) {
+            roots.push(current);
+            try {
+                if (current === current.parent) break;
+                current = current.parent;
+            } catch (_error) {
+                break;
+            }
+        }
+
+        const visited = new Set();
+        for (const root of roots.reverse()) {
+            const frame = findFrame(root, "answer", visited);
+            if (frame) return frame;
+        }
+        return null;
+    }
+
     async function copyQuizToClipboard(button) {
         try {
-            // We're already in the question frame, so access answer frame from parent
-            const answerFrame = window.parent.frames["answer"];
+            const answerFrame = findAnswerFrame();
 
             if (!answerFrame) {
                 showNotification("解答フレームが見つかりません", "error");
