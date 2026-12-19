@@ -10,6 +10,7 @@ async function createHarness(currentUrl = "https://eclass.doshisha.ac.jp/webclas
         opened.push({ url, target });
     };
     const context = {
+        DefficaCoexReader: { readCoex: async () => ({ betterDuet: "absent", betterEclass: "absent" }) },
         DefficaEclass: {
             settings: {
                 async getSettings() {

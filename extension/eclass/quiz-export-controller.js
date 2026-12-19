@@ -1,7 +1,7 @@
 // quiz-export-controller.js
 // Coordinates quiz export from the stable qstn_frame.php window.
 
-(function () {
+(async function () {
     "use strict";
 
     // Names may already be decoded by URLSearchParams; a literal "%" must not throw
@@ -21,9 +21,14 @@
     const FIRST_QUESTION_NOOP_GRACE_MS = 2000;
     const SNAPSHOT_SETTLE_MS = 150;
 
-    if (!window.location.href.includes("qstn_frame.php") || window[CONTROLLER_KEY]) {
-        return;
-    }
+    if (!window.location.href.includes("qstn_frame.php")) return;
+
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
+
+    // Checked after the await, so a second copy in this frame cannot also pass it.
+    if (window[CONTROLLER_KEY]) return;
 
     let registeredButtonFrame = null;
 

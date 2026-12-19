@@ -1,8 +1,12 @@
 // quiz-copy-button.js
 // Add a copy button to quiz/survey pages to copy question and answers to clipboard
 
-(function () {
+(async function () {
     "use strict";
+
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
 
     console.log("[Deffica] Quiz copy button script initialized");
 

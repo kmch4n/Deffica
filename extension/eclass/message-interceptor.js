@@ -1,5 +1,9 @@
 // Prevent popup windows for explicit message-tool navigation.
-(function preventMessagePopup() {
+(async function preventMessagePopup() {
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
+
     // Settings
     let settings = {
         preventMessagePopup: true,

@@ -1,6 +1,10 @@
 // FILE-004: opens attachment links in a new tab instead of e-class's small popup window.
-(function () {
+(async function () {
     "use strict";
+
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
 
     // Debug mode - loaded from settings
     let DEBUG = false;

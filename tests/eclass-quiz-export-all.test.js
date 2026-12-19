@@ -80,7 +80,7 @@ function createNavigationButton(number, options = {}) {
     };
 }
 
-function createHarness(options = {}) {
+async function createHarness(options = {}) {
     const questionFrameElement = new FrameElement();
     const answerFrameElement = new FrameElement();
     const buttonFrameElement = new FrameElement();
@@ -231,6 +231,7 @@ function createHarness(options = {}) {
         : directFrameCollection;
     const context = {
         Blob,
+        DefficaCoexReader: { readCoex: async () => ({ betterDuet: "absent", betterEclass: "absent" }) },
         Event,
         Map,
         MutationObserver: MutationObserverMock,
@@ -258,6 +259,7 @@ function createHarness(options = {}) {
     vm.createContext(context);
     vm.runInContext(fs.readFileSync("extension/eclass/utils/quiz-text.js", "utf8"), context);
     vm.runInContext(fs.readFileSync("extension/eclass/quiz-export-controller.js", "utf8"), context);
+    await new Promise((resolve) => setImmediate(resolve));
     harness.controller = context.window.__dfeQuizExportController;
     harness.rootDocument = context.document;
     return harness;
@@ -272,7 +274,7 @@ async function waitForPhase(controller, phase) {
 }
 
 test("QUIZ-003: controller resets from a known active Q2 and collects in numeric order", async () => {
-    const harness = createHarness({ initialQuestion: 2, activeQuestion: 2, answerFirst: true });
+    const harness = await createHarness({ initialQuestion: 2, activeQuestion: 2, answerFirst: true });
 
     await harness.controller.start("copy");
 
@@ -290,7 +292,7 @@ test("QUIZ-003: controller resets from a known active Q2 and collects in numeric
 });
 
 test("QUIZ-003: controller finds quiz frames through a nested frameset", async () => {
-    const harness = createHarness({ initialQuestion: 1, activeQuestion: 1, nestedFrames: true });
+    const harness = await createHarness({ initialQuestion: 1, activeQuestion: 1, nestedFrames: true });
 
     await harness.controller.start("copy");
 
@@ -302,7 +304,7 @@ test("QUIZ-003: controller finds quiz frames through a nested frameset", async (
 });
 
 test("QUIZ-003: button frame registration supplies navigation when tree discovery cannot", async () => {
-    const harness = createHarness({ initialQuestion: 1, activeQuestion: 1, detachedButtonFrame: true });
+    const harness = await createHarness({ initialQuestion: 1, activeQuestion: 1, detachedButtonFrame: true });
     harness.controller.registerButtonFrame(harness.frames.button);
 
     await harness.controller.start("copy");
@@ -315,7 +317,7 @@ test("QUIZ-003: button frame registration supplies navigation when tree discover
 });
 
 test("QUIZ-003: controller waits for a delayed button-frame active update", async () => {
-    const harness = createHarness({ initialQuestion: 2, activeQuestion: 2, delayedActive: true });
+    const harness = await createHarness({ initialQuestion: 2, activeQuestion: 2, delayedActive: true });
 
     await harness.controller.start("copy");
 
@@ -327,7 +329,7 @@ test("QUIZ-003: controller waits for a delayed button-frame active update", asyn
 });
 
 test("QUIZ-003: controller keeps an unmarked first question and requires both frame loads", async () => {
-    const harness = createHarness({ initialQuestion: 1, activeQuestion: null, answerFirst: true });
+    const harness = await createHarness({ initialQuestion: 1, activeQuestion: null, answerFirst: true });
 
     await harness.controller.start("copy");
 
@@ -341,7 +343,7 @@ test("QUIZ-003: controller keeps an unmarked first question and requires both fr
 });
 
 test("QUIZ-003: controller resets an unmarked later question to the first question", async () => {
-    const harness = createHarness({ initialQuestion: 2, activeQuestion: null });
+    const harness = await createHarness({ initialQuestion: 2, activeQuestion: null });
 
     await harness.controller.start("copy");
 
@@ -352,7 +354,7 @@ test("QUIZ-003: controller resets an unmarked later question to the first questi
 });
 
 test("QUIZ-003: controller accepts an unmarked first-question click that is a no-op", async () => {
-    const harness = createHarness({ initialQuestion: 1, activeQuestion: null, noOpCurrentClick: true });
+    const harness = await createHarness({ initialQuestion: 1, activeQuestion: null, noOpCurrentClick: true });
 
     await harness.controller.start("copy");
 
@@ -362,7 +364,12 @@ test("QUIZ-003: controller accepts an unmarked first-question click that is a no
 });
 
 test("QUIZ-003: duplicate and reverse-order load events do not duplicate collection", async () => {
-    const harness = createHarness({ initialQuestion: 1, activeQuestion: 1, answerFirst: true, duplicateLoads: true });
+    const harness = await createHarness({
+        initialQuestion: 1,
+        activeQuestion: 1,
+        answerFirst: true,
+        duplicateLoads: true,
+    });
 
     await harness.controller.start("copy");
 
@@ -375,7 +382,7 @@ test("QUIZ-003: duplicate and reverse-order load events do not duplicate collect
 });
 
 test("QUIZ-003: a second start request cannot create a concurrent export run", async () => {
-    const harness = createHarness({ initialQuestion: 1, activeQuestion: 1 });
+    const harness = await createHarness({ initialQuestion: 1, activeQuestion: 1 });
 
     const firstRun = harness.controller.start("copy");
     await harness.controller.start("file");
@@ -393,7 +400,7 @@ test("QUIZ-003: a second start request cannot create a concurrent export run", a
 });
 
 test("QUIZ-004: hidden collection preserves output for a focused retry without recollecting", async () => {
-    const harness = createHarness({ initialQuestion: 1, activeQuestion: 1, hidden: true, copyReject: true });
+    const harness = await createHarness({ initialQuestion: 1, activeQuestion: 1, hidden: true, copyReject: true });
 
     await harness.controller.start("copy");
 
@@ -415,7 +422,7 @@ test("QUIZ-004: hidden collection preserves output for a focused retry without r
 });
 
 test("QUIZ-004: copy attempts the clipboard without requiring root-document focus", async () => {
-    const harness = createHarness({ initialQuestion: 1, activeQuestion: 1, focused: false });
+    const harness = await createHarness({ initialQuestion: 1, activeQuestion: 1, focused: false });
 
     await harness.controller.start("copy");
 
@@ -424,7 +431,7 @@ test("QUIZ-004: copy attempts the clipboard without requiring root-document focu
 });
 
 test("QUIZ-004: completion is reported as a message and the view returns to idle", async () => {
-    const harness = createHarness({ initialQuestion: 1, activeQuestion: 1 });
+    const harness = await createHarness({ initialQuestion: 1, activeQuestion: 1 });
 
     await harness.controller.start("copy");
 
@@ -434,8 +441,8 @@ test("QUIZ-004: completion is reported as a message and the view returns to idle
     assert.equal(harness.views.at(-1).phase, "idle");
 });
 
-test("QUIZ-003: describeStart explains the run without starting it", () => {
-    const harness = createHarness({ initialQuestion: 1, activeQuestion: 1 });
+test("QUIZ-003: describeStart explains the run without starting it", async () => {
+    const harness = await createHarness({ initialQuestion: 1, activeQuestion: 1 });
 
     const plan = harness.controller.describeStart();
 
@@ -446,7 +453,7 @@ test("QUIZ-003: describeStart explains the run without starting it", () => {
 });
 
 test("QUIZ-003: unsupported answer layouts do not add placeholder text", async () => {
-    const harness = createHarness({ initialQuestion: 1, activeQuestion: 1, unsupportedAnswers: true });
+    const harness = await createHarness({ initialQuestion: 1, activeQuestion: 1, unsupportedAnswers: true });
 
     await harness.controller.start("copy");
 
@@ -467,8 +474,8 @@ test("QUIZ-002: source keeps the UI guard and removes fixed polling from the con
     assert.match(uiSource, /registerButtonFrame\?\.\(window\)/);
 });
 
-test("QUIZ-003: describeStart keeps the note short for a single question", () => {
-    const harness = createHarness({ initialQuestion: 1, activeQuestion: null });
+test("QUIZ-003: describeStart keeps the note short for a single question", async () => {
+    const harness = await createHarness({ initialQuestion: 1, activeQuestion: null });
     harness.buttons.splice(
         0,
         harness.buttons.length,
@@ -478,7 +485,7 @@ test("QUIZ-003: describeStart keeps the note short for a single question", () =>
     assert.equal(harness.controller.describeStart().notice, "1問を集めます。");
 });
 
-test("QUIZ-002: button controls render before sibling quiz frames are ready", () => {
+test("QUIZ-002: button controls render before sibling quiz frames are ready", async () => {
     let insertedContainer = null;
     const buttonStates = new Map();
     const anchor = {
@@ -547,6 +554,7 @@ test("QUIZ-002: button controls render before sibling quiz frames are ready", ()
         },
     };
     const context = {
+        DefficaCoexReader: { readCoex: async () => ({ betterDuet: "absent", betterEclass: "absent" }) },
         DefficaEclass: { controls },
         MutationObserver: MutationObserverMock,
         document: documentMock,
@@ -562,6 +570,7 @@ test("QUIZ-002: button controls render before sibling quiz frames are ready", ()
     vm.createContext(context);
 
     vm.runInContext(fs.readFileSync("extension/eclass/quiz-export-all.js", "utf8"), context);
+    await new Promise((resolve) => setImmediate(resolve));
 
     assert.notEqual(insertedContainer, null);
     assert.match(insertedContainer.className, /dfe-scope/);

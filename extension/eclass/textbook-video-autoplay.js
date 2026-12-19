@@ -3,7 +3,7 @@
 // The chapter frame (txtbk_show_chapter.php) persists across section changes, so it acts as the
 // controller. The content frame (txtbk_show_text.php) reports video events and plays on request.
 
-(function () {
+(async function () {
     "use strict";
 
     const MESSAGE_TYPES = {
@@ -406,6 +406,10 @@
     }
 
     if (!settingsAPI) return;
+
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
 
     if (window.location.pathname.includes("/txtbk_show_chapter.php")) {
         initChapterController();

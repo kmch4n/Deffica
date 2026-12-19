@@ -3,8 +3,12 @@
 // (messages.php/inbox and the per-course messages.php/course/<id>/inbox).
 // It checks every message on the current page and submits e-class's own "既読にする" action.
 
-(function addMarkAllAsReadButton() {
+(async function addMarkAllAsReadButton() {
     "use strict";
+
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
 
     const BUTTON_CLASS = "dfe-mark-all-read";
 

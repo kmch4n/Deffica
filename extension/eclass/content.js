@@ -1,4 +1,8 @@
-(function enableOpenInNewTab() {
+(async function enableOpenInNewTab() {
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
+
     // Settings
     let settings = {
         enableNewTab: true,

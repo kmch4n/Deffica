@@ -2,8 +2,12 @@
 // Adds the copy all / export all controls to the quiz button frame (left column).
 // quiz-export-controller.js runs the collection and reports back through window[UI_KEY].
 
-(function () {
+(async function () {
     "use strict";
+
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
 
     const CONTROLLER_KEY = "__dfeQuizExportController";
     const UI_KEY = "__dfeQuizExportUI";

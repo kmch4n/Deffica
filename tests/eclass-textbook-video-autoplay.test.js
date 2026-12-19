@@ -10,6 +10,7 @@ function loadAutoplayHelpers() {
         "\n    window.__videoAutoplayTest = { findNextPageNumber, decideEndedAction, applyStartMute, setMutedByScript, consumeScriptMute };\n    if (!settingsAPI) return;",
     );
     const context = {
+        DefficaCoexReader: { readCoex: async () => ({ betterDuet: "absent", betterEclass: "absent" }) },
         Number,
         console,
         window: null,
