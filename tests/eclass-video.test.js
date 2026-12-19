@@ -18,7 +18,7 @@ const tocRow = (page, noButton) =>
 const toc = (noButton = []) =>
     `<table id="TOCLayout"><tbody>${[1, 2, 3].map((page) => tocRow(page, noButton)).join("")}</tbody></table>`;
 // The paragraph tells "right after the last video" apart from "at the end of the page".
-const videos = (count) => `${"<video></video>".repeat(count)}<p></p>`;
+const videos = (count, attributes = "") => `${`<video${attributes}></video>`.repeat(count)}<p></p>`;
 
 const chapterSpec = (noButton) => ({ name: CHAPTER, url: "txtbk_show_chapter.php", html: toc(noButton) });
 const contentSpec = (count) => ({ name: CONTENT, url: "txtbk_show_text.php", html: videos(count) });
@@ -70,8 +70,8 @@ async function makeReady(tree) {
 }
 
 // The content frame loads another section, and its content scripts run again.
-async function showSection(tree, videoCount) {
-    tree.frame(CONTENT).navigate(videos(videoCount));
+async function showSection(tree, videoCount, attributes) {
+    tree.frame(CONTENT).navigate(videos(videoCount, attributes));
     tree.load(CONTENT, FILES);
     await tree.flush();
 }
@@ -154,6 +154,15 @@ test("VIDEO-005: the next video on the page plays, then the next section, then n
     await end(bare.tree, 0);
     assert.deepEqual(bare.pages, []);
     assert.equal(posted(bare.tree, "videoPlay").length, 0);
+});
+
+test("VIDEO-005: a video whose metadata is already loaded is reported at once", async () => {
+    const tree = textbookTree([chapterSpec(), contentSpec(1)], { enableVideoAutoAdvance: true });
+    tree.load(CHAPTER, FILES);
+    videosOf(tree)[0].readyState = 1;
+    tree.load(CONTENT, FILES);
+    await tree.flush();
+    assert.equal(posted(tree, "videoReady").length, 1);
 });
 
 test("VIDEO-005: with auto advance off nothing plays", async () => {
@@ -418,7 +427,9 @@ async function checkCarryOver(settings) {
     await setMuted(tree, videosOf(tree)[0], false);
     assert.deepEqual(sent(tree, "videoMuteState"), [true, false]);
     selectPage(tree, 3);
-    await showSection(tree, 1);
+    // A player the page itself starts muted, so that carrying "unmuted" over changes it.
+    await showSection(tree, 1, ' muted=""');
+    assert.deepEqual(mutedStates(tree), [true]);
     await makeReady(tree);
     assert.deepEqual(sent(tree, "videoMuteSync"), [true, false]);
     assert.deepEqual(mutedStates(tree), [false]);
@@ -493,6 +504,13 @@ test("VIDEO-007: turning the switch on leaves a playing video as it is", async (
     assert.equal(first.muted, false);
     assert.equal(second.muted, true);
     assert.deepEqual(sent(tree, "videoMuteState"), []);
+
+    // Turned off again on the open page, a video that arrives now is not muted.
+    await changeSettings(tree, { enableVideoMute: false });
+    const added = await addVideo(tree);
+    await play(tree, added);
+    assert.equal(added.muted, false);
+    await changeSettings(tree, { enableVideoMute: true });
 
     await showSection(tree, 1);
     await makeReady(tree);
