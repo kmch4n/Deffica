@@ -103,6 +103,9 @@ UI-003 の設定画面の側は 3b でできています。5a で行うのは、
   - ダークモードの CSS の条件（D2）
   - 保存のキーと移行（BASE-002）
   - フッターのリンクの名前、リンク先、`title`（LOOK-005、Q-ECORE-10）
+- 追記（2026-12-19、監査）：上の5つのほかに、次の2つも移植元と違います
+  - コースの目次（PAGE-002）も、二度動いても増やさない（course-page.md の「同じ場所に部品を2つ以上足さない」）
+  - スクロールバーの規則は、D2 の文面の `html:where(.dfe-dark)::…` でなく `:where(html.dfe-dark)::…` にした。当たる要素は同じで、詳細度を上げないためです
 - コミットの順は、逐語コピー、整形、名前の変更、仕様に合わせる変更です
 
 **リポジトリ:**
@@ -286,7 +289,7 @@ UI-003 の設定画面の側は 3b でできています。5a で行うのは、
   - `TOP-005: a stored non-array reads as empty`
   - `TOP-006: four headings get one open toggle each, also when run twice`
   - `TOP-006: courseSchedule wraps the form and the table but not the next heading`
-  - `TOP-006: closing and reopening store false and true in turn`
+  - `TOP-006: closing and reopening store true and false in turn`
   - `TOP-006: a stored state starts only that section collapsed`
   - `TOP-006: page localStorage is ignored and left as it is, and nothing is written`
   - `TOP-006: a page without 参加している科目 gets no button there`
@@ -400,9 +403,9 @@ chrome.storage.local.get(["deffica:eclass:ui:pinnedCourses", "deffica:eclass:ui:
 | R1 | トップページ：時間割の土曜日と6・7限を切り替える。締切の札。「締切の強調表示」をオフにすると、e-class のタブが再読み込みされて本来の表示に戻る。締切課題リスト（詳細なし）。科目のリンクにマウスを合わせるとピンのボタンが出て、外すと消え、ピン留めした科目のボタンは見えたままである。科目を2つピン留めし、一覧の位置とリンクを確かめ、1つを × で外す。4つの見出しの開閉と、Tab と Enter での開閉。「その他の科目」を閉じてトップページを開き直すと、閉じたまま始まる。締切が近い課題のある科目がその日になければ、DUE-002 と DUE-003 の実機の条件は「未確認」と書く | TOP-002〜TOP-004、TOP-006、DUE-002、DUE-003 | e | 両方オフ | |
 | R2 | ピン留めを残したまま Chrome を開き直し、ログインし直してピン留め科目のリンクを開く（D6）。閉じる前に、Chrome のすべての窓とすべてのプロフィールに DUET のタブがないことを確かめる。開き直しは `docs/DEVELOPMENT.md` の手順（`chrome.exe --profile-directory="Profile 1" --restore-last-session`）で行い、行うたびに承認を取る。開き直すと、Claude in Chrome は前に作ったタブグループを操作できなくなるので、新しいグループを作る | TOP-005 | e | 両方オフ | 承認 |
 | R3 | コースページ：目次、教材への移動、読んでいる回の強調と開閉。元の目次が隠れることを `getComputedStyle` で確かめる（D4）。タイムラインの開閉と Tab と Enter。ほかのコースページで閉じたままか。「E-class Top」 | PAGE-002〜PAGE-005 | e | 両方オフ | |
-| R4 | ダークモードをトップページ、コースページ、受信箱でオンにし、決めた要素の計算済みの色を読む。再読み込みせずにオフに戻る | LOOK-002、LOOK-003 | e | 両方オフ | |
+| R4 | ダークモードをトップページ、コースページ、受信箱でオンにし、決めた要素の計算済みの色を読む。再読み込みせずにオフに戻る。`html` 要素のクラスと属性の名前だけを読み、`panel`、`bgc_main`、`MsgBox` のようにダークモードの規則が狙う名前がないことを確かめる | LOOK-002、LOOK-003 | e | 両方オフ | |
 | R5 | 既読のメッセージを `msg_viewer.php` で開き、ダークモードの代わりに帯が出ること。未読のメッセージは開かない。フッターの「Deffica v<版>」とリンク | LOOK-004、LOOK-005 | e | 両方オフ | 承認 |
-| R6 | e-class のタブ2つと DUET のタブ1つを開き、再読み込みが要るスイッチと、ダークモードを切り替える。e-class の2つは再読み込みされ、またはダークモードが切り替わる。DUET のタブは再読み込みされず（`performance.timeOrigin` が変わらない）、ログインしたまま。設定画面と Service Worker の DevTools にエラーがない。最後に DUET のタブを閉じ、すべての窓に DUET のタブがないことを確かめてから、拡張機能を切り替える R7、R8 に進む | UI-003 | e、D | 両方オフ | |
+| R6 | e-class のタブ2つと DUET のタブ1つを開き、再読み込みが要るスイッチと、ダークモードを切り替える。e-class の2つは再読み込みされ、またはダークモードが切り替わる。DUET のタブは再読み込みされず（`performance.timeOrigin` が変わらない）、ログインしたまま。設定画面と Service Worker の DevTools にエラーがない。最後に DUET のタブを閉じ、すべての窓に DUET のタブがないことを確かめてから、拡張機能を切り替える R7、R8 に進む。「目次を表示」をオンにすると、コースページは2回再読み込みされる（設定画面の再読み込みと、ページ自身の再読み込み。Q-PAGE-1 の A）ので、不具合にしない | UI-003 | e、D | 両方オフ | |
 | R7 | BetterE-class と Deffica を両方有効にして、トップページとコースページを読み込み、`dfe-` の付いた要素が0で、`deffica:eclass:ui:` のキーが増えないこと（D5）。終わったら BetterE-class を無効に戻す | COEX-003 | e | BetterE-class だけオン | |
 | R8 | 片付け：3つの拡張機能と設定を、始める前の記録のとおりに戻す | | | | |
 

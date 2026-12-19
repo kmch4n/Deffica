@@ -8,6 +8,9 @@
     const coex = await DefficaCoexReader.readCoex();
     if (coex.betterEclass === "enabled") return;
 
+    // PAGE-005: running again must add neither a second button nor a second listener.
+    if (document.querySelector(".dfe-eclass-top-button")) return;
+
     // Debug mode - loaded from settings
     let DEBUG = false;
     const settingsAPI = DefficaEclass.settings;
@@ -36,9 +39,6 @@
         if (DEBUG) console.log("[Deffica] Parent container not found");
         return;
     }
-
-    // PAGE-005: running again must not add a second button.
-    if (container.querySelector(".dfe-eclass-top-button")) return;
 
     // Center the container more precisely
     // The container is inside a Bootstrap column, so we need to compensate

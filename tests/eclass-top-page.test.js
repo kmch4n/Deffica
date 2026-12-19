@@ -366,7 +366,7 @@ test("TOP-006: courseSchedule wraps the form and the table but not the next head
     assert.equal(content.nextElementSibling, byId(page, "next"));
 });
 
-test("TOP-006: closing and reopening store false and true in turn", async () => {
+test("TOP-006: closing and reopening store true and false in turn", async () => {
     const page = await sectionPage();
     const heading = byId(page, "courses");
     const content = contentOf(page, heading);
