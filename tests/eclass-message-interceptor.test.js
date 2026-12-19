@@ -2,6 +2,11 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const test = require("node:test");
 const vm = require("node:vm");
+const { createPage, load } = require("./eclass-dom");
+
+const INBOX_URL = "https://eclass.doshisha.ac.jp/webclass/messages.php/inbox";
+const TOP_URL = "https://eclass.doshisha.ac.jp/webclass/";
+const VIEWER = "/webclass/msg_viewer.php?id=1";
 
 async function createHarness(currentUrl = "https://eclass.doshisha.ac.jp/webclass/course.php/1") {
     let clickListener = null;
@@ -153,4 +158,91 @@ test("MSG-002: does not treat other pages as message pages", async () => {
     harness.click(click.event);
 
     assert.equal(click.wasPrevented(), false);
+});
+
+// A page with the real event order: the script captures at the document, then the page's own handlers run.
+async function openPage(url, html, { preventMessagePopup = true } = {}) {
+    const page = createPage(html, { url });
+    page.storage.items["deffica:eclass:settings"] = { preventMessagePopup };
+    page.handled = [];
+    for (const name of ["openMessageWindow", "openMessage", "setpage"]) {
+        page.window[name] = (argument) => page.handled.push([name, argument]);
+    }
+    load(page, ["base/coex-reader.js", "eclass/utils/settings.js", "eclass/message-interceptor.js"]);
+    await page.flush();
+    return page;
+}
+
+const WINDOW_BUTTON = `<button type="button" onclick="openMessageWindow('${VIEWER}')">open</button>`;
+const SENT_LINK = '<a href="/webclass/messages.php/sent" target="_blank">sent</a>';
+
+async function clickOn(url, html, selector, options) {
+    const page = await openPage(url, html, options);
+    page.document.querySelector(selector).click();
+    await page.flush();
+    return page;
+}
+
+// openMessage with double quotes, which the fake parser cannot read from markup.
+async function clickOpenMessage(url, options) {
+    const page = await openPage(url, '<button type="button">open</button>', options);
+    const button = page.document.querySelector("button");
+    button.setAttribute("onclick", 'openMessage("/webclass/messages.php/inbox")');
+    button.click();
+    await page.flush();
+    return page;
+}
+
+test("MSG-002: the inbox button moves the same tab, the top page button opens a new one", async () => {
+    const inbox = await clickOn(INBOX_URL, WINDOW_BUTTON, "button");
+    assert.deepEqual(inbox.window.location.assignments, [VIEWER]);
+    assert.deepEqual(inbox.opened, []);
+    assert.deepEqual(inbox.handled, []);
+
+    const top = await clickOn(TOP_URL, WINDOW_BUTTON, "button");
+    assert.deepEqual(top.opened, [[VIEWER, "_blank"]]);
+    assert.deepEqual(top.window.location.assignments, []);
+    assert.deepEqual(top.handled, []);
+
+    const other = await clickOpenMessage(TOP_URL);
+    assert.deepEqual(other.opened, [["/webclass/messages.php/inbox", "_blank"]]);
+    assert.deepEqual(other.window.location.assignments, []);
+    assert.deepEqual(other.handled, []);
+});
+
+test("MSG-002: a link between message pages keeps the tab even with target=_blank", async () => {
+    const page = await clickOn(INBOX_URL, SENT_LINK, "a");
+
+    assert.deepEqual(page.window.location.assignments, ["https://eclass.doshisha.ac.jp/webclass/messages.php/sent"]);
+    assert.deepEqual(page.opened, []);
+    assert.deepEqual(page.linkClicks, []);
+});
+
+test("MSG-002: with the switch off, or for an unrelated onclick, the page's own handler runs", async () => {
+    const off = { preventMessagePopup: false };
+    const untouched = (page) => {
+        assert.deepEqual(page.opened, []);
+        assert.deepEqual(page.window.location.assignments, []);
+    };
+
+    for (const url of [INBOX_URL, TOP_URL]) {
+        const button = await clickOn(url, WINDOW_BUTTON, "button", off);
+        assert.deepEqual(button.handled, [["openMessageWindow", VIEWER]], url);
+        untouched(button);
+
+        const other = await clickOpenMessage(url, off);
+        assert.deepEqual(other.handled, [["openMessage", "/webclass/messages.php/inbox"]], url);
+        untouched(other);
+    }
+
+    const link = await clickOn(INBOX_URL, SENT_LINK, "a", off);
+    assert.deepEqual(
+        link.linkClicks.map(({ target }) => target),
+        ["_blank"],
+    );
+    untouched(link);
+
+    const unrelated = await clickOn(INBOX_URL, '<button type="button" onclick="setpage(2)">2</button>', "button");
+    assert.deepEqual(unrelated.handled, [["setpage", 2]]);
+    untouched(unrelated);
 });

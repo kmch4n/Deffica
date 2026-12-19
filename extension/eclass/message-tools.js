@@ -32,6 +32,14 @@
             visible.length > 0 ? visible : allCheckboxes.filter((checkbox) => checkbox.closest("#MsgListTable"));
         if (checkboxes.length === 0) return;
 
+        // MSG-004: check where the submission goes before anything changes. Read the attributes, not the
+        // properties: without formaction, formAction is the page's URL, and an input named "action" replaces
+        // form.action.
+        const destination = markAsReadButton.hasAttribute("formaction")
+            ? markAsReadButton.getAttribute("formaction")
+            : (form.getAttribute("action") ?? "");
+        if (DefficaEclass.duetGuard.refusalReason(destination, location.href) !== null) return;
+
         checkboxes.forEach((checkbox) => {
             checkbox.checked = true;
         });
