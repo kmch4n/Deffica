@@ -37,6 +37,9 @@
         return;
     }
 
+    // PAGE-005: running again must not add a second button.
+    if (container.querySelector(".dfe-eclass-top-button")) return;
+
     // Center the container more precisely
     // The container is inside a Bootstrap column, so we need to compensate
     container.style.textAlign = "center";
@@ -54,7 +57,7 @@
     // Create e-class top button
     const eclassTopButton = document.createElement("button");
     eclassTopButton.type = "button";
-    eclassTopButton.className = "btn btn-default";
+    eclassTopButton.className = "btn btn-default dfe-eclass-top-button";
     eclassTopButton.textContent = "E-class Top";
 
     eclassTopButton.addEventListener("click", () => {
