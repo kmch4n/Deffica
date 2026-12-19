@@ -1,5 +1,9 @@
 // Style e-class's deadline notices ("締切が近い課題があります。") as a compact chip
-(function highlightDeadlineWarnings() {
+(async function highlightDeadlineWarnings() {
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
+
     // Settings
     let settings = {
         enableDeadlineHighlight: true,

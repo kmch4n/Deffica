@@ -1,5 +1,9 @@
 // Display pinned courses widget
-(function pinnedCourses() {
+(async function pinnedCourses() {
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
+
     const STATE_KEY = "pinnedCourses";
     const uiState = DefficaEclass.uiState;
     const icons = DefficaEclass.icons;

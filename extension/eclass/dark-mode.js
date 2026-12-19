@@ -1084,25 +1084,29 @@
         restoreTrackedAttributes();
     }
 
-    // Listen for settings changes
-    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-        if (message.type === "eclass:darkModeSettingChanged") {
-            checkDarkModeEnabled().then((enabled) => {
-                if (enabled) {
-                    applyDarkMode();
-                } else {
-                    removeDarkMode();
-                }
-            });
-        }
-    });
-
-    settingsAPI.onSettingsChanged((changes) => {
-        if (changes.debugMode) DEBUG = changes.debugMode.newValue;
-    });
-
     // Initialize: Apply CSS immediately if enabled, to prevent white flash
     (async function initDarkMode() {
+        // COEX-003: do nothing while BetterE-class is enabled.
+        const coex = await DefficaCoexReader.readCoex();
+        if (coex.betterEclass === "enabled") return;
+
+        // Listen for settings changes
+        chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+            if (message.type === "eclass:darkModeSettingChanged") {
+                checkDarkModeEnabled().then((enabled) => {
+                    if (enabled) {
+                        applyDarkMode();
+                    } else {
+                        removeDarkMode();
+                    }
+                });
+            }
+        });
+
+        settingsAPI.onSettingsChanged((changes) => {
+            if (changes.debugMode) DEBUG = changes.debugMode.newValue;
+        });
+
         const enabled = await checkDarkModeEnabled();
         if (enabled) {
             // Apply dark mode immediately

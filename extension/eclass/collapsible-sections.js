@@ -1,5 +1,9 @@
 // Make sections collapsible on the course list page
-(function makeCollapsibleSections() {
+(async function makeCollapsibleSections() {
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
+
     const STATE_KEY = "collapsedSections";
     const uiState = DefficaEclass.uiState;
     let collapsedState = {};

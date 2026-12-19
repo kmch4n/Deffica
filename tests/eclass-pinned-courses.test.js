@@ -26,6 +26,7 @@ function runWithPins(saved, pageLinks) {
                 querySelector: () => null,
                 querySelectorAll: (selector) => (selector.includes("course.php") ? links : []),
             },
+            DefficaCoexReader: { readCoex: async () => ({ betterDuet: "absent", betterEclass: "absent" }) },
             DefficaEclass: {
                 icons: null,
                 uiState: {

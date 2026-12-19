@@ -2,8 +2,12 @@
 // Shows the course table of contents in the left column, below the timeline.
 // Styles live in course-sidebars.css; colours and spacing come from dfe-tokens.css.
 
-(function () {
+(async function () {
     "use strict";
+
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
 
     console.log("[Deffica] Course TOC sidebar initialized");
 

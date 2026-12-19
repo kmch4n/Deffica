@@ -3,8 +3,12 @@
 // hidden, leaving room for the table of contents below it. The open/closed state is remembered.
 // Styles live in course-sidebars.css.
 
-(function () {
+(async function () {
     "use strict";
+
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
 
     const STATE_KEY = "courseTimelineCollapsed";
     const BODY_ID = "dfe-timeline-body";

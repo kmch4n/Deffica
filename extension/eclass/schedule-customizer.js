@@ -1,5 +1,9 @@
 // Customize the course schedule table (hide Saturday and 6-7th period)
-(function scheduleCustomizer() {
+(async function scheduleCustomizer() {
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
+
     // Settings
     let settings = {
         hideSaturday: false,

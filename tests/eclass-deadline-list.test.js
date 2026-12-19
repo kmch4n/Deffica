@@ -119,6 +119,7 @@ async function renderDeadlineList(deadlineElements, deadlines = undefined) {
         },
     };
     const context = {
+        DefficaCoexReader: { readCoex: async () => ({ betterDuet: "absent", betterEclass: "absent" }) },
         DefficaEclass: {
             deadlines,
             settings: {

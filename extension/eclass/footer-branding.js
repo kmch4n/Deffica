@@ -1,8 +1,12 @@
 // footer-branding.js
 // Adds BetterE-class branding to the footer
 
-(function () {
+(async function () {
     "use strict";
+
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
 
     console.log("[Deffica] Footer branding script initialized");
 

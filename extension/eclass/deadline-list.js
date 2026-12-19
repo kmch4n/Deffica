@@ -1,5 +1,9 @@
 // Display list of courses with approaching deadlines
-(function createDeadlineList() {
+(async function createDeadlineList() {
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
+
     // Settings
     let settings = {
         enableDeadlineHighlight: true,

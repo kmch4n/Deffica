@@ -1,8 +1,12 @@
 // eclass-top-button.js
 // Adds e-class top page button next to scroll Top button and centers both buttons
 
-(function () {
+(async function () {
     "use strict";
+
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
 
     // Debug mode - loaded from settings
     let DEBUG = false;

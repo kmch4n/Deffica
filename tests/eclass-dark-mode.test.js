@@ -17,6 +17,7 @@ function loadDarkModeHelpers() {
                 },
             },
         },
+        DefficaCoexReader: { readCoex: async () => ({ betterDuet: "absent", betterEclass: "absent" }) },
         DefficaEclass: {
             settings: {
                 getSettings() {
