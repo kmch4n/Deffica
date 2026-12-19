@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `DUE`
-- 最終更新: 2026-12-13
+- 最終更新: 2026-12-19
 
 ## この機能が解決すること
 
@@ -57,7 +57,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 
 ### DUE-002 締切が近いことの知らせを札にする
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 e-class が出す締切の知らせ（`.course-contents-info` の要素）を、時計の印の付いた赤い札の見た目にします。BetterE-class の `deadline-highlight.js` と `deadline-highlight.css` の動きです。
@@ -87,11 +87,15 @@ e-class が出す締切の知らせ（`.course-contents-info` の要素）を、
 - 同じテストで、`enableDeadlineHighlight` をオフにすると、どの要素にもクラスが付かず、ページの変化を見張らない
 - 実際の e-class で、締切が近い課題のある科目がトップページに出ているとき、その知らせが時計の印の付いた赤い札になる。設定でオフにしてページが再読み込みされると、e-class 本来の表示に戻る
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-deadline-highlight.test.js`）：「DUE-002: deadline notices become chips, also when added later」、「DUE-002: with the switch off no class and no observer」
+- 実際の e-class：「締切の強調表示」をオフにすると e-class のタブが再読み込みされ、オンに戻すともう一度再読み込みされた
+- 未確認：締切の知らせが赤い札になることと、オフで本来の表示に戻ること（確認の日は、締切が近い課題のある科目がトップページに出ていなかった）
 
 ### DUE-003 トップページに締切課題リストを置く
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 トップページの右の列に「締切が近い課題」の一覧を置き、締切の知らせが出ている科目を並べます。BetterE-class の `deadline-list.js:20-81`、`:143-186`、`:224-276` の動きです。最初は、ページから読める科目の名前だけで一覧を作り、DUE-004 と DUE-005 で詳しくします。
@@ -133,7 +137,12 @@ e-class が出す締切の知らせ（`.course-contents-info` の要素）を、
 - 同じテストで、処理を2回走らせても、一覧は1つだけである
 - 実際の e-class で、締切が近い課題のある科目がトップページに出ているとき、右の列のいちばん上に「締切が近い課題」が出て、その科目が並ぶ
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-deadline-highlight.test.js`）：「DUE-003: one list before the e-class block with short names」、「DUE-003: the standard notice text is not shown」、「DUE-003: another notice text is shown under the course name」、「DUE-003: without notices or with the switch off no list appears and fetch is never called」、「DUE-003: running twice leaves one list」
+- テスト（`tests/eclass-deadline-list.test.js`）：「DUE-003: keeps distinct deadline warnings from the same course」、「DUE-003: keeps separate linkless deadlines with identical warning text」、「DUE-003: removes repeated warnings with the same explicit assignment ID」、「DUE-003: keeps warnings with a shared link but no explicit assignment ID」、「DUE-003: keeps equal warning text when assignment links differ」、「DUE-003: renders course names and warnings as text instead of markup」
+- テスト（`tests/manifest.test.js`）：「DUE-003: no e-class script calls fetch in this unit」
+- 未確認：実際の e-class の締切課題リスト（確認の日は、締切が近い課題のある科目がトップページに出ていなかった）。テストだけで確かめた
 
 ### DUE-004 科目ごとの課題の締切を取りに行く
 
@@ -200,7 +209,9 @@ DUE-004 で取った課題で、一覧の行を、科目ごとの未提出の課
 - 同じテストで、取得が終わる前に一覧をページから取り除いておくと、取得が終わっても一覧は置かれない
 - 実際の e-class で、締切が近い未提出の課題のある科目が出ているトップページを開くと、一覧に、その科目の下に課題の名前、残り時間、締切の日時が出る
 
-確認方法: （Implemented にするときに書く）
+確認方法: （`Accepted` のまま。段階 5c で残りを実装する）段階 5a で移した、取った締切で一覧の行を置き換える部分は、次のテストで確かめた（締切を取りに行く処理はまだない）。実際の e-class の条件は未確認である。
+
+- テスト（`tests/eclass-deadline-list.test.js`）：「DUE-005: replaces course rows with unsubmitted tasks, nearest course first」、「DUE-005: keeps the plain row when a course's deadlines cannot be loaded」
 
 ### DUE-006 残り時間と締切の日時の表示
 

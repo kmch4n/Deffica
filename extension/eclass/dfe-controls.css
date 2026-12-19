@@ -1,0 +1,287 @@
+/* Hallmark · component: shared buttons, progress and messages · genre: modern-minimal · tone: utilitarian
+ * theme: custom (host-matched; tokens in dfe-tokens.css) · used inside any .dfe-scope element
+ * states: default · hover · focus · active · disabled · loading · error · success
+ * contrast: accent-ink on accent 5.9:1 · ink on paper ≥ 12:1 · muted on paper ≥ 5:1
+ */
+
+/* ---- Buttons -------------------------------------------------------------- */
+
+.dfe-btn {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--dfe-space-2xs);
+    min-width: 0;
+    height: var(--dfe-control-height);
+    padding: 0 var(--dfe-space-xs);
+    font: inherit;
+    font-size: var(--dfe-text-sm);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--dfe-color-ink);
+    background: var(--dfe-color-paper);
+    border: 1px solid var(--dfe-color-rule-strong);
+    border-radius: var(--dfe-radius-control);
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    cursor: pointer;
+    transition:
+        background-color var(--dfe-dur-short) var(--dfe-ease-out),
+        border-color var(--dfe-dur-short) var(--dfe-ease-out),
+        transform var(--dfe-dur-short) var(--dfe-ease-out);
+}
+
+.dfe-btn__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dfe-btn svg {
+    flex: none;
+}
+
+@media (hover: hover) {
+    .dfe-btn:hover,
+    .dfe-btn.dfe-is-hover {
+        background: var(--dfe-color-paper-2);
+        border-color: var(--dfe-color-muted);
+    }
+}
+
+.dfe-btn:focus-visible,
+.dfe-btn.dfe-is-focus {
+    outline-color: var(--dfe-color-focus);
+}
+
+.dfe-btn:active,
+.dfe-btn.dfe-is-active {
+    background: var(--dfe-color-paper-3);
+    transform: translateY(1px);
+}
+
+.dfe-btn[aria-disabled="true"],
+.dfe-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+@media (hover: hover) {
+    .dfe-btn[aria-disabled="true"]:hover {
+        background: var(--dfe-color-paper);
+        border-color: var(--dfe-color-rule-strong);
+    }
+}
+
+.dfe-btn[aria-busy="true"] {
+    cursor: progress;
+}
+
+.dfe-btn[aria-busy="true"] svg {
+    animation: dfe-spin 900ms linear infinite;
+}
+
+/* Outcome states drop any fill so the state colour always sits on paper. */
+.dfe-btn[data-dfe-state="error"],
+.dfe-btn--primary[data-dfe-state="error"] {
+    color: var(--dfe-color-error);
+    background: var(--dfe-color-error-wash);
+    border-color: var(--dfe-color-error);
+}
+
+.dfe-btn[data-dfe-state="success"],
+.dfe-btn--primary[data-dfe-state="success"] {
+    color: var(--dfe-color-success);
+    background: var(--dfe-color-paper);
+    border-color: var(--dfe-color-success);
+}
+
+/* Primary: the single filled action in the panel. */
+.dfe-btn--primary {
+    width: 100%;
+    color: var(--dfe-color-accent-ink);
+    background: var(--dfe-color-accent);
+    border-color: var(--dfe-color-accent);
+}
+
+@media (hover: hover) {
+    .dfe-btn--primary:not([data-dfe-state]):hover,
+    .dfe-btn--primary.dfe-is-hover {
+        background: var(--dfe-color-accent-2);
+        border-color: var(--dfe-color-accent-2);
+    }
+
+    .dfe-btn--primary[aria-disabled="true"]:hover {
+        background: var(--dfe-color-accent);
+        border-color: var(--dfe-color-accent);
+    }
+}
+
+.dfe-btn--primary:active,
+.dfe-btn--primary.dfe-is-active {
+    background: var(--dfe-color-accent-2);
+}
+
+/* Icon-only: compact buttons used inside table rows (attachments). */
+.dfe-btn--icon {
+    width: var(--dfe-control-height);
+    padding: 0;
+}
+
+.dfe-row-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--dfe-space-2xs);
+    margin-top: var(--dfe-space-xs);
+}
+
+/* ---- Progress and messages ------------------------------------------------ */
+
+.dfe-progress {
+    display: grid;
+    gap: var(--dfe-space-2xs);
+}
+
+.dfe-progress__track {
+    height: 4px;
+    overflow: hidden;
+    background: var(--dfe-color-accent-wash);
+    border-radius: 2px;
+}
+
+.dfe-progress__bar {
+    height: 100%;
+    background: var(--dfe-color-accent);
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform var(--dfe-dur-progress) var(--dfe-ease-out);
+}
+
+.dfe-progress[data-dfe-indeterminate="true"] .dfe-progress__bar {
+    transform: scaleX(0.3);
+    animation: dfe-indeterminate 1200ms var(--dfe-ease-out) infinite;
+}
+
+.dfe-progress__text,
+.dfe-message {
+    margin: 0;
+    font-size: var(--dfe-text-xs);
+    line-height: 1.5;
+    color: var(--dfe-color-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.dfe-message {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--dfe-space-2xs);
+    overflow-wrap: anywhere;
+}
+
+.dfe-message svg {
+    flex: none;
+    margin-top: 1px;
+}
+
+.dfe-message[data-dfe-tone="error"] {
+    padding: var(--dfe-space-xs) var(--dfe-space-sm);
+    color: var(--dfe-color-error);
+    background: var(--dfe-color-error-wash);
+    border-radius: var(--dfe-radius-control);
+}
+
+.dfe-message[data-dfe-tone="success"] {
+    color: var(--dfe-color-success);
+}
+
+/* ---- Disclosure headings ------------------------------------------------- */
+
+/* An e-class heading turned into a disclosure button (course timeline, top-page sections);
+ * it keeps the heading's own look and adds a chevron that points down when open. */
+.dfe-collapsible-heading .dfe-heading-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--dfe-space-xs);
+    width: 100%;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.dfe-collapsible-heading .dfe-heading-chevron {
+    flex: none;
+    color: var(--dfe-color-muted);
+    transform: rotate(90deg);
+    transition: transform var(--dfe-dur-short) var(--dfe-ease-out);
+}
+
+.dfe-collapsible-heading.dfe-is-collapsed .dfe-heading-chevron {
+    transform: rotate(0deg);
+}
+
+.dfe-collapsible-heading .dfe-heading-toggle:focus-visible {
+    outline: 2px solid var(--dfe-color-focus);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .dfe-collapsible-heading .dfe-heading-toggle:hover .dfe-heading-chevron {
+        color: var(--dfe-color-ink);
+    }
+}
+
+/* ---- Inline notice -------------------------------------------------------- */
+
+.dfe-video-notice {
+    box-sizing: border-box;
+    margin: var(--dfe-space-2xs) 0;
+    padding: var(--dfe-space-xs) var(--dfe-space-sm);
+    font-size: var(--dfe-text-sm);
+    line-height: 1.5;
+    color: var(--dfe-color-ink);
+    background: var(--dfe-color-paper-2);
+    border: 1px solid var(--dfe-color-rule);
+    border-radius: var(--dfe-radius-control);
+}
+
+@keyframes dfe-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes dfe-indeterminate {
+    from {
+        transform: translateX(-100%) scaleX(0.3);
+    }
+    to {
+        transform: translateX(340%) scaleX(0.3);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dfe-btn,
+    .dfe-progress__bar {
+        transition: opacity 120ms linear;
+    }
+
+    .dfe-btn:active,
+    .dfe-btn.dfe-is-active {
+        transform: none;
+    }
+
+    .dfe-collapsible-heading .dfe-heading-chevron {
+        transition: none;
+    }
+
+    .dfe-btn[aria-busy="true"] svg,
+    .dfe-progress[data-dfe-indeterminate="true"] .dfe-progress__bar {
+        animation: none;
+    }
+}

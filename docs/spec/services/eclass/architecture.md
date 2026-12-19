@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `ECORE`
-- 最終更新: 2026-12-13
+- 最終更新: 2026-12-19
 
 e-class の各機能の仕様（`features/`）が共通して使う言葉、拡張機能の中の部品、共通の要件を定めます。全サービスに共通する土台（メッセージの振り分け、保存のキー、ページに追加する UI の名前、ルールセット、`manifest.json` の権限、設定画面の枠組み、元の拡張機能との二重動作）は [../../architecture.md](../../architecture.md) の BASE、UI、COEX の要件が決めます。この文書はそれらを言い直さず、引いて使います。e-class の目的と原則は [product.md](product.md) にあります。
 
@@ -172,7 +172,7 @@ Deffica の設定画面の「e-class」の見出しの下に並べる、カテ�
 - 手動確認はメンテナー自身のプロファイル（入っている BetterDuet はオンのまま）で行った。元の拡張機能が両方オフの状態ではない。e-class にはログインしておらず、e-class の2つのタブは `/webclass/login.php` だった。再読み込みは、ページに付けた印が消えるかで見た
   - BetterE-class をオフにして「レポートを新しいタブで開く」を切り替えると、e-class の2つのタブが再読み込みされ、DUET の `/deffica-landing` のタブは再読み込みされなかった。そのあと元に戻した。ダークモードのオンとオフ、DUET の各スイッチの切り替えでは、どのタブも再読み込みされなかった。`chrome://extensions` の Deffica にエラーはなかった
   - BetterE-class をオンにして「レポートを新しいタブで開く」を切り替えると、スイッチは切り替わり、e-class の2つのタブも DUET のタブも再読み込みされなかった。そのあと元に戻した。このとき、検知の結果と保存した値は読んでいない
-- メッセージが受け手に届くことは、受け手のスクリプトを足す段階 5a で確かめる（UI-003）
+- メッセージが受け手に届くことは、2026-12-19 の段階 5a の確認で確かめた（UI-003）
 
 ### ECORE-004 e-class のメッセージ
 
@@ -378,7 +378,7 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 |---|---|
 | `http` の e-class のページと `https` のフレームが混ざる場合があるか。BetterE-class の受け手が、自分のページのオリジンに加えて `https://eclass.doshisha.ac.jp` を受けている理由は、コードからは分からない | ECORE-005、Q-ECORE-11 |
 | BetterE-class のダークモードがオンのとき、BetterE-class が `button` に当てる指定（`!important` 付き）で、帯の「×」の色が変わるか。変わっても本文の読みやすさには関わらないので、受け入れる | ECORE-007 |
-| `tabs` 権限なしで、設定画面の `chrome.tabs.sendMessage` が、受け手のある e-class のタブに届くこと（Q-BASE-9 の決定。段階 5a で確かめる）。`tabs.query`、`tabs.reload`、`index` を指定した `tabs.create` が動くことと、`sendMessage` が権限のエラーにならないことは、2026-12-13 に確かめた（[../../architecture.md](../../architecture.md) の BASE-005） | ECORE-003、ECORE-004 |
+| `tabs` 権限なしで、設定画面の `chrome.tabs.sendMessage` が、受け手のある e-class のタブに届くこと（Q-BASE-9 の決定）は、2026-12-19 の段階 5a の確認で確かめた（ダークモードと時間割表の切り替えが届いた）。`tabs.query`、`tabs.reload`、`index` を指定した `tabs.create` が動くことと、`sendMessage` が権限のエラーにならないことは、2026-12-13 に確かめた（[../../architecture.md](../../architecture.md) の BASE-005） | ECORE-003、ECORE-004 |
 
 ## 未決事項
 

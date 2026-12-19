@@ -1,0 +1,17 @@
+/* Collapsible sections styles */
+
+/* The heading toggle (button + chevron) is styled in dfe-controls.css. */
+
+.dfe-collapsible-content {
+    overflow: hidden;
+    transition:
+        max-height 0.3s ease,
+        opacity 0.3s ease;
+}
+
+.dfe-collapsible-content.dfe-collapsed {
+    max-height: 0 !important;
+    opacity: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+}

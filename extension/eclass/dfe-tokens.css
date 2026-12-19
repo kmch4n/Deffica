@@ -1,0 +1,85 @@
+/* Hallmark · design tokens for Deffica's injected UI · genre: modern-minimal · tone: utilitarian
+ * theme: custom (host-matched to e-class: link blue accent, New red, #ddd rules, 4px radii, inherited host font)
+ * dark: mirrors dark-mode.js (GitHub-dark palette); applied when <html> has .dfe-dark
+ */
+
+/* Tokens are scoped to the extension's own UI (.dfe-scope) so e-class styles stay untouched. */
+.dfe-scope {
+    --dfe-color-paper: oklch(99.5% 0.002 253);
+    --dfe-color-paper-2: oklch(97% 0.004 253);
+    --dfe-color-paper-3: oklch(93.5% 0.008 253);
+    --dfe-color-ink: oklch(32% 0.01 253);
+    --dfe-color-muted: oklch(51% 0.01 253);
+    --dfe-color-faint: oklch(66% 0.008 253);
+    --dfe-color-rule: oklch(89.8% 0.004 253);
+    --dfe-color-rule-soft: oklch(94.9% 0.002 253);
+    --dfe-color-rule-strong: oklch(76% 0.01 253);
+    --dfe-color-accent: oklch(50.5% 0.146 253);
+    --dfe-color-accent-2: oklch(44% 0.14 253);
+    --dfe-color-accent-ink: oklch(99.5% 0 0);
+    --dfe-color-accent-wash: oklch(95.5% 0.025 253);
+    --dfe-color-focus: oklch(50.5% 0.146 253);
+    --dfe-color-new: oklch(57.9% 0.232 30);
+    --dfe-color-new-ink: oklch(99.5% 0 0);
+    --dfe-color-new-rule: oklch(86% 0.07 27);
+    --dfe-color-error: oklch(51% 0.19 27);
+    --dfe-color-error-wash: oklch(96% 0.025 27);
+    --dfe-color-success: oklch(48% 0.11 150);
+
+    --dfe-space-3xs: 2px;
+    --dfe-space-2xs: 4px;
+    --dfe-space-xs: 6px;
+    --dfe-space-sm: 8px;
+    --dfe-space-md: 12px;
+    --dfe-space-lg: 16px;
+
+    --dfe-text-2xs: 10px;
+    --dfe-text-xs: 11px;
+    --dfe-text-sm: 12px;
+    --dfe-text-md: 13px;
+    --dfe-text-lg: 14px;
+
+    --dfe-radius-control: 4px;
+    --dfe-radius-panel: 4px;
+    --dfe-control-height: 32px;
+
+    --dfe-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --dfe-dur-short: 160ms;
+    --dfe-dur-progress: 240ms;
+
+    font-family: inherit;
+    color: var(--dfe-color-ink);
+}
+
+html.dfe-dark .dfe-scope {
+    --dfe-color-paper: oklch(22% 0.016 257);
+    --dfe-color-paper-2: oklch(26.7% 0.015 257);
+    --dfe-color-paper-3: oklch(33% 0.015 252);
+    --dfe-color-ink: oklch(85.7% 0.014 248);
+    --dfe-color-muted: oklch(66.2% 0.018 251);
+    --dfe-color-faint: oklch(52% 0.016 251);
+    --dfe-color-rule: oklch(33% 0.015 252);
+    --dfe-color-rule-soft: oklch(33% 0.015 252);
+    --dfe-color-rule-strong: oklch(44% 0.015 252);
+    --dfe-color-accent: oklch(71.5% 0.152 253);
+    --dfe-color-accent-2: oklch(78% 0.12 253);
+    --dfe-color-accent-ink: oklch(17.6% 0.014 258);
+    --dfe-color-accent-wash: oklch(30% 0.06 253);
+    --dfe-color-focus: oklch(71.5% 0.152 253);
+    --dfe-color-new: oklch(73.4% 0.163 26);
+    --dfe-color-new-ink: oklch(17.6% 0.014 258);
+    --dfe-color-new-rule: oklch(42% 0.09 26);
+    --dfe-color-error: oklch(73.4% 0.163 26);
+    --dfe-color-error-wash: oklch(28% 0.05 26);
+    --dfe-color-success: oklch(84.2% 0.164 146);
+}
+
+/* Brief highlight on the e-class element a sidebar link scrolled to. */
+.dfe-flash {
+    background-color: oklch(95.5% 0.025 253) !important;
+    transition: background-color 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.dfe-dark .dfe-flash {
+    background-color: oklch(30% 0.06 253) !important;
+}

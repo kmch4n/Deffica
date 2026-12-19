@@ -1,0 +1,278 @@
+/* Hallmark · component: course left column — timeline toggle, TOC · genre: modern-minimal · tone: utilitarian
+ * theme: custom (host-matched; tokens in dfe-tokens.css, dark values via html.dfe-dark)
+ * states: default · hover · focus · active (current section/material) · disabled (locked) · new · unread
+ * Every selector is scoped to the extension's own containers (the sticky left column only
+ * applies when it contains the TOC).
+ */
+
+/* ---- Shared pieces -------------------------------------------------------- */
+
+#dfe-toc-sidebar .dfe-new-badge {
+    flex: none;
+    font-size: var(--dfe-text-2xs);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--dfe-color-new);
+}
+
+#dfe-toc-sidebar .dfe-unread-dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--dfe-color-accent);
+}
+
+#dfe-toc-sidebar svg {
+    flex: none;
+}
+
+#dfe-toc-sidebar :is(a, button):focus-visible {
+    outline: 2px solid var(--dfe-color-focus);
+    outline-offset: -2px;
+}
+
+/* ---- Left column --------------------------------------------------------- */
+
+/* With the TOC below the timeline, keep the whole left column in view while the materials
+ * scroll; it scrolls internally when taller than the viewport. Only applies when the TOC is
+ * there, and not on narrow screens where e-class stacks the columns. */
+@media (min-width: 768px) {
+    .col-sm-4.col-md-3:has(> #dfe-toc-sidebar) {
+        position: sticky;
+        top: var(--dfe-sticky-top, 16px);
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+    }
+}
+
+/* ---- Course TOC (left column, below the timeline) -------------------------- */
+
+#dfe-toc-sidebar {
+    margin-top: var(--dfe-space-lg);
+    color: var(--dfe-color-ink);
+    font-size: var(--dfe-text-md);
+}
+
+/* Heading row with trailing expand links. The e-class .page-header rule
+ * (8px top margin, 9px bottom padding, #eee line) moves from the heading to the whole row so the
+ * line runs full width like the "タイムライン" heading. */
+#dfe-toc-sidebar .dfe-toc-sidebar-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--dfe-space-sm);
+    margin: 8px 0 var(--dfe-space-sm);
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--dfe-color-rule-soft);
+}
+
+#dfe-toc-sidebar .dfe-toc-sidebar-header .page-header {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+#dfe-toc-sidebar .dfe-toc-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: var(--dfe-color-muted);
+    background: transparent;
+    border: none;
+    border-radius: var(--dfe-radius-control);
+    cursor: pointer;
+}
+
+#dfe-toc-sidebar .dfe-toc-expand-controls {
+    display: flex;
+    flex: none;
+    gap: var(--dfe-space-sm);
+}
+
+#dfe-toc-sidebar :is(.dfe-toc-expand-all-btn, .dfe-toc-collapse-all-btn) {
+    padding: var(--dfe-space-3xs) 0;
+    font: inherit;
+    font-size: var(--dfe-text-xs);
+    color: var(--dfe-color-accent);
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+/* Fallback for pages without the left column: a panel fixed to the right edge. */
+#dfe-toc-sidebar.dfe-is-floating {
+    position: fixed;
+    top: 60px;
+    right: 0;
+    z-index: 1000;
+    box-sizing: border-box;
+    width: 256px;
+    max-height: calc(100vh - 80px);
+    margin: 0;
+    padding: 0 var(--dfe-space-sm) var(--dfe-space-sm);
+    overflow-y: auto;
+    background: var(--dfe-color-paper);
+    border: 1px solid var(--dfe-color-rule);
+    border-right: none;
+}
+
+#dfe-toc-sidebar .dfe-toc-sidebar-content {
+    overflow: hidden;
+    padding: var(--dfe-space-2xs) 0;
+    background: var(--dfe-color-paper);
+    border: 1px solid var(--dfe-color-rule);
+    border-radius: var(--dfe-radius-panel);
+}
+
+#dfe-toc-sidebar :is(.dfe-toc-list, .dfe-toc-sublist) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+#dfe-toc-sidebar .dfe-toc-item-header {
+    display: flex;
+    align-items: center;
+    gap: var(--dfe-space-3xs);
+    padding: 0 var(--dfe-space-md) 0 var(--dfe-space-2xs);
+    box-shadow: inset 2px 0 0 transparent;
+}
+
+#dfe-toc-sidebar .dfe-toc-toggle svg {
+    transition: transform var(--dfe-dur-short) var(--dfe-ease-out);
+}
+
+#dfe-toc-sidebar .dfe-toc-item.dfe-expanded .dfe-toc-toggle svg {
+    transform: rotate(90deg);
+}
+
+#dfe-toc-sidebar .dfe-toc-link {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--dfe-space-xs);
+    padding: var(--dfe-space-sm) 0;
+    color: var(--dfe-color-ink);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+#dfe-toc-sidebar .dfe-toc-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--dfe-space-xs);
+    flex: none;
+    color: var(--dfe-color-faint);
+}
+
+/* Current section: accent edge and wash instead of a filled block. */
+#dfe-toc-sidebar .dfe-toc-item.dfe-active-section > .dfe-toc-item-header {
+    background: var(--dfe-color-accent-wash);
+    box-shadow: inset 2px 0 0 var(--dfe-color-accent);
+}
+
+#dfe-toc-sidebar .dfe-toc-item.dfe-active-section > .dfe-toc-item-header .dfe-toc-link {
+    font-weight: 700;
+}
+
+#dfe-toc-sidebar .dfe-toc-item.dfe-locked > .dfe-toc-item-header .dfe-toc-link {
+    color: var(--dfe-color-muted);
+}
+
+#dfe-toc-sidebar .dfe-toc-sublist {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 240ms var(--dfe-ease-out);
+}
+
+#dfe-toc-sidebar :is(.dfe-toc-sublink, .dfe-flat-list .dfe-toc-link) {
+    display: flex;
+    align-items: center;
+    gap: var(--dfe-space-xs);
+    padding: var(--dfe-space-xs) var(--dfe-space-md) var(--dfe-space-xs) 34px;
+    font-size: var(--dfe-text-sm);
+    line-height: 1.5;
+    color: var(--dfe-color-ink);
+    text-decoration: none;
+    box-shadow: inset 2px 0 0 transparent;
+}
+
+#dfe-toc-sidebar .dfe-flat-list .dfe-toc-link {
+    padding-left: var(--dfe-space-md);
+}
+
+#dfe-toc-sidebar .dfe-toc-title {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#dfe-toc-sidebar .dfe-toc-type-icon {
+    color: var(--dfe-color-muted);
+}
+
+#dfe-toc-sidebar .dfe-toc-lock-icon {
+    color: var(--dfe-color-faint);
+}
+
+#dfe-toc-sidebar :is(.dfe-toc-sublink, .dfe-flat-list .dfe-toc-link).dfe-active {
+    background: var(--dfe-color-accent-wash);
+    box-shadow: inset 2px 0 0 var(--dfe-color-accent);
+}
+
+#dfe-toc-sidebar :is(.dfe-toc-sublink, .dfe-toc-link).dfe-locked {
+    color: var(--dfe-color-muted);
+    cursor: not-allowed;
+}
+
+@media (hover: hover) {
+    #dfe-toc-sidebar .dfe-toc-toggle:hover {
+        color: var(--dfe-color-ink);
+        background: var(--dfe-color-paper-3);
+    }
+
+    #dfe-toc-sidebar :is(.dfe-toc-expand-all-btn, .dfe-toc-collapse-all-btn):hover {
+        text-decoration: underline;
+    }
+
+    #dfe-toc-sidebar .dfe-toc-item-header:hover {
+        background: var(--dfe-color-paper-2);
+    }
+
+    #dfe-toc-sidebar .dfe-toc-item.dfe-active-section > .dfe-toc-item-header:hover {
+        background: var(--dfe-color-accent-wash);
+    }
+
+    #dfe-toc-sidebar :is(.dfe-toc-sublink, .dfe-flat-list .dfe-toc-link):not(.dfe-locked):hover {
+        color: var(--dfe-color-accent);
+        background: var(--dfe-color-paper-2);
+    }
+
+    #dfe-toc-sidebar :is(.dfe-toc-sublink, .dfe-flat-list .dfe-toc-link).dfe-active:hover {
+        background: var(--dfe-color-accent-wash);
+    }
+}
+
+@media (max-width: 768px) {
+    #dfe-toc-sidebar.dfe-is-floating {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #dfe-toc-sidebar :is(.dfe-toc-toggle svg, .dfe-toc-sublist),
+    .dfe-collapsible-heading .dfe-heading-chevron {
+        transition: none;
+    }
+}

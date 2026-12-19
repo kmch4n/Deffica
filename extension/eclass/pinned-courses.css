@@ -1,0 +1,69 @@
+/* Hallmark · component: pin toggle next to course links · genre: modern-minimal · tone: utilitarian
+ * theme: custom (host-matched; tokens in dfe-tokens.css, dark values via html.dfe-dark)
+ * states: default (hidden until the row is hovered) · hover · focus · active · pressed (pinned, always shown)
+ * The pinned-courses widget itself uses the shared styles in side-widgets.css.
+ */
+
+#dfe-pinned-courses .dfe-side-widget-icon {
+    color: var(--dfe-color-accent);
+}
+
+.dfe-pin {
+    display: inline-block;
+    margin-left: var(--dfe-space-3xs);
+    vertical-align: middle;
+}
+
+.dfe-pin-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    color: var(--dfe-color-faint);
+    background: transparent;
+    border: none;
+    border-radius: var(--dfe-radius-control);
+    cursor: pointer;
+}
+
+.dfe-pin-button.dfe-is-pinned {
+    color: var(--dfe-color-accent);
+}
+
+.dfe-pin-button.dfe-is-pinned svg {
+    fill: currentColor;
+}
+
+.dfe-pin-button:focus-visible {
+    outline: 2px solid var(--dfe-color-focus);
+    outline-offset: 0;
+}
+
+.dfe-pin-button:active {
+    background: var(--dfe-color-paper-3);
+}
+
+/* On pointer devices an unpinned toggle appears only for the hovered or focused course. */
+@media (hover: hover) {
+    .dfe-pin-button:not(.dfe-is-pinned) {
+        opacity: 0;
+        transition: opacity var(--dfe-dur-short) var(--dfe-ease-out);
+    }
+
+    .dfe-course-item:is(:hover, :focus-within) .dfe-pin-button {
+        opacity: 1;
+    }
+
+    .dfe-pin-button:hover {
+        color: var(--dfe-color-accent);
+        background: var(--dfe-color-paper-3);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dfe-pin-button {
+        transition: none;
+    }
+}

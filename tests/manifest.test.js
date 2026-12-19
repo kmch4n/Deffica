@@ -6,6 +6,7 @@ const core = require("../extension/duet/core.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { createPage, load } = require("./eclass-dom");
 
 const extensionDir = path.join(__dirname, "..", "extension");
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(extensionDir, file), "utf8"));
@@ -289,4 +290,166 @@ test("COEX-001: the E1 scripts load in one content-script context and the reader
     assert.equal(none.result, undefined);
     silent.advance(1);
     assert.deepEqual({ ...(await none.promise) }, UNKNOWN);
+});
+
+const ECLASS = "*://eclass.doshisha.ac.jp";
+const ECLASS_ALL = [`${ECLASS}/*`];
+const ECLASS_COURSE = [`${ECLASS}/webclass/course.php/*`];
+const ECLASS_TOP = [`${ECLASS}/webclass/`, `${ECLASS}/webclass/?*`, `${ECLASS}/webclass/index.php*`];
+const eclass = (...files) => files.map((file) => `eclass/${file}`);
+const row = (matches, run_at, js, css) => ({ matches, js: eclass(...js), ...(css && { css: eclass(...css) }), run_at });
+
+test("PAGE-002: the course page row loads the parts before the features", () => {
+    assert.deepEqual(
+        eclassRows[1],
+        row(
+            ECLASS_COURSE,
+            "document_end",
+            [
+                "utils/material-icons.js",
+                "utils/icons.js",
+                "utils/ui-state.js",
+                "utils/expand-transition.js",
+                "eclass-top-button.js",
+                "course-toc-sidebar.js",
+                "course-timeline-toggle.js",
+            ],
+            ["dfe-tokens.css", "dfe-controls.css", "course-sidebars.css"],
+        ),
+    );
+});
+
+test("LOOK-002: the dark mode, chip and footer rows cover every e-class page", () => {
+    assert.deepEqual(eclassRows.slice(2, 5), [
+        row(ECLASS_ALL, "document_start", ["deadline-highlight.js"], ["dfe-tokens.css", "deadline-highlight.css"]),
+        row(ECLASS_ALL, "document_start", ["dark-mode.js"]),
+        row(ECLASS_ALL, "document_end", ["footer-branding.js"]),
+    ]);
+});
+
+test("TOP-002: the top page rows load in order", () => {
+    assert.deepEqual(eclassRows.slice(5), [
+        row(ECLASS_TOP, "document_start", ["utils/ui-state.js"]),
+        row(ECLASS_TOP, "document_idle", ["schedule-customizer.js"]),
+        row(
+            ECLASS_TOP,
+            "document_idle",
+            ["utils/icons.js", "deadline-list.js"],
+            ["dfe-tokens.css", "side-widgets.css", "deadline-list.css"],
+        ),
+        row(
+            ECLASS_TOP,
+            "document_idle",
+            ["utils/icons.js", "utils/expand-transition.js", "collapsible-sections.js"],
+            ["dfe-tokens.css", "dfe-controls.css", "collapsible.css"],
+        ),
+        row(
+            ECLASS_TOP,
+            "document_idle",
+            ["utils/icons.js", "pinned-courses.js"],
+            ["dfe-tokens.css", "side-widgets.css", "pinned-courses.css"],
+        ),
+    ]);
+});
+
+const eclassFiles = (extension) =>
+    fs.readdirSync(path.join(extensionDir, "eclass"), { recursive: true }).filter((file) => file.endsWith(extension));
+
+test("COEX-003: every selector of the e-class styles contains dfe-", () => {
+    const files = eclassFiles(".css");
+    assert.ok(files.length >= 8, "the e-class styles are there");
+    for (const file of files) {
+        const css = fs
+            .readFileSync(path.join(extensionDir, "eclass", file), "utf8")
+            .replace(/\/\*[\s\S]*?\*\//g, "")
+            // from, to and percentages inside @keyframes are not selectors.
+            .replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g, "");
+        const selectors = [...css.matchAll(/([^{}]+)\{/g)]
+            .map((match) => match[1].split(";").pop().trim())
+            .filter((selector) => !selector.startsWith("@"))
+            // Commas inside :is() and :not() do not separate selectors.
+            .flatMap((selector) => selector.split(/,(?![^()]*\))/));
+        assert.ok(selectors.length > 0, file);
+        for (const selector of selectors) {
+            assert.match(selector, /dfe-/, `${file}: ${selector.trim()}`);
+        }
+    }
+});
+
+// In a match pattern only "*" is a wildcard; "?" is a plain character.
+const matchesUrl = (pattern, url) => {
+    const source = pattern
+        .split("*")
+        .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
+        .join(".*");
+    return new RegExp(`^${source.replace(/^\.\*:/, "https?:")}$`).test(url);
+};
+const RUN_AT = ["document_start", "document_end", "document_idle"];
+// The e-class scripts a page receives: by run_at, then by row order (the sort is stable).
+const scriptsFor = (url) =>
+    eclassRows
+        .filter((cs) => cs.matches.some((pattern) => matchesUrl(pattern, url)))
+        .sort((a, b) => RUN_AT.indexOf(a.run_at) - RUN_AT.indexOf(b.run_at))
+        .flatMap((cs) => cs.js);
+
+test("COEX-003: every script a top page receives runs in one context", async () => {
+    const shared = ["base/coex-reader.js", ...eclass("utils/settings.js", "deadline-highlight.js", "dark-mode.js")];
+    const course = "https://eclass.doshisha.ac.jp/webclass/course.php/101/";
+    const courseLink = `<a href="${course}">〇〇演習-ab</a>`;
+    const pages = [
+        {
+            url: "https://eclass.doshisha.ac.jp/webclass/?acs_=x",
+            scripts: [
+                ...shared,
+                ...eclass("utils/ui-state.js", "footer-branding.js", "schedule-customizer.js"),
+                ...eclass("utils/icons.js", "deadline-list.js"),
+                ...eclass("utils/icons.js", "utils/expand-transition.js", "collapsible-sections.js"),
+                ...eclass("utils/icons.js", "pinned-courses.js"),
+            ],
+            html:
+                '<h4>表示する学期</h4><div></div><div class="col-sm-3"></div>' +
+                `<table id="schedule-table"><tbody><tr><td>${courseLink}` +
+                '<span class="course-contents-info">締切が近い課題があります。</span></td></tr></tbody></table>',
+            added: [".dfe-deadline-chip", "#dfe-deadline-list", ".dfe-collapsible-header", ".dfe-pin-button"],
+        },
+        {
+            url: course,
+            scripts: [
+                ...shared,
+                ...eclass("utils/material-icons.js", "utils/icons.js", "utils/ui-state.js"),
+                ...eclass("utils/expand-transition.js", "eclass-top-button.js", "course-toc-sidebar.js"),
+                ...eclass("course-timeline-toggle.js", "footer-branding.js"),
+            ],
+            html:
+                '<div class="col-sm-4 col-md-3"><h3 class="page-header">タイムライン</h3><div></div></div>' +
+                '<ul class="cm-sideNav_folders"></ul>' +
+                '<section class="panel-default"><div class="list-group-item"><h4>教材A</h4></div></section>' +
+                '<div><button type="button" onclick="scrollGoTop()">Top</button></div>',
+            added: [".dfe-eclass-top-button", "#dfe-toc-sidebar", ".dfe-heading-toggle"],
+        },
+    ];
+
+    for (const { url, scripts, html, added } of pages) {
+        assert.deepEqual(scriptsFor(url), scripts, url);
+
+        const page = createPage(`${html}<div class="ft-footer_message"></div>`, { url });
+        page.storage.items["deffica:eclass:settings"] = { enableDarkMode: true };
+        load(page, scripts);
+        await page.advance(61000);
+
+        for (const selector of ["#dfe-dark-mode", ".dfe-footer-link", ...added]) {
+            assert.ok(page.document.querySelector(selector), `${url}: ${selector}`);
+        }
+        const problems = page.logs.filter(([level]) => level === "error" || level === "warn");
+        assert.deepEqual(problems.map(String), [], url);
+    }
+});
+
+test("DUE-003: no e-class script calls fetch in this unit", () => {
+    const files = eclassFiles(".js");
+    assert.ok(files.length >= 15, "the e-class scripts are there");
+    for (const file of files) {
+        const source = fs.readFileSync(path.join(extensionDir, "eclass", file), "utf8");
+        assert.doesNotMatch(source, /\bfetch\s*\(|XMLHttpRequest/, file);
+    }
 });

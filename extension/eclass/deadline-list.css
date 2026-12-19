@@ -1,0 +1,73 @@
+/* Deadline list widget: shared list styles live in side-widgets.css; this adds the urgency cues —
+ * a red edge on the block, a red clock and a filled count — while the frame stays e-class's. */
+
+#dfe-deadline-list .side-block {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Drawn as an overlay because dark mode forces .side-block border colours. */
+#dfe-deadline-list .side-block::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    width: 3px;
+    background: var(--dfe-color-new);
+    pointer-events: none;
+}
+
+#dfe-deadline-list .dfe-side-widget-icon {
+    color: var(--dfe-color-new);
+}
+
+#dfe-deadline-list .dfe-side-widget-count {
+    padding: 0 var(--dfe-space-xs);
+    font-size: var(--dfe-text-xs);
+    font-weight: 700;
+    line-height: 18px;
+    color: var(--dfe-color-new-ink);
+    background: var(--dfe-color-new);
+    border-radius: var(--dfe-radius-control);
+}
+
+/* Unsubmitted tasks under each course: name, then remaining time and due date. */
+#dfe-deadline-list .dfe-deadline-tasks {
+    flex-basis: 100%;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 var(--dfe-space-2xs) var(--dfe-side-widget-indent);
+}
+
+#dfe-deadline-list .dfe-deadline-task {
+    display: flex;
+    flex-direction: column;
+    padding: var(--dfe-space-3xs) 0;
+    font-size: var(--dfe-text-sm);
+    line-height: 1.45;
+}
+
+#dfe-deadline-list .dfe-deadline-task-name {
+    color: var(--dfe-color-ink);
+    overflow-wrap: anywhere;
+}
+
+#dfe-deadline-list .dfe-deadline-task-due {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--dfe-space-xs);
+    color: var(--dfe-color-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+#dfe-deadline-list .dfe-deadline-task-remaining {
+    font-weight: 700;
+    color: var(--dfe-color-ink);
+}
+
+/* Under 24 hours left */
+#dfe-deadline-list .dfe-deadline-task.dfe-is-urgent .dfe-deadline-task-remaining {
+    color: var(--dfe-color-error);
+}

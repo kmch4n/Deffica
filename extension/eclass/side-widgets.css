@@ -1,0 +1,123 @@
+/* Hallmark · component: top-page sidebar widget (締切が近い課題 · ピン留め科目) · genre: modern-minimal · tone: utilitarian
+ * theme: custom (host-matched; tokens in dfe-tokens.css, dark values via html.dfe-dark)
+ * states: default · hover · focus · active · empty (widget omitted) · removed (focus moves to next row)
+ * The widgets reuse e-class's .side-block-outer/.side-block/.side-block-title shell, so the frame,
+ * title band and dark-mode colours come from the host; only the inner list is styled here.
+ */
+
+.dfe-side-widget-title {
+    display: flex;
+    align-items: center;
+    gap: var(--dfe-space-xs);
+}
+
+.dfe-side-widget-icon {
+    flex: none;
+    color: var(--dfe-color-muted);
+}
+
+.dfe-side-widget-label {
+    flex: 1;
+    min-width: 0;
+}
+
+.dfe-side-widget-count {
+    flex: none;
+    font-size: var(--dfe-text-sm);
+    font-weight: 400;
+    color: var(--dfe-color-muted);
+}
+
+.dfe-side-widget .side-block-content {
+    /* Lines nested under a link start where its text does, after the "» " prefix */
+    --dfe-side-widget-indent: calc(var(--dfe-space-3xs) + var(--dfe-text-md)); /* "» " is about 1em at 13px */
+    padding: var(--dfe-space-2xs);
+}
+
+.dfe-side-widget-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.dfe-side-widget-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--dfe-space-2xs);
+}
+
+/* Same voice as e-class's own side-block links: "» " prefix, underlined, 13px. */
+.dfe-side-widget-link {
+    flex: 1;
+    min-width: 0;
+    padding: var(--dfe-space-3xs);
+    font-size: var(--dfe-text-md);
+    line-height: 1.45;
+    color: var(--dfe-color-accent);
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+}
+
+.dfe-side-widget-link::before {
+    content: "» ";
+}
+
+.dfe-side-widget-link:focus-visible,
+.dfe-side-widget-action:focus-visible {
+    outline: 2px solid var(--dfe-color-focus);
+    outline-offset: 1px;
+}
+
+.dfe-side-widget-meta {
+    flex-basis: 100%;
+    padding: 0 0 var(--dfe-space-2xs) var(--dfe-side-widget-indent);
+    font-size: var(--dfe-text-sm);
+    color: var(--dfe-color-muted);
+}
+
+/* Trailing icon button (e.g. unpin); stays visible on touch screens, appears on hover/focus otherwise. */
+.dfe-side-widget-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    color: var(--dfe-color-faint);
+    background: transparent;
+    border: none;
+    border-radius: var(--dfe-radius-control);
+    cursor: pointer;
+}
+
+.dfe-side-widget-action:active {
+    background: var(--dfe-color-paper-3);
+}
+
+@media (hover: hover) {
+    .dfe-side-widget-link:hover {
+        color: var(--dfe-color-accent-2);
+    }
+
+    .dfe-side-widget-action {
+        opacity: 0;
+        transition: opacity var(--dfe-dur-short) var(--dfe-ease-out);
+    }
+
+    .dfe-side-widget-item:is(:hover, :focus-within) .dfe-side-widget-action {
+        opacity: 1;
+    }
+
+    .dfe-side-widget-action:hover {
+        color: var(--dfe-color-ink);
+        background: var(--dfe-color-paper-3);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dfe-side-widget-action {
+        transition: none;
+    }
+}
