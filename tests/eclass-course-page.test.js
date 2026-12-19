@@ -302,6 +302,34 @@ test("PAGE-002: turning the switch off removes the TOC and the style", async () 
     assert.equal(page.window.location.reloads, 0);
 });
 
+test("PAGE-002: running twice adds and wires one TOC, one style and one scroll listener", async () => {
+    const html = courseHtml({
+        list: tocLink("s1", "第1回") + tocLink("s2", "第2回"),
+        sections: section("s1", FIRST, "第1回") + section("s2", THIRD, "第2回"),
+    });
+    const assertOnce = async (page) => {
+        assert.equal(all(page.document, "#dfe-toc-sidebar").length, 1);
+        assert.equal(all(page.document, "#dfe-hide-original-toc").length, 1);
+        assert.equal(page.windowListeners.get("scroll").length, 1);
+        assert.equal(page.chrome.storage.onChanged.listeners.length, 1);
+
+        // One settings listener: switching on reloads once.
+        await page.chrome.storage.local.set({ [SETTINGS_KEY]: { enableTocSidebar: true } });
+        await page.flush();
+        assert.equal(page.window.location.reloads, 1);
+    };
+    const script = "eclass/course-toc-sidebar.js";
+
+    // Both runs before the coexistence read is done, then a second run after the first has finished.
+    const together = await coursePage(html, [...TOC_FILES, script]);
+    await assertOnce(together);
+
+    const later = await tocPage(html);
+    load(later, [script]);
+    await later.flush();
+    await assertOnce(later);
+});
+
 // ---- PAGE-003 ---------------------------------------------------------------
 
 const HEIGHT = 1000;

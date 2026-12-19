@@ -9,6 +9,10 @@
     const coex = await DefficaCoexReader.readCoex();
     if (coex.betterEclass === "enabled") return;
 
+    // PAGE-002: running again must not add or wire anything twice.
+    if (DefficaEclass.tocSidebarStarted) return;
+    DefficaEclass.tocSidebarStarted = true;
+
     console.log("[Deffica] Course TOC sidebar initialized");
 
     let settings = {
