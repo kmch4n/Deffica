@@ -95,7 +95,10 @@
         const block = createElement("div", "side-block");
         const title = createElement("h4", "side-block-title bec-side-widget-title");
         if (icons) title.appendChild(icons.create("pin", { size: 14, className: "bec-side-widget-icon" }));
-        title.append(createElement("span", "bec-side-widget-label", "ピン留め科目"), createElement("span", "bec-side-widget-count", `${pinnedCourses.length}件`));
+        title.append(
+            createElement("span", "bec-side-widget-label", "ピン留め科目"),
+            createElement("span", "bec-side-widget-count", `${pinnedCourses.length}件`),
+        );
 
         const content = createElement("div", "side-block-content");
         const list = createElement("ul", "bec-side-widget-list");
@@ -120,7 +123,9 @@
                 syncPinButtons();
                 refreshPinnedCoursesUI();
                 // Keep keyboard focus in the widget after the row disappears
-                const next = document.querySelectorAll("#betterEclassPinnedCourses .bec-side-widget-action")[Math.min(index, pinnedCourses.length - 1)];
+                const next = document.querySelectorAll("#betterEclassPinnedCourses .bec-side-widget-action")[
+                    Math.min(index, pinnedCourses.length - 1)
+                ];
                 if (next) next.focus();
             });
 
@@ -183,10 +188,12 @@
     function refreshStoredUrls() {
         const current = new Map();
         // Only e-class's own course links: the widget's links still hold the stored URLs.
-        document.querySelectorAll('#schedule-table a[href*="/course.php/"], .courseTree a[href*="/course.php/"]').forEach((link) => {
-            const key = courseKey(link.href);
-            if (!current.has(key)) current.set(key, link.href);
-        });
+        document
+            .querySelectorAll('#schedule-table a[href*="/course.php/"], .courseTree a[href*="/course.php/"]')
+            .forEach((link) => {
+                const key = courseKey(link.href);
+                if (!current.has(key)) current.set(key, link.href);
+            });
         let changed = false;
         pinnedCourses.forEach((course) => {
             const url = current.get(courseKey(course.url));

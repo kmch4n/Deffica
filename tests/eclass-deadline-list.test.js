@@ -73,12 +73,19 @@ class FakeElement {
 
 function countByClass(element, className) {
     const own = element.className.split(" ").includes(className) ? 1 : 0;
-    return own + element.children.filter((child) => child instanceof FakeElement).reduce((sum, child) => sum + countByClass(child, className), 0);
+    return (
+        own +
+        element.children
+            .filter((child) => child instanceof FakeElement)
+            .reduce((sum, child) => sum + countByClass(child, className), 0)
+    );
 }
 
 function findByClass(element, className) {
     if (element.className.split(" ").includes(className)) return [element];
-    return element.children.filter((child) => child instanceof FakeElement).flatMap((child) => findByClass(child, className));
+    return element.children
+        .filter((child) => child instanceof FakeElement)
+        .flatMap((child) => findByClass(child, className));
 }
 
 async function renderDeadlineList(deadlineElements, deadlines = undefined) {
@@ -189,8 +196,16 @@ test("removes repeated warnings with the same explicit assignment ID", async () 
 
 test("keeps warnings with a shared link but no explicit assignment ID", async () => {
     const list = await renderDeadlineList([
-        createDeadlineElement("https://example.test/course/1", "⚠ Submission due", "https://example.test/assignment/10"),
-        createDeadlineElement("https://example.test/course/1", "⚠ Submission due", "https://example.test/assignment/10"),
+        createDeadlineElement(
+            "https://example.test/course/1",
+            "⚠ Submission due",
+            "https://example.test/assignment/10",
+        ),
+        createDeadlineElement(
+            "https://example.test/course/1",
+            "⚠ Submission due",
+            "https://example.test/assignment/10",
+        ),
     ]);
 
     assert.match(list.textContent, /2件/);
@@ -199,8 +214,16 @@ test("keeps warnings with a shared link but no explicit assignment ID", async ()
 
 test("keeps equal warning text when assignment links differ", async () => {
     const list = await renderDeadlineList([
-        createDeadlineElement("https://example.test/course/1", "⚠ Submission due", "https://example.test/assignment/10"),
-        createDeadlineElement("https://example.test/course/1", "⚠ Submission due", "https://example.test/assignment/11"),
+        createDeadlineElement(
+            "https://example.test/course/1",
+            "⚠ Submission due",
+            "https://example.test/assignment/10",
+        ),
+        createDeadlineElement(
+            "https://example.test/course/1",
+            "⚠ Submission due",
+            "https://example.test/assignment/11",
+        ),
     ]);
 
     assert.match(list.textContent, /2件/);
@@ -246,7 +269,10 @@ test("replaces course rows with unsubmitted tasks, nearest course first", async 
         2: [task("Quiz 2", "2026-10-04T03:00:00Z")],
     });
     const list = await renderDeadlineList(
-        [createDeadlineElement("https://example.test/webclass/course.php/1/login", "⚠ 締切が近い課題があります。"), createDeadlineElement("https://example.test/webclass/course.php/2/login", "⚠ 締切が近い課題があります。")],
+        [
+            createDeadlineElement("https://example.test/webclass/course.php/1/login", "⚠ 締切が近い課題があります。"),
+            createDeadlineElement("https://example.test/webclass/course.php/2/login", "⚠ 締切が近い課題があります。"),
+        ],
         deadlines,
     );
     await settle();
@@ -262,7 +288,10 @@ test("replaces course rows with unsubmitted tasks, nearest course first", async 
 });
 
 test("keeps the plain row when a course's deadlines cannot be loaded", async () => {
-    const list = await renderDeadlineList([createDeadlineElement("https://example.test/webclass/course.php/9/login", "⚠ 締切が近い課題があります。")], fakeDeadlines({}));
+    const list = await renderDeadlineList(
+        [createDeadlineElement("https://example.test/webclass/course.php/9/login", "⚠ 締切が近い課題があります。")],
+        fakeDeadlines({}),
+    );
     await settle();
 
     assert.equal(list.replacedWith, null);

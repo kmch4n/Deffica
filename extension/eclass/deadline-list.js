@@ -108,7 +108,10 @@
         });
 
         // Nearest deadline first; rows without details keep page order after them
-        return rows.map((row, index) => ({ row, index, due: row.tasks ? row.tasks[0].due.getTime() : Infinity })).sort((a, b) => a.due - b.due || a.index - b.index).map(({ row }) => row);
+        return rows
+            .map((row, index) => ({ row, index, due: row.tasks ? row.tasks[0].due.getTime() : Infinity }))
+            .sort((a, b) => a.due - b.due || a.index - b.index)
+            .map(({ row }) => row);
     }
 
     function createTaskList(tasks) {
@@ -153,7 +156,10 @@
         const title = createElement("h4", "side-block-title bec-side-widget-title");
         const icons = window.BetterEclassUtils.icons;
         if (icons) title.appendChild(icons.create("clock", { size: 14, className: "bec-side-widget-icon" }));
-        title.append(createElement("span", "bec-side-widget-label", "締切が近い課題"), createElement("span", "bec-side-widget-count", `${count}件`));
+        title.append(
+            createElement("span", "bec-side-widget-label", "締切が近い課題"),
+            createElement("span", "bec-side-widget-count", `${count}件`),
+        );
 
         const content = createElement("div", "side-block-content");
         const list = createElement("ul", "bec-side-widget-list");
@@ -213,7 +219,10 @@
         if (enriched) {
             currentList.replaceWith(enriched);
             updateRemaining(enriched);
-            setInterval(() => updateRemaining(document.getElementById("betterEclassDeadlineList") || enriched), 60 * 1000);
+            setInterval(
+                () => updateRemaining(document.getElementById("betterEclassDeadlineList") || enriched),
+                60 * 1000,
+            );
         } else {
             // Every approaching task is already submitted
             currentList.remove();

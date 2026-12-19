@@ -146,7 +146,10 @@
         const link = createElement("a", className);
         link.href = "javascript:void(0)";
 
-        const typeIcon = createIcon(getMaterialTypeIconName ? getMaterialTypeIconName(material.materialType) : "file", "toc-type-icon");
+        const typeIcon = createIcon(
+            getMaterialTypeIconName ? getMaterialTypeIconName(material.materialType) : "file",
+            "toc-type-icon",
+        );
         if (material.materialType && typeIcon.setAttribute) {
             typeIcon.setAttribute("aria-hidden", "false");
             typeIcon.setAttribute("role", "img");
@@ -357,7 +360,8 @@
 
         function findCurrentIndex() {
             // At the bottom of the page the last sections may never reach the reading line.
-            if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) return entries.length - 1;
+            if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2)
+                return entries.length - 1;
             const line = window.innerHeight * READING_LINE;
             let index = 0;
             entries.forEach(({ section }, i) => {
@@ -429,7 +433,9 @@
 
     function createFlatSidebar() {
         // Find all materials directly on the page (no parent sections)
-        const materials = Array.from(document.querySelectorAll("section.panel-default .list-group-item")).map(readMaterial).filter(Boolean);
+        const materials = Array.from(document.querySelectorAll("section.panel-default .list-group-item"))
+            .map(readMaterial)
+            .filter(Boolean);
         if (materials.length === 0) {
             return;
         }
@@ -468,7 +474,9 @@
             const subItem = createElement("li", "toc-subitem");
             subItem.appendChild(
                 createMaterialLink(material, "toc-sublink", (link) => {
-                    document.querySelectorAll("#betterEclass-toc-sidebar .toc-sublink").forEach((l) => l.classList.remove("active"));
+                    document
+                        .querySelectorAll("#betterEclass-toc-sidebar .toc-sublink")
+                        .forEach((l) => l.classList.remove("active"));
                     link.classList.add("active");
                 }),
             );

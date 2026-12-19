@@ -775,7 +775,10 @@
                 .replace(/(^|;)(\s*)background:\s*#ffffff(?![0-9a-fA-F])/gi, `$1$2background: ${bg.secondary}`)
                 .replace(/(^|;)(\s*)background:\s*#fff(?![0-9a-fA-F])/gi, `$1$2background: ${bg.secondary}`)
                 .replace(/(^|;)(\s*)background:\s*white\b(?!-)/gi, `$1$2background: ${bg.secondary}`)
-                .replace(/(^|;)(\s*)background-color:\s*#ffffff(?![0-9a-fA-F])/gi, `$1$2background-color: ${bg.secondary}`)
+                .replace(
+                    /(^|;)(\s*)background-color:\s*#ffffff(?![0-9a-fA-F])/gi,
+                    `$1$2background-color: ${bg.secondary}`,
+                )
                 .replace(/(^|;)(\s*)background-color:\s*#fff(?![0-9a-fA-F])/gi, `$1$2background-color: ${bg.secondary}`)
                 .replace(/(^|;)(\s*)background-color:\s*white\b(?!-)/gi, `$1$2background-color: ${bg.secondary}`)
                 .replace(/(^|;)(\s*)background-color:\s*#eaf4fc/gi, `$1$2background-color: ${bg.tertiary}`)
@@ -785,11 +788,20 @@
                 .replace(/(^|;)(\s*)background-color:\s*#f0f0f0/gi, `$1$2background-color: ${bg.secondary}`)
                 // Scroll highlight animation - yellow background
                 .replace(/(^|;)(\s*)background-color:\s*#fff3cd/gi, "$1$2background-color: rgba(210, 153, 34, 0.3)")
-                .replace(/(^|;)(\s*)background-color:\s*rgb\(255,\s*243,\s*205\)/gi, "$1$2background-color: rgba(210, 153, 34, 0.3)")
+                .replace(
+                    /(^|;)(\s*)background-color:\s*rgb\(255,\s*243,\s*205\)/gi,
+                    "$1$2background-color: rgba(210, 153, 34, 0.3)",
+                )
                 // Border colors
                 .replace(/(^|;)(\s*)border:\s*(\d+px\s+)?solid\s+#ffffff/gi, `$1$2border: $3solid ${border.primary}`)
-                .replace(/(^|;)(\s*)border:\s*(\d+px\s+)?solid\s+#fff(?![0-9a-fA-F])/gi, `$1$2border: $3solid ${border.primary}`)
-                .replace(/(^|;)(\s*)border:\s*(\d+px\s+)?solid\s+white\b(?!-)/gi, `$1$2border: $3solid ${border.primary}`)
+                .replace(
+                    /(^|;)(\s*)border:\s*(\d+px\s+)?solid\s+#fff(?![0-9a-fA-F])/gi,
+                    `$1$2border: $3solid ${border.primary}`,
+                )
+                .replace(
+                    /(^|;)(\s*)border:\s*(\d+px\s+)?solid\s+white\b(?!-)/gi,
+                    `$1$2border: $3solid ${border.primary}`,
+                )
                 .replace(/(^|;)(\s*)border-color:\s*#ffffff/gi, `$1$2border-color: ${border.primary}`)
                 .replace(/(^|;)(\s*)border-color:\s*#fff(?![0-9a-fA-F])/gi, `$1$2border-color: ${border.primary}`)
                 .replace(/(^|;)(\s*)border-color:\s*white\b(?!-)/gi, `$1$2border-color: ${border.primary}`)
@@ -883,7 +895,12 @@
         scannedElements += elementsWithBorderColorAttr.length;
         elementsWithBorderColorAttr.forEach((element) => {
             const borderColor = element.getAttribute("bordercolor");
-            if (borderColor && (borderColor.toLowerCase() === "#ffffff" || borderColor.toLowerCase() === "#fff" || borderColor.toLowerCase() === "white")) {
+            if (
+                borderColor &&
+                (borderColor.toLowerCase() === "#ffffff" ||
+                    borderColor.toLowerCase() === "#fff" ||
+                    borderColor.toLowerCase() === "white")
+            ) {
                 setTrackedAttribute(element, "bordercolor", DARK_COLORS.border.primary);
                 trackStyleMutation(element, (style) => {
                     style.borderColor = DARK_COLORS.border.primary;
@@ -973,7 +990,8 @@
 
     async function applyDarkMode() {
         // Check if this is a message page
-        const isMessagePage = window.location.href.includes("msg_editor.php") || window.location.href.includes("msg_viewer.php");
+        const isMessagePage =
+            window.location.href.includes("msg_editor.php") || window.location.href.includes("msg_viewer.php");
 
         if (isMessagePage) {
             // Show warning banner for message pages

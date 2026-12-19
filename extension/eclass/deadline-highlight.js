@@ -21,7 +21,9 @@
 
     // Mark e-class's deadline notices so deadline-highlight.css styles them; unmark when disabled
     function applyHighlight() {
-        const selector = settings.enableDeadlineHighlight ? ".course-contents-info:not(.bec-deadline-chip)" : ".course-contents-info.bec-deadline-chip";
+        const selector = settings.enableDeadlineHighlight
+            ? ".course-contents-info:not(.bec-deadline-chip)"
+            : ".course-contents-info.bec-deadline-chip";
         document.querySelectorAll(selector).forEach((warning) => {
             CHIP_CLASSES.forEach((className) => warning.classList.toggle(className, settings.enableDeadlineHighlight));
         });

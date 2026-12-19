@@ -170,7 +170,11 @@
 
                 // Collect the search input and courses list
                 while (nextElement && contentElements.length < 3) {
-                    if (nextElement.tagName === "INPUT" || nextElement.tagName === "BR" || nextElement.tagName === "DIV") {
+                    if (
+                        nextElement.tagName === "INPUT" ||
+                        nextElement.tagName === "BR" ||
+                        nextElement.tagName === "DIV"
+                    ) {
                         contentElements.push(nextElement);
 
                         // Stop after finding the main courses div

@@ -10,7 +10,11 @@ const courseUrl = (id, token) => `https://eclass.doshisha.ac.jp/webclass/course.
 function runWithPins(saved, pageLinks) {
     return new Promise((resolve, reject) => {
         const writes = [];
-        const links = pageLinks.map((href) => ({ href, textContent: "» course", parentElement: { querySelector: () => ({}) } }));
+        const links = pageLinks.map((href) => ({
+            href,
+            textContent: "» course",
+            parentElement: { querySelector: () => ({}) },
+        }));
         const context = {
             // The widget itself needs a real DOM; its render error is logged and does not affect the pins.
             console: { ...console, error() {} },
