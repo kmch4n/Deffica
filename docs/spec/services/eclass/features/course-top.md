@@ -205,6 +205,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 - テスト（`tests/eclass-top-page.test.js`）：「TOP-005: a missing key writes nothing」、「TOP-005: legacy values are neither read nor changed」、「TOP-005: a stored non-array reads as empty」
 - テスト（`tests/eclass-ui-state.test.js`）：「TOP-005: getState returns the default and writes nothing when the key is missing」、「TOP-005: setState writes under deffica:eclass:ui:」
 - 実際の e-class：科目をピン留めしたまま、メンテナーが Chrome を終了して開き直し、ログインし直すよう依頼した。開き直したあとのトップページにピン留めが残り、リンクは時間割表の今のリンクと同じで、押すと科目のページがエラーなく開いた
+- 未確認：開き直したあとにログインし直したこと（依頼したが、返事は開き直したことだけだった）
 
 ### TOP-006 科目一覧のセクションを折りたたむ
 
@@ -260,6 +261,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 
 - テスト（`tests/eclass-top-page.test.js`）：「TOP-006: four headings get one open toggle each, also when run twice」、「TOP-006: courseSchedule wraps the form and the table but not the next heading」、「TOP-006: closing and reopening store true and false in turn」、「TOP-006: a stored state starts only that section collapsed」、「TOP-006: page localStorage is ignored and left as it is, and nothing is written」、「TOP-006: a page without 参加している科目 gets no button there」
 - 実際の e-class：4つの見出しがそれぞれ閉じて開いた。「その他の科目」を閉じてトップページを開き直すと、閉じたまま始まった。見出しにフォーカスを置いて Enter キーを押すと開閉でき、Tab キーでフォーカスが次へ移った（キーはブラウザの自動操作で送り、フォーカスはスクリプトで置いた）
+- 未確認：Tab キーで見出しに移ること
 
 ## 確かめていないこと
 

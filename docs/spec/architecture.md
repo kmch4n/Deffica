@@ -169,7 +169,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 確認方法: `node --test tests/*.test.js`（`tests/manifest.test.js`）。4番目の条件は、段階 3b で加わった e-class の行（E1）について確かめている。`chrome.tabs` の呼び出しは、2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）の使い捨てのプロファイル（画面なし。元の拡張機能は読み込まない）に段階 3b の拡張機能（`permissions` に `tabs` はない）を読み込んで確かめた。
 - e-class の URL を指定した `chrome.tabs.query` は、開いていた2つのタブを返した
 - `chrome.tabs.reload` はエラーにならなかった
-- 受け手のないタブへの `chrome.tabs.sendMessage` は「Could not establish connection. Receiving end does not exist.」で失敗した。権限のエラーではない。受け手に届くことは、段階 5a で確かめる（UI-003）
+- 受け手のないタブへの `chrome.tabs.sendMessage` は「Could not establish connection. Receiving end does not exist.」で失敗した。権限のエラーではない。受け手に届くことは、下の段階 5a の確認で確かめた（UI-003）
 - `index: 1` を指定した `chrome.tabs.create` はエラーにならなかった
 - 2026-12-19 の段階 5a の確認（Chrome 159、コミット cba22d3）で、`tabs` 権限なしのまま、設定画面の `chrome.tabs.sendMessage` が受け手のある e-class のタブに届いた（ダークモードと時間割表の切り替え）。`tabs.query` と `tabs.reload` も動いた
 - 設定画面からの再読み込みが e-class のタブだけに起きることは、ECORE-003 の確認方法に書いた

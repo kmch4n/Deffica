@@ -112,7 +112,8 @@ ECORE-002 の「外観」（`appearance`）のカテゴリに並べるスイッ�
 
 - テスト（`tests/eclass-appearance.test.js`）：「LOOK-002: dark mode darkens inline white and keeps bgc_main」、「LOOK-002: an element added later is darkened after the next frame」、「LOOK-002: with the switch off nothing changes」、「LOOK-002: every dark mode rule is conditioned on html.dfe-dark」、「LOOK-002: rules for e-class's own active and active-blank classes keep those names」
 - テスト（`tests/manifest.test.js`）：「LOOK-002: the dark mode, chip and footer rows cover every e-class page」
-- 実際の e-class：「ダークモード」をオンにしたトップページ、コースページ、受信箱の一覧で、背景が暗く文字が明るい色になった（計算済みの色を読んだ）。ピン留め科目と目次の文字は明るい色だった。`html` 要素には、ダークモードの規則が狙う名前のクラスと ID はなかった
+- テスト（`tests/eclass-coex.test.js`）：「COEX-003: with BetterE-class enabled no 5a script touches the page, storage or listeners」
+- 実際の e-class：「ダークモード」をオンにしたトップページ、コースページ、受信箱の一覧で、暗い配色になった（計算済みの色を読んだ）。コースページと受信箱の一覧に白い背景は残らず、ピン留め科目の見出しと目次の文字は明るい色だった。`html` 要素には、ダークモードの規則が狙う名前のクラスと ID はなかった
 - 未確認：締切課題リストの文字（確認の日は、締切が近い課題がなかった）。教材や小テスト、メッセージの本文の画面
 
 ### LOOK-003 ダークモードを開いているページで切り替える
@@ -164,6 +165,7 @@ ECORE-002 の「外観」（`appearance`）のカテゴリに並べるスイッ�
 確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
 
 - テスト（`tests/eclass-appearance.test.js`）：「LOOK-004: the message page gets the banner instead of dark mode」、「LOOK-004: the banner leaves after 5.5 s and a second on message adds none」、「LOOK-004: with the switch off no banner appears」
+- テスト（`tests/eclass-coex.test.js`）：「COEX-003: with BetterE-class enabled no 5a script touches the page, storage or listeners」
 - 未確認：旧いメッセージ画面の実機の条件。トップページ、コースページ、受信箱の一覧のどこにも、`msg_viewer.php` と `msg_editor.php` を開くリンクがなかった（仕様のとおり、見立てのページのテストで確かめた）
 
 ### LOOK-005 フッターに Deffica の名前と版を出す

@@ -142,7 +142,7 @@ e-class 本来の目次（窓の中の `ul.cm-sideNav_folders`）から、コー
 - テスト（`tests/eclass-course-page.test.js`）：「PAGE-002: one TOC at the end of the left column, with a New badge and no lock on the first section」、「PAGE-002: opening a section shows the material rows with type, unread, New and unavailable」、「PAGE-002: a material click scrolls it to the center and flashes it for 1.6 s; an unavailable row does not scroll」、「PAGE-002: a section-only row scrolls to the start and the active marks follow the rules」、「PAGE-002: one style hides the original TOC」、「PAGE-002: without the left column the panel floats and its CSS hides it at 768px or less」、「PAGE-002: an empty list shows 教材一覧 without すべて展開; no list or the switch off adds nothing」、「PAGE-002: turning the switch off removes the TOC and the style」、「PAGE-002: turning the switch on reloads the page」、「PAGE-002: running twice adds and wires one TOC, one style and one scroll listener」
 - テスト（`tests/manifest.test.js`）：「PAGE-002: the course page row loads the parts before the features」
 - 実際の e-class：コースページに目次が出て、本来の目次は計算済みの `display` が `none` だった。回の名前を押すと教材の一覧が開き、教材を押すとその教材まで画面が動いて一瞬強調された（教材は開いていない）。回をすべて開く、すべて閉じるのボタンも動いた
-- 未確認：目次がタイムラインの下に並ぶことの目視。左の列がないコースページの浮いた目次（該当するページがなかった）
+- 未確認：目次がタイムラインの下に並ぶことの目視。本来の目次を開くボタンと窓（`#labelModal`）が隠れること。左の列がないコースページの浮いた目次（該当するページがなかった）
 
 ### PAGE-003 目次の強調と自動の開閉を、読んでいる回に合わせる
 
@@ -220,6 +220,7 @@ e-class 本来の目次（窓の中の `ul.cm-sideNav_folders`）から、コー
 
 - テスト（`tests/eclass-course-page.test.js`）：「PAGE-004: the heading becomes one open toggle, also when run twice」、「PAGE-004: a click hides the timeline and stores true」、「PAGE-004: a stored true starts collapsed and writes nothing」、「PAGE-004: the old betterEclass_ui_ key is ignored」、「PAGE-004: a heading other than タイムライン gets no toggle」
 - 実際の e-class：「タイムライン」の見出しにフォーカスを置いて Enter キーを押すと閉じ、Tab キーでフォーカスが次へ移った。別のコースページを開いても閉じたまま始まり、押すと開いた（キーはブラウザの自動操作で送り、見出しへのフォーカスはスクリプトで置いた）
+- 未確認：Tab キーで見出しに移ることと、閉じた見出しを Enter キーで開くこと
 
 ### PAGE-005 「E-class Top」のボタンを足す
 
