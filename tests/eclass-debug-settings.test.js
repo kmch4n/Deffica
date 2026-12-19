@@ -3,7 +3,11 @@ const fs = require("node:fs");
 const test = require("node:test");
 
 test("ECORE-002: debug consumers update from canonical storage changes", () => {
-    const consumers = ["extension/eclass/dark-mode.js", "extension/eclass/eclass-top-button.js"];
+    const consumers = [
+        "extension/eclass/dark-mode.js",
+        "extension/eclass/eclass-top-button.js",
+        "extension/eclass/attachment-opener.js",
+    ];
 
     consumers.forEach((path) => {
         const source = fs.readFileSync(path, "utf8");
