@@ -73,6 +73,25 @@
             "run_at": "document_end"
         },
         {
+            "matches": ["*://eclass.doshisha.ac.jp/webclass/course.php/*/my-reports*"],
+            "js": ["eclass/content.js"],
+            "run_at": "document_idle"
+        },
+        {
+            "matches": [
+                "*://eclass.doshisha.ac.jp/webclass/messages.php/inbox*",
+                "*://eclass.doshisha.ac.jp/webclass/messages.php/course/*/inbox*"
+            ],
+            "js": ["eclass/utils/duet-guard.js", "eclass/message-tools.js"],
+            "run_at": "document_idle"
+        },
+        {
+            "matches": ["*://eclass.doshisha.ac.jp/webclass/*"],
+            "js": ["eclass/message-interceptor.js"],
+            "run_at": "document_start",
+            "all_frames": true
+        },
+        {
             "matches": ["*://eclass.doshisha.ac.jp/*"],
             "js": ["eclass/deadline-highlight.js"],
             "css": ["eclass/dfe-tokens.css", "eclass/deadline-highlight.css"],
@@ -135,6 +154,50 @@
             "js": ["eclass/utils/icons.js", "eclass/pinned-courses.js"],
             "css": ["eclass/dfe-tokens.css", "eclass/side-widgets.css", "eclass/pinned-courses.css"],
             "run_at": "document_idle"
+        },
+        {
+            "matches": [
+                "*://eclass.doshisha.ac.jp/webclass/txtbk_show_chapter.php*",
+                "*://eclass.doshisha.ac.jp/webclass/txtbk_show_text.php*"
+            ],
+            "js": ["eclass/textbook-video-autoplay.js"],
+            "css": ["eclass/dfe-tokens.css", "eclass/dfe-controls.css"],
+            "run_at": "document_end",
+            "all_frames": true
+        },
+        {
+            "matches": ["*://eclass.doshisha.ac.jp/webclass/loadit.php*"],
+            "js": ["eclass/utils/icons.js", "eclass/utils/controls.js", "eclass/attachment-opener.js"],
+            "css": ["eclass/dfe-tokens.css", "eclass/dfe-controls.css", "eclass/file-actions.css"],
+            "run_at": "document_end",
+            "all_frames": true
+        },
+        {
+            "matches": ["*://eclass.doshisha.ac.jp/webclass/txtbk_show_text.php*"],
+            "js": ["eclass/utils/icons.js", "eclass/utils/controls.js", "eclass/attachment-opener.js"],
+            "css": ["eclass/dfe-tokens.css", "eclass/dfe-controls.css", "eclass/file-actions.css"],
+            "run_at": "document_end",
+            "all_frames": true
+        },
+        {
+            "matches": [
+                "*://eclass.doshisha.ac.jp/webclass/qstn_frame.php*",
+                "*://eclass.doshisha.ac.jp/webclass/dqstn_answer.php*",
+                "*://eclass.doshisha.ac.jp/webclass/dqstn_button.php*",
+                "*://eclass.doshisha.ac.jp/webclass/dqstn_question.php*"
+            ],
+            "js": [
+                "eclass/utils/icons.js",
+                "eclass/utils/controls.js",
+                "eclass/utils/quiz-text.js",
+                "eclass/attachment-opener.js",
+                "eclass/quiz-copy-button.js",
+                "eclass/quiz-export-controller.js",
+                "eclass/quiz-export-all.js"
+            ],
+            "css": ["eclass/dfe-tokens.css", "eclass/dfe-controls.css", "eclass/file-actions.css", "eclass/quiz.css"],
+            "run_at": "document_end",
+            "all_frames": true
         }
     ],
     "background": {
