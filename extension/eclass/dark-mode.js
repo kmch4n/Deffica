@@ -36,7 +36,8 @@
     };
 
     // LOOK-002: every rule is conditioned on html.dfe-dark, and :where() adds no specificity, so the same
-    // rules win as before. Scrollbar rules are written twice so they still reach the page's own scrollbar.
+    // rules win as before. Scrollbar and inline style rules are written twice (descendant and self) so they
+    // still reach the html element and its scrollbar.
     function createDarkModeStyles() {
         const style = document.createElement("style");
         style.id = "dfe-dark-mode";
@@ -435,29 +436,45 @@
 
       /* Fix white backgrounds from inline styles */
       :where(html.dfe-dark) [style*="background: #fff"],
+      :where(html.dfe-dark)[style*="background: #fff"],
       :where(html.dfe-dark) [style*="background: #ffffff"],
+      :where(html.dfe-dark)[style*="background: #ffffff"],
       :where(html.dfe-dark) [style*="background-color: #fff"],
+      :where(html.dfe-dark)[style*="background-color: #fff"],
       :where(html.dfe-dark) [style*="background-color: #ffffff"],
+      :where(html.dfe-dark)[style*="background-color: #ffffff"],
       :where(html.dfe-dark) [style*="background-color: white"],
-      :where(html.dfe-dark) [style*="background: white"] {
+      :where(html.dfe-dark)[style*="background-color: white"],
+      :where(html.dfe-dark) [style*="background: white"],
+      :where(html.dfe-dark)[style*="background: white"] {
         background-color: ${DARK_COLORS.bg.secondary} !important;
       }
 
       /* Fix specific inline background colors */
       :where(html.dfe-dark) [style*="background-color: #eaf4fc"],
+      :where(html.dfe-dark)[style*="background-color: #eaf4fc"],
       :where(html.dfe-dark) [style*="background-color: #f8f8f8"],
+      :where(html.dfe-dark)[style*="background-color: #f8f8f8"],
       :where(html.dfe-dark) [style*="background-color: #f9f9f9"],
+      :where(html.dfe-dark)[style*="background-color: #f9f9f9"],
       :where(html.dfe-dark) [style*="background-color: #f7f7f7"],
-      :where(html.dfe-dark) [style*="background-color: #f0f0f0"] {
+      :where(html.dfe-dark)[style*="background-color: #f7f7f7"],
+      :where(html.dfe-dark) [style*="background-color: #f0f0f0"],
+      :where(html.dfe-dark)[style*="background-color: #f0f0f0"] {
         background-color: ${DARK_COLORS.bg.secondary} !important;
       }
 
       /* Fix white borders from inline styles */
       :where(html.dfe-dark) [style*="border: solid #fff"],
+      :where(html.dfe-dark)[style*="border: solid #fff"],
       :where(html.dfe-dark) [style*="border: solid #ffffff"],
+      :where(html.dfe-dark)[style*="border: solid #ffffff"],
       :where(html.dfe-dark) [style*="border-color: #fff"],
+      :where(html.dfe-dark)[style*="border-color: #fff"],
       :where(html.dfe-dark) [style*="border-color: #ffffff"],
-      :where(html.dfe-dark) [style*="border-color: white"] {
+      :where(html.dfe-dark)[style*="border-color: #ffffff"],
+      :where(html.dfe-dark) [style*="border-color: white"],
+      :where(html.dfe-dark)[style*="border-color: white"] {
         border-color: ${DARK_COLORS.border.primary} !important;
       }
 
@@ -599,7 +616,9 @@
 
       /* Scroll highlight animation - use dark yellow instead of light yellow */
       :where(html.dfe-dark) [style*="background-color: rgb(255, 243, 205)"],
-      :where(html.dfe-dark) [style*="background-color:#fff3cd"] {
+      :where(html.dfe-dark)[style*="background-color: rgb(255, 243, 205)"],
+      :where(html.dfe-dark) [style*="background-color:#fff3cd"],
+      :where(html.dfe-dark)[style*="background-color:#fff3cd"] {
         background-color: rgba(210, 153, 34, 0.3) !important;
       }
 

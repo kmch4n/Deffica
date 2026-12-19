@@ -103,7 +103,17 @@ test("LOOK-002: every dark mode rule is conditioned on html.dfe-dark", async () 
 
     assert.ok(selectors.length > 200, `only ${selectors.length} selectors were read`);
     for (const selector of selectors) {
-        assert.match(selector, /^(:where\(html\.dfe-dark\)( |::-webkit-scrollbar)|html:where\(\.dfe-dark\)$)/);
+        assert.match(
+            selector,
+            /^(:where\(html\.dfe-dark\)( |::-webkit-scrollbar|\[style\*=)|html:where\(\.dfe-dark\)$)/,
+        );
+    }
+    // An inline style can sit on html itself, which the descendant form cannot reach either.
+    const inline = selectors.filter((selector) => selector.startsWith(":where(html.dfe-dark) [style*="));
+    assert.equal(inline.length, 18);
+    for (const selector of inline) {
+        const self = selector.replace(":where(html.dfe-dark) ", ":where(html.dfe-dark)");
+        assert.ok(selectors.includes(self), self);
     }
     // The page's own scrollbar belongs to html, which the descendant form cannot reach.
     for (const scrollbar of ["", "-track", "-thumb", "-thumb:hover"]) {
