@@ -91,7 +91,9 @@ function createHarness(options = {}) {
             location: { search: "" },
         },
         answer: {
-            document: options.unsupportedAnswers ? createUnsupportedAnswerDocument() : createAnswerDocument(options.initialQuestion || 1),
+            document: options.unsupportedAnswers
+                ? createUnsupportedAnswerDocument()
+                : createAnswerDocument(options.initialQuestion || 1),
             frameElement: answerFrameElement,
             location: { search: "" },
         },
@@ -123,14 +125,17 @@ function createHarness(options = {}) {
 
     function navigate(number) {
         clickCounts.set(number, (clickCounts.get(number) || 0) + 1);
-        if (options.noOpCurrentClick && number === (options.initialQuestion || 1) && clickCounts.get(number) === 1) return;
+        if (options.noOpCurrentClick && number === (options.initialQuestion || 1) && clickCounts.get(number) === 1)
+            return;
         const updateQuestion = () => {
             frames.question.document = createQuestionDocument(number);
             questionFrameElement.dispatchEvent(new Event("load"));
             if (options.duplicateLoads) questionFrameElement.dispatchEvent(new Event("load"));
         };
         const updateAnswer = () => {
-            frames.answer.document = options.unsupportedAnswers ? createUnsupportedAnswerDocument() : createAnswerDocument(number);
+            frames.answer.document = options.unsupportedAnswers
+                ? createUnsupportedAnswerDocument()
+                : createAnswerDocument(number);
             answerFrameElement.dispatchEvent(new Event("load"));
             if (options.duplicateLoads) answerFrameElement.dispatchEvent(new Event("load"));
         };
@@ -380,7 +385,11 @@ test("a second start request cannot create a concurrent export run", async () =>
     assert.equal(harness.controller.getState().exportData.length, 3);
     assert.equal(harness.clickCounts.get(2), 1);
     assert.equal(harness.clickCounts.get(3), 1);
-    assert.ok(harness.messages.some(({ tone, text }) => tone === "error" && text === "エクスポート中です。しばらくお待ちください。"));
+    assert.ok(
+        harness.messages.some(
+            ({ tone, text }) => tone === "error" && text === "エクスポート中です。しばらくお待ちください。",
+        ),
+    );
 });
 
 test("hidden collection preserves output for a focused retry without recollecting", async () => {
@@ -462,7 +471,11 @@ test("source keeps the UI guard and removes fixed polling from the controller", 
 
 test("describeStart keeps the note short for a single question", () => {
     const harness = createHarness({ initialQuestion: 1, activeQuestion: null });
-    harness.buttons.splice(0, harness.buttons.length, harness.buttons.find((button) => button.value === "Q1"));
+    harness.buttons.splice(
+        0,
+        harness.buttons.length,
+        harness.buttons.find((button) => button.value === "Q1"),
+    );
 
     assert.equal(harness.controller.describeStart().notice, "1問を集めます。");
 });

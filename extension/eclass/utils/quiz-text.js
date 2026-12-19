@@ -35,7 +35,8 @@
         const element = getQuestionElement(doc);
         if (!element) return "";
 
-        const paragraphs = typeof element.querySelectorAll === "function" ? Array.from(element.querySelectorAll("p")) : [];
+        const paragraphs =
+            typeof element.querySelectorAll === "function" ? Array.from(element.querySelectorAll("p")) : [];
         if (paragraphs.length > 0) {
             return normalize(paragraphs.map((paragraph) => trimAscii(textOf(paragraph))).join("\n"));
         }

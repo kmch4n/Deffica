@@ -264,7 +264,8 @@
             notice.id = MUTED_NOTICE_ID;
             notice.setAttribute("role", "status");
             notice.className = "bec-scope bec-notice";
-            notice.textContent = "ブラウザの自動再生制限により、ミュートで再生しています。音声はプレーヤーで戻してください。";
+            notice.textContent =
+                "ブラウザの自動再生制限により、ミュートで再生しています。音声はプレーヤーで戻してください。";
             video.insertAdjacentElement("afterend", notice);
             video.addEventListener("volumechange", function onVolumeChange() {
                 if (!video.muted) {

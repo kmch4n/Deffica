@@ -31,7 +31,39 @@
 
             // File extension
             const fileExt = (u.pathname.match(/\.([a-z0-9]+)$/i) || [, ""])[1].toLowerCase();
-            const extWhitelist = new Set(["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "csv", "txt", "rtf", "odt", "odp", "ods", "png", "jpg", "jpeg", "gif", "svg", "webp", "zip", "rar", "7z", "tar", "gz", "bz2", "xz", "mp4", "webm", "ogg", "mp3", "wav"]);
+            const extWhitelist = new Set([
+                "pdf",
+                "doc",
+                "docx",
+                "ppt",
+                "pptx",
+                "xls",
+                "xlsx",
+                "csv",
+                "txt",
+                "rtf",
+                "odt",
+                "odp",
+                "ods",
+                "png",
+                "jpg",
+                "jpeg",
+                "gif",
+                "svg",
+                "webp",
+                "zip",
+                "rar",
+                "7z",
+                "tar",
+                "gz",
+                "bz2",
+                "xz",
+                "mp4",
+                "webm",
+                "ogg",
+                "mp3",
+                "wav",
+            ]);
 
             return fileHint || extWhitelist.has(fileExt);
         } catch (_) {

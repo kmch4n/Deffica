@@ -105,7 +105,8 @@
         }
         element.dataset.tone = tone;
         const content = [];
-        if (icons() && tone !== "info") content.push(icons().create(tone === "error" ? "alert" : "check", { size: 14 }));
+        if (icons() && tone !== "info")
+            content.push(icons().create(tone === "error" ? "alert" : "check", { size: 14 }));
         const span = document.createElement("span");
         span.textContent = text;
         content.push(span);

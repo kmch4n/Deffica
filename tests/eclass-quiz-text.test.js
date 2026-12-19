@@ -59,7 +59,10 @@ test("uses textContent when the frame is not rendered", () => {
 test("falls back to the whole element when there are no paragraphs", () => {
     const { getQuestionText } = loadQuizText();
 
-    assert.equal(getQuestionText(createDocument({ innerText: "  Question 1\r\n\r\n\r\nDetails  " })), "Question 1\n\nDetails");
+    assert.equal(
+        getQuestionText(createDocument({ innerText: "  Question 1\r\n\r\n\r\nDetails  " })),
+        "Question 1\n\nDetails",
+    );
     assert.equal(getQuestionText(createDocument({ textContent: "  Question 1  " })), "Question 1");
     assert.equal(getQuestionText({ querySelector: () => null }), "");
 });

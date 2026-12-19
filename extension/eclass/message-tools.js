@@ -24,7 +24,8 @@
         // The inbox renders the list twice (desktop table and a hidden mobile list); check the visible one
         const allCheckboxes = Array.from(form.querySelectorAll('input[type="checkbox"][name="id[]"]'));
         const visible = allCheckboxes.filter((checkbox) => checkbox.getClientRects().length > 0);
-        const checkboxes = visible.length > 0 ? visible : allCheckboxes.filter((checkbox) => checkbox.closest("#MsgListTable"));
+        const checkboxes =
+            visible.length > 0 ? visible : allCheckboxes.filter((checkbox) => checkbox.closest("#MsgListTable"));
         if (checkboxes.length === 0) return;
 
         checkboxes.forEach((checkbox) => {

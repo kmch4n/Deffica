@@ -116,7 +116,12 @@
         if (!answerDoc?.body) return "not-ready";
         if (answerDoc.querySelector(".seloptions")) return "option-table";
         if (answerDoc.querySelector("textarea")) return "textarea";
-        if (answerDoc.querySelector('input[type="text"], input[type="search"], input[type="email"], input[type="number"], input[type="tel"], input[type="url"], input:not([type])')) return "text-input";
+        if (
+            answerDoc.querySelector(
+                'input[type="text"], input[type="search"], input[type="email"], input[type="number"], input[type="tel"], input[type="url"], input:not([type])',
+            )
+        )
+            return "text-input";
         if (answerDoc.querySelector("select, input, button")) return "unsupported";
         return answerDoc.body.textContent.trim() ? "unsupported" : "not-ready";
     }
@@ -135,7 +140,10 @@
         if (layoutType === "option-table") {
             answerDoc.querySelectorAll(".seloptions tr").forEach((row) => {
                 const prefixLabel = row.querySelector(".prefix label");
-                const optionLabel = row.querySelector(".option-label label") || row.querySelector(".option-label p, .option-label .content") || row.querySelector(".option-label");
+                const optionLabel =
+                    row.querySelector(".option-label label") ||
+                    row.querySelector(".option-label p, .option-label .content") ||
+                    row.querySelector(".option-label");
                 if (prefixLabel && optionLabel) {
                     answers.push(`${prefixLabel.textContent.trim()} ${optionLabel.textContent.trim()}`);
                 }
@@ -150,7 +158,9 @@
 
         const layoutNotice = createAnswerLayoutNotice(layoutType);
         if (layoutNotice) answers.push(layoutNotice);
-        console.info(`[BetterE-class] Question ${questionNumber}: exported the prompt without option extraction because answer layout '${layoutType}' is not option-based.`);
+        console.info(
+            `[BetterE-class] Question ${questionNumber}: exported the prompt without option extraction because answer layout '${layoutType}' is not option-based.`,
+        );
         return { answers, layoutType, warnings };
     }
 
@@ -179,7 +189,12 @@
         const onclickMatch = onclick.match(/setpage\s*\(\s*['"]?(\d+)/i);
         if (onclickMatch) return Number.parseInt(onclickMatch[1], 10);
 
-        const candidates = [button.getAttribute("data-page"), button.getAttribute("data-page-num"), button.getAttribute("data-question-number"), button.value];
+        const candidates = [
+            button.getAttribute("data-page"),
+            button.getAttribute("data-page-num"),
+            button.getAttribute("data-question-number"),
+            button.value,
+        ];
         for (const candidate of candidates) {
             const match = String(candidate || "").match(/\d+/);
             if (match) return Number.parseInt(match[0], 10);
@@ -190,7 +205,13 @@
     function isQuestionButtonActive(button) {
         const ariaCurrent = button.getAttribute("aria-current");
         const className = typeof button.className === "string" ? button.className : "";
-        return button.disabled || ariaCurrent === "page" || ariaCurrent === "true" || button.getAttribute("aria-pressed") === "true" || /(^|\s)(active|current|selected)(\s|$)/i.test(className);
+        return (
+            button.disabled ||
+            ariaCurrent === "page" ||
+            ariaCurrent === "true" ||
+            button.getAttribute("aria-pressed") === "true" ||
+            /(^|\s)(active|current|selected)(\s|$)/i.test(className)
+        );
     }
 
     function getQuestionNavigationButtons() {
@@ -206,7 +227,9 @@
             }
         });
 
-        return Array.from(uniqueButtons, ([questionNumber, button]) => ({ questionNumber, button })).sort((a, b) => a.questionNumber - b.questionNumber);
+        return Array.from(uniqueButtons, ([questionNumber, button]) => ({ questionNumber, button })).sort(
+            (a, b) => a.questionNumber - b.questionNumber,
+        );
     }
 
     function getQuestionFingerprint(questionDoc, answerDoc) {
@@ -216,7 +239,9 @@
     }
 
     function formatQuestionsText(exportData) {
-        return exportData.map((item) => [`Q${item.number}. ${item.question}`, ...item.answers, ""].join("\n")).join("\n");
+        return exportData
+            .map((item) => [`Q${item.number}. ${item.question}`, ...item.answers, ""].join("\n"))
+            .join("\n");
     }
 
     function createRunId() {
@@ -238,7 +263,9 @@
     let completionResetTimer = null;
 
     function isRunning() {
-        return ["preparing", "waiting-initial", "navigating", "collecting", "returning", "finalizing"].includes(state.phase);
+        return ["preparing", "waiting-initial", "navigating", "collecting", "returning", "finalizing"].includes(
+            state.phase,
+        );
     }
 
     function getViewState() {
@@ -295,7 +322,14 @@
         }
     }
 
-    function waitForSnapshot({ runId, cycle, expectedQuestionNumber, previousQuestionDocument = null, previousAnswerDocument = null, allowUnchangedAfterMs = null }) {
+    function waitForSnapshot({
+        runId,
+        cycle,
+        expectedQuestionNumber,
+        previousQuestionDocument = null,
+        previousAnswerDocument = null,
+        allowUnchangedAfterMs = null,
+    }) {
         let cancelled = false;
         let settleTimer = null;
         let timeoutTimer = null;
@@ -376,8 +410,11 @@
             const answerChanged = !previousAnswerDocument || answerDoc !== previousAnswerDocument;
             const bothDocumentsChanged = questionChanged && answerChanged;
             const bothDocumentsUnchanged = !questionChanged && !answerChanged;
-            const unchangedFallbackReady = allowUnchangedAfterMs !== null && bothDocumentsUnchanged && unchangedTimer === null;
-            const activeNavigation = getQuestionNavigationButtons().find(({ button }) => isQuestionButtonActive(button));
+            const unchangedFallbackReady =
+                allowUnchangedAfterMs !== null && bothDocumentsUnchanged && unchangedTimer === null;
+            const activeNavigation = getQuestionNavigationButtons().find(({ button }) =>
+                isQuestionButtonActive(button),
+            );
             const targetMatches = !activeNavigation || activeNavigation.questionNumber === expectedQuestionNumber;
             const ready = !!getQuestionText(questionDoc) && detectAnswerLayout(answerDoc) !== "not-ready";
             if ((!bothDocumentsChanged && !unchangedFallbackReady) || !targetMatches || !ready) return;
@@ -387,7 +424,11 @@
                 if (cancelled || state.runId !== runId || state.cycle !== cycle) return;
                 const currentQuestionDoc = getFrameDocument("question");
                 const currentAnswerDoc = getFrameDocument("answer");
-                if (currentQuestionDoc !== questionDoc || currentAnswerDoc !== answerDoc || getQuestionFingerprint(currentQuestionDoc, currentAnswerDoc) !== fingerprint) {
+                if (
+                    currentQuestionDoc !== questionDoc ||
+                    currentAnswerDoc !== answerDoc ||
+                    getQuestionFingerprint(currentQuestionDoc, currentAnswerDoc) !== fingerprint
+                ) {
                     check();
                     return;
                 }
@@ -455,7 +496,9 @@
     function getQuizTitle() {
         for (const frameName of ["button", "question", "answer"]) {
             try {
-                const contentsName = new URLSearchParams(getFrame(frameName)?.location.search || "").get("contents_name");
+                const contentsName = new URLSearchParams(getFrame(frameName)?.location.search || "").get(
+                    "contents_name",
+                );
                 if (contentsName) return safeDecodeURIComponent(contentsName);
             } catch (_error) {
                 // Try the next same-origin frame.
@@ -518,7 +561,10 @@
                 await copyText(state.outputText);
                 state.phase = "completed";
             } catch (error) {
-                console.info("[BetterE-class] Quiz collection completed; waiting for a focused copy action:", error.message);
+                console.info(
+                    "[BetterE-class] Quiz collection completed; waiting for a focused copy action:",
+                    error.message,
+                );
                 state.phase = "completed-awaiting-copy";
             }
         } else {
@@ -574,7 +620,11 @@
             state.phase = "collecting";
             syncUI();
 
-            const questionData = collectQuestionData(questionNumber, snapshot.questionDocument, snapshot.answerDocument);
+            const questionData = collectQuestionData(
+                questionNumber,
+                snapshot.questionDocument,
+                snapshot.answerDocument,
+            );
             if (state.exportData.some((item) => item.number === questionNumber)) {
                 throw new Error(`Question ${questionNumber} was collected more than once`);
             }
@@ -605,7 +655,8 @@
         // With a single question there is no position to worry about.
         let notice = `${navigationButtons.length}問を最初から順番に表示して集めます。`;
         if (navigationButtons.length === 1) notice = "1問を集めます。";
-        else if (!activeNavigation) notice = `${navigationButtons.length}問を集めます。現在の位置がわからないため、先に${firstQuestionNumber}番の問題を表示しておくと確実です。`;
+        else if (!activeNavigation)
+            notice = `${navigationButtons.length}問を集めます。現在の位置がわからないため、先に${firstQuestionNumber}番の問題を表示しておくと確実です。`;
         return { count: navigationButtons.length, notice };
     }
 
@@ -685,7 +736,10 @@
     });
 
     try {
-        getFrame("button")?.postMessage({ source: "better-eclass", type: "quiz-export-controller-ready" }, window.location.origin);
+        getFrame("button")?.postMessage(
+            { source: "better-eclass", type: "quiz-export-controller-ready" },
+            window.location.origin,
+        );
     } catch (_error) {
         // The button frame may not be available yet; its content script also probes the controller.
     }

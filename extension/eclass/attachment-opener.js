@@ -55,7 +55,8 @@
 
     // Handle messages in button frame
     function handleButtonFrameMessage(event) {
-        const isValidOrigin = event.origin === window.location.origin || event.origin === "https://eclass.doshisha.ac.jp";
+        const isValidOrigin =
+            event.origin === window.location.origin || event.origin === "https://eclass.doshisha.ac.jp";
 
         if (!isValidOrigin) return;
 
@@ -125,7 +126,9 @@
         const cell = document.createElement("td");
         cell.setAttribute("colspan", "2");
         cell.className = "bec-file-actions-cell";
-        cell.appendChild(createFileActions(pdfUrl, filename, { layout: "labeled", className: "betterEclass-quiz-download-btns" }));
+        cell.appendChild(
+            createFileActions(pdfUrl, filename, { layout: "labeled", className: "betterEclass-quiz-download-btns" }),
+        );
         newRow.appendChild(cell);
 
         // Insert after the Q.1 row (first row)
@@ -204,7 +207,11 @@
 
                 // Check if this is inside a textbook frameset (loadit.php in a frame, but not quiz page)
                 // In this case, buttons are already in the chapter list, so skip adding here
-                const isTextbookFrameset = window.location.href.includes("loadit.php") && window.parent && window.parent !== window && !isQuizPage;
+                const isTextbookFrameset =
+                    window.location.href.includes("loadit.php") &&
+                    window.parent &&
+                    window.parent !== window &&
+                    !isQuizPage;
 
                 if (isQuizPage && settings.enableDirectDownload) {
                     // Send PDF URL to button frame instead of adding buttons here
@@ -326,7 +333,9 @@
         }
 
         const decodedFileName = safeDecodeURIComponent(filePath.split("/").pop());
-        parent.appendChild(createFileActions(loaditUrl, decodedFileName, { layout: "block", className: "betterEclass-download-btns" }));
+        parent.appendChild(
+            createFileActions(loaditUrl, decodedFileName, { layout: "block", className: "betterEclass-download-btns" }),
+        );
     }
 
     function addDownloadButton(attachmentLink, downloadUrl) {
@@ -338,7 +347,12 @@
 
         const fileName = new URLSearchParams(downloadUrl.split("?")[1]).get("file_name");
         const decodedFileName = fileName ? safeDecodeURIComponent(fileName) : "file";
-        parent.appendChild(createFileActions(downloadUrl, decodedFileName, { layout: "block", className: "betterEclass-download-btns" }));
+        parent.appendChild(
+            createFileActions(downloadUrl, decodedFileName, {
+                layout: "block",
+                className: "betterEclass-download-btns",
+            }),
+        );
     }
 
     function addDownloadButtonForDirectLink(pdfLink, pdfUrl) {
@@ -349,7 +363,10 @@
 
         const urlPath = pdfUrl.split("?")[0];
         const decodedFileName = safeDecodeURIComponent(urlPath.substring(urlPath.lastIndexOf("/") + 1));
-        const actions = createFileActions(pdfUrl, decodedFileName, { layout: "block", className: "betterEclass-download-btns" });
+        const actions = createFileActions(pdfUrl, decodedFileName, {
+            layout: "block",
+            className: "betterEclass-download-btns",
+        });
         pdfLink.parentNode.insertBefore(actions, pdfLink.nextSibling);
     }
 
@@ -371,11 +388,26 @@
         container.setAttribute("aria-label", fileName);
 
         const actions = [
-            { icon: "download", label: "ダウンロード", title: `${fileName} をダウンロードします`, run: () => downloadFile(url, fileName) },
-            { icon: "saveAs", label: "保存先を選ぶ", title: "保存先と名前を選んで保存します", run: () => requestBackground("downloadWithDialog", url, fileName) },
+            {
+                icon: "download",
+                label: "ダウンロード",
+                title: `${fileName} をダウンロードします`,
+                run: () => downloadFile(url, fileName),
+            },
+            {
+                icon: "saveAs",
+                label: "保存先を選ぶ",
+                title: "保存先と名前を選んで保存します",
+                run: () => requestBackground("downloadWithDialog", url, fileName),
+            },
         ];
         if (preview) {
-            actions.push({ icon: "preview", label: "プレビュー", title: "新しいタブでプレビューします", run: () => requestBackground("previewFile", url, fileName) });
+            actions.push({
+                icon: "preview",
+                label: "プレビュー",
+                title: "新しいタブでプレビューします",
+                run: () => requestBackground("previewFile", url, fileName),
+            });
         }
 
         actions.forEach(({ icon, label, title, run }) => {

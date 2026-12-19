@@ -96,7 +96,9 @@
         if (running) {
             disarm();
             Object.entries(buttons).forEach(([mode, button]) => {
-                controls.setButtonState(button, mode === view.mode ? "busy" : "disabled", { reason: "問題を集めています" });
+                controls.setButtonState(button, mode === view.mode ? "busy" : "disabled", {
+                    reason: "問題を集めています",
+                });
             });
         } else if (view.phase === "completed" && previous && previous.phase !== "completed") {
             controls.setButtonState(buttons[view.mode], "success");
@@ -112,7 +114,10 @@
         ui.exportButton.title = "すべての問題を集めてテキストファイルに保存します";
 
         if (!ui.armedMode) {
-            controls.setButtonLabel(ui.copyButton, view.phase === "completed-awaiting-copy" ? LABELS.copy.awaiting : LABELS.copy.idle);
+            controls.setButtonLabel(
+                ui.copyButton,
+                view.phase === "completed-awaiting-copy" ? LABELS.copy.awaiting : LABELS.copy.idle,
+            );
         }
         renderProgress(view);
     }
@@ -199,9 +204,17 @@
 
         const actions = document.createElement("div");
         actions.className = "bec-quiz-export__actions";
-        ui.copyButton = controls.createButton({ icon: "clipboard", label: LABELS.copy.idle, onClick: () => handleClick("copy") });
+        ui.copyButton = controls.createButton({
+            icon: "clipboard",
+            label: LABELS.copy.idle,
+            onClick: () => handleClick("copy"),
+        });
         ui.copyButton.classList.add("betterEclass-quiz-copy-all-btn");
-        ui.exportButton = controls.createButton({ icon: "download", label: LABELS.file.idle, onClick: () => handleClick("file") });
+        ui.exportButton = controls.createButton({
+            icon: "download",
+            label: LABELS.file.idle,
+            onClick: () => handleClick("file"),
+        });
         ui.exportButton.classList.add("betterEclass-quiz-export-all-btn");
         actions.append(ui.copyButton, ui.exportButton);
 
@@ -222,7 +235,10 @@
         window[UI_KEY] = { render, showMessage };
         syncController();
         try {
-            window.parent.parent.postMessage({ source: "better-eclass", type: "quiz-export-ui-ready" }, window.location.origin);
+            window.parent.parent.postMessage(
+                { source: "better-eclass", type: "quiz-export-ui-ready" },
+                window.location.origin,
+            );
         } catch (_error) {
             // The root controller may still be loading; it also sends a ready message.
         }
