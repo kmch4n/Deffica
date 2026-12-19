@@ -494,21 +494,21 @@
 
       /* Scrollbars */
       :where(html.dfe-dark) ::-webkit-scrollbar,
-      html:where(.dfe-dark)::-webkit-scrollbar {
+      :where(html.dfe-dark)::-webkit-scrollbar {
         width: 12px;
         height: 12px;
       }
       :where(html.dfe-dark) ::-webkit-scrollbar-track,
-      html:where(.dfe-dark)::-webkit-scrollbar-track {
+      :where(html.dfe-dark)::-webkit-scrollbar-track {
         background: ${DARK_COLORS.bg.primary};
       }
       :where(html.dfe-dark) ::-webkit-scrollbar-thumb,
-      html:where(.dfe-dark)::-webkit-scrollbar-thumb {
+      :where(html.dfe-dark)::-webkit-scrollbar-thumb {
         background: ${DARK_COLORS.bg.hover};
         border-radius: 6px;
       }
       :where(html.dfe-dark) ::-webkit-scrollbar-thumb:hover,
-      html:where(.dfe-dark)::-webkit-scrollbar-thumb:hover {
+      :where(html.dfe-dark)::-webkit-scrollbar-thumb:hover {
         background: ${DARK_COLORS.border.primary};
       }
 

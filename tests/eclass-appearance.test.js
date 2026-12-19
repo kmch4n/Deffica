@@ -103,12 +103,12 @@ test("LOOK-002: every dark mode rule is conditioned on html.dfe-dark", async () 
 
     assert.ok(selectors.length > 200, `only ${selectors.length} selectors were read`);
     for (const selector of selectors) {
-        assert.match(selector, /^(:where\(html\.dfe-dark\) |html:where\(\.dfe-dark\))/);
+        assert.match(selector, /^(:where\(html\.dfe-dark\)( |::-webkit-scrollbar)|html:where\(\.dfe-dark\)$)/);
     }
     // The page's own scrollbar belongs to html, which the descendant form cannot reach.
     for (const scrollbar of ["", "-track", "-thumb", "-thumb:hover"]) {
         assert.ok(selectors.includes(`:where(html.dfe-dark) ::-webkit-scrollbar${scrollbar}`));
-        assert.ok(selectors.includes(`html:where(.dfe-dark)::-webkit-scrollbar${scrollbar}`));
+        assert.ok(selectors.includes(`:where(html.dfe-dark)::-webkit-scrollbar${scrollbar}`));
     }
 });
 
@@ -158,14 +158,23 @@ test("LOOK-003: a value the page changed after dark mode wrote it is kept", asyn
 test("LOOK-003: on, off, on leaves one style and one observer", async () => {
     const page = await darkPage({ enabled: false });
 
+    const style = () => byId(page, "white").getAttribute("style");
+    const original = "background-color: #ffffff; color: #000";
+    const darkened = "background-color: #161b22; color: #c9d1d9";
+
     await switchDarkMode(page, true);
     await switchDarkMode(page, false);
+    assert.equal(style(), original);
     await switchDarkMode(page, true);
     await switchDarkMode(page, true);
+    assert.equal(style(), darkened);
 
     assert.equal(isDark(page), true);
     assert.equal(count(page, "#dfe-dark-mode"), 1);
     assert.equal(page.document.observers.size, 1);
+
+    await switchDarkMode(page, false);
+    assert.equal(style(), original);
 });
 
 test("LOOK-003: an unprefixed darkModeSettingChanged is ignored and no reply is sent", async () => {
