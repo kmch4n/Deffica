@@ -1,5 +1,5 @@
 // footer-branding.js
-// Adds BetterE-class branding to the footer
+// Adds Deffica branding to the footer (LOOK-005)
 
 (async function () {
     "use strict";
@@ -20,14 +20,18 @@
         return;
     }
 
-    // Add BetterE-class branding as a quiet link that inherits the footer's colour,
+    // LOOK-005: running again must not add a second link.
+    if (footerMessage.querySelector(".dfe-footer-link")) return;
+
+    // Add Deffica branding as a quiet link that inherits the footer's colour,
     // matching "Powered by WebClass" next to it.
     const link = document.createElement("a");
-    link.href = "https://github.com/kmch4n/BetterE-class";
+    link.className = "dfe-footer-link";
+    link.href = "https://github.com/kmch4n/Deffica";
     link.target = "_blank";
     link.rel = "noopener";
-    link.textContent = `BetterE-class v${version}`;
-    link.title = "BetterE-class - E-classを便利にする拡張機能";
+    link.textContent = `Deffica v${version}`;
+    link.title = "Deffica - e-class と DUET を便利にする拡張機能";
     link.style.color = "inherit";
 
     footerMessage.append(" | ", link);

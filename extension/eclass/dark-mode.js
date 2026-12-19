@@ -35,239 +35,254 @@
         },
     };
 
+    // LOOK-002: every rule is conditioned on html.dfe-dark, and :where() adds no specificity, so the same
+    // rules win as before. Scrollbar rules are written twice so they still reach the page's own scrollbar.
     function createDarkModeStyles() {
         const style = document.createElement("style");
         style.id = "dfe-dark-mode";
         style.textContent = `
       /* Base elements */
-      html, body {
+      html:where(.dfe-dark),
+      :where(html.dfe-dark) body {
         background-color: ${DARK_COLORS.bg.primary} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
 
       /* Links - GitHub style with subtle underline for accessibility */
       /* .dfe-scope UI is themed through dfe-tokens.css instead */
-      a:not(.dfe-scope *),
-      a:link:not(.dfe-scope *),
-      a:visited:not(.dfe-scope *) {
+      :where(html.dfe-dark) a:not(.dfe-scope *),
+      :where(html.dfe-dark) a:link:not(.dfe-scope *),
+      :where(html.dfe-dark) a:visited:not(.dfe-scope *) {
         color: ${DARK_COLORS.text.primary} !important;
         text-decoration: none !important;
         border-bottom: 1px dotted ${DARK_COLORS.text.secondary} !important;
         transition: all 0.2s ease !important;
       }
-      a:hover:not(.dfe-scope *),
-      a:focus:not(.dfe-scope *),
-      a:active:not(.dfe-scope *) {
+      :where(html.dfe-dark) a:hover:not(.dfe-scope *),
+      :where(html.dfe-dark) a:focus:not(.dfe-scope *),
+      :where(html.dfe-dark) a:active:not(.dfe-scope *) {
         color: ${DARK_COLORS.accent.blue} !important;
         border-bottom-style: solid !important;
         border-bottom-color: ${DARK_COLORS.accent.blue} !important;
       }
 
       /* Remove underline from navigation links */
-      .navbar a,
-      .nav a,
-      .breadcrumb a {
+      :where(html.dfe-dark) .navbar a,
+      :where(html.dfe-dark) .nav a,
+      :where(html.dfe-dark) .breadcrumb a {
         border-bottom: none !important;
       }
 
       /* Tables */
-      table {
+      :where(html.dfe-dark) table {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      table td, table th {
+      :where(html.dfe-dark) table td,
+      :where(html.dfe-dark) table th {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      table tr:hover td {
+      :where(html.dfe-dark) table tr:hover td {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
       }
 
       /* Panels and cards */
-      .panel, .panel-default, .panel-body, .panel-heading {
+      :where(html.dfe-dark) .panel,
+      :where(html.dfe-dark) .panel-default,
+      :where(html.dfe-dark) .panel-body,
+      :where(html.dfe-dark) .panel-heading {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
 
       /* Navbar - dark theme with subtle accent */
-      .navbar-default {
+      :where(html.dfe-dark) .navbar-default {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      .navbar-default .navbar-brand {
+      :where(html.dfe-dark) .navbar-default .navbar-brand {
         color: ${DARK_COLORS.text.primary} !important;
       }
-      .navbar-default .navbar-brand a {
+      :where(html.dfe-dark) .navbar-default .navbar-brand a {
         color: ${DARK_COLORS.accent.blue} !important;
         font-weight: 600 !important;
       }
-      .navbar-default .navbar-nav > li > a {
+      :where(html.dfe-dark) .navbar-default .navbar-nav > li > a {
         color: ${DARK_COLORS.text.primary} !important;
       }
-      .navbar-default .navbar-nav > li > a:hover,
-      .navbar-default .navbar-nav > li > a:focus {
+      :where(html.dfe-dark) .navbar-default .navbar-nav > li > a:hover,
+      :where(html.dfe-dark) .navbar-default .navbar-nav > li > a:focus {
         background-color: ${DARK_COLORS.bg.hover} !important;
         color: ${DARK_COLORS.accent.blue} !important;
       }
-      .navbar-default .navbar-nav > .active > a,
-      .navbar-default .navbar-nav > .active > a:hover,
-      .navbar-default .navbar-nav > .active > a:focus {
+      :where(html.dfe-dark) .navbar-default .navbar-nav > .active > a,
+      :where(html.dfe-dark) .navbar-default .navbar-nav > .active > a:hover,
+      :where(html.dfe-dark) .navbar-default .navbar-nav > .active > a:focus {
         background-color: ${DARK_COLORS.bg.hover} !important;
         color: ${DARK_COLORS.accent.blue} !important;
       }
-      .navbar-toggle {
+      :where(html.dfe-dark) .navbar-toggle {
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      .navbar-toggle .icon-bar {
+      :where(html.dfe-dark) .navbar-toggle .icon-bar {
         background-color: ${DARK_COLORS.text.primary} !important;
       }
 
       /* Navbar dropdown menus */
-      .navbar .dropdown-menu {
+      :where(html.dfe-dark) .navbar .dropdown-menu {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      .navbar .dropdown-menu > li > a {
+      :where(html.dfe-dark) .navbar .dropdown-menu > li > a {
         color: ${DARK_COLORS.text.primary} !important;
       }
-      .navbar .dropdown-menu > li > a:hover,
-      .navbar .dropdown-menu > li > a:focus {
+      :where(html.dfe-dark) .navbar .dropdown-menu > li > a:hover,
+      :where(html.dfe-dark) .navbar .dropdown-menu > li > a:focus {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.accent.blue} !important;
       }
-      .navbar .dropdown-menu .divider {
+      :where(html.dfe-dark) .navbar .dropdown-menu .divider {
         background-color: ${DARK_COLORS.border.primary} !important;
       }
 
       /* Footer */
-      footer,
-      .ft-footer {
+      :where(html.dfe-dark) footer,
+      :where(html.dfe-dark) .ft-footer {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
         color: ${DARK_COLORS.text.secondary} !important;
       }
-      .ft-footer_message {
+      :where(html.dfe-dark) .ft-footer_message {
         color: ${DARK_COLORS.text.secondary} !important;
       }
 
       /* Information boxes */
-      .info-list li, .infopkg {
+      :where(html.dfe-dark) .info-list li,
+      :where(html.dfe-dark) .infopkg {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
 
       /* Course tree */
-      .courseTree, .courseTree li,
-      .courseLevelOne, .courseLevelOne li,
-      .courseLevelTwo, .courseLevelTwo li {
+      :where(html.dfe-dark) .courseTree,
+      :where(html.dfe-dark) .courseTree li,
+      :where(html.dfe-dark) .courseLevelOne,
+      :where(html.dfe-dark) .courseLevelOne li,
+      :where(html.dfe-dark) .courseLevelTwo,
+      :where(html.dfe-dark) .courseLevelTwo li {
         background-color: transparent !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
 
       /* Inputs and textareas */
-      input[type="text"],
-      input[type="password"],
-      input[type="email"],
-      input[type="number"],
-      input[type="search"],
-      textarea,
-      select {
+      :where(html.dfe-dark) input[type="text"],
+      :where(html.dfe-dark) input[type="password"],
+      :where(html.dfe-dark) input[type="email"],
+      :where(html.dfe-dark) input[type="number"],
+      :where(html.dfe-dark) input[type="search"],
+      :where(html.dfe-dark) textarea,
+      :where(html.dfe-dark) select {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      input::placeholder,
-      textarea::placeholder {
+      :where(html.dfe-dark) input::placeholder,
+      :where(html.dfe-dark) textarea::placeholder {
         color: ${DARK_COLORS.text.secondary} !important;
       }
 
       /* Buttons */
-      .btn:not(.dfe-scope *), button:not(.dfe-scope *) {
+      :where(html.dfe-dark) .btn:not(.dfe-scope *),
+      :where(html.dfe-dark) button:not(.dfe-scope *) {
         background-color: ${DARK_COLORS.bg.hover} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      .btn:hover:not(.dfe-scope *), button:hover:not(.dfe-scope *) {
+      :where(html.dfe-dark) .btn:hover:not(.dfe-scope *),
+      :where(html.dfe-dark) button:hover:not(.dfe-scope *) {
         background-color: ${DARK_COLORS.border.primary} !important;
       }
-      .btn-primary {
+      :where(html.dfe-dark) .btn-primary {
         background-color: ${DARK_COLORS.accent.blue} !important;
         border-color: ${DARK_COLORS.accent.blue} !important;
         color: #0d1117 !important;
       }
-      .btn-primary:hover {
+      :where(html.dfe-dark) .btn-primary:hover {
         background-color: #479de8 !important;
       }
 
       /* Alerts */
-      .alert {
+      :where(html.dfe-dark) .alert {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      .alert-info {
+      :where(html.dfe-dark) .alert-info {
         background-color: rgba(88, 166, 255, 0.1) !important;
         border-color: ${DARK_COLORS.accent.blue} !important;
         color: ${DARK_COLORS.accent.blue} !important;
       }
-      .alert-warning {
+      :where(html.dfe-dark) .alert-warning {
         background-color: rgba(210, 153, 34, 0.1) !important;
         border-color: ${DARK_COLORS.accent.yellow} !important;
         color: ${DARK_COLORS.accent.yellow} !important;
       }
-      .alert-danger {
+      :where(html.dfe-dark) .alert-danger {
         background-color: rgba(255, 123, 114, 0.1) !important;
         border-color: ${DARK_COLORS.accent.red} !important;
         color: ${DARK_COLORS.accent.red} !important;
       }
 
       /* Modals */
-      .modal,
-      .modal-dialog,
-      .modal-content {
+      :where(html.dfe-dark) .modal,
+      :where(html.dfe-dark) .modal-dialog,
+      :where(html.dfe-dark) .modal-content {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      .modal-header,
-      .modal-body,
-      .modal-footer {
+      :where(html.dfe-dark) .modal-header,
+      :where(html.dfe-dark) .modal-body,
+      :where(html.dfe-dark) .modal-footer {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
-      .modal-title {
+      :where(html.dfe-dark) .modal-title {
         color: ${DARK_COLORS.text.primary} !important;
       }
-      .modal-backdrop {
+      :where(html.dfe-dark) .modal-backdrop {
         background-color: #000000 !important;
       }
 
       /* Breadcrumbs */
-      .breadcrumb {
+      :where(html.dfe-dark) .breadcrumb {
         background-color: ${DARK_COLORS.bg.secondary} !important;
       }
 
       /* Schedule table */
-      .schedule-table td {
+      :where(html.dfe-dark) .schedule-table td {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
 
       /* Side blocks */
-      .side_block, .sideblock, .side-block {
+      :where(html.dfe-dark) .side_block,
+      :where(html.dfe-dark) .sideblock,
+      :where(html.dfe-dark) .side-block {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
 
       /* Deadline warning - keep red emphasis (the highlight chip is themed through dfe-tokens.css) */
-      .course-contents-info:not(.dfe-deadline-chip) {
+      :where(html.dfe-dark) .course-contents-info:not(.dfe-deadline-chip) {
         color: ${DARK_COLORS.accent.red} !important;
         font-weight: bold !important;
         background-color: rgba(255, 123, 114, 0.15) !important;
@@ -275,251 +290,256 @@
       }
 
       /* List groups */
-      .list-group-item {
+      :where(html.dfe-dark) .list-group-item {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
 
       /* Wells */
-      .well {
+      :where(html.dfe-dark) .well {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
 
       /* Course tree titles and backgrounds */
-      .courseTree-levelTitle {
+      :where(html.dfe-dark) .courseTree-levelTitle {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
-      .courseLevelTwo li .title {
+      :where(html.dfe-dark) .courseLevelTwo li .title {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      .courseLevelTwo li h5 {
+      :where(html.dfe-dark) .courseLevelTwo li h5 {
         color: ${DARK_COLORS.text.primary} !important;
       }
-      .courseList li {
+      :where(html.dfe-dark) .courseList li {
         background-color: ${DARK_COLORS.bg.secondary} !important;
       }
 
       /* Course links and info */
-      .course-title a,
-      .course-data-box-normal a {
+      :where(html.dfe-dark) .course-title a,
+      :where(html.dfe-dark) .course-data-box-normal a {
         color: ${DARK_COLORS.text.primary} !important;
       }
-      .course-title a:hover,
-      .course-data-box-normal a:hover {
+      :where(html.dfe-dark) .course-title a:hover,
+      :where(html.dfe-dark) .course-data-box-normal a:hover {
         color: ${DARK_COLORS.accent.blue} !important;
       }
-      .course-info,
-      .course-memo,
-      .course-message {
+      :where(html.dfe-dark) .course-info,
+      :where(html.dfe-dark) .course-memo,
+      :where(html.dfe-dark) .course-message {
         color: ${DARK_COLORS.text.secondary} !important;
       }
 
       /* Side block titles */
-      .side-block-title,
-      #UserTopInfo .page-header {
+      :where(html.dfe-dark) .side-block-title,
+      :where(html.dfe-dark) #UserTopInfo .page-header {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
 
       /* Schedule table enhancements */
-      .schedule-table thead td,
-      .schedule-table thead th {
+      :where(html.dfe-dark) .schedule-table thead td,
+      :where(html.dfe-dark) .schedule-table thead th {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
-      .schedule-table thead th.active {
+      :where(html.dfe-dark) .schedule-table thead th.active {
         color: ${DARK_COLORS.accent.blue} !important;
       }
-      .schedule-table tbody td {
+      :where(html.dfe-dark) .schedule-table tbody td {
         background-color: ${DARK_COLORS.bg.secondary} !important;
       }
-      .schedule-table tbody td.active {
+      :where(html.dfe-dark) .schedule-table tbody td.active {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
       }
-      .schedule-table tbody td.blank,
-      .schedule-table tbody td.active-blank {
+      :where(html.dfe-dark) .schedule-table tbody td.blank,
+      :where(html.dfe-dark) .schedule-table tbody td.active-blank {
         background-color: ${DARK_COLORS.bg.primary} !important;
       }
-      .schedule-table-class_order {
+      :where(html.dfe-dark) .schedule-table-class_order {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
 
       /* Schedule list for mobile */
-      .schedule-list .class-order {
+      :where(html.dfe-dark) .schedule-list .class-order {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
-      .list-group-label-item {
+      :where(html.dfe-dark) .list-group-label-item {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
 
       /* Admin notices section */
-      #UserTopInfo,
-      #NewestInformations,
-      #AjaxInfoBox,
-      .infopkg {
+      :where(html.dfe-dark) #UserTopInfo,
+      :where(html.dfe-dark) #NewestInformations,
+      :where(html.dfe-dark) #AjaxInfoBox,
+      :where(html.dfe-dark) .infopkg {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
-      #UserTopInfo .page-header {
+      :where(html.dfe-dark) #UserTopInfo .page-header {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
 
       /* Info list */
-      .info-list,
-      .info-list li {
+      :where(html.dfe-dark) .info-list,
+      :where(html.dfe-dark) .info-list li {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      .info-list li.head {
+      :where(html.dfe-dark) .info-list li.head {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
-      .info-list li.odd,
-      .info-list li.eve {
+      :where(html.dfe-dark) .info-list li.odd,
+      :where(html.dfe-dark) .info-list li.eve {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
-      .info-list .exhibitionInfo {
+      :where(html.dfe-dark) .info-list .exhibitionInfo {
         color: ${DARK_COLORS.text.secondary} !important;
       }
-      .info-list a {
+      :where(html.dfe-dark) .info-list a {
         color: ${DARK_COLORS.text.primary} !important;
       }
-      .info-list a:hover {
+      :where(html.dfe-dark) .info-list a:hover {
         color: ${DARK_COLORS.accent.blue} !important;
       }
 
       /* Dropdown menus */
-      .dropdown-menu {
+      :where(html.dfe-dark) .dropdown-menu {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      .dropdown-menu > li > a {
+      :where(html.dfe-dark) .dropdown-menu > li > a {
         color: ${DARK_COLORS.text.primary} !important;
       }
-      .dropdown-menu > li > a:hover,
-      .dropdown-menu > li > a:focus {
+      :where(html.dfe-dark) .dropdown-menu > li > a:hover,
+      :where(html.dfe-dark) .dropdown-menu > li > a:focus {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.accent.blue} !important;
       }
-      .dropdown-menu .divider {
+      :where(html.dfe-dark) .dropdown-menu .divider {
         background-color: ${DARK_COLORS.border.primary} !important;
       }
 
       /* Fix white backgrounds from inline styles */
-      [style*="background: #fff"],
-      [style*="background: #ffffff"],
-      [style*="background-color: #fff"],
-      [style*="background-color: #ffffff"],
-      [style*="background-color: white"],
-      [style*="background: white"] {
+      :where(html.dfe-dark) [style*="background: #fff"],
+      :where(html.dfe-dark) [style*="background: #ffffff"],
+      :where(html.dfe-dark) [style*="background-color: #fff"],
+      :where(html.dfe-dark) [style*="background-color: #ffffff"],
+      :where(html.dfe-dark) [style*="background-color: white"],
+      :where(html.dfe-dark) [style*="background: white"] {
         background-color: ${DARK_COLORS.bg.secondary} !important;
       }
 
       /* Fix specific inline background colors */
-      [style*="background-color: #eaf4fc"],
-      [style*="background-color: #f8f8f8"],
-      [style*="background-color: #f9f9f9"],
-      [style*="background-color: #f7f7f7"],
-      [style*="background-color: #f0f0f0"] {
+      :where(html.dfe-dark) [style*="background-color: #eaf4fc"],
+      :where(html.dfe-dark) [style*="background-color: #f8f8f8"],
+      :where(html.dfe-dark) [style*="background-color: #f9f9f9"],
+      :where(html.dfe-dark) [style*="background-color: #f7f7f7"],
+      :where(html.dfe-dark) [style*="background-color: #f0f0f0"] {
         background-color: ${DARK_COLORS.bg.secondary} !important;
       }
 
       /* Fix white borders from inline styles */
-      [style*="border: solid #fff"],
-      [style*="border: solid #ffffff"],
-      [style*="border-color: #fff"],
-      [style*="border-color: #ffffff"],
-      [style*="border-color: white"] {
+      :where(html.dfe-dark) [style*="border: solid #fff"],
+      :where(html.dfe-dark) [style*="border: solid #ffffff"],
+      :where(html.dfe-dark) [style*="border-color: #fff"],
+      :where(html.dfe-dark) [style*="border-color: #ffffff"],
+      :where(html.dfe-dark) [style*="border-color: white"] {
         border-color: ${DARK_COLORS.border.primary} !important;
       }
 
       /* HTML table attributes */
-      table[bordercolor="#ffffff"],
-      table[bordercolor="#fff"],
-      table[bordercolor="white"] {
+      :where(html.dfe-dark) table[bordercolor="#ffffff"],
+      :where(html.dfe-dark) table[bordercolor="#fff"],
+      :where(html.dfe-dark) table[bordercolor="white"] {
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      table[bgcolor="#ffffff"],
-      table[bgcolor="#fff"],
-      table[bgcolor="white"],
-      td[bgcolor="#ffffff"],
-      td[bgcolor="#fff"],
-      td[bgcolor="white"],
-      tr[bgcolor="#ffffff"],
-      tr[bgcolor="#fff"],
-      tr[bgcolor="white"] {
+      :where(html.dfe-dark) table[bgcolor="#ffffff"],
+      :where(html.dfe-dark) table[bgcolor="#fff"],
+      :where(html.dfe-dark) table[bgcolor="white"],
+      :where(html.dfe-dark) td[bgcolor="#ffffff"],
+      :where(html.dfe-dark) td[bgcolor="#fff"],
+      :where(html.dfe-dark) td[bgcolor="white"],
+      :where(html.dfe-dark) tr[bgcolor="#ffffff"],
+      :where(html.dfe-dark) tr[bgcolor="#fff"],
+      :where(html.dfe-dark) tr[bgcolor="white"] {
         background-color: ${DARK_COLORS.bg.secondary} !important;
       }
 
       /* Images and icons - ensure they remain visible */
-      img {
+      :where(html.dfe-dark) img {
         opacity: 0.9;
       }
 
       /* Code blocks */
-      pre, code {
+      :where(html.dfe-dark) pre,
+      :where(html.dfe-dark) code {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
 
       /* Scrollbars */
-      ::-webkit-scrollbar {
+      :where(html.dfe-dark) ::-webkit-scrollbar,
+      html:where(.dfe-dark)::-webkit-scrollbar {
         width: 12px;
         height: 12px;
       }
-      ::-webkit-scrollbar-track {
+      :where(html.dfe-dark) ::-webkit-scrollbar-track,
+      html:where(.dfe-dark)::-webkit-scrollbar-track {
         background: ${DARK_COLORS.bg.primary};
       }
-      ::-webkit-scrollbar-thumb {
+      :where(html.dfe-dark) ::-webkit-scrollbar-thumb,
+      html:where(.dfe-dark)::-webkit-scrollbar-thumb {
         background: ${DARK_COLORS.bg.hover};
         border-radius: 6px;
       }
-      ::-webkit-scrollbar-thumb:hover {
+      :where(html.dfe-dark) ::-webkit-scrollbar-thumb:hover,
+      html:where(.dfe-dark)::-webkit-scrollbar-thumb:hover {
         background: ${DARK_COLORS.border.primary};
       }
 
       /* Timeline (course.php specific) */
-      .timeline-action {
+      :where(html.dfe-dark) .timeline-action {
         background-color: transparent !important;
       }
-      .timeline-messages {
+      :where(html.dfe-dark) .timeline-messages {
         background-color: transparent !important;
       }
-      .timeline-post-form {
+      :where(html.dfe-dark) .timeline-post-form {
         background-color: ${DARK_COLORS.bg.secondary} !important;
       }
 
       /* Tab navigation */
-      .nav-tabs {
+      :where(html.dfe-dark) .nav-tabs {
         border-bottom-color: ${DARK_COLORS.border.primary} !important;
       }
-      .nav-tabs > li > a {
+      :where(html.dfe-dark) .nav-tabs > li > a {
         color: ${DARK_COLORS.text.primary} !important;
         background-color: transparent !important;
         border-color: transparent !important;
       }
-      .nav-tabs > li > a:hover {
+      :where(html.dfe-dark) .nav-tabs > li > a:hover {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
         color: ${DARK_COLORS.accent.blue} !important;
       }
-      .nav-tabs > li.active > a,
-      .nav-tabs > li.active > a:hover,
-      .nav-tabs > li.active > a:focus {
+      :where(html.dfe-dark) .nav-tabs > li.active > a,
+      :where(html.dfe-dark) .nav-tabs > li.active > a:hover,
+      :where(html.dfe-dark) .nav-tabs > li.active > a:focus {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
         border-bottom-color: transparent !important;
@@ -527,136 +547,136 @@
       }
 
       /* Tab content */
-      .tab-content {
+      :where(html.dfe-dark) .tab-content {
         background-color: transparent !important;
       }
-      .tab-pane {
+      :where(html.dfe-dark) .tab-pane {
         background-color: transparent !important;
       }
 
       /* Form controls */
-      .form-control {
+      :where(html.dfe-dark) .form-control {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      .form-control:focus {
+      :where(html.dfe-dark) .form-control:focus {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         border-color: ${DARK_COLORS.accent.blue} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
 
       /* Labels and badges */
-      .label {
+      :where(html.dfe-dark) .label {
         background-color: ${DARK_COLORS.bg.hover} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
-      .badge {
+      :where(html.dfe-dark) .badge {
         background-color: ${DARK_COLORS.accent.blue} !important;
         color: ${DARK_COLORS.bg.primary} !important;
       }
 
       /* Page header */
-      .page-header {
+      :where(html.dfe-dark) .page-header {
         border-bottom-color: ${DARK_COLORS.border.primary} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
 
       /* Close button */
-      .close {
+      :where(html.dfe-dark) .close {
         color: ${DARK_COLORS.text.primary} !important;
         opacity: 0.6 !important;
       }
-      .close:hover {
+      :where(html.dfe-dark) .close:hover {
         color: ${DARK_COLORS.text.primary} !important;
         opacity: 1 !important;
       }
 
       /* Navbar active items - fix blue text */
-      .navbar-default .navbar-nav > .active > a {
+      :where(html.dfe-dark) .navbar-default .navbar-nav > .active > a {
         color: ${DARK_COLORS.text.primary} !important;
       }
 
       /* Scroll highlight animation - use dark yellow instead of light yellow */
-      [style*="background-color: rgb(255, 243, 205)"],
-      [style*="background-color:#fff3cd"] {
+      :where(html.dfe-dark) [style*="background-color: rgb(255, 243, 205)"],
+      :where(html.dfe-dark) [style*="background-color:#fff3cd"] {
         background-color: rgba(210, 153, 34, 0.3) !important;
       }
 
       /* Message page specific styles */
-      .pkgtitle.bgc_main {
+      :where(html.dfe-dark) .pkgtitle.bgc_main {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
-      dt.bgc_main {
+      :where(html.dfe-dark) dt.bgc_main {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
-      th.bgc_main {
+      :where(html.dfe-dark) th.bgc_main {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
-      .bgc_main {
+      :where(html.dfe-dark) .bgc_main {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
 
       /* Message editinfo table */
-      table.editinfo {
+      :where(html.dfe-dark) table.editinfo {
         background-color: transparent !important;
       }
-      table.editinfo th {
+      :where(html.dfe-dark) table.editinfo th {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      table.editinfo td {
+      :where(html.dfe-dark) table.editinfo td {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      table.editinfo tr.opsection td {
+      :where(html.dfe-dark) table.editinfo tr.opsection td {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      table.editinfo input,
-      table.editinfo textarea,
-      table.editinfo select {
+      :where(html.dfe-dark) table.editinfo input,
+      :where(html.dfe-dark) table.editinfo textarea,
+      :where(html.dfe-dark) table.editinfo select {
         background-color: ${DARK_COLORS.bg.hover} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
 
       /* Message list styles */
-      .msg table {
+      :where(html.dfe-dark) .msg table {
         background-color: transparent !important;
       }
-      .msg table th {
+      :where(html.dfe-dark) .msg table th {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
-      .msg table td {
+      :where(html.dfe-dark) .msg table td {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      .msg table tr:hover td {
+      :where(html.dfe-dark) .msg table tr:hover td {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
       }
 
       /* Message header compose */
-      .msg .header_compose td {
+      :where(html.dfe-dark) .msg .header_compose td {
         background-color: ${DARK_COLORS.bg.secondary} !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
 
       /* Sort icons in message table headers */
-      .sorticon {
+      :where(html.dfe-dark) .sorticon {
         color: ${DARK_COLORS.text.secondary} !important;
       }
 
       /* Checkboxes - dark mode styling */
-      input[type="checkbox"] {
+      :where(html.dfe-dark) input[type="checkbox"] {
         appearance: none !important;
         -webkit-appearance: none !important;
         width: 16px !important;
@@ -668,14 +688,14 @@
         position: relative !important;
         vertical-align: middle !important;
       }
-      input[type="checkbox"]:hover {
+      :where(html.dfe-dark) input[type="checkbox"]:hover {
         border-color: ${DARK_COLORS.accent.blue} !important;
       }
-      input[type="checkbox"]:checked {
+      :where(html.dfe-dark) input[type="checkbox"]:checked {
         background-color: ${DARK_COLORS.accent.blue} !important;
         border-color: ${DARK_COLORS.accent.blue} !important;
       }
-      input[type="checkbox"]:checked::after {
+      :where(html.dfe-dark) input[type="checkbox"]:checked::after {
         content: "✓" !important;
         position: absolute !important;
         top: -2px !important;
@@ -686,32 +706,32 @@
       }
 
       /* Message page table rows */
-      #MsgBox,
-      #MsgBox tbody,
-      #MsgBox thead {
+      :where(html.dfe-dark) #MsgBox,
+      :where(html.dfe-dark) #MsgBox tbody,
+      :where(html.dfe-dark) #MsgBox thead {
         background-color: transparent !important;
       }
-      #MsgBox tr,
-      #MsgBox tr.odd,
-      #MsgBox tr.eve {
+      :where(html.dfe-dark) #MsgBox tr,
+      :where(html.dfe-dark) #MsgBox tr.odd,
+      :where(html.dfe-dark) #MsgBox tr.eve {
         background-color: ${DARK_COLORS.bg.secondary} !important;
       }
-      #MsgBox td {
+      :where(html.dfe-dark) #MsgBox td {
         background-color: transparent !important;
         color: ${DARK_COLORS.text.primary} !important;
       }
-      #MsgBox tr:hover,
-      #MsgBox tr:hover td {
+      :where(html.dfe-dark) #MsgBox tr:hover,
+      :where(html.dfe-dark) #MsgBox tr:hover td {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
       }
-      #MsgBox td[bgcolor="#EEEEEE"],
-      #MsgBox td[bgcolor="#161b22"] {
+      :where(html.dfe-dark) #MsgBox td[bgcolor="#EEEEEE"],
+      :where(html.dfe-dark) #MsgBox td[bgcolor="#161b22"] {
         background-color: ${DARK_COLORS.bg.secondary} !important;
       }
 
       /* Message page buttons (削除, 既読にする, ダウンロード) */
-      .msg input[type="submit"],
-      form[name="condition"] input[type="submit"] {
+      :where(html.dfe-dark) .msg input[type="submit"],
+      :where(html.dfe-dark) form[name="condition"] input[type="submit"] {
         background-color: ${DARK_COLORS.bg.hover} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border: 1px solid ${DARK_COLORS.border.primary} !important;
@@ -720,45 +740,45 @@
         cursor: pointer !important;
         transition: all 0.2s !important;
       }
-      .msg input[type="submit"]:hover,
-      form[name="condition"] input[type="submit"]:hover {
+      :where(html.dfe-dark) .msg input[type="submit"]:hover,
+      :where(html.dfe-dark) form[name="condition"] input[type="submit"]:hover {
         background-color: ${DARK_COLORS.bg.tertiary} !important;
         border-color: ${DARK_COLORS.accent.blue} !important;
       }
 
       /* Message page header area */
-      .msg table[align="center"],
-      form[name="condition"] > table,
-      form[name="condition"] table {
+      :where(html.dfe-dark) .msg table[align="center"],
+      :where(html.dfe-dark) form[name="condition"] > table,
+      :where(html.dfe-dark) form[name="condition"] table {
         background-color: transparent !important;
       }
-      .msg table[align="center"] td,
-      form[name="condition"] > table td,
-      form[name="condition"] table td,
-      form[name="condition"] td {
+      :where(html.dfe-dark) .msg table[align="center"] td,
+      :where(html.dfe-dark) form[name="condition"] > table td,
+      :where(html.dfe-dark) form[name="condition"] table td,
+      :where(html.dfe-dark) form[name="condition"] td {
         background-color: transparent !important;
       }
 
       /* Message page dimgray text */
-      .dimgray {
+      :where(html.dfe-dark) .dimgray {
         color: ${DARK_COLORS.text.secondary} !important;
       }
 
       /* Message page - force all tables and cells to be dark */
-      form[enctype="multipart/form-data"] table,
-      form[enctype="multipart/form-data"] tbody,
-      form[enctype="multipart/form-data"] tr,
-      form[enctype="multipart/form-data"] td:not([class*="bgc_"]) {
+      :where(html.dfe-dark) form[enctype="multipart/form-data"] table,
+      :where(html.dfe-dark) form[enctype="multipart/form-data"] tbody,
+      :where(html.dfe-dark) form[enctype="multipart/form-data"] tr,
+      :where(html.dfe-dark) form[enctype="multipart/form-data"] td:not([class*="bgc_"]) {
         background-color: transparent !important;
       }
 
       /* Message page specific - white background override */
-      body table,
-      body table tbody,
-      body table tr {
+      :where(html.dfe-dark) body table,
+      :where(html.dfe-dark) body table tbody,
+      :where(html.dfe-dark) body table tr {
         background-color: transparent !important;
       }
-      body table td:not(.bgc_main):not([bgcolor]) {
+      :where(html.dfe-dark) body table td:not(.bgc_main):not([bgcolor]) {
         background-color: transparent !important;
       }
     `;
