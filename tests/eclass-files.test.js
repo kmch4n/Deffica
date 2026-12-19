@@ -4,7 +4,7 @@ const test = require("node:test");
 const { createPage, createFrames, load } = require("./eclass-dom");
 
 const SETTINGS_KEY = "deffica:eclass:settings";
-const REPORTS_URL = "https://eclass.doshisha.ac.jp/webclass/course.php/101/my-reports";
+const REPORTS_URL = "https://eclass.doshisha.ac.jp/webclass/course.php/101/my-reports?view=1";
 const TEXT_URL = "https://eclass.doshisha.ac.jp/webclass/txtbk_show_text.php?id=1";
 const QUIZ_URL = "https://eclass.doshisha.ac.jp/webclass/qstn_frame.php";
 const PDF_URL = "https://eclass.doshisha.ac.jp/webclass/data/course01/sample.pdf";
@@ -30,10 +30,14 @@ const FILE_LINKS = [
     '<a id="download" href="/webclass/course.php/101/my-reports/download?id=1">report</a>',
     '<a id="pdf" href="sample.pdf">pdf</a>',
 ];
+// The second logout and script links, and "#top" on this page's "?view=1", would count as files without the
+// exclusions.
 const OTHER_LINKS = [
     '<a id="logout" href="/webclass/logout/">logout</a>',
+    '<a id="logout-query" href="/webclass/logout/?file=1">logout</a>',
     '<a id="top" href="#top">top</a>',
     '<a id="script" href="javascript:void(0)">script</a>',
+    '<a id="script-file" href="javascript:x.pdf">script</a>',
 ];
 const COURSE_LINK = '<a id="course" href="/webclass/course.php/101/" target="_blank">course</a>';
 
@@ -63,7 +67,9 @@ test("FILE-003: file links get target=_blank and rel=noopener, logout and in-pag
     await page.flush();
 
     for (const id of ["download", "pdf"]) assert.deepEqual(attributes(page, id), NEW_TAB, id);
-    for (const id of ["logout", "top", "script"]) assert.deepEqual(attributes(page, id), UNTOUCHED, id);
+    for (const id of ["logout", "logout-query", "top", "script", "script-file"]) {
+        assert.deepEqual(attributes(page, id), UNTOUCHED, id);
+    }
 });
 
 test("FILE-003: with the switch off no file link changes, and course links lose target=_blank either way", async () => {
@@ -137,7 +143,8 @@ test("FILE-004: with the switch off the link keeps its onclick", async () => {
 });
 
 test("FILE-004: a quiz PDF link stays visible and nothing is posted", async () => {
-    const question = `<p>before <a href="${PDF_URL}" target="_blank">open</a> after</p>`;
+    // The attachment link shows that the script did run in this frame.
+    const question = `<p>before <a href="${PDF_URL}" target="_blank">open</a> after</p>${ATTACHMENT}`;
     const tree = createFrames({
         url: QUIZ_URL,
         html: "",
@@ -150,10 +157,12 @@ test("FILE-004: a quiz PDF link stays visible and nothing is posted", async () =
     tree.load("question", OPENER);
     tree.load("button", OPENER);
     const { document } = tree.frame("question");
-    const before = document.body.innerHTML;
+    const paragraph = document.querySelector("p");
+    const before = paragraph.innerHTML;
     await tree.advance(150);
 
-    assert.equal(document.querySelector("a").getClientRects().length, 1);
-    assert.equal(document.body.innerHTML, before);
+    assert.equal(document.querySelector('a[href*="file_down.php"]').hasAttribute("onclick"), false);
+    assert.equal(paragraph.querySelector("a").getClientRects().length, 1);
+    assert.equal(paragraph.innerHTML, before);
     assert.deepEqual(tree.top.posts, []);
 });

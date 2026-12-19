@@ -16,14 +16,16 @@ function inbox({
     ids = [1, 2, 3],
     download = '<button type="submit" name="downloadmsg">ダウンロード</button>',
     unset = '<button type="submit" name="UNSET_UNREADFLAG">既読にする</button>',
+    tableStyle = "",
+    listStyle = "display: none",
 } = {}) {
     return (
         `<form id="message-form" action="${action}">` +
         download +
         unset +
         '<input type="checkbox" name="autochecker" />' +
-        `<table id="MsgListTable"><tbody><tr><td>${boxes(ids)}</td></tr></tbody></table>` +
-        `<div style="display: none">${boxes(ids)}</div>` +
+        `<table id="MsgListTable" style="${tableStyle}"><tbody><tr><td>${boxes(ids)}</td></tr></tbody></table>` +
+        `<div style="${listStyle}">${boxes(ids)}</div>` +
         download +
         "</form>"
     );
@@ -90,6 +92,22 @@ test("MSG-003: a click checks the visible boxes and autochecker, disables both b
     assert.equal(page.submits.length, 1);
     assert.ok(page.submits[0] === unsetButton(page));
     assert.equal(page.submissions.length, 1);
+});
+
+test("MSG-003: the visible list's boxes are checked, or the table's when no box is visible", async () => {
+    // autochecker, then the table's three boxes, then the other list's three.
+    for (const [styles, expected] of [
+        [{ tableStyle: "display: none", listStyle: "" }, [true, false, false, false, true, true, true]],
+        [{ tableStyle: "display: none" }, [true, true, true, true, false, false, false]],
+    ]) {
+        const page = await open(inbox(styles));
+
+        added(page)[0].click();
+        await page.flush();
+
+        assert.deepEqual(checked(page), expected, JSON.stringify(styles));
+        assert.equal(page.submissions.length, 1);
+    }
 });
 
 test("MSG-003: an empty inbox or a page without the download button gets nothing; without UNSET_UNREADFLAG a click changes nothing", async () => {
