@@ -7,8 +7,8 @@ function loadQuizText() {
     const context = {};
     context.window = context;
     vm.createContext(context);
-    vm.runInContext(fs.readFileSync("extension/utils/quiz-text.js", "utf8"), context);
-    return context.BetterEclassUtils.quizText;
+    vm.runInContext(fs.readFileSync("extension/eclass/utils/quiz-text.js", "utf8"), context);
+    return context.DefficaEclass.quizText;
 }
 
 function createDocument(element) {
@@ -28,35 +28,35 @@ function createPrompt(lines, { rendered = true } = {}) {
     });
 }
 
-test("reads every paragraph as one line each", () => {
+test("QUIZ-001: reads every paragraph as one line each", () => {
     const { getQuestionText } = loadQuizText();
     const lines = [
-        "第2回 提出課題",
-        "（１）日本に限らず、有史以来、世界的に平均寿命が延びて来ているが、",
-        "　　　どのような理由で人類の平均寿命は延びてきたのかについて答えよ。",
-        "※提出期限があります。順守してください。",
+        "〇〇の確認テスト",
+        "問１　次の文の 〇〇 にあてはまる語を選びなさい。",
+        "　　　なお、△△と□□は別のものとします。",
+        "※選べるのは1つだけです。",
     ];
 
     assert.equal(getQuestionText(createPrompt(lines)), lines.join("\n"));
 });
 
-test("keeps full-width indentation and a single blank line for empty paragraphs", () => {
+test("QUIZ-001: keeps full-width indentation and a single blank line for empty paragraphs", () => {
     const { getQuestionText } = loadQuizText();
-    const lines = ["「第2回 資料」を見て", "　要点を1000字程度で記せ。", "", "", "提出ファイルは、Word形式です。"];
+    const lines = ["図の 〇〇 を見てください。", "　△△の例を1つ挙げなさい。", "", "", "書き方は自由です。"];
 
     assert.equal(
         getQuestionText(createPrompt(lines)),
-        "「第2回 資料」を見て\n　要点を1000字程度で記せ。\n\n提出ファイルは、Word形式です。",
+        "図の 〇〇 を見てください。\n　△△の例を1つ挙げなさい。\n\n書き方は自由です。",
     );
 });
 
-test("uses textContent when the frame is not rendered", () => {
+test("QUIZ-001: uses textContent when the frame is not rendered", () => {
     const { getQuestionText } = loadQuizText();
 
     assert.equal(getQuestionText(createPrompt(["Line 1", "Line 2"], { rendered: false })), "Line 1\nLine 2");
 });
 
-test("falls back to the whole element when there are no paragraphs", () => {
+test("QUIZ-001: falls back to the whole element when there are no paragraphs", () => {
     const { getQuestionText } = loadQuizText();
 
     assert.equal(

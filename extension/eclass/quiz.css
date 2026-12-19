@@ -1,61 +1,61 @@
 /* Hallmark · component: quiz copy/export controls · genre: modern-minimal · tone: utilitarian
- * theme: custom (host-matched; tokens in bec-tokens.css, buttons in bec-controls.css)
+ * theme: custom (host-matched; tokens in dfe-tokens.css, buttons in dfe-controls.css)
  * states: default · hover · focus · active · disabled · loading · error · success
  */
 
 /* ---- Left column: copy all / export all ----------------------------------- */
 
-.bec-quiz-export {
+.dfe-quiz-export {
     box-sizing: border-box;
     display: grid;
-    gap: var(--bec-space-xs);
-    margin: var(--bec-space-sm) var(--bec-space-2xs);
+    gap: var(--dfe-space-xs);
+    margin: var(--dfe-space-sm) var(--dfe-space-2xs);
     min-width: 0;
 }
 
-.bec-quiz-export__actions {
+.dfe-quiz-export__actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--bec-space-2xs);
+    gap: var(--dfe-space-2xs);
 }
 
-.bec-quiz-export .bec-btn {
+.dfe-quiz-export .dfe-btn {
     width: 100%;
 }
 
-.bec-quiz-export .bec-message,
-.bec-quiz-export .bec-progress {
-    font-size: var(--bec-text-xs);
+.dfe-quiz-export .dfe-message,
+.dfe-quiz-export .dfe-progress {
+    font-size: var(--dfe-text-xs);
 }
 
-.bec-quiz-export [hidden] {
+.dfe-quiz-export [hidden] {
     display: none;
 }
 
 /* ---- Question frame: copy this question ----------------------------------- */
 
-.bec-quiz-copy {
+.dfe-quiz-copy {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--bec-space-sm);
-    margin-bottom: var(--bec-space-md);
+    gap: var(--dfe-space-sm);
+    margin-bottom: var(--dfe-space-md);
 }
 
-.bec-quiz-copy .bec-message[hidden] {
+.dfe-quiz-copy .dfe-message[hidden] {
     display: none;
 }
 
 /* ---- Answer frame: attachment actions ------------------------------------- */
 
-.bec-quiz-attachment {
+.dfe-quiz-attachment {
     display: inline-flex;
-    gap: var(--bec-space-2xs);
-    margin-left: var(--bec-space-sm);
+    gap: var(--dfe-space-2xs);
+    margin-left: var(--dfe-space-sm);
     vertical-align: middle;
 }
 
-.bec-quiz-attachment .bec-btn--icon {
+.dfe-quiz-attachment .dfe-btn--icon {
     width: 26px;
     height: 26px;
 }

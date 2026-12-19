@@ -4,7 +4,7 @@
 (function () {
     "use strict";
 
-    console.log("[BetterE-class] Quiz copy button script initialized");
+    console.log("[Deffica] Quiz copy button script initialized");
 
     // Declared before init() runs, which can happen synchronously below.
     let message = null;
@@ -51,24 +51,24 @@
         }
 
         // Check if button already exists
-        if (questionElement.parentElement?.querySelector(".betterEclass-quiz-copy-btn")) {
+        if (questionElement.parentElement?.querySelector(".dfe-quiz-copy-btn")) {
             return true;
         }
 
-        const controls = window.BetterEclassUtils && window.BetterEclassUtils.controls;
+        const controls = window.DefficaEclass && window.DefficaEclass.controls;
         if (!controls) return true;
 
         const wrapper = document.createElement("div");
-        wrapper.className = "bec-scope bec-quiz-copy";
+        wrapper.className = "dfe-scope dfe-quiz-copy";
         const button = controls.createButton({
             icon: "clipboard",
             label: "問題をコピー",
             title: "この問題と選択肢をクリップボードにコピーします",
             onClick: () => copyQuizToClipboard(button),
         });
-        button.classList.add("betterEclass-quiz-copy-btn");
+        button.classList.add("dfe-quiz-copy-btn");
         message = document.createElement("span");
-        message.className = "bec-message";
+        message.className = "dfe-message";
         message.setAttribute("role", "status");
         message.hidden = true;
         wrapper.append(button, message);
@@ -92,9 +92,9 @@
             // Extract question text from current document
             let questionText = "";
             try {
-                questionText = window.BetterEclassUtils.quizText.getQuestionText(document);
+                questionText = DefficaEclass.quizText.getQuestionText(document);
             } catch (error) {
-                console.error("[BetterE-class] Error accessing question text:", error);
+                console.error("[Deffica] Error accessing question text:", error);
             }
 
             // Extract answer options from answer frame
@@ -122,7 +122,7 @@
                     }
                 });
             } catch (error) {
-                console.error("[BetterE-class] Error accessing answer frame:", error);
+                console.error("[Deffica] Error accessing answer frame:", error);
             }
 
             // Format text
@@ -143,15 +143,15 @@
             await navigator.clipboard.writeText(formattedText);
             showNotification("コピーしました", "success");
         } catch (error) {
-            console.error("[BetterE-class] Error copying quiz:", error);
+            console.error("[Deffica] Error copying quiz:", error);
             showNotification("コピーに失敗しました", "error");
         }
     }
 
     // Success shows only as the button's check mark; errors are explained next to the button.
     function showNotification(text, type = "success") {
-        const controls = window.BetterEclassUtils.controls;
-        const button = document.querySelector(".betterEclass-quiz-copy-btn");
+        const controls = DefficaEclass.controls;
+        const button = document.querySelector(".dfe-quiz-copy-btn");
         controls.setButtonState(button, type === "success" ? "success" : "error");
         controls.setMessage(message, "error", type === "success" ? "" : text);
     }

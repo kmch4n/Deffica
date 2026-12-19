@@ -13,9 +13,9 @@
         }
     }
 
-    const CONTROLLER_KEY = "__betterEclassQuizExportController";
+    const CONTROLLER_KEY = "__dfeQuizExportController";
     // Set by quiz-export-all.js on the button frame window; it owns the buttons and messages.
-    const UI_KEY = "__betterEclassQuizExportUI";
+    const UI_KEY = "__dfeQuizExportUI";
     const COMPLETION_RESET_MS = 3000;
     const FRAME_WAIT_TIMEOUT_MS = 30000;
     const FIRST_QUESTION_NOOP_GRACE_MS = 2000;
@@ -109,7 +109,7 @@
     }
 
     function getQuestionText(questionDoc) {
-        return window.BetterEclassUtils.quizText.getQuestionText(questionDoc);
+        return DefficaEclass.quizText.getQuestionText(questionDoc);
     }
 
     function detectAnswerLayout(answerDoc) {
@@ -159,7 +159,7 @@
         const layoutNotice = createAnswerLayoutNotice(layoutType);
         if (layoutNotice) answers.push(layoutNotice);
         console.info(
-            `[BetterE-class] Question ${questionNumber}: exported the prompt without option extraction because answer layout '${layoutType}' is not option-based.`,
+            `[Deffica] Question ${questionNumber}: exported the prompt without option extraction because answer layout '${layoutType}' is not option-based.`,
         );
         return { answers, layoutType, warnings };
     }
@@ -295,7 +295,7 @@
     function notify(tone, text) {
         const ui = getUI();
         if (ui) ui.showMessage(tone, text);
-        else console.warn("[BetterE-class] Quiz export:", text);
+        else console.warn("[Deffica] Quiz export:", text);
     }
 
     function clearCompletionReset() {
@@ -546,7 +546,7 @@
         const total = state.exportData.length;
         const done = state.mode === "copy" ? `${total}問をコピーしました` : `${total}問をファイルに保存しました`;
         if (state.warnings.length === 0) return { tone: "success", text: done };
-        state.warnings.forEach((warning) => console.warn("[BetterE-class]", warning));
+        state.warnings.forEach((warning) => console.warn("[Deffica]", warning));
         return { tone: "info", text: `${done}。${state.warnings.length}問は回答欄を読み取れませんでした` };
     }
 
@@ -561,10 +561,7 @@
                 await copyText(state.outputText);
                 state.phase = "completed";
             } catch (error) {
-                console.info(
-                    "[BetterE-class] Quiz collection completed; waiting for a focused copy action:",
-                    error.message,
-                );
+                console.info("[Deffica] Quiz collection completed; waiting for a focused copy action:", error.message);
                 state.phase = "completed-awaiting-copy";
             }
         } else {
@@ -592,7 +589,7 @@
         try {
             await navigateToQuestion(runId, firstQuestionNumber, snapshot);
         } catch (error) {
-            console.warn("[BetterE-class] Export completed, but the first question could not be restored:", error);
+            console.warn("[Deffica] Export completed, but the first question could not be restored:", error);
         }
     }
 
@@ -694,7 +691,7 @@
             await runExport(runId);
         } catch (error) {
             if (state.runId !== runId) return;
-            console.error("[BetterE-class] Quiz export failed:", error);
+            console.error("[Deffica] Quiz export failed:", error);
             state.phase = "failed";
             state.lastError = error.message;
             syncUI();
@@ -728,16 +725,18 @@
         getState: () => state,
     };
 
+    // ECORE-005: messages without Deffica's mark are ignored.
     window.addEventListener("message", (event) => {
         if (event.origin !== window.location.origin) return;
-        if (event.data?.source === "better-eclass" && event.data.type === "quiz-export-ui-ready") {
+        if (event.data?.source === "__deffica_eclass" && event.data.type === "quiz-export-ui-ready") {
             syncUI();
         }
     });
 
     try {
+        // ECORE-005: the message carries Deffica's mark.
         getFrame("button")?.postMessage(
-            { source: "better-eclass", type: "quiz-export-controller-ready" },
+            { source: "__deffica_eclass", type: "quiz-export-controller-ready" },
             window.location.origin,
         );
     } catch (_error) {

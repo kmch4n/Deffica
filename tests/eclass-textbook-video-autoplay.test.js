@@ -4,7 +4,7 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 function loadAutoplayHelpers() {
-    const source = fs.readFileSync("extension/textbook-video-autoplay.js", "utf8");
+    const source = fs.readFileSync("extension/eclass/textbook-video-autoplay.js", "utf8");
     const exposedSource = source.replace(
         /\n\s*if \(!settingsAPI\) return;/,
         "\n    window.__videoAutoplayTest = { findNextPageNumber, decideEndedAction, applyStartMute, setMutedByScript, consumeScriptMute };\n    if (!settingsAPI) return;",
@@ -24,7 +24,7 @@ function loadAutoplayHelpers() {
     return context.window.__videoAutoplayTest;
 }
 
-test("finds the next section number in numeric order", () => {
+test("VIDEO-005: finds the next section number in numeric order", () => {
     const { findNextPageNumber } = loadAutoplayHelpers();
 
     assert.equal(findNextPageNumber("1", ["1", "2", "3"]), 2);
@@ -33,14 +33,14 @@ test("finds the next section number in numeric order", () => {
     assert.equal(findNextPageNumber(null, ["1", "2"]), null);
 });
 
-test("does nothing after a video ends while auto-advance is disabled", () => {
+test("VIDEO-005: does nothing after a video ends while auto-advance is disabled", () => {
     const { decideEndedAction } = loadAutoplayHelpers();
     const result = decideEndedAction({ enabled: false, index: 0, count: 1, nextPage: 2 });
 
     assert.equal(result.action, "none");
 });
 
-test("plays the next video on the same page before moving on", () => {
+test("VIDEO-005: plays the next video on the same page before moving on", () => {
     const { decideEndedAction } = loadAutoplayHelpers();
     const result = decideEndedAction({ enabled: true, index: 0, count: 2, nextPage: 2 });
 
@@ -48,7 +48,7 @@ test("plays the next video on the same page before moving on", () => {
     assert.equal(result.index, 1);
 });
 
-test("moves to the next section after the last video on the page", () => {
+test("VIDEO-005: moves to the next section after the last video on the page", () => {
     const { decideEndedAction } = loadAutoplayHelpers();
     const result = decideEndedAction({ enabled: true, index: 1, count: 2, nextPage: 3 });
 
@@ -56,14 +56,14 @@ test("moves to the next section after the last video on the page", () => {
     assert.equal(result.page, 3);
 });
 
-test("stops after the last video of the last section", () => {
+test("VIDEO-005: stops after the last video of the last section", () => {
     const { decideEndedAction } = loadAutoplayHelpers();
     const result = decideEndedAction({ enabled: true, index: 0, count: 1, nextPage: null });
 
     assert.equal(result.action, "none");
 });
 
-test("sets a video's starting mute state only once", () => {
+test("VIDEO-006: sets a video's starting mute state only once", () => {
     const { applyStartMute } = loadAutoplayHelpers();
     const video = { muted: false, dataset: {} };
 
@@ -75,7 +75,7 @@ test("sets a video's starting mute state only once", () => {
     assert.equal(video.muted, false);
 });
 
-test("tells script mute changes apart from the user's", () => {
+test("VIDEO-006: tells script mute changes apart from the user's", () => {
     const { setMutedByScript, consumeScriptMute } = loadAutoplayHelpers();
     const video = { muted: false, dataset: {} };
 

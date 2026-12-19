@@ -10,7 +10,7 @@ async function createHarness(currentUrl = "https://eclass.doshisha.ac.jp/webclas
         opened.push({ url, target });
     };
     const context = {
-        BetterEclassUtils: {
+        DefficaEclass: {
             settings: {
                 async getSettings() {
                     return { preventMessagePopup: true };
@@ -38,7 +38,7 @@ async function createHarness(currentUrl = "https://eclass.doshisha.ac.jp/webclas
     };
     context.window = context;
     vm.createContext(context);
-    vm.runInContext(fs.readFileSync("extension/message-interceptor.js", "utf8"), context);
+    vm.runInContext(fs.readFileSync("extension/eclass/message-interceptor.js", "utf8"), context);
     await new Promise((resolve) => setImmediate(resolve));
 
     return {
@@ -84,14 +84,14 @@ function createClickEvent({ href = "", onclick = "" }) {
     };
 }
 
-test("does not replace the global window.open function", async () => {
+test("MSG-002: does not replace the global window.open function", async () => {
     const harness = await createHarness();
 
     assert.equal(harness.context.open, harness.originalOpen);
     assert.equal(harness.context.filedownload, undefined);
 });
 
-test("opens explicit message helper navigation in a normal tab", async () => {
+test("MSG-002: opens explicit message helper navigation in a normal tab", async () => {
     const harness = await createHarness();
     const click = createClickEvent({ onclick: "openMessageWindow('msg_viewer.php?id=10')" });
 
@@ -102,7 +102,7 @@ test("opens explicit message helper navigation in a normal tab", async () => {
     assert.deepEqual(harness.opened, [{ url: "msg_viewer.php?id=10", target: "_blank" }]);
 });
 
-test("keeps message-to-message navigation in the current tab", async () => {
+test("MSG-002: keeps message-to-message navigation in the current tab", async () => {
     const harness = await createHarness("https://eclass.doshisha.ac.jp/webclass/msg_viewer.php?id=1");
     const targetUrl = "https://eclass.doshisha.ac.jp/webclass/msg_editor.php?id=2";
     const click = createClickEvent({ href: targetUrl });
@@ -113,7 +113,7 @@ test("keeps message-to-message navigation in the current tab", async () => {
     assert.equal(harness.context.location.href, targetUrl);
 });
 
-test("does not intercept quiz filedownload handlers", async () => {
+test("MSG-002: does not intercept quiz filedownload handlers", async () => {
     const harness = await createHarness("https://eclass.doshisha.ac.jp/webclass/qstn_frame.php");
     const click = createClickEvent({ onclick: "filedownload('file_down.php?id=1')" });
 
@@ -124,7 +124,7 @@ test("does not intercept quiz filedownload handlers", async () => {
     assert.equal(harness.opened.length, 0);
 });
 
-test("keeps navigation inside the new messages.php inbox in the current tab", async () => {
+test("MSG-002: keeps navigation inside the new messages.php inbox in the current tab", async () => {
     const harness = await createHarness("https://eclass.doshisha.ac.jp/webclass/messages.php/inbox");
     const targetUrl = "https://eclass.doshisha.ac.jp/webclass/messages.php/inbox/abc?page=1";
     const click = createClickEvent({ href: targetUrl });
@@ -135,7 +135,7 @@ test("keeps navigation inside the new messages.php inbox in the current tab", as
     assert.equal(harness.context.location.href, targetUrl);
 });
 
-test("opens the top-page message window helper for messages.php in a normal tab", async () => {
+test("MSG-002: opens the top-page message window helper for messages.php in a normal tab", async () => {
     const harness = await createHarness("https://eclass.doshisha.ac.jp/webclass/");
     const click = createClickEvent({ onclick: "return openMessageWindow('/webclass/messages.php/inbox')" });
 
@@ -145,7 +145,7 @@ test("opens the top-page message window helper for messages.php in a normal tab"
     assert.deepEqual(harness.opened, [{ url: "/webclass/messages.php/inbox", target: "_blank" }]);
 });
 
-test("does not treat other pages as message pages", async () => {
+test("MSG-002: does not treat other pages as message pages", async () => {
     const harness = await createHarness("https://eclass.doshisha.ac.jp/webclass/messages.php/inbox");
     const click = createClickEvent({ href: "https://eclass.doshisha.ac.jp/webclass/information.php/post/1/" });
 

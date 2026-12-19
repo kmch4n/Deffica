@@ -1,11 +1,11 @@
 // controls.js
-// Shared buttons for BetterE-class UI injected into e-class pages. Styles live in bec-controls.css,
-// and the buttons must sit inside a .bec-scope element so the bec-tokens.css tokens apply.
+// Shared buttons for Deffica UI injected into e-class pages. Styles live in dfe-controls.css,
+// and the buttons must sit inside a .dfe-scope element so the dfe-tokens.css tokens apply.
 
 (function () {
     "use strict";
 
-    const icons = () => window.BetterEclassUtils && window.BetterEclassUtils.icons;
+    const icons = () => window.DefficaEclass && window.DefficaEclass.icons;
     const outcomeTimers = new WeakMap();
 
     /**
@@ -16,8 +16,8 @@
     function createButton({ icon, label, title, variant = "default", onClick }) {
         const button = document.createElement("button");
         button.type = "button";
-        button.className = `bec-btn${variant === "default" ? "" : ` bec-btn--${variant}`}`;
-        button.dataset.icon = icon;
+        button.className = `dfe-btn${variant === "default" ? "" : ` dfe-btn--${variant}`}`;
+        button.dataset.dfeIcon = icon;
         if (title) button.title = title;
         if (icons()) button.appendChild(icons().create(icon));
 
@@ -26,7 +26,7 @@
             if (!title) button.title = label;
         } else {
             const text = document.createElement("span");
-            text.className = "bec-btn__label";
+            text.className = "dfe-btn__label";
             text.textContent = label;
             button.appendChild(text);
         }
@@ -51,7 +51,7 @@
     }
 
     function setButtonLabel(button, label) {
-        const text = button.querySelector(".bec-btn__label");
+        const text = button.querySelector(".dfe-btn__label");
         if (text) text.textContent = label;
         else button.setAttribute("aria-label", label);
     }
@@ -68,8 +68,8 @@
         clearTimeout(outcomeTimers.get(button));
         button.removeAttribute("aria-busy");
         button.removeAttribute("aria-disabled");
-        delete button.dataset.state;
-        swapIcon(button, button.dataset.icon);
+        delete button.dataset.dfeState;
+        swapIcon(button, button.dataset.dfeIcon);
 
         if (state === "busy") {
             button.setAttribute("aria-busy", "true");
@@ -78,20 +78,20 @@
             button.setAttribute("aria-disabled", "true");
             if (reason) button.title = reason;
         } else if (state === "error" || state === "success") {
-            button.dataset.state = state;
+            button.dataset.dfeState = state;
             swapIcon(button, state === "error" ? "alert" : "check");
             // Return to idle so the state reads as an event, not a mode.
             outcomeTimers.set(
                 button,
                 setTimeout(() => {
-                    if (button.dataset.state === state) setButtonState(button, "idle");
+                    if (button.dataset.dfeState === state) setButtonState(button, "idle");
                 }, 3000),
             );
         }
     }
 
     /**
-     * Fill a .bec-message element; an empty text hides it.
+     * Fill a .dfe-message element; an empty text hides it.
      * @param {HTMLElement} element
      * @param {"info"|"success"|"error"} tone
      * @param {string} text
@@ -103,7 +103,7 @@
             element.replaceChildren();
             return;
         }
-        element.dataset.tone = tone;
+        element.dataset.dfeTone = tone;
         const content = [];
         if (icons() && tone !== "info")
             content.push(icons().create(tone === "error" ? "alert" : "check", { size: 14 }));
@@ -114,6 +114,6 @@
         element.hidden = false;
     }
 
-    window.BetterEclassUtils = window.BetterEclassUtils || {};
-    window.BetterEclassUtils.controls = { createButton, setButtonLabel, setButtonState, setMessage, swapIcon };
+    globalThis.DefficaEclass = globalThis.DefficaEclass || {};
+    globalThis.DefficaEclass.controls = { createButton, setButtonLabel, setButtonState, setMessage, swapIcon };
 })();

@@ -6,7 +6,7 @@
 (function addMarkAllAsReadButton() {
     "use strict";
 
-    const BUTTON_CLASS = "betterEclass-mark-all-read";
+    const BUTTON_CLASS = "dfe-mark-all-read";
 
     function getMessageForm() {
         return document.getElementById("message-form") || document.querySelector("form:has(#MsgListTable)");
@@ -17,7 +17,7 @@
         const form = getMessageForm();
         const markAsReadButton = form && form.querySelector('[name="UNSET_UNREADFLAG"]');
         if (!markAsReadButton) {
-            console.error("[BetterE-class] Mark as read button not found");
+            console.error("[Deffica] Mark as read button not found");
             return;
         }
 

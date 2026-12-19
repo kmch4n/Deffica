@@ -1,4 +1,4 @@
-// Add download button for attachments and prevent popup windows
+// FILE-004: opens attachment links in a new tab instead of e-class's small popup window.
 (function () {
     "use strict";
 
@@ -8,7 +8,7 @@
     let settings = {
         enableAttachmentTab: true,
     };
-    const settingsAPI = window.BetterEclassUtils.settings;
+    const settingsAPI = DefficaEclass.settings;
 
     // Load settings
     settingsAPI.getSettings(["enableAttachmentTab", "debugMode"]).then((result) => {

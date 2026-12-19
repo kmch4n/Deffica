@@ -8,7 +8,7 @@
     // Load settings
     async function loadSettings() {
         try {
-            const result = await window.BetterEclassUtils.settings.getSettings(["preventMessagePopup"]);
+            const result = await DefficaEclass.settings.getSettings(["preventMessagePopup"]);
             settings = result;
             return result;
         } catch (error) {

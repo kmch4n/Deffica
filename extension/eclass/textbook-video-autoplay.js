@@ -7,23 +7,25 @@
     "use strict";
 
     const MESSAGE_TYPES = {
-        READY: "betterEclass_videoReady",
-        ENDED: "betterEclass_videoEnded",
-        PLAY: "betterEclass_videoPlay",
-        MUTE_STATE: "betterEclass_videoMuteState",
-        MUTE_SYNC: "betterEclass_videoMuteSync",
+        READY: "videoReady",
+        ENDED: "videoEnded",
+        PLAY: "videoPlay",
+        MUTE_STATE: "videoMuteState",
+        MUTE_SYNC: "videoMuteSync",
     };
+    // ECORE-005: every message carries this mark, and a receiver ignores messages without it.
+    const MESSAGE_SOURCE = "__deffica_eclass";
     const CHAPTER_FRAME_NAME = "webclass_chapter";
     const CONTENT_FRAME_NAME = "webclass_content";
     const PENDING_TIMEOUT_MS = 30000;
     const VIDEO_WAIT_TIMEOUT_MS = 10000;
-    const MUTED_NOTICE_ID = "betterEclass-video-muted-notice";
+    const MUTED_NOTICE_ID = "dfe-video-muted-notice";
 
-    const settingsAPI = window.BetterEclassUtils && window.BetterEclassUtils.settings;
+    const settingsAPI = window.DefficaEclass && window.DefficaEclass.settings;
     let DEBUG = false;
 
     function log(...args) {
-        if (DEBUG) console.log("[BetterE-class] [VideoAutoplay]", ...args);
+        if (DEBUG) console.log("[Deffica] [VideoAutoplay]", ...args);
     }
 
     /**
@@ -67,7 +69,7 @@
      */
     function setMutedByScript(video, muted) {
         if (video.muted === muted) return;
-        video.dataset.betterEclassMutePending = String(Number(video.dataset.betterEclassMutePending || 0) + 1);
+        video.dataset.dfeMutePending = String(Number(video.dataset.dfeMutePending || 0) + 1);
         video.muted = muted;
     }
 
@@ -76,9 +78,9 @@
      * @returns {boolean} true when the pending volumechange came from setMutedByScript
      */
     function consumeScriptMute(video) {
-        const pending = Number(video.dataset.betterEclassMutePending || 0);
+        const pending = Number(video.dataset.dfeMutePending || 0);
         if (pending <= 0) return false;
-        video.dataset.betterEclassMutePending = String(pending - 1);
+        video.dataset.dfeMutePending = String(pending - 1);
         return true;
     }
 
@@ -89,8 +91,8 @@
      * @returns {boolean} whether this call decided the video's state
      */
     function applyStartMute(video, muted) {
-        if (video.dataset.betterEclassMuteDecided) return false;
-        video.dataset.betterEclassMuteDecided = "true";
+        if (video.dataset.dfeMuteDecided) return false;
+        video.dataset.dfeMuteDecided = "true";
         setMutedByScript(video, muted);
         return true;
     }
@@ -178,12 +180,13 @@
 
         function postToContent(message) {
             const contentWindow = getContentWindow();
-            if (contentWindow) contentWindow.postMessage(message, window.location.origin);
+            if (contentWindow)
+                contentWindow.postMessage({ source: MESSAGE_SOURCE, ...message }, window.location.origin);
         }
 
         window.addEventListener("message", (event) => {
             const data = event.data;
-            if (!data || !Object.values(MESSAGE_TYPES).includes(data.type)) return;
+            if (!data || data.source !== MESSAGE_SOURCE || !Object.values(MESSAGE_TYPES).includes(data.type)) return;
             if (!isTrustedMessage(event, getContentWindow())) return;
 
             if (data.type === MESSAGE_TYPES.MUTE_STATE) {
@@ -255,7 +258,8 @@
 
         function postToChapter(message) {
             const chapterWindow = getChapterWindow();
-            if (chapterWindow) chapterWindow.postMessage(message, window.location.origin);
+            if (chapterWindow)
+                chapterWindow.postMessage({ source: MESSAGE_SOURCE, ...message }, window.location.origin);
         }
 
         function showMutedNotice(video) {
@@ -263,7 +267,7 @@
             const notice = document.createElement("div");
             notice.id = MUTED_NOTICE_ID;
             notice.setAttribute("role", "status");
-            notice.className = "bec-scope bec-notice";
+            notice.className = "dfe-scope dfe-video-notice";
             notice.textContent =
                 "ブラウザの自動再生制限により、ミュートで再生しています。音声はプレーヤーで戻してください。";
             video.insertAdjacentElement("afterend", notice);
@@ -287,13 +291,13 @@
                         await video.play();
                         showMutedNotice(video);
                     } catch (mutedError) {
-                        console.warn("[BetterE-class] Video autoplay failed:", mutedError);
+                        console.warn("[Deffica] Video autoplay failed:", mutedError);
                     }
                 } else if (error && error.name === "AbortError") {
                     // The page paused or reloaded the video before playback started.
-                    if (DEBUG) console.log("[BetterE-class] Video autoplay interrupted:", error);
+                    if (DEBUG) console.log("[Deffica] Video autoplay interrupted:", error);
                 } else {
-                    console.warn("[BetterE-class] Video autoplay failed:", error);
+                    console.warn("[Deffica] Video autoplay failed:", error);
                 }
             }
         }
@@ -308,8 +312,8 @@
             const videos = getVideos();
             applyStartMuteToVideos();
             videos.forEach((video) => {
-                if (video.dataset.betterEclassAutoplayBound) return;
-                video.dataset.betterEclassAutoplayBound = "true";
+                if (video.dataset.dfeAutoplayBound) return;
+                video.dataset.dfeAutoplayBound = "true";
                 video.addEventListener("ended", () => {
                     const current = getVideos();
                     postToChapter({
@@ -334,7 +338,8 @@
 
         window.addEventListener("message", (event) => {
             const data = event.data;
-            if (!data || (data.type !== MESSAGE_TYPES.PLAY && data.type !== MESSAGE_TYPES.MUTE_SYNC)) return;
+            if (!data || data.source !== MESSAGE_SOURCE) return;
+            if (data.type !== MESSAGE_TYPES.PLAY && data.type !== MESSAGE_TYPES.MUTE_SYNC) return;
             if (!isTrustedMessage(event, getChapterWindow())) return;
 
             if (data.type === MESSAGE_TYPES.MUTE_SYNC) {
@@ -359,7 +364,7 @@
                 const muted = startMuted();
                 if (muted === null) {
                     // Nothing to carry over yet; keep a late sync from changing a playing video.
-                    video.dataset.betterEclassMuteDecided = "true";
+                    video.dataset.dfeMuteDecided = "true";
                 } else {
                     applyStartMute(video, muted);
                 }

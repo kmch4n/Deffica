@@ -43,6 +43,6 @@
         return normalize(textOf(element));
     }
 
-    window.BetterEclassUtils = window.BetterEclassUtils || {};
-    window.BetterEclassUtils.quizText = { getQuestionElement, getQuestionText };
+    globalThis.DefficaEclass = globalThis.DefficaEclass || {};
+    globalThis.DefficaEclass.quizText = { getQuestionElement, getQuestionText };
 })();

@@ -5,16 +5,16 @@
 (function () {
     "use strict";
 
-    const CONTROLLER_KEY = "__betterEclassQuizExportController";
-    const UI_KEY = "__betterEclassQuizExportUI";
-    const CONTAINER_CLASS = "betterEclass-quiz-export-controls";
+    const CONTROLLER_KEY = "__dfeQuizExportController";
+    const UI_KEY = "__dfeQuizExportUI";
+    const CONTAINER_CLASS = "dfe-quiz-export-controls";
     const ARM_TIMEOUT_MS = 6000;
 
     if (window.name !== "button" && !window.location.href.includes("dqstn_button.php")) {
         return;
     }
 
-    const controls = window.BetterEclassUtils && window.BetterEclassUtils.controls;
+    const controls = window.DefficaEclass && window.DefficaEclass.controls;
     if (!controls) return;
 
     const LABELS = {
@@ -61,11 +61,11 @@
         if (!running) return;
         const ratio = view.total > 0 ? view.collected / view.total : 0;
         const indeterminate = view.phase === "preparing" || view.phase === "waiting-initial";
-        ui.progress.dataset.indeterminate = String(indeterminate);
-        const track = ui.progress.querySelector(".bec-progress__track");
+        ui.progress.dataset.dfeIndeterminate = String(indeterminate);
+        const track = ui.progress.querySelector(".dfe-progress__track");
         track.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
-        ui.progress.querySelector(".bec-progress__bar").style.transform = indeterminate ? "" : `scaleX(${ratio})`;
-        ui.progress.querySelector(".bec-progress__text").textContent = progressText(view);
+        ui.progress.querySelector(".dfe-progress__bar").style.transform = indeterminate ? "" : `scaleX(${ratio})`;
+        ui.progress.querySelector(".dfe-progress__text").textContent = progressText(view);
     }
 
     function disarm() {
@@ -164,18 +164,18 @@
 
     function createProgress() {
         const progress = document.createElement("div");
-        progress.className = "bec-progress";
+        progress.className = "dfe-progress";
         progress.hidden = true;
         const track = document.createElement("div");
-        track.className = "bec-progress__track";
+        track.className = "dfe-progress__track";
         track.setAttribute("role", "progressbar");
         track.setAttribute("aria-valuemin", "0");
         track.setAttribute("aria-valuemax", "100");
         const bar = document.createElement("div");
-        bar.className = "bec-progress__bar";
+        bar.className = "dfe-progress__bar";
         track.appendChild(bar);
         const text = document.createElement("p");
-        text.className = "bec-progress__text";
+        text.className = "dfe-progress__text";
         progress.append(track, text);
         return progress;
     }
@@ -199,28 +199,28 @@
         }
 
         const container = document.createElement("section");
-        container.className = `bec-scope bec-quiz-export ${CONTAINER_CLASS}`;
-        container.setAttribute("aria-label", "BetterE-class: 問題のコピーと出力");
+        container.className = `dfe-scope dfe-quiz-export ${CONTAINER_CLASS}`;
+        container.setAttribute("aria-label", "Deffica: 問題のコピーと出力");
 
         const actions = document.createElement("div");
-        actions.className = "bec-quiz-export__actions";
+        actions.className = "dfe-quiz-export__actions";
         ui.copyButton = controls.createButton({
             icon: "clipboard",
             label: LABELS.copy.idle,
             onClick: () => handleClick("copy"),
         });
-        ui.copyButton.classList.add("betterEclass-quiz-copy-all-btn");
+        ui.copyButton.classList.add("dfe-quiz-copy-all-btn");
         ui.exportButton = controls.createButton({
             icon: "download",
             label: LABELS.file.idle,
             onClick: () => handleClick("file"),
         });
-        ui.exportButton.classList.add("betterEclass-quiz-export-all-btn");
+        ui.exportButton.classList.add("dfe-quiz-export-all-btn");
         actions.append(ui.copyButton, ui.exportButton);
 
         ui.progress = createProgress();
         ui.message = document.createElement("p");
-        ui.message.className = "bec-message";
+        ui.message.className = "dfe-message";
         ui.message.setAttribute("role", "status");
         ui.message.hidden = true;
 
@@ -235,8 +235,9 @@
         window[UI_KEY] = { render, showMessage };
         syncController();
         try {
+            // ECORE-005: the message carries Deffica's mark.
             window.parent.parent.postMessage(
-                { source: "better-eclass", type: "quiz-export-ui-ready" },
+                { source: "__deffica_eclass", type: "quiz-export-ui-ready" },
                 window.location.origin,
             );
         } catch (_error) {
@@ -253,9 +254,10 @@
         observer.observe(document.documentElement, { childList: true, subtree: true });
     }
 
+    // ECORE-005: messages without Deffica's mark are ignored.
     window.addEventListener("message", (event) => {
         if (event.origin !== window.location.origin) return;
-        if (event.data?.source === "better-eclass" && event.data.type === "quiz-export-controller-ready") {
+        if (event.data?.source === "__deffica_eclass" && event.data.type === "quiz-export-controller-ready") {
             syncController();
         }
     });
