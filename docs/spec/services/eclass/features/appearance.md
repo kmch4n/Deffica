@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `LOOK`
-- 最終更新: 2026-12-13
+- 最終更新: 2026-12-19
 
 ## この機能が解決すること
 
@@ -57,7 +57,7 @@ ECORE-002 の「外観」（`appearance`）のカテゴリに並べるスイッ�
 
 ### LOOK-002 ページを暗い配色にする
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 `enableDarkMode` がオンのとき、e-class のページを暗い配色で表示します。BetterE-class の `dark-mode.js:12-1013` の動きです。
@@ -108,11 +108,16 @@ ECORE-002 の「外観」（`appearance`）のカテゴリに並べるスイッ�
 - `extension/` のダークモードの CSS を検索すると、どの指定もダークモードのクラスを条件に含む
 - 実際の e-class で「ダークモード」をオンにしてトップページ、コースページ、受信箱を開くと、背景が暗く文字が明るい配色で表示され、締切課題リスト、ピン留め科目、目次の文字が読める
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-appearance.test.js`）：「LOOK-002: dark mode darkens inline white and keeps bgc_main」、「LOOK-002: an element added later is darkened after the next frame」、「LOOK-002: with the switch off nothing changes」、「LOOK-002: every dark mode rule is conditioned on html.dfe-dark」、「LOOK-002: rules for e-class's own active and active-blank classes keep those names」
+- テスト（`tests/manifest.test.js`）：「LOOK-002: the dark mode, chip and footer rows cover every e-class page」
+- 実際の e-class：「ダークモード」をオンにしたトップページ、コースページ、受信箱の一覧で、背景が暗く文字が明るい色になった（計算済みの色を読んだ）。ピン留め科目と目次の文字は明るい色だった。`html` 要素には、ダークモードの規則が狙う名前のクラスと ID はなかった
+- 未確認：締切課題リストの文字（確認の日は、締切が近い課題がなかった）。教材や小テスト、メッセージの本文の画面
 
 ### LOOK-003 ダークモードを開いているページで切り替える
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 設定画面でダークモードを切り替えたとき、開いている e-class のページを再読み込みせずに暗くし、または元に戻します。BetterE-class の `dark-mode.js:1047-1080` の動きです。
@@ -131,11 +136,15 @@ ECORE-002 の「外観」（`appearance`）のカテゴリに並べるスイッ�
 - 同じテストで、`{ type: "darkModeSettingChanged" }`（接頭辞なし）を受けても、何も変わらない
 - 実際の e-class でトップページを開いたまま、設定画面で「ダークモード」をオンにすると、タブを再読み込みせずにページが暗くなり、オフにすると元の配色に戻る
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-appearance.test.js`）：「LOOK-003: the off message restores the page without reload」、「LOOK-003: a value the page changed after dark mode wrote it is kept」、「LOOK-003: on, off, on leaves one style and one observer」、「LOOK-003: an unprefixed darkModeSettingChanged is ignored and no reply is sent」
+- テスト（`tests/eclass-dark-mode.test.js`）：「LOOK-003: keeps black backgrounds and borders dark」、「LOOK-003: rewrites black text color declarations」、「LOOK-003: rewrites white backgrounds including the trailing-semicolon form」、「LOOK-003: leaves similar but different values untouched」、「LOOK-003: restores rewritten attributes and removes added style attributes」、「LOOK-003: keeps the first original across repeated writes」、「LOOK-003: does not overwrite values the page changed after dark mode wrote them」、「LOOK-003: treats a page change between writes as the new original」
+- 実際の e-class：トップページとコースページを開いたまま切り替えると、再読み込みせずに暗くなり、オフにすると元の色に戻った。e-class のタブを2つ開いた状態では、両方が切り替わった
 
 ### LOOK-004 旧いメッセージ画面での案内
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 旧いメッセージ画面（`msg_editor.php`、`msg_viewer.php`）は、ダークモードで表示が崩れるため暗くせず、そのことを短く知らせます。BetterE-class の `dark-mode.js:976-981`、`:1015-1045` の動きです（Q-ECORE-6）。
@@ -152,11 +161,14 @@ ECORE-002 の「外観」（`appearance`）のカテゴリに並べるスイッ�
 - 同じテストで、`enableDarkMode` がオフなら、案内は出ない
 - 実際の e-class で「ダークモード」をオンにして、すでに読んだメッセージを開くと、メッセージの画面は暗くならず、上に案内が出て5秒ほどで消える
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-appearance.test.js`）：「LOOK-004: the message page gets the banner instead of dark mode」、「LOOK-004: the banner leaves after 5.5 s and a second on message adds none」、「LOOK-004: with the switch off no banner appears」
+- 未確認：旧いメッセージ画面の実機の条件。トップページ、コースページ、受信箱の一覧のどこにも、`msg_viewer.php` と `msg_editor.php` を開くリンクがなかった（仕様のとおり、見立てのページのテストで確かめた）
 
 ### LOOK-005 フッターに Deffica の名前と版を出す
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 e-class のページ下部の「Powered by WebClass」の後ろに、Deffica の名前と版のリンクを出します。BetterE-class の `footer-branding.js` の動きを、[../architecture.md](../architecture.md) の Q-ECORE-10 の決定（選択肢 A）で Deffica に置き換えたものです。
@@ -178,7 +190,11 @@ e-class のページ下部の「Powered by WebClass」の後ろに、Deffica の
 - 同じテストで、`deffica:base:coex` の `betterEclass` が `"enabled"` なら、何も足されない
 - 実際の e-class でトップページの下までスクロールすると、「Powered by WebClass | Deffica v<版>」が出て、版が `chrome://extensions` に出る Deffica の版と同じである。リンクを押すと、新しいタブで Deffica のリポジトリが開く
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-appearance.test.js`）：「LOOK-005: the footer gains the Deffica link with the manifest version」、「LOOK-005: running twice leaves one link」、「LOOK-005: without the footer nothing happens」
+- 実際の e-class：フッターに「Deffica v0.1.0」が1つ出た。版は `manifest.json` の版と同じで、リンク先は Deffica のリポジトリだった
+- 未確認：リンクを押して新しいタブで開くこと（`target="_blank"` はコードで確かめた）
 
 ## 確かめていないこと
 

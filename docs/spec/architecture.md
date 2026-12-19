@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `BASE`、`UI`、`COEX`
-- 最終更新: 2026-12-18
+- 最終更新: 2026-12-19
 
 全サービスが共通に使う言葉、拡張機能の部品、全サービスに共通する要件を定めます。要件は3種類です。共通の土台（`BASE`）、設定画面（`UI`）、元の拡張機能と同時に有効になったときの扱い（`COEX`）です。サービスごとの仕組みは、各サービスのフォルダ（`services/duet/`、`services/eclass/`）にある文書が決めます。
 
@@ -171,6 +171,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - `chrome.tabs.reload` はエラーにならなかった
 - 受け手のないタブへの `chrome.tabs.sendMessage` は「Could not establish connection. Receiving end does not exist.」で失敗した。権限のエラーではない。受け手に届くことは、段階 5a で確かめる（UI-003）
 - `index: 1` を指定した `chrome.tabs.create` はエラーにならなかった
+- 2026-12-19 の段階 5a の確認（Chrome 159、コミット cba22d3）で、`tabs` 権限なしのまま、設定画面の `chrome.tabs.sendMessage` が受け手のある e-class のタブに届いた（ダークモードと時間割表の切り替え）。`tabs.query` と `tabs.reload` も動いた
 - 設定画面からの再読み込みが e-class のタブだけに起きることは、ECORE-003 の確認方法に書いた
 
 ### BASE-006 設定の変更を伝え、二重動作の扱いを優先する
@@ -307,7 +308,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 ### UI-003 設定を変えたときの再読み込みは e-class のタブに限る
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 設定を変えたとき、設定画面が開いているタブを再読み込みしてよいのは、e-class のタブ（URL が `*://eclass.doshisha.ac.jp/*` に合うタブ）だけです。DUET のタブは、どの設定を変えても再読み込みしません。DUET のタブの再読み込みは DUET への GET になり、ほかのタブも含めてログアウトの原因になるためです（DUET の SET-006、G-2）。設定がどのタブにどう伝わるかの全体は BASE-006 が決めます。この要件は、設定画面の側の規則だけを決めます。
@@ -327,7 +328,13 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - e-class のタブを2つ、DUET のタブを1つ開き、e-class の再読み込みが要るスイッチを切り替えると、e-class の2つのタブが再読み込みされ、DUET のタブは再読み込みされない。DUET のタブはそのままログインしている
 - e-class のタブを2つ、DUET のタブを1つ開き、設定画面でダークモードを切り替えると、e-class の2つのタブの表示が切り替わる。DUET のタブは再読み込みされず、設定画面にも、Service Worker の DevTools にも、エラーが出ない。マニフェストに `tabs` 権限がなくても、`chrome.tabs.query`、`chrome.tabs.sendMessage`、`chrome.tabs.reload` が動くことの確認である（BASE-005）
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- 条件1：テスト `tests/eclass-popup-settings.test.js`「ECORE-003: enableNewTab reloads every e-class tab once」「ECORE-003: the five reload items reload e-class tabs only」「ECORE-003: enableTocSidebar reloads course pages only」
+- 条件2：テスト `tests/popup.test.js`「BASE-006, SET-001: a DUET switch touches no tab」
+- 条件3：テスト `tests/eclass-popup-settings.test.js`「ECORE-003: every tabs.query in the popup names an e-class url」
+- 条件4：e-class のタブ2つ（トップページとコースページ）と DUET のタブ1つを開き、「締切の強調表示」を切り替えると e-class の2つのタブが、「目次を表示」を切り替えるとコースページのタブだけが再読み込みされた。DUET のタブは再読み込みされず（`performance.timeOrigin` が変わらない）、ログインしたままだった
+- 条件5：同じ状態で「ダークモード」を切り替えると、e-class の2つのタブが再読み込みなしで切り替わり、DUET のタブは変わらなかった。`chrome://extensions` の Deffica に「エラー」は出なかった（設定画面と Service Worker の DevTools のコンソールは開いていない）
 
 ### UI-004 設定の検索と、カテゴリの矢印キー操作
 
@@ -453,6 +460,7 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
   - テスト：`tests/manifest.test.js`「COEX-001: the E1 scripts load in one content-script context and the reader waits for a later write」
   - 手動確認：2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）の使い捨てのプロファイル（画面なし）にバージョン 0.1.0（コミット e2a8782）を読み込み、e-class のページの「Deffica」のコンテンツスクリプトの環境で確かめた。`DefficaEclass.settings.getSettings` と `DefficaCoexReader.readCoex` は関数で、`readCoex()` は保存された値（両方 `absent`）を返した。キーを消して3秒後に書くと、書いた値が返った（3149 ミリ秒）。書かないと、前面のタブでは 5009 ミリ秒で両方 `unknown` になった（背面のタブでは 6002 ミリ秒。背面のタブのタイマーは1秒単位に丸められる）
   - 書いた値で e-class の機能の動きが決まることは、その値を読むスクリプトを足す段階 5a と 5d で確かめる（COEX-003 のコンテンツスクリプトのテスト）
+  - 段階 5a では、テスト `tests/eclass-coex.test.js` と、2026-12-19 の実機の確認（BetterE-class と Deffica の両方を有効にすると、トップページとコースページに Deffica の部品が1つも出なかった）で確かめた。5d の分は未確認である
   - E1 が実際の e-class のフレームの中でも動くことは、未確認である（段階 3b の実装計画の未決の点 14。フレームを持つ、ログインした e-class のページがなかった）。テストが確かめるのは、manifest の行が全フレーム（`all_frames`）の指定を持つことまでである（`tests/manifest.test.js`「ECORE-001: the e-class settings row comes first and runs in every frame at document_start」）
 
 ### COEX-002 BetterDuet が有効な間は、Deffica の DUET の機能を止める
@@ -560,7 +568,11 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - コンテンツスクリプトのテストで、`betterEclass` を `"unknown"` にして e-class のページを読み込むと、Deffica の e-class の機能は動き、帯は出ない
 - テストで、Deffica の e-class 用の CSS のすべてのセレクターが `dfe-` を含む
 
-確認方法: （Implemented にするときに書く）
+確認方法: （`Accepted` のまま。段階 5c と 5d の分が残る）段階 5a の分は、次のとおり。
+
+- テスト（`tests/eclass-coex.test.js`）：「COEX-003: with BetterE-class enabled no 5a script touches the page, storage or listeners」、「COEX-003: with unknown the e-class features run」、「COEX-003: a dark mode message before the read is done is not applied」
+- テスト（`tests/manifest.test.js`）：「COEX-003: every selector of the e-class styles contains dfe-」、「COEX-003: every script a top page receives runs in one context」
+- 実際の e-class（2026-12-19、Chrome 159、コミット cba22d3）：BetterE-class と Deffica の両方を有効にすると、トップページとコースページに `dfe-` の付いた要素は1つも出ず、BetterE-class は動いた。保存のキーが増えないことは、3つのキーがそれまでの確認で作られていたため、確かめていない
 
 ### COEX-004 元の拡張機能を無効にしたら、止めた機能を戻す
 

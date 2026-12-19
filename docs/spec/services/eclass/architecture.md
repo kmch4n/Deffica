@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `ECORE`
-- 最終更新: 2026-12-13
+- 最終更新: 2026-12-19
 
 e-class の各機能の仕様（`features/`）が共通して使う言葉、拡張機能の中の部品、共通の要件を定めます。全サービスに共通する土台（メッセージの振り分け、保存のキー、ページに追加する UI の名前、ルールセット、`manifest.json` の権限、設定画面の枠組み、元の拡張機能との二重動作）は [../../architecture.md](../../architecture.md) の BASE、UI、COEX の要件が決めます。この文書はそれらを言い直さず、引いて使います。e-class の目的と原則は [product.md](product.md) にあります。
 
@@ -378,7 +378,7 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 |---|---|
 | `http` の e-class のページと `https` のフレームが混ざる場合があるか。BetterE-class の受け手が、自分のページのオリジンに加えて `https://eclass.doshisha.ac.jp` を受けている理由は、コードからは分からない | ECORE-005、Q-ECORE-11 |
 | BetterE-class のダークモードがオンのとき、BetterE-class が `button` に当てる指定（`!important` 付き）で、帯の「×」の色が変わるか。変わっても本文の読みやすさには関わらないので、受け入れる | ECORE-007 |
-| `tabs` 権限なしで、設定画面の `chrome.tabs.sendMessage` が、受け手のある e-class のタブに届くこと（Q-BASE-9 の決定。段階 5a で確かめる）。`tabs.query`、`tabs.reload`、`index` を指定した `tabs.create` が動くことと、`sendMessage` が権限のエラーにならないことは、2026-12-13 に確かめた（[../../architecture.md](../../architecture.md) の BASE-005） | ECORE-003、ECORE-004 |
+| `tabs` 権限なしで、設定画面の `chrome.tabs.sendMessage` が、受け手のある e-class のタブに届くこと（Q-BASE-9 の決定）は、2026-12-19 の段階 5a の確認で確かめた（ダークモードと時間割表の切り替えが届いた）。`tabs.query`、`tabs.reload`、`index` を指定した `tabs.create` が動くことと、`sendMessage` が権限のエラーにならないことは、2026-12-13 に確かめた（[../../architecture.md](../../architecture.md) の BASE-005） | ECORE-003、ECORE-004 |
 
 ## 未決事項
 

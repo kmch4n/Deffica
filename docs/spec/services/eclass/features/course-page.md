@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `PAGE`
-- 最終更新: 2026-12-13
+- 最終更新: 2026-12-19
 
 ## この機能が解決すること
 
@@ -59,7 +59,7 @@ ECORE-002 の「コース」（`course`）のカテゴリに並べるスイッ�
 
 ### PAGE-002 コースの目次を左の列に出す
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 e-class 本来の目次（窓の中の `ul.cm-sideNav_folders`）から、コースページの左の列に目次を作り、本来の目次のボタンと窓を隠します。BetterE-class の `course-toc-sidebar.js:25-306`、`:430-511`、`utils/material-icons.js` の動きです。
@@ -137,11 +137,16 @@ e-class 本来の目次（窓の中の `ul.cm-sideNav_folders`）から、コー
 - 同じテストで、ページを開いたまま `enableTocSidebar` をオフにする変更の知らせを渡すと、目次と `style` が取り除かれる
 - 実際の e-class でコースページを開くと、左の列のタイムラインの下に目次が出て、e-class の目次のボタンが見えない。回の名前を押すと教材の一覧が開き、教材を押すとその教材まで画面が動く
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-course-page.test.js`）：「PAGE-002: one TOC at the end of the left column, with a New badge and no lock on the first section」、「PAGE-002: opening a section shows the material rows with type, unread, New and unavailable」、「PAGE-002: a material click scrolls it to the center and flashes it for 1.6 s; an unavailable row does not scroll」、「PAGE-002: a section-only row scrolls to the start and the active marks follow the rules」、「PAGE-002: one style hides the original TOC」、「PAGE-002: without the left column the panel floats and its CSS hides it at 768px or less」、「PAGE-002: an empty list shows 教材一覧 without すべて展開; no list or the switch off adds nothing」、「PAGE-002: turning the switch off removes the TOC and the style」、「PAGE-002: turning the switch on reloads the page」、「PAGE-002: running twice adds and wires one TOC, one style and one scroll listener」
+- テスト（`tests/manifest.test.js`）：「PAGE-002: the course page row loads the parts before the features」
+- 実際の e-class：コースページに目次が出て、本来の目次は計算済みの `display` が `none` だった。回の名前を押すと教材の一覧が開き、教材を押すとその教材まで画面が動いて一瞬強調された（教材は開いていない）。回をすべて開く、すべて閉じるのボタンも動いた
+- 未確認：目次がタイムラインの下に並ぶことの目視。左の列がないコースページの浮いた目次（該当するページがなかった）
 
 ### PAGE-003 目次の強調と自動の開閉を、読んでいる回に合わせる
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 「目次」の形（PAGE-002）で、ページのスクロールに合わせて、読んでいる回を強調し、読んでいる回と前後の回を開きます。BetterE-class の `course-toc-sidebar.js:17-23`、`:291-302`、`:308-428` の動きです。「教材一覧」の形では動きません。
@@ -183,11 +188,14 @@ e-class 本来の目次（窓の中の `ul.cm-sideNav_folders`）から、コー
 - 同じテストで、「すべて閉じる」を押してからスクロールしても、どの行も開かない
 - 実際の e-class で、回が4つ以上あるコースページを開いて下へスクロールすると、目次の強調が読んでいる回に移り、開いている回が入れ替わる
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-course-page.test.js`）：「PAGE-003: the section at the reading line is marked and its neighbours open」、「PAGE-003: a section the user toggled stays as the user left it」、「PAGE-003: the page bottom marks the last section」、「PAGE-003: after すべて閉じる no section opens by scrolling」
+- 実際の e-class：回が11あるコースページをスクロールすると、強調が読んでいる回に移り（途中と最下部）、開いている回が3つで入れ替わった
 
 ### PAGE-004 タイムラインを見出しで開閉する
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 コースページの左の列の「タイムライン」の見出しを開閉のボタンにし、閉じた状態を覚えます。BetterE-class の `course-timeline-toggle.js` の動きです。設定はなく、いつも動きます（Q-ECORE-1）。
@@ -208,11 +216,14 @@ e-class 本来の目次（窓の中の `ul.cm-sideNav_folders`）から、コー
 - 同じテストで、見出しの文字が「タイムライン（新着）」のページでは、ボタンは置かれない
 - 実際の e-class で、コースページの「タイムライン」の見出しを押すと閉じ、別のコースページを開いても閉じたまま始まる。見出しに Tab キーで移り、Enter キーを押すと開く
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-course-page.test.js`）：「PAGE-004: the heading becomes one open toggle, also when run twice」、「PAGE-004: a click hides the timeline and stores true」、「PAGE-004: a stored true starts collapsed and writes nothing」、「PAGE-004: the old betterEclass_ui_ key is ignored」、「PAGE-004: a heading other than タイムライン gets no toggle」
+- 実際の e-class：「タイムライン」の見出しにフォーカスを置いて Enter キーを押すと閉じ、Tab キーでフォーカスが次へ移った。別のコースページを開いても閉じたまま始まり、押すと開いた（キーはブラウザの自動操作で送り、見出しへのフォーカスはスクリプトで置いた）
 
 ### PAGE-005 「E-class Top」のボタンを足す
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 コースページの下の「Top」のボタン（ページの先頭へ戻るボタン）の隣に、e-class のトップページへ移る「E-class Top」のボタンを足し、2つを中央に寄せます。BetterE-class の `eclass-top-button.js` の動きです。設定はなく、いつも動きます（Q-ECORE-1）。
@@ -230,7 +241,10 @@ e-class 本来の目次（窓の中の `ul.cm-sideNav_folders`）から、コー
 - 同じテストで、`onclick` が `scrollGoTop();`（末尾にセミコロン）のボタンしかないページでは、何も足されない
 - 実際の e-class でコースページの下までスクロールすると、「Top」と「E-class Top」が並んで中央に出て、「E-class Top」を押すとトップページが開く
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-course-page.test.js`）：「PAGE-005: E-class Top follows the Top button and opens the top page」、「PAGE-005: running twice leaves one button」、「PAGE-005: without the Top button nothing happens」
+- 実際の e-class：「Top」の直後に「E-class Top」が並び、親の要素は `flex` と中央寄せだった。押すとトップページが開いた
 
 ## 確かめていないこと
 

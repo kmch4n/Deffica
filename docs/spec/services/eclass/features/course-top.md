@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `TOP`
-- 最終更新: 2026-12-13
+- 最終更新: 2026-12-19
 
 ## この機能が解決すること
 
@@ -61,7 +61,7 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 
 ### TOP-002 時間割表の土曜日と6・7限を隠す
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 時間割表（`#schedule-table`）の土曜日の列と、6限と7限の行を、設定に従って隠します。BetterE-class の `schedule-customizer.js` の動きです。
@@ -80,11 +80,15 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 - 同じテストで、`{ type: "scheduleSettingsChanged", settings: { hideSaturday: true } }`（接頭辞なし）を受けても、何も変わらない
 - 実際の e-class でトップページを開いたまま、設定画面で「土曜日を非表示」をオンにすると、タブを再読み込みせずに時間割表の土曜日の列が消え、オフにすると戻る。「6・7限を非表示」も同じである
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-top-page.test.js`）：「TOP-002: hideSaturday hides the Saturday column」、「TOP-002: hide67thPeriod hides periods 6 and 7」、「TOP-002: the prefixed message applies both values without reload」、「TOP-002: an unprefixed scheduleSettingsChanged is ignored」
+- テスト（`tests/manifest.test.js`）：「TOP-002: the top page rows load in order」
+- 実際の e-class：トップページを開いたまま2つのスイッチをオンにすると、再読み込みせずに土曜日の列（見出しと7つのマス）と6・7限の行が消え、オフにすると戻った
 
 ### TOP-003 科目の名前の横にピンのボタンを足す
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 時間割表と科目の一覧の科目のリンクの横に、ピン留めを切り替えるボタンを足します。BetterE-class の `pinned-courses.js:166-250` と `pinned-courses.css` の動きです。
@@ -117,11 +121,14 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 - 同じテストで、もう一度押すと、2つのボタンが `aria-pressed="false"` に戻り、`deffica:eclass:ui:pinnedCourses` が `[]` になる
 - 実際の e-class でトップページの科目のリンクにマウスを合わせると、名前の横にピンのボタンが出て、押すと右の列の「ピン留め科目」に加わる。マウスを外しても、ピン留めした科目のボタンは見えたままである
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-top-page.test.js`）：「TOP-003: each course link gets one unpressed pin button, also when run twice」、「TOP-003: pinning does not follow the link, marks both buttons and stores the name and URL」、「TOP-003: pressing again unpresses both and stores an empty list」
+- 実際の e-class：科目のリンクにマウスを合わせるとピンのボタンが出て、押すと「ピン留め科目」に加わった。マウスを外してもピン留めした科目のボタンは見えたままで、ほかの科目のボタンは見えなかった。もう一度押すと外れた
 
 ### TOP-004 ピン留め科目の一覧
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 トップページの右の列に「ピン留め科目」の一覧を置き、ピン留めした科目へのリンクと、ピン留めを外すボタンを並べます。BetterE-class の `pinned-courses.js:82-164` の動きです。
@@ -152,11 +159,15 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 - 同じテストで、`deffica:eclass:ui:pinnedCourses` がないか空の配列のときは、一覧は置かれない
 - 実際の e-class で科目を2つピン留めすると、右の列の締切課題リストの下（締切課題リストがなければ右の列のいちばん上）に「ピン留め科目」が出て、科目のリンクを押すとその科目のページが開く
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-top-page.test.js`）：「TOP-004: the pinned list shows short names and a count」、「TOP-004: a stored javascript: URL gets no href」、「TOP-004: × removes the pin and keeps focus in the list」、「TOP-004: without pins no list appears」、「TOP-004: the pinned list sits right after the deadline list」
+- 実際の e-class：2科目をピン留めすると、右の列のいちばん上に「ピン留め科目」が出て、2つのリンクは科目の URL の形だった。「×」で1つ外せた。リンクを押すと科目のページが開いた
+- 未確認：締切課題リストがあるときの並び順（締切が近い課題がなかった）
 
 ### TOP-005 ピン留め科目を保存する
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 ピン留めした科目を、ブラウザを閉じても残るように保存します。BetterE-class の `pinned-courses.js:3-64`、`:177-199` と `utils/ui-state.js` の動きのうち、古い版から移す処理を除いたものです（BASE-002）。
@@ -188,11 +199,16 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 - 同じテストで、`deffica:eclass:ui:pinnedCourses` の値が `{ "name": "〇〇演習" }`（配列でない）なら、ピン留めは空で、例外は外に出ない
 - 実際の e-class で科目をピン留めし、ブラウザを閉じてから e-class にログインし直してトップページを開くと、ピン留めした科目が一覧に残り、そのリンクを押すと科目のページが開く
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-pinned-courses.test.js`）：「TOP-005: pins follow the course ID when the login token changes」、「TOP-005: a course pinned twice under different tokens is kept once」、「TOP-005: pins are left alone when the page has no matching course link」
+- テスト（`tests/eclass-top-page.test.js`）：「TOP-005: a missing key writes nothing」、「TOP-005: legacy values are neither read nor changed」、「TOP-005: a stored non-array reads as empty」
+- テスト（`tests/eclass-ui-state.test.js`）：「TOP-005: getState returns the default and writes nothing when the key is missing」、「TOP-005: setState writes under deffica:eclass:ui:」
+- 実際の e-class：科目をピン留めしたまま、メンテナーが Chrome を終了して開き直し、ログインし直すよう依頼した。開き直したあとのトップページにピン留めが残り、リンクは時間割表の今のリンクと同じで、押すと科目のページがエラーなく開いた
 
 ### TOP-006 科目一覧のセクションを折りたたむ
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 トップページの4つのセクションの見出しを、下の中身を閉じたり開いたりするボタンにし、閉じた状態を覚えます。BetterE-class の `collapsible-sections.js`、`collapsible.css`、`utils/expand-transition.js` の動きのうち、古い版から移す処理を除いたものです（BASE-002）。
@@ -240,7 +256,10 @@ ECORE-002 の「トップページ」（`top`）のカテゴリに並べるス�
 - 同じテストで、見出しに「参加している科目」を含まない `h3.page-header` だけのページでは、`courseSchedule` のボタンは置かれない
 - 実際の e-class でトップページの「その他の科目」の見出しを押すと閉じ、トップページを開き直しても閉じたままである。見出しに Tab キーで移り、Enter キーを押すと開く
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-19 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.59）に Deffica（バージョン 0.1.0、コミット cba22d3）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-top-page.test.js`）：「TOP-006: four headings get one open toggle each, also when run twice」、「TOP-006: courseSchedule wraps the form and the table but not the next heading」、「TOP-006: closing and reopening store true and false in turn」、「TOP-006: a stored state starts only that section collapsed」、「TOP-006: page localStorage is ignored and left as it is, and nothing is written」、「TOP-006: a page without 参加している科目 gets no button there」
+- 実際の e-class：4つの見出しがそれぞれ閉じて開いた。「その他の科目」を閉じてトップページを開き直すと、閉じたまま始まった。見出しにフォーカスを置いて Enter キーを押すと開閉でき、Tab キーでフォーカスが次へ移った（キーはブラウザの自動操作で送り、フォーカスはスクリプトで置いた）
 
 ## 確かめていないこと
 
