@@ -179,7 +179,7 @@ extension/
 | E16 | `E/webclass/loadit.php?action=providePDF*` | `document_end` | 全 | `textbook-loadit-extractor.js` | | EC 16 | 5c |
 | E17 | `E/webclass/loadit.php*` | `document_end` | 全 | `utils/icons.js`、`utils/controls.js`、`attachment-opener.js` | `dfe-tokens.css`、`dfe-controls.css`、`file-actions.css` | EC 17 | 5b（保存は 5c） |
 | E18 | `E/webclass/txtbk_show_text.php*` | `document_end` | 全 | E17 と同じ | E17 と同じ | EC 18 | 5b（保存は 5c） |
-| E19 | `E/webclass/qstn_frame.php*`、`dqstn_answer.php*`、`dqstn_button.php*`、`dqstn_question.php*`（パスはどれも `E/webclass/` の下） | `document_end` | 全 | `utils/icons.js`、`utils/controls.js`、`utils/quiz-text.js`、`attachment-opener.js`、`quiz-attachment-buttons.js`、`quiz-copy-button.js`、`quiz-export-controller.js`、`quiz-export-all.js` | `dfe-tokens.css`、`dfe-controls.css`、`file-actions.css`、`quiz.css` | EC 19 | 5b（添付の保存は 5c） |
+| E19 | `E/webclass/qstn_frame.php*`、`dqstn_answer.php*`、`dqstn_button.php*`、`dqstn_question.php*`（パスはどれも `E/webclass/` の下） | `document_end` | 全 | `utils/icons.js`、`utils/controls.js`、`utils/quiz-text.js`、`attachment-opener.js`、`quiz-attachment-buttons.js`、`quiz-copy-button.js`、`quiz-export-controller.js`、`quiz-export-all.js` | `dfe-tokens.css`、`dfe-controls.css`、`file-actions.css`、`quiz.css` | EC 19 | 5b（添付の保存は 5c。`quiz-attachment-buttons.js` は 5c で入れる：5b の計画の Scope の「範囲の外」） |
 
 トップページは `E/webclass/`、`E/webclass/?*`、`E/webclass/index.php*` の3つです。
 
