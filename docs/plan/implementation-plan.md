@@ -171,7 +171,7 @@ extension/
 | E8 | `E/*` | `document_end` | | `footer-branding.js` | | EC 8 | 5a |
 | E9 | トップページ | `document_start` | | `utils/ui-state.js` | | EC 9 | 5a |
 | E10 | トップページ | `document_idle` | | `schedule-customizer.js` | | EC 10 | 5a |
-| E11 | トップページ | `document_idle` | | `utils/icons.js`、`utils/deadline-api.js`、`deadline-list.js` | `dfe-tokens.css`、`side-widgets.css`、`deadline-list.css` | EC 11 | 5a（取得は 5c） |
+| E11 | トップページ | `document_idle` | | `utils/icons.js`、`utils/deadline-api.js`、`deadline-list.js` | `dfe-tokens.css`、`side-widgets.css`、`deadline-list.css` | EC 11 | 5a（取得は 5c。`utils/deadline-api.js` は 5c で入れる：5a の計画の D1） |
 | E12 | トップページ | `document_idle` | | `utils/icons.js`、`utils/expand-transition.js`、`collapsible-sections.js` | `dfe-tokens.css`、`dfe-controls.css`、`collapsible.css` | EC 12 | 5a |
 | E13 | トップページ | `document_idle` | | `utils/icons.js`、`pinned-courses.js` | `dfe-tokens.css`、`side-widgets.css`、`pinned-courses.css` | EC 13 | 5a |
 | E14 | `E/webclass/txtbk_show_chapter.php*` | `document_end` | 全 | `utils/icons.js`、`utils/controls.js`、`textbook-panel.js`、`vendor/mux.js/mux-mp4.min.js`、`utils/hls-mp4.js`、`textbook-video-download.js`、`textbook-chapter-buttons.js` | `dfe-tokens.css`、`dfe-controls.css`、`textbook-panel.css` | EC 14 | 5c |
@@ -417,6 +417,7 @@ CI は `node --test tests/*.test.js` を実行し、サブフォルダのテス�
 
 - 5a と 5b の先頭のコミットには、上の `fetch` を含めない。混ざっているファイルは分ける
   - `deadline-api.js`: 残り時間と日時の表示は 5a（`EC:deadline-list.js:123,137` が使う）、取得は 5c
+    - 注記（2026-12-19）：`deadline-api.js` は 5c で入れる（5a の計画の D1）。5a の E11 の行は `utils/icons.js` と `deadline-list.js` だけで、表示の関数は呼ばれない
   - `attachment-opener.js`: 添付資料を新しいタブで開く部分（FILE-004、`:140-167`）は 5b、保存とプレビューは 5c
 - 5a と 5b では、`eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` を振り分け係に登録せず、送るボタンも置かない
 - E14 と E16 の行と、E19 の `quiz-attachment-buttons.js` は足さない

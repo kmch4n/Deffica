@@ -31,7 +31,7 @@ GitHub Actions（`.github/workflows/test.yml`）も、`main` への push と Pul
 | テスト | 対象 |
 |---|---|
 | `tests/spec.test.js` | `tools/spec-lint.js`（仕様書の形の確認）を確かめる。あわせて、`docs/spec/` に問題がないことと、DUET の仕様に BetterDuet の古い名前が残っていないことを確かめる |
-| `tests/manifest.test.js` | `extension/manifest.json` の権限、対象ホスト、Chrome の下限、ルールセット、参照しているファイルの有無。あわせて、ツールバーのアイコンで設定画面（`popup/popup.html`）が開くことと、その画面が読むファイルがそろっていること、行 E1 のスクリプトが1つの文脈で動くこと（UI-001、SET-001、COEX-001） |
+| `tests/manifest.test.js` | `extension/manifest.json` の権限、対象ホスト、Chrome の下限、ルールセット、参照しているファイルの有無。あわせて、ツールバーのアイコンで設定画面（`popup/popup.html`）が開くことと、その画面が読むファイルがそろっていること、行 E1 のスクリプトが1つの文脈で動くこと（UI-001、SET-001、COEX-001）。e-class の行の並びと、ページが受け取るスクリプトが1つの文脈で動くこと、スタイルのセレクター、`fetch` がないこと（PAGE-002、LOOK-002、TOP-002、COEX-003、DUE-003） |
 | `tests/service-worker.test.js` | `background.js` と読み込むファイルを `node:vm` の1つの文脈で動かし、起動時の読み込み、併用の検出、ルールセットの切り替えを確かめる |
 | `tests/router.test.js` | メッセージの振り分け（BASE-001） |
 | `tests/coex.test.js` | 元の拡張機能の検出と結果の保存（COEX-001） |
@@ -46,9 +46,19 @@ GitHub Actions（`.github/workflows/test.yml`）も、`main` への push と Pul
 | `tests/build-zip.test.js` | `tools/build-zip.js` が作る zip の中身（BASE-007） |
 | `tests/eclass-settings.test.js` | e-class の設定の係 `extension/eclass/utils/settings.js`（ECORE-001） |
 | `tests/eclass-popup-settings.test.js` | 設定画面の e-class のまとまりと、e-class のタブへの伝え方（ECORE-002、ECORE-003） |
+| `tests/eclass-appearance.test.js` | ダークモードの適用と解除、CSS の条件、ダークモードが対応しないページの表示、フッターのリンク（LOOK-002〜LOOK-005） |
+| `tests/eclass-dark-mode.test.js` | ダークモードの inline style の書き換えと、元に戻す処理（LOOK-003） |
+| `tests/eclass-course-page.test.js` | コースページの目次、読んでいる回の強調、タイムラインの開閉、「E-class Top」（PAGE-002〜PAGE-005） |
+| `tests/eclass-top-page.test.js` | 時間割の表示の切り替え、見出しの開閉、ピン留め科目（TOP-002〜TOP-006） |
+| `tests/eclass-pinned-courses.test.js` | ピン留め科目の同じ科目の扱い（TOP-005） |
+| `tests/eclass-ui-state.test.js` | 画面の状態の保存と、古いキーを移行しないこと（BASE-002、TOP-005） |
+| `tests/eclass-deadline-highlight.test.js` | 締切の知らせの見た目と、締切課題の一覧の表示（DUE-002、DUE-003） |
+| `tests/eclass-deadline-list.test.js` | 締切課題の一覧に並べる知らせと、取得した課題の表示（DUE-003、DUE-005） |
+| `tests/eclass-debug-settings.test.js` | `debugMode` の変更への反応と、ダークモードの走査の記録（ECORE-002） |
+| `tests/eclass-coex.test.js` | BetterE-class が有効な間は e-class の画面の機能が何もしないこと（COEX-003） |
 | `tests/popup.test.js` | 設定画面の枠組みと DUET のまとまり（UI-001、UI-002、UI-004、UI-005、SET-001、SET-002）。あわせて、偽の DOM `tests/popup-dom.js` を確かめる |
 
-`tests/popup-dom.js` はテストではありません。設定画面の2つのテスト（`tests/eclass-popup-settings.test.js` と `tests/popup.test.js`）が使う偽の DOM です。
+`tests/popup-dom.js` と `tests/eclass-dom.js` はテストではありません。`tests/popup-dom.js` は、設定画面の2つのテスト（`tests/eclass-popup-settings.test.js` と `tests/popup.test.js`）が使う偽の DOM です。`tests/eclass-dom.js` は、`tests/popup-dom.js` を土台にした e-class のページの偽物で、e-class の画面のテストと `tests/manifest.test.js` が使います。レイアウトと CSS のカスケードは再現しないので、見た目は実機で確かめてください。
 
 テストで確かめられる範囲は限られるので、ページとのやり取りを変えたときは実機でも確かめてください。
 
