@@ -57,6 +57,84 @@
             ],
             "css": ["duet/content/tokens.css", "duet/content/notice.css"],
             "run_at": "document_start"
+        },
+        {
+            "matches": ["*://eclass.doshisha.ac.jp/webclass/course.php/*"],
+            "js": [
+                "eclass/utils/material-icons.js",
+                "eclass/utils/icons.js",
+                "eclass/utils/ui-state.js",
+                "eclass/utils/expand-transition.js",
+                "eclass/eclass-top-button.js",
+                "eclass/course-toc-sidebar.js",
+                "eclass/course-timeline-toggle.js"
+            ],
+            "css": ["eclass/dfe-tokens.css", "eclass/dfe-controls.css", "eclass/course-sidebars.css"],
+            "run_at": "document_end"
+        },
+        {
+            "matches": ["*://eclass.doshisha.ac.jp/*"],
+            "js": ["eclass/deadline-highlight.js"],
+            "css": ["eclass/dfe-tokens.css", "eclass/deadline-highlight.css"],
+            "run_at": "document_start"
+        },
+        {
+            "matches": ["*://eclass.doshisha.ac.jp/*"],
+            "js": ["eclass/dark-mode.js"],
+            "run_at": "document_start"
+        },
+        {
+            "matches": ["*://eclass.doshisha.ac.jp/*"],
+            "js": ["eclass/footer-branding.js"],
+            "run_at": "document_end"
+        },
+        {
+            "matches": [
+                "*://eclass.doshisha.ac.jp/webclass/",
+                "*://eclass.doshisha.ac.jp/webclass/?*",
+                "*://eclass.doshisha.ac.jp/webclass/index.php*"
+            ],
+            "js": ["eclass/utils/ui-state.js"],
+            "run_at": "document_start"
+        },
+        {
+            "matches": [
+                "*://eclass.doshisha.ac.jp/webclass/",
+                "*://eclass.doshisha.ac.jp/webclass/?*",
+                "*://eclass.doshisha.ac.jp/webclass/index.php*"
+            ],
+            "js": ["eclass/schedule-customizer.js"],
+            "run_at": "document_idle"
+        },
+        {
+            "matches": [
+                "*://eclass.doshisha.ac.jp/webclass/",
+                "*://eclass.doshisha.ac.jp/webclass/?*",
+                "*://eclass.doshisha.ac.jp/webclass/index.php*"
+            ],
+            "js": ["eclass/utils/icons.js", "eclass/deadline-list.js"],
+            "css": ["eclass/dfe-tokens.css", "eclass/side-widgets.css", "eclass/deadline-list.css"],
+            "run_at": "document_idle"
+        },
+        {
+            "matches": [
+                "*://eclass.doshisha.ac.jp/webclass/",
+                "*://eclass.doshisha.ac.jp/webclass/?*",
+                "*://eclass.doshisha.ac.jp/webclass/index.php*"
+            ],
+            "js": ["eclass/utils/icons.js", "eclass/utils/expand-transition.js", "eclass/collapsible-sections.js"],
+            "css": ["eclass/dfe-tokens.css", "eclass/dfe-controls.css", "eclass/collapsible.css"],
+            "run_at": "document_idle"
+        },
+        {
+            "matches": [
+                "*://eclass.doshisha.ac.jp/webclass/",
+                "*://eclass.doshisha.ac.jp/webclass/?*",
+                "*://eclass.doshisha.ac.jp/webclass/index.php*"
+            ],
+            "js": ["eclass/utils/icons.js", "eclass/pinned-courses.js"],
+            "css": ["eclass/dfe-tokens.css", "eclass/side-widgets.css", "eclass/pinned-courses.css"],
+            "run_at": "document_idle"
         }
     ],
     "background": {
