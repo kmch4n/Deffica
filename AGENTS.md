@@ -46,7 +46,7 @@
 - `tools/build-zip.js` — writes the release zip of `extension/` to `release/deffica-<version>.zip` (BASE-007; Node built-ins only). Usage: `node tools/build-zip.js`.
 - `tests/` — tests for the Node.js built-in test runner.
 - `extension/duet/` — the DUET features (stage 4): `background.js` (the only sender of DUET requests), `core.js`, `rules.json`, and `content/` (early hook, page watcher, landing page, links, notices).
-- `extension/eclass/` — the e-class features: the settings helper (`utils/settings.js`), header rules (`rules.json`), and the screen features of stage 5a (content scripts, their `utils/` parts, and CSS). `tests/eclass-dom.js` — the fake page for the e-class screen tests (not a test file).
+- `extension/eclass/` — the e-class features: the settings helper (`utils/settings.js`), header rules (`rules.json`), and the screen features of stages 5a and 5b (content scripts, their `utils/` parts, and CSS). Stage 5b holds the message, quiz, textbook video, and attachment-opening features; `utils/duet-guard.js` is the ECORE-008 URL check. `tests/eclass-dom.js` — the fake page for the e-class screen tests (not a test file).
 - `extension/popup/` — the settings screen for both services (UI-001). `tests/popup-dom.js` — the fake DOM for the popup tests (not a test file).
 - `.github/workflows/test.yml` — CI: tests, syntax check, Prettier check, JSON syntax, spec shape. Steps for `extension/` run only once it exists.
 
