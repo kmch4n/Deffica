@@ -302,6 +302,17 @@ test("PAGE-002: turning the switch off removes the TOC and the style", async () 
     assert.equal(page.window.location.reloads, 0);
 });
 
+test("PAGE-002: turning the switch on reloads the page", async () => {
+    const page = await tocPage(courseHtml(), { items: { [SETTINGS_KEY]: { enableTocSidebar: false } } });
+    assert.equal(page.window.location.reloads, 0);
+
+    await page.chrome.storage.local.set({ [SETTINGS_KEY]: { enableTocSidebar: true } });
+    await page.flush();
+
+    assert.equal(page.window.location.reloads, 1);
+    assert.equal(byId(page, "dfe-toc-sidebar"), null);
+});
+
 test("PAGE-002: running twice adds and wires one TOC, one style and one scroll listener", async () => {
     const html = courseHtml({
         list: tocLink("s1", "第1回") + tocLink("s2", "第2回"),
