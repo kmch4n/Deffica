@@ -90,8 +90,10 @@
 
         try {
             if (rootWindow.name === name) return rootWindow;
-            const directFrame = rootWindow.frames?.[name] || rootWindow[name];
-            if (directFrame) return directFrame;
+            // QUIZ-001 (Q-QUIZ-3): the name can also resolve to an element of the page; take only a window.
+            for (const candidate of [rootWindow.frames?.[name], rootWindow[name]]) {
+                if (candidate && candidate.window === candidate) return candidate;
+            }
 
             const frameCount = rootWindow.frames?.length || 0;
             for (let index = 0; index < frameCount; index++) {

@@ -146,6 +146,20 @@ test("QUIZ-001: the search skips a frame that throws when touched", async () => 
     assert.deepEqual(writes(tree), [COPIED]);
 });
 
+test("QUIZ-001: an element named answer in an outer page is not taken for the answer frame", async () => {
+    const tree = await openQuiz([
+        wrapper("upper", [questionFrame()]),
+        wrapper("lower", [answerFrame()]),
+        buttonFrame(),
+    ]);
+    // A browser's window[name] returns an element of that id or name when no child frame has it.
+    tree.top.window.answer = tree.top.document.createElement("div");
+
+    await pressCopy(tree);
+
+    assert.deepEqual(writes(tree), [COPIED]);
+});
+
 test("QUIZ-001: without an answer frame or any text the matching message shows and nothing is written", async () => {
     const cases = [
         [[questionFrame(), buttonFrame()], ["question", "button"], "解答フレームが見つかりません"],
