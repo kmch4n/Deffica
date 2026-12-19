@@ -1,0 +1,17 @@
+/* Collapsible sections styles */
+
+/* The heading toggle (button + chevron) is styled in bec-controls.css. */
+
+.betterEclass-collapsible-content {
+    overflow: hidden;
+    transition:
+        max-height 0.3s ease,
+        opacity 0.3s ease;
+}
+
+.betterEclass-collapsible-content.collapsed {
+    max-height: 0 !important;
+    opacity: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+}

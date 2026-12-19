@@ -1,0 +1,287 @@
+/* Hallmark · component: shared buttons, progress and messages · genre: modern-minimal · tone: utilitarian
+ * theme: custom (host-matched; tokens in bec-tokens.css) · used inside any .bec-scope element
+ * states: default · hover · focus · active · disabled · loading · error · success
+ * contrast: accent-ink on accent 5.9:1 · ink on paper ≥ 12:1 · muted on paper ≥ 5:1
+ */
+
+/* ---- Buttons -------------------------------------------------------------- */
+
+.bec-btn {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--bec-space-2xs);
+    min-width: 0;
+    height: var(--bec-control-height);
+    padding: 0 var(--bec-space-xs);
+    font: inherit;
+    font-size: var(--bec-text-sm);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--bec-color-ink);
+    background: var(--bec-color-paper);
+    border: 1px solid var(--bec-color-rule-strong);
+    border-radius: var(--bec-radius-control);
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    cursor: pointer;
+    transition:
+        background-color var(--bec-dur-short) var(--bec-ease-out),
+        border-color var(--bec-dur-short) var(--bec-ease-out),
+        transform var(--bec-dur-short) var(--bec-ease-out);
+}
+
+.bec-btn__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bec-btn svg {
+    flex: none;
+}
+
+@media (hover: hover) {
+    .bec-btn:hover,
+    .bec-btn.is-hover {
+        background: var(--bec-color-paper-2);
+        border-color: var(--bec-color-muted);
+    }
+}
+
+.bec-btn:focus-visible,
+.bec-btn.is-focus {
+    outline-color: var(--bec-color-focus);
+}
+
+.bec-btn:active,
+.bec-btn.is-active {
+    background: var(--bec-color-paper-3);
+    transform: translateY(1px);
+}
+
+.bec-btn[aria-disabled="true"],
+.bec-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+@media (hover: hover) {
+    .bec-btn[aria-disabled="true"]:hover {
+        background: var(--bec-color-paper);
+        border-color: var(--bec-color-rule-strong);
+    }
+}
+
+.bec-btn[aria-busy="true"] {
+    cursor: progress;
+}
+
+.bec-btn[aria-busy="true"] svg {
+    animation: bec-spin 900ms linear infinite;
+}
+
+/* Outcome states drop any fill so the state colour always sits on paper. */
+.bec-btn[data-state="error"],
+.bec-btn--primary[data-state="error"] {
+    color: var(--bec-color-error);
+    background: var(--bec-color-error-wash);
+    border-color: var(--bec-color-error);
+}
+
+.bec-btn[data-state="success"],
+.bec-btn--primary[data-state="success"] {
+    color: var(--bec-color-success);
+    background: var(--bec-color-paper);
+    border-color: var(--bec-color-success);
+}
+
+/* Primary: the single filled action in the panel. */
+.bec-btn--primary {
+    width: 100%;
+    color: var(--bec-color-accent-ink);
+    background: var(--bec-color-accent);
+    border-color: var(--bec-color-accent);
+}
+
+@media (hover: hover) {
+    .bec-btn--primary:not([data-state]):hover,
+    .bec-btn--primary.is-hover {
+        background: var(--bec-color-accent-2);
+        border-color: var(--bec-color-accent-2);
+    }
+
+    .bec-btn--primary[aria-disabled="true"]:hover {
+        background: var(--bec-color-accent);
+        border-color: var(--bec-color-accent);
+    }
+}
+
+.bec-btn--primary:active,
+.bec-btn--primary.is-active {
+    background: var(--bec-color-accent-2);
+}
+
+/* Icon-only: compact buttons used inside table rows (attachments). */
+.bec-btn--icon {
+    width: var(--bec-control-height);
+    padding: 0;
+}
+
+.bec-row-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--bec-space-2xs);
+    margin-top: var(--bec-space-xs);
+}
+
+/* ---- Progress and messages ------------------------------------------------ */
+
+.bec-progress {
+    display: grid;
+    gap: var(--bec-space-2xs);
+}
+
+.bec-progress__track {
+    height: 4px;
+    overflow: hidden;
+    background: var(--bec-color-accent-wash);
+    border-radius: 2px;
+}
+
+.bec-progress__bar {
+    height: 100%;
+    background: var(--bec-color-accent);
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform var(--bec-dur-progress) var(--bec-ease-out);
+}
+
+.bec-progress[data-indeterminate="true"] .bec-progress__bar {
+    transform: scaleX(0.3);
+    animation: bec-indeterminate 1200ms var(--bec-ease-out) infinite;
+}
+
+.bec-progress__text,
+.bec-message {
+    margin: 0;
+    font-size: var(--bec-text-xs);
+    line-height: 1.5;
+    color: var(--bec-color-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.bec-message {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--bec-space-2xs);
+    overflow-wrap: anywhere;
+}
+
+.bec-message svg {
+    flex: none;
+    margin-top: 1px;
+}
+
+.bec-message[data-tone="error"] {
+    padding: var(--bec-space-xs) var(--bec-space-sm);
+    color: var(--bec-color-error);
+    background: var(--bec-color-error-wash);
+    border-radius: var(--bec-radius-control);
+}
+
+.bec-message[data-tone="success"] {
+    color: var(--bec-color-success);
+}
+
+/* ---- Disclosure headings ------------------------------------------------- */
+
+/* An e-class heading turned into a disclosure button (course timeline, top-page sections);
+ * it keeps the heading's own look and adds a chevron that points down when open. */
+.bec-collapsible-heading .bec-heading-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--bec-space-xs);
+    width: 100%;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.bec-collapsible-heading .bec-heading-chevron {
+    flex: none;
+    color: var(--bec-color-muted);
+    transform: rotate(90deg);
+    transition: transform var(--bec-dur-short) var(--bec-ease-out);
+}
+
+.bec-collapsible-heading.is-collapsed .bec-heading-chevron {
+    transform: rotate(0deg);
+}
+
+.bec-collapsible-heading .bec-heading-toggle:focus-visible {
+    outline: 2px solid var(--bec-color-focus);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .bec-collapsible-heading .bec-heading-toggle:hover .bec-heading-chevron {
+        color: var(--bec-color-ink);
+    }
+}
+
+/* ---- Inline notice -------------------------------------------------------- */
+
+.bec-notice {
+    box-sizing: border-box;
+    margin: var(--bec-space-2xs) 0;
+    padding: var(--bec-space-xs) var(--bec-space-sm);
+    font-size: var(--bec-text-sm);
+    line-height: 1.5;
+    color: var(--bec-color-ink);
+    background: var(--bec-color-paper-2);
+    border: 1px solid var(--bec-color-rule);
+    border-radius: var(--bec-radius-control);
+}
+
+@keyframes bec-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes bec-indeterminate {
+    from {
+        transform: translateX(-100%) scaleX(0.3);
+    }
+    to {
+        transform: translateX(340%) scaleX(0.3);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bec-btn,
+    .bec-progress__bar {
+        transition: opacity 120ms linear;
+    }
+
+    .bec-btn:active,
+    .bec-btn.is-active {
+        transform: none;
+    }
+
+    .bec-collapsible-heading .bec-heading-chevron {
+        transition: none;
+    }
+
+    .bec-btn[aria-busy="true"] svg,
+    .bec-progress[data-indeterminate="true"] .bec-progress__bar {
+        animation: none;
+    }
+}
