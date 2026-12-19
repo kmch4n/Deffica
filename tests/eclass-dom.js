@@ -476,6 +476,13 @@ class EclassDocument extends BaseDocument {
         this.observers.forEach((observer) => observer.collect(type, target, attributeName));
     }
 
+    contains(node) {
+        for (let current = node; current; current = current.parentNode) {
+            if (current === this) return true;
+        }
+        return false;
+    }
+
     createElement(tagName) {
         return new EclassElement(this, String(tagName).toLowerCase(), []).init();
     }
