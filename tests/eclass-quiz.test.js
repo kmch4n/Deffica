@@ -473,7 +473,7 @@ test("QUIZ-003: a press during a run does nothing and starts no second run", asy
     exportAll.click();
     await tree.flush();
 
-    // The run now waits for question 2 to settle.
+    // The run now waits for question 1 to settle.
     copyAll.click();
     await tree.flush();
     copyAll.click();
