@@ -4,7 +4,7 @@
 (function () {
     "use strict";
 
-    console.log("[BetterE-class] Footer branding script initialized");
+    console.log("[Deffica] Footer branding script initialized");
 
     // Get version from manifest
     const version = chrome.runtime.getManifest().version;

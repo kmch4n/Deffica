@@ -1,26 +1,26 @@
 /* Hallmark · component: deadline notice chip (e-class's "締切が近い課題があります。") · genre: modern-minimal · tone: utilitarian
- * theme: custom (host-matched; tokens in bec-tokens.css, dark values via html.betterEclass-dark)
+ * theme: custom (host-matched; tokens in dfe-tokens.css, dark values via html.dfe-dark)
  * states: default only (static notice, not interactive) · off (class removed when the setting is disabled)
- * deadline-highlight.js adds .bec-deadline-chip to the host element, so nothing here applies with the setting off.
+ * deadline-highlight.js adds .dfe-deadline-chip to the host element, so nothing here applies with the setting off.
  */
 
-.course-contents-info.bec-deadline-chip {
+.course-contents-info.dfe-deadline-chip {
     display: inline-flex;
     align-items: center;
-    gap: var(--bec-space-2xs);
-    margin-top: var(--bec-space-2xs);
-    padding: 1px var(--bec-space-sm) 1px var(--bec-space-xs);
-    font-size: var(--bec-text-sm);
+    gap: var(--dfe-space-2xs);
+    margin-top: var(--dfe-space-2xs);
+    padding: 1px var(--dfe-space-sm) 1px var(--dfe-space-xs);
+    font-size: var(--dfe-text-sm);
     font-weight: 700;
     line-height: 1.6;
-    color: var(--bec-color-error);
-    background: var(--bec-color-error-wash);
-    border: 1px solid var(--bec-color-new-rule);
-    border-radius: var(--bec-radius-control);
+    color: var(--dfe-color-error);
+    background: var(--dfe-color-error-wash);
+    border: 1px solid var(--dfe-color-new-rule);
+    border-radius: var(--dfe-radius-control);
 }
 
 /* Clock mark, painted with the text colour (Lucide "clock" outline). */
-.course-contents-info.bec-deadline-chip::before {
+.course-contents-info.dfe-deadline-chip::before {
     content: "";
     flex: none;
     width: 12px;

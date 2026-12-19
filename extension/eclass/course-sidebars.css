@@ -1,5 +1,5 @@
 /* Hallmark · component: course left column — timeline toggle, TOC · genre: modern-minimal · tone: utilitarian
- * theme: custom (host-matched; tokens in bec-tokens.css, dark values via html.betterEclass-dark)
+ * theme: custom (host-matched; tokens in dfe-tokens.css, dark values via html.dfe-dark)
  * states: default · hover · focus · active (current section/material) · disabled (locked) · new · unread
  * Every selector is scoped to the extension's own containers (the sticky left column only
  * applies when it contains the TOC).
@@ -7,29 +7,29 @@
 
 /* ---- Shared pieces -------------------------------------------------------- */
 
-#betterEclass-toc-sidebar .new-badge {
+#dfe-toc-sidebar .dfe-new-badge {
     flex: none;
-    font-size: var(--bec-text-2xs);
+    font-size: var(--dfe-text-2xs);
     font-weight: 700;
     line-height: 1;
     letter-spacing: 0.02em;
-    color: var(--bec-color-new);
+    color: var(--dfe-color-new);
 }
 
-#betterEclass-toc-sidebar .unread-dot {
+#dfe-toc-sidebar .dfe-unread-dot {
     flex: none;
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--bec-color-accent);
+    background: var(--dfe-color-accent);
 }
 
-#betterEclass-toc-sidebar svg {
+#dfe-toc-sidebar svg {
     flex: none;
 }
 
-#betterEclass-toc-sidebar :is(a, button):focus-visible {
-    outline: 2px solid var(--bec-color-focus);
+#dfe-toc-sidebar :is(a, button):focus-visible {
+    outline: 2px solid var(--dfe-color-focus);
     outline-offset: -2px;
 }
 
@@ -39,9 +39,9 @@
  * scroll; it scrolls internally when taller than the viewport. Only applies when the TOC is
  * there, and not on narrow screens where e-class stacks the columns. */
 @media (min-width: 768px) {
-    .col-sm-4.col-md-3:has(> #betterEclass-toc-sidebar) {
+    .col-sm-4.col-md-3:has(> #dfe-toc-sidebar) {
         position: sticky;
-        top: var(--bec-sticky-top, 16px);
+        top: var(--dfe-sticky-top, 16px);
         max-height: calc(100vh - 32px);
         overflow-y: auto;
         overscroll-behavior: contain;
@@ -51,26 +51,26 @@
 
 /* ---- Course TOC (left column, below the timeline) -------------------------- */
 
-#betterEclass-toc-sidebar {
-    margin-top: var(--bec-space-lg);
-    color: var(--bec-color-ink);
-    font-size: var(--bec-text-md);
+#dfe-toc-sidebar {
+    margin-top: var(--dfe-space-lg);
+    color: var(--dfe-color-ink);
+    font-size: var(--dfe-text-md);
 }
 
 /* Heading row with trailing expand links. The e-class .page-header rule
  * (8px top margin, 9px bottom padding, #eee line) moves from the heading to the whole row so the
  * line runs full width like the "タイムライン" heading. */
-#betterEclass-toc-sidebar .toc-sidebar-header {
+#dfe-toc-sidebar .dfe-toc-sidebar-header {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--bec-space-sm);
-    margin: 8px 0 var(--bec-space-sm);
+    gap: var(--dfe-space-sm);
+    margin: 8px 0 var(--dfe-space-sm);
     padding-bottom: 9px;
-    border-bottom: 1px solid var(--bec-color-rule-soft);
+    border-bottom: 1px solid var(--dfe-color-rule-soft);
 }
 
-#betterEclass-toc-sidebar .toc-sidebar-header .page-header {
+#dfe-toc-sidebar .dfe-toc-sidebar-header .page-header {
     flex: 1;
     min-width: 0;
     margin: 0;
@@ -78,7 +78,7 @@
     border: none;
 }
 
-#betterEclass-toc-sidebar .toc-toggle {
+#dfe-toc-sidebar .dfe-toc-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -86,31 +86,31 @@
     width: 28px;
     height: 28px;
     padding: 0;
-    color: var(--bec-color-muted);
+    color: var(--dfe-color-muted);
     background: transparent;
     border: none;
-    border-radius: var(--bec-radius-control);
+    border-radius: var(--dfe-radius-control);
     cursor: pointer;
 }
 
-#betterEclass-toc-sidebar .toc-expand-controls {
+#dfe-toc-sidebar .dfe-toc-expand-controls {
     display: flex;
     flex: none;
-    gap: var(--bec-space-sm);
+    gap: var(--dfe-space-sm);
 }
 
-#betterEclass-toc-sidebar :is(.toc-expand-all-btn, .toc-collapse-all-btn) {
-    padding: var(--bec-space-3xs) 0;
+#dfe-toc-sidebar :is(.dfe-toc-expand-all-btn, .dfe-toc-collapse-all-btn) {
+    padding: var(--dfe-space-3xs) 0;
     font: inherit;
-    font-size: var(--bec-text-xs);
-    color: var(--bec-color-accent);
+    font-size: var(--dfe-text-xs);
+    color: var(--dfe-color-accent);
     background: none;
     border: none;
     cursor: pointer;
 }
 
 /* Fallback for pages without the left column: a panel fixed to the right edge. */
-#betterEclass-toc-sidebar.is-floating {
+#dfe-toc-sidebar.dfe-is-floating {
     position: fixed;
     top: 60px;
     right: 0;
@@ -119,160 +119,160 @@
     width: 256px;
     max-height: calc(100vh - 80px);
     margin: 0;
-    padding: 0 var(--bec-space-sm) var(--bec-space-sm);
+    padding: 0 var(--dfe-space-sm) var(--dfe-space-sm);
     overflow-y: auto;
-    background: var(--bec-color-paper);
-    border: 1px solid var(--bec-color-rule);
+    background: var(--dfe-color-paper);
+    border: 1px solid var(--dfe-color-rule);
     border-right: none;
 }
 
-#betterEclass-toc-sidebar .toc-sidebar-content {
+#dfe-toc-sidebar .dfe-toc-sidebar-content {
     overflow: hidden;
-    padding: var(--bec-space-2xs) 0;
-    background: var(--bec-color-paper);
-    border: 1px solid var(--bec-color-rule);
-    border-radius: var(--bec-radius-panel);
+    padding: var(--dfe-space-2xs) 0;
+    background: var(--dfe-color-paper);
+    border: 1px solid var(--dfe-color-rule);
+    border-radius: var(--dfe-radius-panel);
 }
 
-#betterEclass-toc-sidebar :is(.toc-list, .toc-sublist) {
+#dfe-toc-sidebar :is(.dfe-toc-list, .dfe-toc-sublist) {
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
-#betterEclass-toc-sidebar .toc-item-header {
+#dfe-toc-sidebar .dfe-toc-item-header {
     display: flex;
     align-items: center;
-    gap: var(--bec-space-3xs);
-    padding: 0 var(--bec-space-md) 0 var(--bec-space-2xs);
+    gap: var(--dfe-space-3xs);
+    padding: 0 var(--dfe-space-md) 0 var(--dfe-space-2xs);
     box-shadow: inset 2px 0 0 transparent;
 }
 
-#betterEclass-toc-sidebar .toc-toggle svg {
-    transition: transform var(--bec-dur-short) var(--bec-ease-out);
+#dfe-toc-sidebar .dfe-toc-toggle svg {
+    transition: transform var(--dfe-dur-short) var(--dfe-ease-out);
 }
 
-#betterEclass-toc-sidebar .toc-item.expanded .toc-toggle svg {
+#dfe-toc-sidebar .dfe-toc-item.dfe-expanded .dfe-toc-toggle svg {
     transform: rotate(90deg);
 }
 
-#betterEclass-toc-sidebar .toc-link {
+#dfe-toc-sidebar .dfe-toc-link {
     flex: 1;
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: var(--bec-space-xs);
-    padding: var(--bec-space-sm) 0;
-    color: var(--bec-color-ink);
+    gap: var(--dfe-space-xs);
+    padding: var(--dfe-space-sm) 0;
+    color: var(--dfe-color-ink);
     text-decoration: none;
     overflow-wrap: anywhere;
 }
 
-#betterEclass-toc-sidebar .toc-status {
+#dfe-toc-sidebar .dfe-toc-status {
     display: inline-flex;
     align-items: center;
-    gap: var(--bec-space-xs);
+    gap: var(--dfe-space-xs);
     flex: none;
-    color: var(--bec-color-faint);
+    color: var(--dfe-color-faint);
 }
 
 /* Current section: accent edge and wash instead of a filled block. */
-#betterEclass-toc-sidebar .toc-item.active-section > .toc-item-header {
-    background: var(--bec-color-accent-wash);
-    box-shadow: inset 2px 0 0 var(--bec-color-accent);
+#dfe-toc-sidebar .dfe-toc-item.dfe-active-section > .dfe-toc-item-header {
+    background: var(--dfe-color-accent-wash);
+    box-shadow: inset 2px 0 0 var(--dfe-color-accent);
 }
 
-#betterEclass-toc-sidebar .toc-item.active-section > .toc-item-header .toc-link {
+#dfe-toc-sidebar .dfe-toc-item.dfe-active-section > .dfe-toc-item-header .dfe-toc-link {
     font-weight: 700;
 }
 
-#betterEclass-toc-sidebar .toc-item.locked > .toc-item-header .toc-link {
-    color: var(--bec-color-muted);
+#dfe-toc-sidebar .dfe-toc-item.dfe-locked > .dfe-toc-item-header .dfe-toc-link {
+    color: var(--dfe-color-muted);
 }
 
-#betterEclass-toc-sidebar .toc-sublist {
+#dfe-toc-sidebar .dfe-toc-sublist {
     max-height: 0;
     overflow: hidden;
-    transition: max-height 240ms var(--bec-ease-out);
+    transition: max-height 240ms var(--dfe-ease-out);
 }
 
-#betterEclass-toc-sidebar :is(.toc-sublink, .flat-list .toc-link) {
+#dfe-toc-sidebar :is(.dfe-toc-sublink, .dfe-flat-list .dfe-toc-link) {
     display: flex;
     align-items: center;
-    gap: var(--bec-space-xs);
-    padding: var(--bec-space-xs) var(--bec-space-md) var(--bec-space-xs) 34px;
-    font-size: var(--bec-text-sm);
+    gap: var(--dfe-space-xs);
+    padding: var(--dfe-space-xs) var(--dfe-space-md) var(--dfe-space-xs) 34px;
+    font-size: var(--dfe-text-sm);
     line-height: 1.5;
-    color: var(--bec-color-ink);
+    color: var(--dfe-color-ink);
     text-decoration: none;
     box-shadow: inset 2px 0 0 transparent;
 }
 
-#betterEclass-toc-sidebar .flat-list .toc-link {
-    padding-left: var(--bec-space-md);
+#dfe-toc-sidebar .dfe-flat-list .dfe-toc-link {
+    padding-left: var(--dfe-space-md);
 }
 
-#betterEclass-toc-sidebar .toc-title {
+#dfe-toc-sidebar .dfe-toc-title {
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
 }
 
-#betterEclass-toc-sidebar .toc-type-icon {
-    color: var(--bec-color-muted);
+#dfe-toc-sidebar .dfe-toc-type-icon {
+    color: var(--dfe-color-muted);
 }
 
-#betterEclass-toc-sidebar .toc-lock-icon {
-    color: var(--bec-color-faint);
+#dfe-toc-sidebar .dfe-toc-lock-icon {
+    color: var(--dfe-color-faint);
 }
 
-#betterEclass-toc-sidebar :is(.toc-sublink, .flat-list .toc-link).active {
-    background: var(--bec-color-accent-wash);
-    box-shadow: inset 2px 0 0 var(--bec-color-accent);
+#dfe-toc-sidebar :is(.dfe-toc-sublink, .dfe-flat-list .dfe-toc-link).dfe-active {
+    background: var(--dfe-color-accent-wash);
+    box-shadow: inset 2px 0 0 var(--dfe-color-accent);
 }
 
-#betterEclass-toc-sidebar :is(.toc-sublink, .toc-link).locked {
-    color: var(--bec-color-muted);
+#dfe-toc-sidebar :is(.dfe-toc-sublink, .dfe-toc-link).dfe-locked {
+    color: var(--dfe-color-muted);
     cursor: not-allowed;
 }
 
 @media (hover: hover) {
-    #betterEclass-toc-sidebar .toc-toggle:hover {
-        color: var(--bec-color-ink);
-        background: var(--bec-color-paper-3);
+    #dfe-toc-sidebar .dfe-toc-toggle:hover {
+        color: var(--dfe-color-ink);
+        background: var(--dfe-color-paper-3);
     }
 
-    #betterEclass-toc-sidebar :is(.toc-expand-all-btn, .toc-collapse-all-btn):hover {
+    #dfe-toc-sidebar :is(.dfe-toc-expand-all-btn, .dfe-toc-collapse-all-btn):hover {
         text-decoration: underline;
     }
 
-    #betterEclass-toc-sidebar .toc-item-header:hover {
-        background: var(--bec-color-paper-2);
+    #dfe-toc-sidebar .dfe-toc-item-header:hover {
+        background: var(--dfe-color-paper-2);
     }
 
-    #betterEclass-toc-sidebar .toc-item.active-section > .toc-item-header:hover {
-        background: var(--bec-color-accent-wash);
+    #dfe-toc-sidebar .dfe-toc-item.dfe-active-section > .dfe-toc-item-header:hover {
+        background: var(--dfe-color-accent-wash);
     }
 
-    #betterEclass-toc-sidebar :is(.toc-sublink, .flat-list .toc-link):not(.locked):hover {
-        color: var(--bec-color-accent);
-        background: var(--bec-color-paper-2);
+    #dfe-toc-sidebar :is(.dfe-toc-sublink, .dfe-flat-list .dfe-toc-link):not(.dfe-locked):hover {
+        color: var(--dfe-color-accent);
+        background: var(--dfe-color-paper-2);
     }
 
-    #betterEclass-toc-sidebar :is(.toc-sublink, .flat-list .toc-link).active:hover {
-        background: var(--bec-color-accent-wash);
+    #dfe-toc-sidebar :is(.dfe-toc-sublink, .dfe-flat-list .dfe-toc-link).dfe-active:hover {
+        background: var(--dfe-color-accent-wash);
     }
 }
 
 @media (max-width: 768px) {
-    #betterEclass-toc-sidebar.is-floating {
+    #dfe-toc-sidebar.dfe-is-floating {
         display: none;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #betterEclass-toc-sidebar :is(.toc-toggle svg, .toc-sublist),
-    .bec-collapsible-heading .bec-heading-chevron {
+    #dfe-toc-sidebar :is(.dfe-toc-toggle svg, .dfe-toc-sublist),
+    .dfe-collapsible-heading .dfe-heading-chevron {
         transition: none;
     }
 }

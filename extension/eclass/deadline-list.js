@@ -8,7 +8,7 @@
     // Load settings
     async function loadSettings() {
         try {
-            const result = await window.BetterEclassUtils.settings.getSettings(["enableDeadlineHighlight"]);
+            const result = await DefficaEclass.settings.getSettings(["enableDeadlineHighlight"]);
             settings = result;
             return result;
         } catch (error) {
@@ -115,16 +115,16 @@
     }
 
     function createTaskList(tasks) {
-        const deadlines = window.BetterEclassUtils.deadlines;
-        const list = createElement("ul", "bec-deadline-tasks");
+        const deadlines = DefficaEclass.deadlines;
+        const list = createElement("ul", "dfe-deadline-tasks");
         tasks.forEach((task) => {
-            const item = createElement("li", "bec-deadline-task");
-            const due = createElement("span", "bec-deadline-task-due");
-            const remaining = createElement("time", "bec-deadline-task-remaining");
+            const item = createElement("li", "dfe-deadline-task");
+            const due = createElement("span", "dfe-deadline-task-due");
+            const remaining = createElement("time", "dfe-deadline-task-remaining");
             remaining.setAttribute("datetime", task.due.toISOString());
-            remaining.dataset.due = String(task.due.getTime());
-            due.append(remaining, createElement("span", "bec-deadline-task-date", deadlines.formatDue(task.due)));
-            item.append(createElement("span", "bec-deadline-task-name", task.name), due);
+            remaining.dataset.dfeDue = String(task.due.getTime());
+            due.append(remaining, createElement("span", "dfe-deadline-task-date", deadlines.formatDue(task.due)));
+            item.append(createElement("span", "dfe-deadline-task-name", task.name), due);
             list.appendChild(item);
         });
         return list;
@@ -132,13 +132,13 @@
 
     // Refresh "あと…" labels and the urgent state; the page can stay open for hours
     function updateRemaining(root = document) {
-        const deadlines = window.BetterEclassUtils.deadlines;
+        const deadlines = DefficaEclass.deadlines;
         if (!deadlines) return;
         const now = Date.now();
-        root.querySelectorAll(".bec-deadline-task-remaining[data-due]").forEach((element) => {
-            const left = Number(element.dataset.due) - now;
+        root.querySelectorAll(".dfe-deadline-task-remaining[data-dfe-due]").forEach((element) => {
+            const left = Number(element.dataset.dfeDue) - now;
             element.textContent = deadlines.formatRemaining(left);
-            element.closest(".bec-deadline-task").classList.toggle("is-urgent", left < deadlines.URGENT_MS);
+            element.closest(".dfe-deadline-task").classList.toggle("dfe-is-urgent", left < deadlines.URGENT_MS);
         });
     }
 
@@ -149,24 +149,24 @@
         const count = rows.reduce((sum, row) => sum + (row.tasks ? row.tasks.length : 1), 0);
 
         // Reuses e-class's side-block shell so the widget sits in the sidebar like a native block
-        const container = createElement("div", "side-block-outer bec-scope bec-side-widget");
-        container.id = "betterEclassDeadlineList";
+        const container = createElement("div", "side-block-outer dfe-scope dfe-side-widget");
+        container.id = "dfe-deadline-list";
 
         const block = createElement("div", "side-block");
-        const title = createElement("h4", "side-block-title bec-side-widget-title");
-        const icons = window.BetterEclassUtils.icons;
-        if (icons) title.appendChild(icons.create("clock", { size: 14, className: "bec-side-widget-icon" }));
+        const title = createElement("h4", "side-block-title dfe-side-widget-title");
+        const icons = DefficaEclass.icons;
+        if (icons) title.appendChild(icons.create("clock", { size: 14, className: "dfe-side-widget-icon" }));
         title.append(
-            createElement("span", "bec-side-widget-label", "締切が近い課題"),
-            createElement("span", "bec-side-widget-count", `${count}件`),
+            createElement("span", "dfe-side-widget-label", "締切が近い課題"),
+            createElement("span", "dfe-side-widget-count", `${count}件`),
         );
 
         const content = createElement("div", "side-block-content");
-        const list = createElement("ul", "bec-side-widget-list");
+        const list = createElement("ul", "dfe-side-widget-list");
         rows.forEach(({ course, tasks }) => {
-            const item = createElement("li", "bec-side-widget-item");
+            const item = createElement("li", "dfe-side-widget-item");
 
-            const link = createElement("a", "bec-side-widget-link", course.name);
+            const link = createElement("a", "dfe-side-widget-link", course.name);
             link.setAttribute("href", course.url);
             link.setAttribute("target", "_top");
             link.title = course.fullName;
@@ -178,7 +178,7 @@
                 // The generic e-class notice only repeats the widget title; show anything more specific
                 const warning = course.warning.replace(/^⚠\s*/, "");
                 if (warning && !/^締切が近い課題があります。?$/.test(warning)) {
-                    item.appendChild(createElement("span", "bec-side-widget-meta", warning));
+                    item.appendChild(createElement("span", "dfe-side-widget-meta", warning));
                 }
             }
 
@@ -194,7 +194,7 @@
     // Fetch approaching tasks per course; a course whose request fails is simply left out of the map
     async function loadTaskDetails(courses) {
         const details = new Map();
-        const deadlines = window.BetterEclassUtils.deadlines;
+        const deadlines = DefficaEclass.deadlines;
         if (!deadlines) return details;
 
         const groupIds = [...new Set(courses.map((course) => course.groupId).filter(Boolean))];
@@ -203,7 +203,7 @@
                 try {
                     details.set(groupId, await deadlines.fetchApproachingTasks(groupId));
                 } catch (error) {
-                    console.warn("[BetterE-class] Failed to load deadlines for a course:", error);
+                    console.warn("[Deffica] Failed to load deadlines for a course:", error);
                 }
             }),
         );
@@ -219,10 +219,7 @@
         if (enriched) {
             currentList.replaceWith(enriched);
             updateRemaining(enriched);
-            setInterval(
-                () => updateRemaining(document.getElementById("betterEclassDeadlineList") || enriched),
-                60 * 1000,
-            );
+            setInterval(() => updateRemaining(document.getElementById("dfe-deadline-list") || enriched), 60 * 1000);
         } else {
             // Every approaching task is already submitted
             currentList.remove();
@@ -232,7 +229,7 @@
     // Insert deadline list into the page
     function insertDeadlineList() {
         // First, remove any existing deadline list to prevent duplicates
-        const existingList = document.getElementById("betterEclassDeadlineList");
+        const existingList = document.getElementById("dfe-deadline-list");
         if (existingList) {
             existingList.remove();
         }

@@ -6,7 +6,7 @@
 
     // Debug mode - loaded from settings
     let DEBUG = false;
-    const settingsAPI = window.BetterEclassUtils.settings;
+    const settingsAPI = DefficaEclass.settings;
 
     // Load debug mode setting
     settingsAPI.getSetting("debugMode").then((debugMode) => {
@@ -16,7 +16,7 @@
         if (changes.debugMode) DEBUG = changes.debugMode.newValue;
     });
 
-    console.log("[BetterE-class] E-class top button script initialized");
+    console.log("[Deffica] E-class top button script initialized");
 
     // Find the scroll Top button
     const topButton = document.querySelector('button[onclick="scrollGoTop()"]');
@@ -29,7 +29,7 @@
     const container = topButton.parentElement;
 
     if (!container) {
-        if (DEBUG) console.log("[BetterE-class] Parent container not found");
+        if (DEBUG) console.log("[Deffica] Parent container not found");
         return;
     }
 

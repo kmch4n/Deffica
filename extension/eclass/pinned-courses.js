@@ -1,9 +1,8 @@
 // Display pinned courses widget
 (function pinnedCourses() {
-    const LEGACY_STORAGE_KEY = "betterEclassPinnedCourses";
     const STATE_KEY = "pinnedCourses";
-    const uiState = window.BetterEclassUtils.uiState;
-    const icons = window.BetterEclassUtils.icons;
+    const uiState = DefficaEclass.uiState;
+    const icons = DefficaEclass.icons;
 
     // Pinned courses data
     let pinnedCourses = [];
@@ -28,7 +27,7 @@
 
     async function loadPinnedCourses() {
         try {
-            const saved = await uiState.migrateFromLocalStorage(LEGACY_STORAGE_KEY, STATE_KEY, []);
+            const saved = await uiState.getState(STATE_KEY, []);
             pinnedCourses = Array.isArray(saved) ? dedupe(saved) : [];
             return pinnedCourses;
         } catch (error) {
@@ -89,29 +88,29 @@
         if (pinnedCourses.length === 0) return null;
 
         // Reuses e-class's side-block shell so the widget sits in the sidebar like a native block
-        const container = createElement("div", "side-block-outer bec-scope bec-side-widget");
-        container.id = "betterEclassPinnedCourses";
+        const container = createElement("div", "side-block-outer dfe-scope dfe-side-widget");
+        container.id = "dfe-pinned-courses";
 
         const block = createElement("div", "side-block");
-        const title = createElement("h4", "side-block-title bec-side-widget-title");
-        if (icons) title.appendChild(icons.create("pin", { size: 14, className: "bec-side-widget-icon" }));
+        const title = createElement("h4", "side-block-title dfe-side-widget-title");
+        if (icons) title.appendChild(icons.create("pin", { size: 14, className: "dfe-side-widget-icon" }));
         title.append(
-            createElement("span", "bec-side-widget-label", "ピン留め科目"),
-            createElement("span", "bec-side-widget-count", `${pinnedCourses.length}件`),
+            createElement("span", "dfe-side-widget-label", "ピン留め科目"),
+            createElement("span", "dfe-side-widget-count", `${pinnedCourses.length}件`),
         );
 
         const content = createElement("div", "side-block-content");
-        const list = createElement("ul", "bec-side-widget-list");
+        const list = createElement("ul", "dfe-side-widget-list");
         pinnedCourses.forEach((course, index) => {
-            const item = createElement("li", "bec-side-widget-item has-action");
+            const item = createElement("li", "dfe-side-widget-item dfe-has-action");
             const fullName = String(course.name ?? "");
 
-            const link = createElement("a", "bec-side-widget-link", shortCourseName(fullName));
+            const link = createElement("a", "dfe-side-widget-link", shortCourseName(fullName));
             if (isWebUrl(course.url)) link.setAttribute("href", course.url);
             link.setAttribute("target", "_top");
             link.title = fullName;
 
-            const unpinButton = createElement("button", "bec-side-widget-action");
+            const unpinButton = createElement("button", "dfe-side-widget-action");
             unpinButton.type = "button";
             unpinButton.title = "ピン留めを解除";
             unpinButton.setAttribute("aria-label", `${fullName} のピン留めを解除`);
@@ -123,7 +122,7 @@
                 syncPinButtons();
                 refreshPinnedCoursesUI();
                 // Keep keyboard focus in the widget after the row disappears
-                const next = document.querySelectorAll("#betterEclassPinnedCourses .bec-side-widget-action")[
+                const next = document.querySelectorAll("#dfe-pinned-courses .dfe-side-widget-action")[
                     Math.min(index, pinnedCourses.length - 1)
                 ];
                 if (next) next.focus();
@@ -142,7 +141,7 @@
     // Insert or update pinned courses UI
     function refreshPinnedCoursesUI() {
         // Remove existing widget
-        const existing = document.getElementById("betterEclassPinnedCourses");
+        const existing = document.getElementById("dfe-pinned-courses");
         if (existing) {
             existing.remove();
         }
@@ -153,7 +152,7 @@
         if (!widget) return;
 
         // Find the deadline list or sidebar
-        const deadlineList = document.getElementById("betterEclassDeadlineList");
+        const deadlineList = document.getElementById("dfe-deadline-list");
         const sidebar = document.querySelector(".col-sm-3");
 
         if (deadlineList) {
@@ -207,9 +206,9 @@
 
     // Reflect the current pinned state on every pin button, including duplicates of the same course
     function syncPinButtons() {
-        document.querySelectorAll(".betterEclass-pin-button").forEach((pinButton) => {
-            const isPinned = isCoursePinned(pinButton.dataset.courseUrl);
-            pinButton.classList.toggle("is-pinned", isPinned);
+        document.querySelectorAll(".dfe-pin-button").forEach((pinButton) => {
+            const isPinned = isCoursePinned(pinButton.dataset.dfeCourseUrl);
+            pinButton.classList.toggle("dfe-is-pinned", isPinned);
             pinButton.setAttribute("aria-pressed", String(isPinned));
             pinButton.title = isPinned ? "ピン留めを解除" : "ピン留めする";
         });
@@ -217,22 +216,22 @@
 
     function addPinButton(link) {
         // Skip if already has pin button
-        if (link.parentElement.querySelector(".betterEclass-pin-button")) return;
+        if (link.parentElement.querySelector(".dfe-pin-button")) return;
 
         const url = link.href;
 
-        // The .bec-scope wrapper carries the design tokens and keeps dark-mode button rules off the button
-        const wrapper = createElement("span", "bec-scope betterEclass-pin");
-        const pinButton = createElement("button", "betterEclass-pin-button");
+        // The .dfe-scope wrapper carries the design tokens and keeps dark-mode button rules off the button
+        const wrapper = createElement("span", "dfe-scope dfe-pin");
+        const pinButton = createElement("button", "dfe-pin-button");
         pinButton.type = "button";
-        pinButton.dataset.courseUrl = url;
+        pinButton.dataset.dfeCourseUrl = url;
         pinButton.setAttribute("aria-label", `${link.textContent.trim().replace(/^»\s*/, "")} をピン留め`);
         if (icons) pinButton.appendChild(icons.create("pin", { size: 14 }));
         wrapper.appendChild(pinButton);
 
         // Add course-item class to parent for CSS hover effect
-        if (!link.parentElement.classList.contains("betterEclass-course-item")) {
-            link.parentElement.classList.add("betterEclass-course-item");
+        if (!link.parentElement.classList.contains("dfe-course-item")) {
+            link.parentElement.classList.add("dfe-course-item");
         }
 
         link.after(wrapper);
@@ -262,7 +261,7 @@
             refreshStoredUrls();
             refreshPinnedCoursesUI();
         } catch (error) {
-            console.error("[BetterE-class] Failed to render pinned courses:", error);
+            console.error("[Deffica] Failed to render pinned courses:", error);
         }
         addPinButtons();
     }

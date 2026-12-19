@@ -26,10 +26,10 @@ function runWithPins(saved, pageLinks) {
                 querySelector: () => null,
                 querySelectorAll: (selector) => (selector.includes("course.php") ? links : []),
             },
-            BetterEclassUtils: {
+            DefficaEclass: {
                 icons: null,
                 uiState: {
-                    migrateFromLocalStorage: async () => saved,
+                    getState: async () => saved,
                     setState: async (_key, value) => {
                         writes.push(JSON.parse(JSON.stringify(value)));
                     },
@@ -39,7 +39,7 @@ function runWithPins(saved, pageLinks) {
         context.window = context;
         vm.createContext(context);
         try {
-            vm.runInContext(fs.readFileSync("extension/pinned-courses.js", "utf8"), context);
+            vm.runInContext(fs.readFileSync("extension/eclass/pinned-courses.js", "utf8"), context);
         } catch (error) {
             reject(error);
         }
@@ -47,7 +47,7 @@ function runWithPins(saved, pageLinks) {
     });
 }
 
-test("pins follow the course ID when the login token changes", async () => {
+test("TOP-005: pins follow the course ID when the login token changes", async () => {
     const saved = [
         { name: "Course A", url: courseUrl("111", "old") },
         { name: "Course B", url: courseUrl("222", "old") },
@@ -61,7 +61,7 @@ test("pins follow the course ID when the login token changes", async () => {
     ]);
 });
 
-test("a course pinned twice under different tokens is kept once", async () => {
+test("TOP-005: a course pinned twice under different tokens is kept once", async () => {
     const saved = [
         { name: "Course A", url: courseUrl("111", "first") },
         { name: "Course A again", url: courseUrl("111", "second") },
@@ -72,7 +72,7 @@ test("a course pinned twice under different tokens is kept once", async () => {
     assert.deepEqual(writes.at(-1), [{ name: "Course A", url: courseUrl("111", "now") }]);
 });
 
-test("pins are left alone when the page has no matching course link", async () => {
+test("TOP-005: pins are left alone when the page has no matching course link", async () => {
     const saved = [{ name: "Course A", url: courseUrl("111", "old") }];
 
     const writes = await runWithPins(saved, []);

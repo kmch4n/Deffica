@@ -151,6 +151,6 @@
         return svg;
     }
 
-    window.BetterEclassUtils = window.BetterEclassUtils || {};
-    window.BetterEclassUtils.icons = { create: createIcon, names: Object.keys(ICONS) };
+    globalThis.DefficaEclass = globalThis.DefficaEclass || {};
+    globalThis.DefficaEclass.icons = { create: createIcon, names: Object.keys(ICONS) };
 })();

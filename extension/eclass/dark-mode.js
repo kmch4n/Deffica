@@ -1,7 +1,7 @@
 (function () {
     "use strict";
 
-    const settingsAPI = window.BetterEclassUtils.settings;
+    const settingsAPI = DefficaEclass.settings;
     let DEBUG = false;
     let pendingStyleFixFrame = null;
     let styleScanCount = 0;
@@ -37,7 +37,7 @@
 
     function createDarkModeStyles() {
         const style = document.createElement("style");
-        style.id = "betterEclassDarkMode";
+        style.id = "dfe-dark-mode";
         style.textContent = `
       /* Base elements */
       html, body {
@@ -46,18 +46,18 @@
       }
 
       /* Links - GitHub style with subtle underline for accessibility */
-      /* .bec-scope UI is themed through bec-tokens.css instead */
-      a:not(.bec-scope *),
-      a:link:not(.bec-scope *),
-      a:visited:not(.bec-scope *) {
+      /* .dfe-scope UI is themed through dfe-tokens.css instead */
+      a:not(.dfe-scope *),
+      a:link:not(.dfe-scope *),
+      a:visited:not(.dfe-scope *) {
         color: ${DARK_COLORS.text.primary} !important;
         text-decoration: none !important;
         border-bottom: 1px dotted ${DARK_COLORS.text.secondary} !important;
         transition: all 0.2s ease !important;
       }
-      a:hover:not(.bec-scope *),
-      a:focus:not(.bec-scope *),
-      a:active:not(.bec-scope *) {
+      a:hover:not(.dfe-scope *),
+      a:focus:not(.dfe-scope *),
+      a:active:not(.dfe-scope *) {
         color: ${DARK_COLORS.accent.blue} !important;
         border-bottom-style: solid !important;
         border-bottom-color: ${DARK_COLORS.accent.blue} !important;
@@ -186,12 +186,12 @@
       }
 
       /* Buttons */
-      .btn:not(.bec-scope *), button:not(.bec-scope *) {
+      .btn:not(.dfe-scope *), button:not(.dfe-scope *) {
         background-color: ${DARK_COLORS.bg.hover} !important;
         color: ${DARK_COLORS.text.primary} !important;
         border-color: ${DARK_COLORS.border.primary} !important;
       }
-      .btn:hover:not(.bec-scope *), button:hover:not(.bec-scope *) {
+      .btn:hover:not(.dfe-scope *), button:hover:not(.dfe-scope *) {
         background-color: ${DARK_COLORS.border.primary} !important;
       }
       .btn-primary {
@@ -266,8 +266,8 @@
         border-color: ${DARK_COLORS.border.primary} !important;
       }
 
-      /* Deadline warning - keep red emphasis (the highlight chip is themed through bec-tokens.css) */
-      .course-contents-info:not(.bec-deadline-chip) {
+      /* Deadline warning - keep red emphasis (the highlight chip is themed through dfe-tokens.css) */
+      .course-contents-info:not(.dfe-deadline-chip) {
         color: ${DARK_COLORS.accent.red} !important;
         font-weight: bold !important;
         background-color: rgba(255, 123, 114, 0.15) !important;
@@ -960,7 +960,7 @@
 
         styleScanCount += 1;
         if (DEBUG) {
-            console.debug("[BetterE-class] Dark mode DOM scan", {
+            console.debug("[Deffica] Dark mode DOM scan", {
                 trigger,
                 scan: styleScanCount,
                 elements: scannedElements,
@@ -983,7 +983,7 @@
             DEBUG = settings.debugMode;
             return settings.enableDarkMode;
         } catch (error) {
-            console.error("[BetterE-class] Failed to load dark mode setting:", error);
+            console.error("[Deffica] Failed to load dark mode setting:", error);
             return false;
         }
     }
@@ -1000,11 +1000,11 @@
         }
 
         darkModeActive = true;
-        // Lets bec-tokens.css switch the extension's own UI to its dark palette
-        document.documentElement.classList.add("betterEclass-dark");
+        // Lets dfe-tokens.css switch the extension's own UI to its dark palette
+        document.documentElement.classList.add("dfe-dark");
 
         // Inject styles immediately to prevent white flash
-        if (!document.getElementById("betterEclassDarkMode")) {
+        if (!document.getElementById("dfe-dark-mode")) {
             const styleElement = createDarkModeStyles();
             (document.head || document.documentElement).appendChild(styleElement);
         }
@@ -1016,12 +1016,12 @@
         setTimeout(() => scheduleInlineStyleFix("delayed-1000ms"), 1000);
 
         // Watch for dynamic changes
-        if (!window.betterEclassDarkModeObserver) {
-            window.betterEclassDarkModeObserver = new MutationObserver(() => {
+        if (!DefficaEclass.darkModeObserver) {
+            DefficaEclass.darkModeObserver = new MutationObserver(() => {
                 scheduleInlineStyleFix("mutation");
             });
 
-            window.betterEclassDarkModeObserver.observe(document.documentElement, {
+            DefficaEclass.darkModeObserver.observe(document.documentElement, {
                 childList: true,
                 subtree: true,
                 attributes: true,
@@ -1031,10 +1031,10 @@
     }
 
     function showMessagePageWarning() {
-        if (document.getElementById("betterEclassDarkModeWarning")) return;
+        if (document.getElementById("dfe-dark-mode-warning")) return;
 
         const banner = document.createElement("div");
-        banner.id = "betterEclassDarkModeWarning";
+        banner.id = "dfe-dark-mode-warning";
         banner.style.cssText = `
       position: fixed;
       top: 10px;
@@ -1064,19 +1064,19 @@
 
     function removeDarkMode() {
         darkModeActive = false;
-        document.documentElement.classList.remove("betterEclass-dark");
+        document.documentElement.classList.remove("dfe-dark");
 
         // Stop observing first so the restore below does not schedule another scan
-        if (window.betterEclassDarkModeObserver) {
-            window.betterEclassDarkModeObserver.disconnect();
-            window.betterEclassDarkModeObserver = null;
+        if (DefficaEclass.darkModeObserver) {
+            DefficaEclass.darkModeObserver.disconnect();
+            DefficaEclass.darkModeObserver = null;
         }
         if (pendingStyleFixFrame !== null) {
             cancelAnimationFrame(pendingStyleFixFrame);
             pendingStyleFixFrame = null;
         }
 
-        const styleElement = document.getElementById("betterEclassDarkMode");
+        const styleElement = document.getElementById("dfe-dark-mode");
         if (styleElement) {
             styleElement.remove();
         }
@@ -1086,7 +1086,7 @@
 
     // Listen for settings changes
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-        if (message.type === "darkModeSettingChanged") {
+        if (message.type === "eclass:darkModeSettingChanged") {
             checkDarkModeEnabled().then((enabled) => {
                 if (enabled) {
                     applyDarkMode();

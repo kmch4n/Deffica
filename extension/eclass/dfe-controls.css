@@ -1,209 +1,209 @@
 /* Hallmark · component: shared buttons, progress and messages · genre: modern-minimal · tone: utilitarian
- * theme: custom (host-matched; tokens in bec-tokens.css) · used inside any .bec-scope element
+ * theme: custom (host-matched; tokens in dfe-tokens.css) · used inside any .dfe-scope element
  * states: default · hover · focus · active · disabled · loading · error · success
  * contrast: accent-ink on accent 5.9:1 · ink on paper ≥ 12:1 · muted on paper ≥ 5:1
  */
 
 /* ---- Buttons -------------------------------------------------------------- */
 
-.bec-btn {
+.dfe-btn {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--bec-space-2xs);
+    gap: var(--dfe-space-2xs);
     min-width: 0;
-    height: var(--bec-control-height);
-    padding: 0 var(--bec-space-xs);
+    height: var(--dfe-control-height);
+    padding: 0 var(--dfe-space-xs);
     font: inherit;
-    font-size: var(--bec-text-sm);
+    font-size: var(--dfe-text-sm);
     font-weight: 500;
     line-height: 1;
     white-space: nowrap;
-    color: var(--bec-color-ink);
-    background: var(--bec-color-paper);
-    border: 1px solid var(--bec-color-rule-strong);
-    border-radius: var(--bec-radius-control);
+    color: var(--dfe-color-ink);
+    background: var(--dfe-color-paper);
+    border: 1px solid var(--dfe-color-rule-strong);
+    border-radius: var(--dfe-radius-control);
     outline: 2px solid transparent;
     outline-offset: 2px;
     cursor: pointer;
     transition:
-        background-color var(--bec-dur-short) var(--bec-ease-out),
-        border-color var(--bec-dur-short) var(--bec-ease-out),
-        transform var(--bec-dur-short) var(--bec-ease-out);
+        background-color var(--dfe-dur-short) var(--dfe-ease-out),
+        border-color var(--dfe-dur-short) var(--dfe-ease-out),
+        transform var(--dfe-dur-short) var(--dfe-ease-out);
 }
 
-.bec-btn__label {
+.dfe-btn__label {
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.bec-btn svg {
+.dfe-btn svg {
     flex: none;
 }
 
 @media (hover: hover) {
-    .bec-btn:hover,
-    .bec-btn.is-hover {
-        background: var(--bec-color-paper-2);
-        border-color: var(--bec-color-muted);
+    .dfe-btn:hover,
+    .dfe-btn.dfe-is-hover {
+        background: var(--dfe-color-paper-2);
+        border-color: var(--dfe-color-muted);
     }
 }
 
-.bec-btn:focus-visible,
-.bec-btn.is-focus {
-    outline-color: var(--bec-color-focus);
+.dfe-btn:focus-visible,
+.dfe-btn.dfe-is-focus {
+    outline-color: var(--dfe-color-focus);
 }
 
-.bec-btn:active,
-.bec-btn.is-active {
-    background: var(--bec-color-paper-3);
+.dfe-btn:active,
+.dfe-btn.dfe-is-active {
+    background: var(--dfe-color-paper-3);
     transform: translateY(1px);
 }
 
-.bec-btn[aria-disabled="true"],
-.bec-btn:disabled {
+.dfe-btn[aria-disabled="true"],
+.dfe-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
     transform: none;
 }
 
 @media (hover: hover) {
-    .bec-btn[aria-disabled="true"]:hover {
-        background: var(--bec-color-paper);
-        border-color: var(--bec-color-rule-strong);
+    .dfe-btn[aria-disabled="true"]:hover {
+        background: var(--dfe-color-paper);
+        border-color: var(--dfe-color-rule-strong);
     }
 }
 
-.bec-btn[aria-busy="true"] {
+.dfe-btn[aria-busy="true"] {
     cursor: progress;
 }
 
-.bec-btn[aria-busy="true"] svg {
-    animation: bec-spin 900ms linear infinite;
+.dfe-btn[aria-busy="true"] svg {
+    animation: dfe-spin 900ms linear infinite;
 }
 
 /* Outcome states drop any fill so the state colour always sits on paper. */
-.bec-btn[data-state="error"],
-.bec-btn--primary[data-state="error"] {
-    color: var(--bec-color-error);
-    background: var(--bec-color-error-wash);
-    border-color: var(--bec-color-error);
+.dfe-btn[data-dfe-state="error"],
+.dfe-btn--primary[data-dfe-state="error"] {
+    color: var(--dfe-color-error);
+    background: var(--dfe-color-error-wash);
+    border-color: var(--dfe-color-error);
 }
 
-.bec-btn[data-state="success"],
-.bec-btn--primary[data-state="success"] {
-    color: var(--bec-color-success);
-    background: var(--bec-color-paper);
-    border-color: var(--bec-color-success);
+.dfe-btn[data-dfe-state="success"],
+.dfe-btn--primary[data-dfe-state="success"] {
+    color: var(--dfe-color-success);
+    background: var(--dfe-color-paper);
+    border-color: var(--dfe-color-success);
 }
 
 /* Primary: the single filled action in the panel. */
-.bec-btn--primary {
+.dfe-btn--primary {
     width: 100%;
-    color: var(--bec-color-accent-ink);
-    background: var(--bec-color-accent);
-    border-color: var(--bec-color-accent);
+    color: var(--dfe-color-accent-ink);
+    background: var(--dfe-color-accent);
+    border-color: var(--dfe-color-accent);
 }
 
 @media (hover: hover) {
-    .bec-btn--primary:not([data-state]):hover,
-    .bec-btn--primary.is-hover {
-        background: var(--bec-color-accent-2);
-        border-color: var(--bec-color-accent-2);
+    .dfe-btn--primary:not([data-dfe-state]):hover,
+    .dfe-btn--primary.dfe-is-hover {
+        background: var(--dfe-color-accent-2);
+        border-color: var(--dfe-color-accent-2);
     }
 
-    .bec-btn--primary[aria-disabled="true"]:hover {
-        background: var(--bec-color-accent);
-        border-color: var(--bec-color-accent);
+    .dfe-btn--primary[aria-disabled="true"]:hover {
+        background: var(--dfe-color-accent);
+        border-color: var(--dfe-color-accent);
     }
 }
 
-.bec-btn--primary:active,
-.bec-btn--primary.is-active {
-    background: var(--bec-color-accent-2);
+.dfe-btn--primary:active,
+.dfe-btn--primary.dfe-is-active {
+    background: var(--dfe-color-accent-2);
 }
 
 /* Icon-only: compact buttons used inside table rows (attachments). */
-.bec-btn--icon {
-    width: var(--bec-control-height);
+.dfe-btn--icon {
+    width: var(--dfe-control-height);
     padding: 0;
 }
 
-.bec-row-actions {
+.dfe-row-actions {
     display: flex;
     justify-content: flex-end;
-    gap: var(--bec-space-2xs);
-    margin-top: var(--bec-space-xs);
+    gap: var(--dfe-space-2xs);
+    margin-top: var(--dfe-space-xs);
 }
 
 /* ---- Progress and messages ------------------------------------------------ */
 
-.bec-progress {
+.dfe-progress {
     display: grid;
-    gap: var(--bec-space-2xs);
+    gap: var(--dfe-space-2xs);
 }
 
-.bec-progress__track {
+.dfe-progress__track {
     height: 4px;
     overflow: hidden;
-    background: var(--bec-color-accent-wash);
+    background: var(--dfe-color-accent-wash);
     border-radius: 2px;
 }
 
-.bec-progress__bar {
+.dfe-progress__bar {
     height: 100%;
-    background: var(--bec-color-accent);
+    background: var(--dfe-color-accent);
     transform-origin: left center;
     transform: scaleX(0);
-    transition: transform var(--bec-dur-progress) var(--bec-ease-out);
+    transition: transform var(--dfe-dur-progress) var(--dfe-ease-out);
 }
 
-.bec-progress[data-indeterminate="true"] .bec-progress__bar {
+.dfe-progress[data-dfe-indeterminate="true"] .dfe-progress__bar {
     transform: scaleX(0.3);
-    animation: bec-indeterminate 1200ms var(--bec-ease-out) infinite;
+    animation: dfe-indeterminate 1200ms var(--dfe-ease-out) infinite;
 }
 
-.bec-progress__text,
-.bec-message {
+.dfe-progress__text,
+.dfe-message {
     margin: 0;
-    font-size: var(--bec-text-xs);
+    font-size: var(--dfe-text-xs);
     line-height: 1.5;
-    color: var(--bec-color-muted);
+    color: var(--dfe-color-muted);
     font-variant-numeric: tabular-nums;
 }
 
-.bec-message {
+.dfe-message {
     display: flex;
     align-items: flex-start;
-    gap: var(--bec-space-2xs);
+    gap: var(--dfe-space-2xs);
     overflow-wrap: anywhere;
 }
 
-.bec-message svg {
+.dfe-message svg {
     flex: none;
     margin-top: 1px;
 }
 
-.bec-message[data-tone="error"] {
-    padding: var(--bec-space-xs) var(--bec-space-sm);
-    color: var(--bec-color-error);
-    background: var(--bec-color-error-wash);
-    border-radius: var(--bec-radius-control);
+.dfe-message[data-dfe-tone="error"] {
+    padding: var(--dfe-space-xs) var(--dfe-space-sm);
+    color: var(--dfe-color-error);
+    background: var(--dfe-color-error-wash);
+    border-radius: var(--dfe-radius-control);
 }
 
-.bec-message[data-tone="success"] {
-    color: var(--bec-color-success);
+.dfe-message[data-dfe-tone="success"] {
+    color: var(--dfe-color-success);
 }
 
 /* ---- Disclosure headings ------------------------------------------------- */
 
 /* An e-class heading turned into a disclosure button (course timeline, top-page sections);
  * it keeps the heading's own look and adds a chevron that points down when open. */
-.bec-collapsible-heading .bec-heading-toggle {
+.dfe-collapsible-heading .dfe-heading-toggle {
     display: flex;
     align-items: center;
-    gap: var(--bec-space-xs);
+    gap: var(--dfe-space-xs);
     width: 100%;
     padding: 0;
     font: inherit;
@@ -214,49 +214,49 @@
     cursor: pointer;
 }
 
-.bec-collapsible-heading .bec-heading-chevron {
+.dfe-collapsible-heading .dfe-heading-chevron {
     flex: none;
-    color: var(--bec-color-muted);
+    color: var(--dfe-color-muted);
     transform: rotate(90deg);
-    transition: transform var(--bec-dur-short) var(--bec-ease-out);
+    transition: transform var(--dfe-dur-short) var(--dfe-ease-out);
 }
 
-.bec-collapsible-heading.is-collapsed .bec-heading-chevron {
+.dfe-collapsible-heading.dfe-is-collapsed .dfe-heading-chevron {
     transform: rotate(0deg);
 }
 
-.bec-collapsible-heading .bec-heading-toggle:focus-visible {
-    outline: 2px solid var(--bec-color-focus);
+.dfe-collapsible-heading .dfe-heading-toggle:focus-visible {
+    outline: 2px solid var(--dfe-color-focus);
     outline-offset: 2px;
 }
 
 @media (hover: hover) {
-    .bec-collapsible-heading .bec-heading-toggle:hover .bec-heading-chevron {
-        color: var(--bec-color-ink);
+    .dfe-collapsible-heading .dfe-heading-toggle:hover .dfe-heading-chevron {
+        color: var(--dfe-color-ink);
     }
 }
 
 /* ---- Inline notice -------------------------------------------------------- */
 
-.bec-notice {
+.dfe-video-notice {
     box-sizing: border-box;
-    margin: var(--bec-space-2xs) 0;
-    padding: var(--bec-space-xs) var(--bec-space-sm);
-    font-size: var(--bec-text-sm);
+    margin: var(--dfe-space-2xs) 0;
+    padding: var(--dfe-space-xs) var(--dfe-space-sm);
+    font-size: var(--dfe-text-sm);
     line-height: 1.5;
-    color: var(--bec-color-ink);
-    background: var(--bec-color-paper-2);
-    border: 1px solid var(--bec-color-rule);
-    border-radius: var(--bec-radius-control);
+    color: var(--dfe-color-ink);
+    background: var(--dfe-color-paper-2);
+    border: 1px solid var(--dfe-color-rule);
+    border-radius: var(--dfe-radius-control);
 }
 
-@keyframes bec-spin {
+@keyframes dfe-spin {
     to {
         transform: rotate(360deg);
     }
 }
 
-@keyframes bec-indeterminate {
+@keyframes dfe-indeterminate {
     from {
         transform: translateX(-100%) scaleX(0.3);
     }
@@ -266,22 +266,22 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .bec-btn,
-    .bec-progress__bar {
+    .dfe-btn,
+    .dfe-progress__bar {
         transition: opacity 120ms linear;
     }
 
-    .bec-btn:active,
-    .bec-btn.is-active {
+    .dfe-btn:active,
+    .dfe-btn.dfe-is-active {
         transform: none;
     }
 
-    .bec-collapsible-heading .bec-heading-chevron {
+    .dfe-collapsible-heading .dfe-heading-chevron {
         transition: none;
     }
 
-    .bec-btn[aria-busy="true"] svg,
-    .bec-progress[data-indeterminate="true"] .bec-progress__bar {
+    .dfe-btn[aria-busy="true"] svg,
+    .dfe-progress[data-dfe-indeterminate="true"] .dfe-progress__bar {
         animation: none;
     }
 }

@@ -1,13 +1,13 @@
 /* Deadline list widget: shared list styles live in side-widgets.css; this adds the urgency cues —
  * a red edge on the block, a red clock and a filled count — while the frame stays e-class's. */
 
-#betterEclassDeadlineList .side-block {
+#dfe-deadline-list .side-block {
     position: relative;
     overflow: hidden;
 }
 
 /* Drawn as an overlay because dark mode forces .side-block border colours. */
-#betterEclassDeadlineList .side-block::before {
+#dfe-deadline-list .side-block::before {
     content: "";
     position: absolute;
     top: 0;
@@ -15,59 +15,59 @@
     left: 0;
     z-index: 1;
     width: 3px;
-    background: var(--bec-color-new);
+    background: var(--dfe-color-new);
     pointer-events: none;
 }
 
-#betterEclassDeadlineList .bec-side-widget-icon {
-    color: var(--bec-color-new);
+#dfe-deadline-list .dfe-side-widget-icon {
+    color: var(--dfe-color-new);
 }
 
-#betterEclassDeadlineList .bec-side-widget-count {
-    padding: 0 var(--bec-space-xs);
-    font-size: var(--bec-text-xs);
+#dfe-deadline-list .dfe-side-widget-count {
+    padding: 0 var(--dfe-space-xs);
+    font-size: var(--dfe-text-xs);
     font-weight: 700;
     line-height: 18px;
-    color: var(--bec-color-new-ink);
-    background: var(--bec-color-new);
-    border-radius: var(--bec-radius-control);
+    color: var(--dfe-color-new-ink);
+    background: var(--dfe-color-new);
+    border-radius: var(--dfe-radius-control);
 }
 
 /* Unsubmitted tasks under each course: name, then remaining time and due date. */
-#betterEclassDeadlineList .bec-deadline-tasks {
+#dfe-deadline-list .dfe-deadline-tasks {
     flex-basis: 100%;
     list-style: none;
     margin: 0;
-    padding: 0 0 var(--bec-space-2xs) var(--bec-side-widget-indent);
+    padding: 0 0 var(--dfe-space-2xs) var(--dfe-side-widget-indent);
 }
 
-#betterEclassDeadlineList .bec-deadline-task {
+#dfe-deadline-list .dfe-deadline-task {
     display: flex;
     flex-direction: column;
-    padding: var(--bec-space-3xs) 0;
-    font-size: var(--bec-text-sm);
+    padding: var(--dfe-space-3xs) 0;
+    font-size: var(--dfe-text-sm);
     line-height: 1.45;
 }
 
-#betterEclassDeadlineList .bec-deadline-task-name {
-    color: var(--bec-color-ink);
+#dfe-deadline-list .dfe-deadline-task-name {
+    color: var(--dfe-color-ink);
     overflow-wrap: anywhere;
 }
 
-#betterEclassDeadlineList .bec-deadline-task-due {
+#dfe-deadline-list .dfe-deadline-task-due {
     display: flex;
     flex-wrap: wrap;
-    column-gap: var(--bec-space-xs);
-    color: var(--bec-color-muted);
+    column-gap: var(--dfe-space-xs);
+    color: var(--dfe-color-muted);
     font-variant-numeric: tabular-nums;
 }
 
-#betterEclassDeadlineList .bec-deadline-task-remaining {
+#dfe-deadline-list .dfe-deadline-task-remaining {
     font-weight: 700;
-    color: var(--bec-color-ink);
+    color: var(--dfe-color-ink);
 }
 
 /* Under 24 hours left */
-#betterEclassDeadlineList .bec-deadline-task.is-urgent .bec-deadline-task-remaining {
-    color: var(--bec-color-error);
+#dfe-deadline-list .dfe-deadline-task.dfe-is-urgent .dfe-deadline-task-remaining {
+    color: var(--dfe-color-error);
 }

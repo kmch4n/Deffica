@@ -63,6 +63,6 @@
         element.style.maxHeight = "0px";
     }
 
-    window.BetterEclassUtils = window.BetterEclassUtils || {};
-    window.BetterEclassUtils.expandTransition = { expand, collapse };
+    globalThis.DefficaEclass = globalThis.DefficaEclass || {};
+    globalThis.DefficaEclass.expandTransition = { expand, collapse };
 })();

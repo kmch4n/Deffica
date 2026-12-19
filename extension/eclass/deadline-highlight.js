@@ -8,7 +8,7 @@
     // Load settings
     async function loadSettings() {
         try {
-            const result = await window.BetterEclassUtils.settings.getSettings(["enableDeadlineHighlight"]);
+            const result = await DefficaEclass.settings.getSettings(["enableDeadlineHighlight"]);
             settings = result;
             return result;
         } catch (error) {
@@ -17,13 +17,13 @@
         }
     }
 
-    const CHIP_CLASSES = ["bec-scope", "bec-deadline-chip"];
+    const CHIP_CLASSES = ["dfe-scope", "dfe-deadline-chip"];
 
     // Mark e-class's deadline notices so deadline-highlight.css styles them; unmark when disabled
     function applyHighlight() {
         const selector = settings.enableDeadlineHighlight
-            ? ".course-contents-info:not(.bec-deadline-chip)"
-            : ".course-contents-info.bec-deadline-chip";
+            ? ".course-contents-info:not(.dfe-deadline-chip)"
+            : ".course-contents-info.dfe-deadline-chip";
         document.querySelectorAll(selector).forEach((warning) => {
             CHIP_CLASSES.forEach((className) => warning.classList.toggle(className, settings.enableDeadlineHighlight));
         });

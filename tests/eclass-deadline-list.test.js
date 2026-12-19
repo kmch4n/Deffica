@@ -119,7 +119,7 @@ async function renderDeadlineList(deadlineElements, deadlines = undefined) {
         },
     };
     const context = {
-        BetterEclassUtils: {
+        DefficaEclass: {
             deadlines,
             settings: {
                 async getSettings() {
@@ -146,7 +146,7 @@ async function renderDeadlineList(deadlineElements, deadlines = undefined) {
     };
     context.window = context;
     vm.createContext(context);
-    vm.runInContext(fs.readFileSync("extension/deadline-list.js", "utf8"), context);
+    vm.runInContext(fs.readFileSync("extension/eclass/deadline-list.js", "utf8"), context);
 
     await new Promise((resolve) => setImmediate(resolve));
     assert.notEqual(onDomContentLoaded, null);
@@ -154,7 +154,7 @@ async function renderDeadlineList(deadlineElements, deadlines = undefined) {
     return insertedList;
 }
 
-test("keeps distinct deadline warnings from the same course", async () => {
+test("DUE-003: keeps distinct deadline warnings from the same course", async () => {
     const list = await renderDeadlineList([
         createDeadlineElement("https://example.test/course/1", "⚠ Report due tomorrow"),
         createDeadlineElement("https://example.test/course/1", "⚠ Quiz due Friday"),
@@ -165,17 +165,17 @@ test("keeps distinct deadline warnings from the same course", async () => {
     assert.match(list.textContent, /Quiz due Friday/);
 });
 
-test("keeps separate linkless deadlines with identical warning text", async () => {
+test("DUE-003: keeps separate linkless deadlines with identical warning text", async () => {
     const list = await renderDeadlineList([
         createDeadlineElement("https://example.test/course/1", "⚠ Submission due tomorrow"),
         createDeadlineElement("https://example.test/course/1", "⚠ Submission due tomorrow"),
     ]);
 
     assert.match(list.textContent, /2件/);
-    assert.equal(countByClass(list, "bec-side-widget-item"), 2);
+    assert.equal(countByClass(list, "dfe-side-widget-item"), 2);
 });
 
-test("removes repeated warnings with the same explicit assignment ID", async () => {
+test("DUE-003: removes repeated warnings with the same explicit assignment ID", async () => {
     const deadline = createDeadlineElement(
         "https://example.test/course/1",
         "⚠  Report   due tomorrow",
@@ -191,10 +191,10 @@ test("removes repeated warnings with the same explicit assignment ID", async () 
     const list = await renderDeadlineList([deadline, duplicate]);
 
     assert.match(list.textContent, /1件/);
-    assert.equal(countByClass(list, "bec-side-widget-item"), 1);
+    assert.equal(countByClass(list, "dfe-side-widget-item"), 1);
 });
 
-test("keeps warnings with a shared link but no explicit assignment ID", async () => {
+test("DUE-003: keeps warnings with a shared link but no explicit assignment ID", async () => {
     const list = await renderDeadlineList([
         createDeadlineElement(
             "https://example.test/course/1",
@@ -209,10 +209,10 @@ test("keeps warnings with a shared link but no explicit assignment ID", async ()
     ]);
 
     assert.match(list.textContent, /2件/);
-    assert.equal(countByClass(list, "bec-side-widget-item"), 2);
+    assert.equal(countByClass(list, "dfe-side-widget-item"), 2);
 });
 
-test("keeps equal warning text when assignment links differ", async () => {
+test("DUE-003: keeps equal warning text when assignment links differ", async () => {
     const list = await renderDeadlineList([
         createDeadlineElement(
             "https://example.test/course/1",
@@ -227,20 +227,20 @@ test("keeps equal warning text when assignment links differ", async () => {
     ]);
 
     assert.match(list.textContent, /2件/);
-    assert.equal(countByClass(list, "bec-side-widget-item"), 2);
+    assert.equal(countByClass(list, "dfe-side-widget-item"), 2);
 });
 
-test("renders course names and warnings as text instead of markup", async () => {
+test("DUE-003: renders course names and warnings as text instead of markup", async () => {
     const deadline = createDeadlineElement("https://example.test/course/1", "⚠ <img src=x onerror=alert(1)> due");
     const list = await renderDeadlineList([deadline]);
-    const [link] = findByClass(list, "bec-side-widget-link");
-    const [warning] = findByClass(list, "bec-side-widget-meta");
+    const [link] = findByClass(list, "dfe-side-widget-link");
+    const [warning] = findByClass(list, "dfe-side-widget-meta");
 
     assert.equal(link.textContent, "Sample Course");
     assert.equal(link.attributes.href, "https://example.test/course/1");
     assert.equal(link.attributes.target, "_top");
     assert.match(warning.textContent, /<img src=x onerror=alert\(1\)> due$/);
-    assert.equal(countByClass(list, "bec-side-widget-item"), 1);
+    assert.equal(countByClass(list, "dfe-side-widget-item"), 1);
 });
 
 function fakeDeadlines(tasksByGroup) {
@@ -263,7 +263,7 @@ async function settle() {
     await new Promise((resolve) => setImmediate(resolve));
 }
 
-test("replaces course rows with unsubmitted tasks, nearest course first", async () => {
+test("DUE-005: replaces course rows with unsubmitted tasks, nearest course first", async () => {
     const deadlines = fakeDeadlines({
         1: [task("Report 1", "2026-10-09T03:00:00Z"), task("Done", "2026-10-05T03:00:00Z", true)],
         2: [task("Quiz 2", "2026-10-04T03:00:00Z")],
@@ -281,13 +281,13 @@ test("replaces course rows with unsubmitted tasks, nearest course first", async 
     assert.ok(enriched);
     assert.match(enriched.textContent, /2件/);
     assert.deepEqual(
-        findByClass(enriched, "bec-deadline-task-name").map((element) => element.textContent),
+        findByClass(enriched, "dfe-deadline-task-name").map((element) => element.textContent),
         ["Quiz 2", "Report 1"],
     );
     assert.doesNotMatch(enriched.textContent, /Done/);
 });
 
-test("keeps the plain row when a course's deadlines cannot be loaded", async () => {
+test("DUE-005: keeps the plain row when a course's deadlines cannot be loaded", async () => {
     const list = await renderDeadlineList(
         [createDeadlineElement("https://example.test/webclass/course.php/9/login", "⚠ 締切が近い課題があります。")],
         fakeDeadlines({}),
@@ -295,5 +295,5 @@ test("keeps the plain row when a course's deadlines cannot be loaded", async () 
     await settle();
 
     assert.equal(list.replacedWith, null);
-    assert.equal(countByClass(list, "bec-side-widget-item"), 1);
+    assert.equal(countByClass(list, "dfe-side-widget-item"), 1);
 });

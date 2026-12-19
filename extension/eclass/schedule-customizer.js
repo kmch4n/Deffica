@@ -9,7 +9,7 @@
     // Load settings from chrome.storage
     async function loadSettings() {
         try {
-            const result = await window.BetterEclassUtils.settings.getSettings(["hideSaturday", "hide67thPeriod"]);
+            const result = await DefficaEclass.settings.getSettings(["hideSaturday", "hide67thPeriod"]);
             settings = result;
             return result;
         } catch (error) {
@@ -62,7 +62,7 @@
 
     // Listen for settings changes from popup
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-        if (message.type === "scheduleSettingsChanged") {
+        if (message.type === "eclass:scheduleSettingsChanged") {
             settings.hideSaturday = message.settings.hideSaturday || false;
             settings.hide67thPeriod = message.settings.hide67thPeriod || false;
             applyAll();

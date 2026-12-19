@@ -4,7 +4,7 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 function loadDarkModeHelpers() {
-    const source = fs.readFileSync("extension/dark-mode.js", "utf8");
+    const source = fs.readFileSync("extension/eclass/dark-mode.js", "utf8");
     const end = source.lastIndexOf("})();");
     const exposedSource = `${source.slice(0, end)}window.__darkModeTest = { rewriteInlineStyle, setTrackedAttribute, trackStyleMutation, restoreTrackedAttributes };\n})();`;
     const context = {
@@ -17,7 +17,7 @@ function loadDarkModeHelpers() {
                 },
             },
         },
-        BetterEclassUtils: {
+        DefficaEclass: {
             settings: {
                 getSettings() {
                     return new Promise(() => {});
@@ -32,7 +32,7 @@ function loadDarkModeHelpers() {
     return context.window.__darkModeTest;
 }
 
-test("keeps black backgrounds and borders dark", () => {
+test("LOOK-003: keeps black backgrounds and borders dark", () => {
     const { rewriteInlineStyle } = loadDarkModeHelpers();
 
     assert.equal(rewriteInlineStyle("background-color: black; color: white"), "background-color: black; color: white");
@@ -40,7 +40,7 @@ test("keeps black backgrounds and borders dark", () => {
     assert.equal(rewriteInlineStyle("border-color: #000000"), "border-color: #000000");
 });
 
-test("rewrites black text color declarations", () => {
+test("LOOK-003: rewrites black text color declarations", () => {
     const { rewriteInlineStyle } = loadDarkModeHelpers();
 
     assert.equal(rewriteInlineStyle("color: black"), "color: #c9d1d9");
@@ -49,7 +49,7 @@ test("rewrites black text color declarations", () => {
     assert.equal(rewriteInlineStyle("color: #0001a2"), "color: #0001a2");
 });
 
-test("rewrites white backgrounds including the trailing-semicolon form", () => {
+test("LOOK-003: rewrites white backgrounds including the trailing-semicolon form", () => {
     const { rewriteInlineStyle } = loadDarkModeHelpers();
 
     assert.equal(rewriteInlineStyle("background: white;"), "background: #161b22;");
@@ -58,7 +58,7 @@ test("rewrites white backgrounds including the trailing-semicolon form", () => {
     assert.equal(rewriteInlineStyle("border: solid white"), "border: solid #30363d");
 });
 
-test("leaves similar but different values untouched", () => {
+test("LOOK-003: leaves similar but different values untouched", () => {
     const { rewriteInlineStyle } = loadDarkModeHelpers();
 
     assert.equal(rewriteInlineStyle("background-color: whitesmoke"), "background-color: whitesmoke");
@@ -95,7 +95,7 @@ class FakeElement {
     }
 }
 
-test("restores rewritten attributes and removes added style attributes", () => {
+test("LOOK-003: restores rewritten attributes and removes added style attributes", () => {
     const helpers = loadDarkModeHelpers();
     const cell = new FakeElement({ bgcolor: "#ffffff" });
     const box = new FakeElement({ style: "color: black" });
@@ -112,7 +112,7 @@ test("restores rewritten attributes and removes added style attributes", () => {
     assert.equal(box.getAttribute("style"), "color: black");
 });
 
-test("keeps the first original across repeated writes", () => {
+test("LOOK-003: keeps the first original across repeated writes", () => {
     const helpers = loadDarkModeHelpers();
     const element = new FakeElement({ style: "color: black" });
 
@@ -125,7 +125,7 @@ test("keeps the first original across repeated writes", () => {
     assert.equal(element.getAttribute("style"), "color: black");
 });
 
-test("does not overwrite values the page changed after dark mode wrote them", () => {
+test("LOOK-003: does not overwrite values the page changed after dark mode wrote them", () => {
     const helpers = loadDarkModeHelpers();
     const element = new FakeElement({ style: "color: black" });
 
@@ -136,7 +136,7 @@ test("does not overwrite values the page changed after dark mode wrote them", ()
     assert.equal(element.getAttribute("style"), "display: none");
 });
 
-test("treats a page change between writes as the new original", () => {
+test("LOOK-003: treats a page change between writes as the new original", () => {
     const helpers = loadDarkModeHelpers();
     const element = new FakeElement({ style: "color: black" });
 

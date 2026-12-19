@@ -1,19 +1,19 @@
 // course-toc-sidebar.js
 // Shows the course table of contents in the left column, below the timeline.
-// Styles live in course-sidebars.css; colours and spacing come from bec-tokens.css.
+// Styles live in course-sidebars.css; colours and spacing come from dfe-tokens.css.
 
 (function () {
     "use strict";
 
-    console.log("[BetterE-class] Course TOC sidebar initialized");
+    console.log("[Deffica] Course TOC sidebar initialized");
 
     let settings = {
         enableTocSidebar: true,
     };
 
-    const settingsAPI = window.BetterEclassUtils.settings;
-    const icons = window.BetterEclassUtils.icons;
-    const getMaterialTypeIconName = window.BetterEclassUtils.getMaterialTypeIconName;
+    const settingsAPI = DefficaEclass.settings;
+    const icons = DefficaEclass.icons;
+    const getMaterialTypeIconName = DefficaEclass.getMaterialTypeIconName;
     const FLASH_MS = 1600;
     // Sections kept open around the one being read: the current section plus one on each side.
     const OPEN_WINDOW = 3;
@@ -44,8 +44,8 @@
                 location.reload();
             } else {
                 // Remove sidebar if disabled
-                const sidebar = document.getElementById("betterEclass-toc-sidebar");
-                const hideOriginalStyles = document.getElementById("betterEclass-hide-original-toc");
+                const sidebar = document.getElementById("dfe-toc-sidebar");
+                const hideOriginalStyles = document.getElementById("dfe-hide-original-toc");
                 if (sidebar) sidebar.remove();
                 if (hideOriginalStyles) hideOriginalStyles.remove();
             }
@@ -70,17 +70,17 @@
      * @param {boolean} withExpandControls
      */
     function createSidebarShell(title, withExpandControls) {
-        const sidebar = createElement("section", "bec-scope bec-toc");
-        sidebar.id = "betterEclass-toc-sidebar";
+        const sidebar = createElement("section", "dfe-scope dfe-toc");
+        sidebar.id = "dfe-toc-sidebar";
         sidebar.setAttribute("aria-label", title);
 
-        const header = createElement("div", "toc-sidebar-header");
-        header.appendChild(createElement("h3", "page-header toc-sidebar-title", title));
+        const header = createElement("div", "dfe-toc-sidebar-header");
+        header.appendChild(createElement("h3", "page-header dfe-toc-sidebar-title", title));
 
         if (withExpandControls) {
-            const controls = createElement("div", "toc-expand-controls");
-            const expandAll = createElement("button", "toc-expand-all-btn", "すべて展開");
-            const collapseAll = createElement("button", "toc-collapse-all-btn", "すべて閉じる");
+            const controls = createElement("div", "dfe-toc-expand-controls");
+            const expandAll = createElement("button", "dfe-toc-expand-all-btn", "すべて展開");
+            const collapseAll = createElement("button", "dfe-toc-collapse-all-btn", "すべて閉じる");
             expandAll.type = "button";
             collapseAll.type = "button";
             controls.append(expandAll, collapseAll);
@@ -88,8 +88,8 @@
         }
         sidebar.appendChild(header);
 
-        const content = createElement("div", "toc-sidebar-content");
-        content.appendChild(createElement("ul", "toc-list"));
+        const content = createElement("div", "dfe-toc-sidebar-content");
+        content.appendChild(createElement("ul", "dfe-toc-list"));
         sidebar.appendChild(content);
         return sidebar;
     }
@@ -104,7 +104,7 @@
         if (column) {
             column.appendChild(sidebar);
         } else {
-            sidebar.classList.add("is-floating");
+            sidebar.classList.add("dfe-is-floating");
             document.body.appendChild(sidebar);
         }
     }
@@ -132,14 +132,14 @@
     }
 
     function flash(element) {
-        element.classList.add("bec-flash");
-        setTimeout(() => element.classList.remove("bec-flash"), FLASH_MS);
+        element.classList.add("dfe-flash");
+        setTimeout(() => element.classList.remove("dfe-flash"), FLASH_MS);
     }
 
     /**
      * Build the sidebar link for a material. Locked materials stay readable but inert.
      * @param {ReturnType<typeof readMaterial>} material
-     * @param {string} className - "toc-link" (flat list) or "toc-sublink" (inside a section)
+     * @param {string} className - "dfe-toc-link" (flat list) or "dfe-toc-sublink" (inside a section)
      * @param {() => void} onActivate
      */
     function createMaterialLink(material, className, onActivate) {
@@ -148,7 +148,7 @@
 
         const typeIcon = createIcon(
             getMaterialTypeIconName ? getMaterialTypeIconName(material.materialType) : "file",
-            "toc-type-icon",
+            "dfe-toc-type-icon",
         );
         if (material.materialType && typeIcon.setAttribute) {
             typeIcon.setAttribute("aria-hidden", "false");
@@ -157,18 +157,18 @@
         }
         link.appendChild(typeIcon);
 
-        const titleSpan = createElement("span", "toc-title", material.title);
+        const titleSpan = createElement("span", "dfe-toc-title", material.title);
         link.appendChild(titleSpan);
 
         if (material.isUnread) {
-            const unreadDot = createElement("span", "unread-dot");
+            const unreadDot = createElement("span", "dfe-unread-dot");
             unreadDot.title = "未読";
             unreadDot.setAttribute("role", "img");
             unreadDot.setAttribute("aria-label", "未読");
             link.appendChild(unreadDot);
         }
         if (material.isNew) {
-            link.appendChild(createElement("span", "new-badge", "New"));
+            link.appendChild(createElement("span", "dfe-new-badge", "New"));
         }
 
         if (material.hasLink) {
@@ -179,10 +179,10 @@
                 onActivate(link);
             });
         } else {
-            link.classList.add("locked");
+            link.classList.add("dfe-locked");
             link.setAttribute("aria-disabled", "true");
             link.title = "現在は利用できません";
-            link.appendChild(createIcon("lock", "toc-lock-icon"));
+            link.appendChild(createIcon("lock", "dfe-toc-lock-icon"));
             link.addEventListener("click", (event) => event.preventDefault());
         }
         return link;
@@ -204,15 +204,15 @@
         }
 
         const sidebar = createSidebarShell("目次", true);
-        const newList = sidebar.querySelector(".toc-list");
+        const newList = sidebar.querySelector(".dfe-toc-list");
 
         tocList.querySelectorAll("li").forEach((item) => {
             const link = item.querySelector("a");
             if (!link) return;
 
-            const newItem = createElement("li", "toc-item");
-            const header = createElement("div", "toc-item-header");
-            const newLink = createElement("a", "toc-link", link.textContent);
+            const newItem = createElement("li", "dfe-toc-item");
+            const header = createElement("div", "dfe-toc-item-header");
+            const newLink = createElement("a", "dfe-toc-link", link.textContent);
             newLink.href = "javascript:void(0)";
 
             const onclickMatch = link.getAttribute("href").match(/switchQuestion\('([^']+)'\)/);
@@ -233,8 +233,8 @@
                     const targetElement = document.getElementById(targetId.replace("#", ""));
                     if (targetElement) {
                         targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
-                        sidebar.querySelectorAll(".toc-link").forEach((l) => l.classList.remove("active"));
-                        newLink.classList.add("active");
+                        sidebar.querySelectorAll(".dfe-toc-link").forEach((l) => l.classList.remove("dfe-active"));
+                        newLink.classList.add("dfe-active");
                     }
                 });
                 header.appendChild(newLink);
@@ -244,10 +244,10 @@
             }
 
             const { subList, hasNew, allLocked } = subListResult;
-            const subListId = `betterEclass-toc-${targetId.replace(/[^\w-]/g, "")}`;
+            const subListId = `dfe-toc-${targetId.replace(/[^\w-]/g, "")}`;
             subList.id = subListId;
 
-            const toggleBtn = createElement("button", "toc-toggle");
+            const toggleBtn = createElement("button", "dfe-toc-toggle");
             toggleBtn.type = "button";
             toggleBtn.setAttribute("aria-expanded", "false");
             toggleBtn.setAttribute("aria-controls", subListId);
@@ -255,11 +255,11 @@
             toggleBtn.appendChild(createIcon("chevronRight"));
 
             // Quiet status: "available" is the normal case and shows nothing.
-            const status = createElement("span", "toc-status");
-            if (hasNew) status.appendChild(createElement("span", "new-badge", "New"));
+            const status = createElement("span", "dfe-toc-status");
+            if (hasNew) status.appendChild(createElement("span", "dfe-new-badge", "New"));
             if (allLocked) {
-                newItem.classList.add("locked");
-                const lock = createIcon("lock", "toc-lock-icon");
+                newItem.classList.add("dfe-locked");
+                const lock = createIcon("lock", "dfe-toc-lock-icon");
                 if (lock.setAttribute) {
                     lock.setAttribute("aria-hidden", "false");
                     lock.setAttribute("role", "img");
@@ -275,12 +275,12 @@
             toggleBtn.addEventListener("click", (e) => {
                 e.stopPropagation();
                 userToggled.add(newItem);
-                setItemExpanded(newItem, !newItem.classList.contains("expanded"));
+                setItemExpanded(newItem, !newItem.classList.contains("dfe-expanded"));
             });
             newLink.addEventListener("click", (e) => {
                 e.preventDefault();
                 userToggled.add(newItem);
-                setItemExpanded(newItem, !newItem.classList.contains("expanded"));
+                setItemExpanded(newItem, !newItem.classList.contains("dfe-expanded"));
             });
 
             newList.appendChild(newItem);
@@ -291,14 +291,14 @@
         // Setup scroll spy to highlight active section
         setupScrollSpy(sidebar);
 
-        sidebar.querySelector(".toc-expand-all-btn").addEventListener("click", () => {
-            sidebar.querySelectorAll(".toc-item").forEach((item) => {
+        sidebar.querySelector(".dfe-toc-expand-all-btn").addEventListener("click", () => {
+            sidebar.querySelectorAll(".dfe-toc-item").forEach((item) => {
                 userToggled.add(item);
                 setItemExpanded(item, true);
             });
         });
-        sidebar.querySelector(".toc-collapse-all-btn").addEventListener("click", () => {
-            sidebar.querySelectorAll(".toc-item").forEach((item) => {
+        sidebar.querySelector(".dfe-toc-collapse-all-btn").addEventListener("click", () => {
+            sidebar.querySelectorAll(".dfe-toc-item").forEach((item) => {
                 userToggled.add(item);
                 setItemExpanded(item, false);
             });
@@ -310,15 +310,15 @@
 
     // Expand or collapse a TOC item, animating its sub-list to its full height
     function setItemExpanded(item, expanded) {
-        if (item.classList.contains("expanded") === expanded) return;
-        item.classList.toggle("expanded", expanded);
+        if (item.classList.contains("dfe-expanded") === expanded) return;
+        item.classList.toggle("dfe-expanded", expanded);
 
-        const toggle = item.querySelector(".toc-toggle");
+        const toggle = item.querySelector(".dfe-toc-toggle");
         if (toggle) toggle.setAttribute("aria-expanded", String(expanded));
 
-        const subList = item.querySelector(".toc-sublist");
+        const subList = item.querySelector(".dfe-toc-sublist");
         if (!subList) return;
-        const { expand, collapse } = window.BetterEclassUtils.expandTransition;
+        const { expand, collapse } = DefficaEclass.expandTransition;
         if (expanded) {
             expand(subList);
         } else {
@@ -333,10 +333,10 @@
 
         // Build a map of section IDs to TOC items
         const sectionMap = new Map();
-        const tocItems = sidebar.querySelectorAll(".toc-item");
+        const tocItems = sidebar.querySelectorAll(".dfe-toc-item");
 
         tocItems.forEach((item) => {
-            const tocLink = item.querySelector(".toc-link");
+            const tocLink = item.querySelector(".dfe-toc-link");
             if (tocLink) {
                 // Try to find section ID from the original TOC structure
                 const tocText = tocLink.textContent.trim();
@@ -381,7 +381,7 @@
         function revealInSidebar(item) {
             const column = sidebar.closest(".col-sm-4.col-md-3");
             if (!column || column.scrollHeight <= column.clientHeight) return;
-            const header = item.querySelector(".toc-item-header") || item;
+            const header = item.querySelector(".dfe-toc-item-header") || item;
             const itemRect = header.getBoundingClientRect();
             const columnRect = column.getBoundingClientRect();
             if (itemRect.top < columnRect.top) column.scrollTop -= columnRect.top - itemRect.top + 8;
@@ -396,7 +396,7 @@
 
             const [start, end] = openRange(index);
             entries.forEach(({ item }, i) => {
-                item.classList.toggle("active-section", i === index);
+                item.classList.toggle("dfe-active-section", i === index);
                 if (!userToggled.has(item)) setItemExpanded(item, i >= start && i <= end);
             });
             revealInSidebar(entries[index].item);
@@ -420,7 +420,7 @@
         updateActiveSection();
 
         // Prevent scroll spy during manual navigation
-        sidebar.querySelectorAll(".toc-link, .toc-sublink").forEach((link) => {
+        sidebar.querySelectorAll(".dfe-toc-link, .dfe-toc-sublink").forEach((link) => {
             link.addEventListener("click", () => {
                 isScrolling = true;
                 setTimeout(() => {
@@ -441,15 +441,15 @@
         }
 
         const sidebar = createSidebarShell("教材一覧", false);
-        const list = sidebar.querySelector(".toc-list");
-        list.classList.add("flat-list");
+        const list = sidebar.querySelector(".dfe-toc-list");
+        list.classList.add("dfe-flat-list");
 
         materials.forEach((material) => {
-            const item = createElement("li", "toc-item");
+            const item = createElement("li", "dfe-toc-item");
             item.appendChild(
-                createMaterialLink(material, "toc-link", (link) => {
-                    sidebar.querySelectorAll(".toc-link").forEach((l) => l.classList.remove("active"));
-                    link.classList.add("active");
+                createMaterialLink(material, "dfe-toc-link", (link) => {
+                    sidebar.querySelectorAll(".dfe-toc-link").forEach((l) => l.classList.remove("dfe-active"));
+                    link.classList.add("dfe-active");
                 }),
             );
             list.appendChild(item);
@@ -469,15 +469,15 @@
         const materials = Array.from(section.querySelectorAll(".list-group-item")).map(readMaterial).filter(Boolean);
         if (materials.length === 0) return null;
 
-        const subList = createElement("ul", "toc-sublist");
+        const subList = createElement("ul", "dfe-toc-sublist");
         materials.forEach((material) => {
-            const subItem = createElement("li", "toc-subitem");
+            const subItem = createElement("li", "dfe-toc-subitem");
             subItem.appendChild(
-                createMaterialLink(material, "toc-sublink", (link) => {
+                createMaterialLink(material, "dfe-toc-sublink", (link) => {
                     document
-                        .querySelectorAll("#betterEclass-toc-sidebar .toc-sublink")
-                        .forEach((l) => l.classList.remove("active"));
-                    link.classList.add("active");
+                        .querySelectorAll("#dfe-toc-sidebar .dfe-toc-sublink")
+                        .forEach((l) => l.classList.remove("dfe-active"));
+                    link.classList.add("dfe-active");
                 }),
             );
             subList.appendChild(subItem);
@@ -492,7 +492,7 @@
 
     function hideOriginalToc() {
         const hideStyle = document.createElement("style");
-        hideStyle.id = "betterEclass-hide-original-toc";
+        hideStyle.id = "dfe-hide-original-toc";
         hideStyle.textContent = `
       /* Hide all original TOC lists */
       ul.cm-sideNav_folders {

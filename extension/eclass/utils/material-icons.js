@@ -26,6 +26,6 @@
     }
 
     // Export to global scope for use in content scripts
-    window.BetterEclassUtils = window.BetterEclassUtils || {};
-    window.BetterEclassUtils.getMaterialTypeIconName = getMaterialTypeIconName;
+    globalThis.DefficaEclass = globalThis.DefficaEclass || {};
+    globalThis.DefficaEclass.getMaterialTypeIconName = getMaterialTypeIconName;
 })();
