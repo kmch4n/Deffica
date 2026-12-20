@@ -579,7 +579,7 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 
 - テスト（`tests/eclass-coex.test.js`）：「COEX-003: with BetterE-class enabled no 5b script touches the page, storage or listeners」、「COEX-003: with unknown the 5b features run on the same pages」
 - テスト（`tests/manifest.test.js`）：「COEX-003: every script the frames of a quiz and a textbook receive runs in one context each」
-- 実際の e-class（2026-12-20、コミット 14bb8cb）：BetterE-class と Deffica の両方を有効にすると、受信箱と提出済みレポートの一覧に `dfe-` の付いた要素は1つも出ず、「すべて既読にする」は BetterE-class のものだけだった。小テストと教材のフレームは確かめていない
+- 実際の e-class（2026-12-20、コミット 14bb8cb）：BetterE-class と Deffica の両方を有効にすると、受信箱と提出済みレポートの一覧に `dfe-` の付いた要素は1つも出ず、「すべて既読にする」は BetterE-class のものだけだった。同じ日に、動画のある教材を開くと、どのフレームにも `dfe-` の付いた要素と属性はなかった（コミット 4d1288d）。小テストのフレームは確かめていない
 
 ### COEX-004 元の拡張機能を無効にしたら、止めた機能を戻す
 
