@@ -187,15 +187,16 @@ test("FILE-007: preview sends previewFile and its error starts with プレビュ
         { type: "eclass:previewFile", url: PDF_URL, filename: "sample.pdf" },
     ]);
 
-    // The attachment comes before the received URL, and gives the name when nothing was received.
+    // The attachment gives the name when nothing was received, and its URL comes before a received one.
     const attached = await chapter({ cells: [fileLink("attached.pdf")] });
+    const url = `${ORIGIN}/webclass/file_down.php?file_name=attached.pdf`;
+    await press(attached, "表示");
+    attached.deliver({ data: pdfUrlMessage, origin: ORIGIN });
     await press(attached, "表示");
     assert.deepEqual(attached.runtime.sent, [
-        {
-            type: "eclass:previewFile",
-            url: `${ORIGIN}/webclass/file_down.php?file_name=attached.pdf`,
-            filename: "attached.pdf",
-        },
+        { type: "eclass:previewFile", url, filename: "attached.pdf" },
+        // As ported, the received name wins even though the URL is the attachment's.
+        { type: "eclass:previewFile", url, filename: "sample.pdf" },
     ]);
 });
 
