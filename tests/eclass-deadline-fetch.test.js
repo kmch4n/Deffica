@@ -37,9 +37,9 @@ const done = (name) => task(name, "2026-04-02 12:00", { scores: [{ answer_dateti
 const reply = (tasks) => () => ({ body: tasks });
 
 // The page as the top page loads it: responses maps a course ID to what the fake e-class answers.
-async function openPage(responses, html = NOTICES + SIDEBAR) {
+async function openPage(responses, html = NOTICES + SIDEBAR, enabled = true) {
     const page = createPage(html);
-    page.storage.items[SETTINGS_KEY] = { enableDeadlineHighlight: true };
+    page.storage.items[SETTINGS_KEY] = { enableDeadlineHighlight: enabled };
     page.network.respond = (url) => responses[new URL(url).searchParams.get("group_id")]();
     load(page, FILES);
     await page.advance(50);
@@ -102,6 +102,15 @@ test("DUE-004: a non-array, HTTP 500, HTML or a thrown fetch fails only that cou
         assert.deepEqual(rows(page), [["□□講義", "〇〇レポート"], ["〇〇演習"], ["〇〇演習"]], name);
         assert.equal(list(page).querySelector(".dfe-side-widget-meta"), null, name);
         assert.equal(warnings(page).length, 1, name);
+    }
+});
+
+test("DUE-004: without notices or with the switch off nothing is fetched", async () => {
+    for (const page of [await openPage({}, SIDEBAR), await openPage({}, NOTICES + SIDEBAR, false)]) {
+        await page.advance(10 * 60 * 1000);
+
+        assert.equal(list(page), null);
+        assert.deepEqual(requested(page), []);
     }
 });
 
