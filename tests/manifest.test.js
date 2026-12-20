@@ -332,35 +332,61 @@ test("FILE-003: the report and message rows load in order", () => {
     ]);
 });
 
+test("FILE-007: the textbook rows load in order", () => {
+    assert.equal(eclassRows.length, 19);
+    // mux.js is not below eclass/, so this row is written out.
+    assert.deepEqual(eclassRows[13], {
+        matches: [ECLASS_PAGE("txtbk_show_chapter.php")],
+        js: [
+            ...eclass("utils/icons.js", "utils/controls.js", "textbook-panel.js"),
+            "vendor/mux.js/mux-mp4.min.js",
+            ...eclass("utils/duet-guard.js", "utils/hls-mp4.js"),
+            ...eclass("textbook-video-download.js", "textbook-chapter-buttons.js"),
+        ],
+        css: eclass("dfe-tokens.css", "dfe-controls.css", "textbook-panel.css"),
+        run_at: "document_end",
+        all_frames: true,
+    });
+    assert.deepEqual(
+        eclassRows[15],
+        frameRow([ECLASS_PAGE("loadit.php?action=providePDF")], "document_end", ["textbook-loadit-extractor.js"]),
+    );
+});
+
 test("QUIZ-001: the video, attachment and quiz rows run in every frame at document_end", () => {
     const opener = [
-        ["utils/icons.js", "utils/controls.js", "attachment-opener.js"],
+        ["utils/icons.js", "utils/controls.js", "utils/duet-guard.js", "attachment-opener.js"],
         ["dfe-tokens.css", "dfe-controls.css", "file-actions.css"],
     ];
-    assert.deepEqual(eclassRows.slice(13), [
-        frameRow(
-            [ECLASS_PAGE("txtbk_show_chapter.php"), ECLASS_PAGE("txtbk_show_text.php")],
-            "document_end",
-            ["textbook-video-autoplay.js"],
-            ["dfe-tokens.css", "dfe-controls.css"],
-        ),
-        frameRow([ECLASS_PAGE("loadit.php")], "document_end", ...opener),
-        frameRow([ECLASS_PAGE("txtbk_show_text.php")], "document_end", ...opener),
-        frameRow(
-            ["qstn_frame.php", "dqstn_answer.php", "dqstn_button.php", "dqstn_question.php"].map(ECLASS_PAGE),
-            "document_end",
-            [
-                "utils/icons.js",
-                "utils/controls.js",
-                "utils/quiz-text.js",
-                "attachment-opener.js",
-                "quiz-copy-button.js",
-                "quiz-export-controller.js",
-                "quiz-export-all.js",
-            ],
-            ["dfe-tokens.css", "dfe-controls.css", "file-actions.css", "quiz.css"],
-        ),
-    ]);
+    assert.deepEqual(
+        [eclassRows[14], ...eclassRows.slice(16)],
+        [
+            frameRow(
+                [ECLASS_PAGE("txtbk_show_chapter.php"), ECLASS_PAGE("txtbk_show_text.php")],
+                "document_end",
+                ["textbook-video-autoplay.js"],
+                ["dfe-tokens.css", "dfe-controls.css"],
+            ),
+            frameRow([ECLASS_PAGE("loadit.php")], "document_end", ...opener),
+            frameRow([ECLASS_PAGE("txtbk_show_text.php")], "document_end", ...opener),
+            frameRow(
+                ["qstn_frame.php", "dqstn_answer.php", "dqstn_button.php", "dqstn_question.php"].map(ECLASS_PAGE),
+                "document_end",
+                [
+                    "utils/icons.js",
+                    "utils/controls.js",
+                    "utils/quiz-text.js",
+                    "utils/duet-guard.js",
+                    "attachment-opener.js",
+                    "quiz-attachment-buttons.js",
+                    "quiz-copy-button.js",
+                    "quiz-export-controller.js",
+                    "quiz-export-all.js",
+                ],
+                ["dfe-tokens.css", "dfe-controls.css", "file-actions.css", "quiz.css"],
+            ),
+        ],
+    );
 });
 
 test("LOOK-002: the dark mode, chip and footer rows cover every e-class page", () => {
@@ -378,7 +404,7 @@ test("TOP-002: the top page rows load in order", () => {
         row(
             ECLASS_TOP,
             "document_idle",
-            ["utils/icons.js", "deadline-list.js"],
+            ["utils/icons.js", "utils/duet-guard.js", "utils/deadline-api.js", "deadline-list.js"],
             ["dfe-tokens.css", "side-widgets.css", "deadline-list.css"],
         ),
         row(
@@ -453,14 +479,24 @@ test("COEX-003: every script a top page receives runs in one context", async () 
         ...eclass("utils/expand-transition.js", "eclass-top-button.js", "course-toc-sidebar.js"),
         ...eclass("course-timeline-toggle.js", "footer-branding.js"),
     ];
-    const opener = eclass("utils/icons.js", "utils/controls.js", "attachment-opener.js");
+    const opener = eclass("utils/icons.js", "utils/controls.js", "utils/duet-guard.js", "attachment-opener.js");
+    const chapterScripts = [
+        ...eclass("utils/icons.js", "utils/controls.js", "textbook-panel.js"),
+        "vendor/mux.js/mux-mp4.min.js",
+        ...eclass("utils/duet-guard.js", "utils/hls-mp4.js"),
+        ...eclass("textbook-video-download.js", "textbook-chapter-buttons.js", "textbook-video-autoplay.js"),
+    ];
+    // The answer to the one request a page load makes: an open assignment due in two days.
+    const deadlines = () => ({
+        body: [{ contents_id: "1", contents_name: "課題A", end_date: "2026-04-03 12:00", scores: [] }],
+    });
     const pages = [
         {
             url: "https://eclass.doshisha.ac.jp/webclass/?acs_=x",
             scripts: [
                 ...shared,
                 ...eclass("utils/ui-state.js", "footer-branding.js", "schedule-customizer.js"),
-                ...eclass("utils/icons.js", "deadline-list.js"),
+                ...eclass("utils/icons.js", "utils/duet-guard.js", "utils/deadline-api.js", "deadline-list.js"),
                 ...eclass("utils/icons.js", "utils/expand-transition.js", "collapsible-sections.js"),
                 ...eclass("utils/icons.js", "pinned-courses.js"),
             ],
@@ -468,7 +504,15 @@ test("COEX-003: every script a top page receives runs in one context", async () 
                 '<h4>表示する学期</h4><div></div><div class="col-sm-3"></div>' +
                 `<table id="schedule-table"><tbody><tr><td>${courseLink}` +
                 '<span class="course-contents-info">締切が近い課題があります。</span></td></tr></tbody></table>',
-            added: [".dfe-deadline-chip", "#dfe-deadline-list", ".dfe-collapsible-header", ".dfe-pin-button"],
+            added: [
+                ".dfe-deadline-chip",
+                "#dfe-deadline-list",
+                ".dfe-deadline-task-name",
+                ".dfe-collapsible-header",
+                ".dfe-pin-button",
+            ],
+            // Without duet-guard.js in the row nothing would be sent, and nothing would be logged as an error.
+            fetches: [`${webclass}/ip_mods.php/plugin/score_summary_table/contents?group_id=101`],
         },
         {
             url: course,
@@ -517,20 +561,36 @@ test("COEX-003: every script a top page receives runs in one context", async () 
             scripts: [
                 ...shared,
                 ...eclass("footer-branding.js", "utils/icons.js", "utils/controls.js", "utils/quiz-text.js"),
-                ...eclass("attachment-opener.js", "quiz-copy-button.js"),
-                ...eclass("quiz-export-controller.js", "quiz-export-all.js"),
+                ...eclass("utils/duet-guard.js", "attachment-opener.js", "quiz-attachment-buttons.js"),
+                ...eclass("quiz-copy-button.js", "quiz-export-controller.js", "quiz-export-all.js"),
             ],
             html: attachment,
             added: [openerRan],
             globals: ["__dfeQuizExportController"],
         },
+        {
+            url: `${webclass}/txtbk_show_chapter.php?id=1`,
+            scripts: [...shared, ...eclass("footer-branding.js"), ...chapterScripts],
+            html:
+                '<div><table id="TOCLayout"><tbody><tr class="bkkhaki" data-page="1"><td></td></tr></tbody></table></div>' +
+                '<script id="json-data" type="application/json">' +
+                '{"contents_url":"/webclass/data/course01/","text_urls":{"1":"loadit.php?file=sample.pdf"}}</script>',
+            added: ["#dfe-textbook-panel:not([hidden])"],
+        },
+        {
+            url: `${webclass}/loadit.php?action=providePDF&id=1`,
+            scripts: [...shared, ...eclass("footer-branding.js", "textbook-loadit-extractor.js"), ...opener],
+            html: attachment,
+            added: [openerRan],
+        },
     ];
 
-    for (const { url, scripts, html, added, globals = [], use } of pages) {
+    for (const { url, scripts, html, added, globals = [], fetches = [], use } of pages) {
         assert.deepEqual(scriptsFor(url), scripts, url);
 
         const page = createPage(`${html}<div class="ft-footer_message"></div>`, { url });
         page.storage.items["deffica:eclass:settings"] = { enableDarkMode: true };
+        page.network.respond = deadlines;
         load(page, scripts);
         await page.advance(61000);
 
@@ -543,6 +603,11 @@ test("COEX-003: every script a top page receives runs in one context", async () 
         if (use) await use(page);
         const problems = page.logs.filter(([level]) => level === "error" || level === "warn");
         assert.deepEqual(problems.map(String), [], url);
+        assert.deepEqual(
+            page.network.calls.map((call) => call.url),
+            fetches,
+            url,
+        );
     }
 });
 
@@ -577,9 +642,10 @@ test("COEX-003: every script the frames of a quiz and a textbook receive runs in
                     url: "dqstn_answer.php",
                     html:
                         attachment +
+                        '<a href="file_down.php?file_name=sample.pdf" target="download">資料B</a>' +
                         '<table class="seloptions"><tbody><tr><td class="prefix"><label>1</label></td>' +
                         '<td class="option-label"><label>△△</label></td></tr></tbody></table>',
-                    added: "a#attachment:not([onclick])",
+                    added: ["a#attachment:not([onclick])", ".dfe-quiz-attachment"],
                 },
                 {
                     name: "button",
@@ -594,17 +660,40 @@ test("COEX-003: every script the frames of a quiz and a textbook receive runs in
         },
         {
             page: "txtbk_frame.php",
+            use: async (tree) => {
+                // The link that the providePDF frame posted to the chapter frame is what "保存" sends.
+                const chapter = tree.frame("webclass_chapter");
+                chapter.runtime.respond = () => ({ success: true });
+                const buttons = [...chapter.document.querySelectorAll("#dfe-textbook-panel button")];
+                buttons.find((button) => button.textContent === "保存").click();
+                await tree.advance(1000);
+                assert.deepEqual(
+                    chapter.runtime.sent.map(({ type, url }) => [type, url]),
+                    [["eclass:downloadDirect", `${webclass}/other.pdf`]],
+                );
+            },
             frames: [
                 {
                     name: "webclass_chapter",
                     url: "txtbk_show_chapter.php",
-                    html: '<table id="TOCLayout"><tbody><tr data-page="1"><td></td></tr></tbody></table>',
+                    html:
+                        '<div><table id="TOCLayout"><tbody><tr class="bkkhaki" data-page="1"><td></td></tr></tbody></table></div>' +
+                        '<script id="json-data" type="application/json">' +
+                        '{"contents_url":"/webclass/data/course01/","text_urls":{"1":"loadit.php?file=sample.pdf"}}</script>',
+                    added: "#dfe-textbook-panel:not([hidden])",
                 },
                 {
                     name: "webclass_content",
                     url: "txtbk_show_text.php",
                     html: "<video></video>",
                     added: "video[data-dfe-autoplay-bound]",
+                    frames: [
+                        {
+                            name: "webclass_pdf",
+                            url: "loadit.php?action=providePDF&id=1",
+                            html: '<a href="other.pdf" target="_blank">別ウィンドウ</a>',
+                        },
+                    ],
                 },
             ],
         },
@@ -612,8 +701,9 @@ test("COEX-003: every script the frames of a quiz and a textbook receive runs in
 
     for (const { page, frames, use } of trees) {
         const tree = createFrames({ url: `${webclass}/${page}`, html: "", frames });
+        const allFrames = frames.flatMap((frame) => [frame, ...(frame.frames ?? [])]);
         load(tree.top, scriptsFor(`${webclass}/${page}`));
-        for (const { name, url } of frames) {
+        for (const { name, url } of allFrames) {
             const scripts = scriptsFor(`${webclass}/${url}`, { childFrame: true });
             assert.deepEqual(scripts.slice(0, 2), ["base/coex-reader.js", "eclass/utils/settings.js"], url);
             tree.load(name, scripts);
@@ -622,28 +712,46 @@ test("COEX-003: every script the frames of a quiz and a textbook receive runs in
         await tree.advance(1000);
         if (use) await use(tree);
 
-        for (const { name, added } of frames) {
+        for (const { name, added = [] } of allFrames) {
             const frame = tree.frame(name);
-            if (added) assert.ok(frame.document.querySelector(added), `${name}: ${added}`);
+            for (const selector of [added].flat()) {
+                assert.ok(frame.document.querySelector(selector), `${name}: ${selector}`);
+            }
             const problems = frame.logs.filter(([level]) => level === "error" || level === "warn");
             assert.deepEqual(problems.map(String), [], name);
         }
-        // The chapter frame only listens; the other frames show what ran above.
+        // The chapter frame listens twice: for the video autoplay and for the PDF link.
         if (page === "txtbk_frame.php") {
-            assert.equal(tree.frame("webclass_chapter").windowListeners.get("message")?.length, 1);
+            assert.equal(tree.frame("webclass_chapter").windowListeners.get("message")?.length, 2);
         }
     }
 });
 
+// The content scripts that fetch. The fourth fetching file, background.js, is the Service Worker's.
+const FETCHING_SCRIPTS = ["attachment-opener.js", "utils/hls-mp4.js", "utils/deadline-api.js"];
+
 test("DUE-003, ECORE-008: fetch is called only by the four ECORE-008 sites", () => {
     const files = eclassFiles(".js");
     assert.ok(files.length >= 15, "the e-class scripts are there");
-    const fetching = files.filter((file) => {
-        const source = fs.readFileSync(path.join(extensionDir, "eclass", file), "utf8");
-        return /\bfetch\s*\(|XMLHttpRequest/.test(source);
-    });
-    assert.deepEqual(
-        sorted(fetching.map((file) => file.replaceAll("\\", "/"))),
-        sorted(["attachment-opener.js", "background.js", "utils/deadline-api.js", "utils/hls-mp4.js"]),
-    );
+    const read = (file) => fs.readFileSync(path.join(extensionDir, "eclass", file), "utf8");
+    const fetching = files.filter((file) => /\bfetch\s*\(|XMLHttpRequest/.test(read(file)));
+    const sites = sorted([...FETCHING_SCRIPTS, "background.js"]);
+    assert.deepEqual(sorted(fetching.map((file) => file.replaceAll("\\", "/"))), sites);
+    // Each of them asks the DUET check before it sends.
+    for (const file of sites) {
+        assert.match(read(file), /\bduetGuard\.refusalReason\(/, file);
+    }
+});
+
+test("ECORE-008: every row that loads a fetching script loads duet-guard.js before it", () => {
+    const fetching = eclass(...FETCHING_SCRIPTS);
+    const rows = eclassRows.filter((cs) => cs.js.some((file) => fetching.includes(file)));
+    // The top page, the chapter frame, the two attachment frames and the quiz frames.
+    assert.equal(rows.length, 5);
+    for (const { js, matches } of rows) {
+        const guard = js.indexOf("eclass/utils/duet-guard.js");
+        for (const file of js.filter((name) => fetching.includes(name))) {
+            assert.ok(guard >= 0 && guard < js.indexOf(file), `${matches[0]}: ${file}`);
+        }
+    }
 });
