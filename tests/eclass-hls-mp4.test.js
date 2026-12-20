@@ -482,6 +482,19 @@ test("VIDEO-008: a DUET variant stops both variants", async () => {
     ]);
 });
 
+test("VIDEO-008: a DUET segment in the chosen variant stops the save before any segment is fetched", async () => {
+    const bodies = {
+        "/master.m3u8": masterPlaylist([1, "a/index.m3u8"]),
+        "/a/index.m3u8": mediaPlaylist("seg0.ts", "seg1.ts", `${DUET}/seg2.ts`),
+    };
+
+    assert.deepEqual(await downloadRefused([`${ECLASS}/master.m3u8`], bodies, DUET_REASON), [
+        `${ECLASS}/master.m3u8`,
+        `${ECLASS}/master.m3u8`,
+        `${ECLASS}/a/index.m3u8`,
+    ]);
+});
+
 test("VIDEO-008: a DUET variant that only the second read of the master lists is not fetched", async () => {
     // BetterE-class reads the master twice and picks the variant from the second body.
     const bodies = [masterPlaylist([1, "a/index.m3u8"]), masterPlaylist([1, `${DUET}/index.m3u8`])];

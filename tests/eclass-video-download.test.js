@@ -392,3 +392,27 @@ test("VIDEO-008: the panel shows the reason and nothing is saved", async () => {
     assert.deepEqual(fetched(page), []);
     assert.deepEqual(downloads(page), []);
 });
+
+test("VIDEO-008: an unreadable section url shows its reason and leaves the other sections", async () => {
+    // With an empty contents_url each file is the whole address; the second one cannot be parsed.
+    const files = [`${CONTENTS}a/index.m3u8`, "http://[bad]/index.m3u8"];
+    const page = await chapter({ files, contentsUrl: "", settings: MERGE_ON });
+    const unreadable = ["alert", `${FAILED}URL を読み取れなかったため、保存もプレビューもしませんでした。`];
+    assert.equal(mergeButtons(page).length, 1);
+
+    await press(page, "保存");
+    assert.deepEqual(downloads(page), ["〇〇の概要.mp4"]);
+    const before = fetched(page);
+
+    await moveTo(page, 2);
+    await press(page, "保存");
+    assert.deepEqual(messageOf(page), unreadable);
+
+    page.window.DefficaEclass.textbookPanel.clearMessage();
+    mergeButtons(page)[0].click();
+    await page.flush();
+    assert.deepEqual(messageOf(page), unreadable);
+
+    assert.deepEqual(fetched(page), before);
+    assert.deepEqual(downloads(page), ["〇〇の概要.mp4"]);
+});

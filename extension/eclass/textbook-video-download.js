@@ -52,9 +52,15 @@
                 const file = params.get("file") || "";
                 if (!isManifestPath(file)) return null;
                 const contentsUrl = params.get("contents_url") || data.contents_url || "";
+                let manifestUrl = contentsUrl + file;
+                try {
+                    manifestUrl = new URL(manifestUrl, window.location.origin).href;
+                } catch (_) {
+                    // VIDEO-008: kept as written, so that downloadAsMp4 refuses it as unreadable.
+                }
                 return {
                     page,
-                    manifestUrl: new URL(contentsUrl + file, window.location.origin).href,
+                    manifestUrl,
                     title: getRowTitle(page) || `section-${page}`,
                 };
             })
