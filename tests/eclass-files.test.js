@@ -142,18 +142,21 @@ test("FILE-004: with the switch off the link keeps its onclick", async () => {
     assert.deepEqual(page.opened, []);
 });
 
-test("FILE-004: a quiz PDF link stays visible and nothing is posted", async () => {
+test("FILE-006: with the switch off the quiz PDF link stays visible and nothing is posted", async () => {
     // The attachment link shows that the script did run in this frame.
     const question = `<p>before <a href="${PDF_URL}" target="_blank">open</a> after</p>${ATTACHMENT}`;
-    const tree = createFrames({
-        url: QUIZ_URL,
-        html: "",
-        frames: [
-            { name: "question", url: "dqstn_question.php", html: question },
-            { name: "answer", url: "dqstn_answer.php", html: "" },
-            { name: "button", url: "dqstn_button.php", html: '<table align="CENTER"><tbody></tbody></table>' },
-        ],
-    });
+    const tree = createFrames(
+        {
+            url: QUIZ_URL,
+            html: "",
+            frames: [
+                { name: "question", url: "dqstn_question.php", html: question },
+                { name: "answer", url: "dqstn_answer.php", html: "" },
+                { name: "button", url: "dqstn_button.php", html: '<table align="CENTER"><tbody></tbody></table>' },
+            ],
+        },
+        { storage: { [SETTINGS_KEY]: { enableDirectDownload: false } } },
+    );
     tree.load("question", OPENER);
     tree.load("button", OPENER);
     const { document } = tree.frame("question");
