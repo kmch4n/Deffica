@@ -254,7 +254,11 @@ e-class の教材と小テストの機能は、フレームをまたいで部品
 - 小テストの全て出力のテストで、小テストのフレームを見立てたページ（`qstn_frame.php` の役のページの中に `question`、`answer`、`button` のフレームを2段に重ねたもの）を使う。`button` のフレームから印付きの `quiz-export-ui-ready` を送ると、集める処理の状態が `button` のフレームの表示に映る（集める処理は `quiz-export-controller-ready` を返さない）。印のない同じ `type` を送っても、表示は変わらない
 - 実際の e-class の小テストで「全て出力」を押す確かめは、問題を順に表示する操作が解答を保存することがあるため、メンテナーがその回の確かめのために使ってよいと認めた小テスト（採点されない練習用の小テストなど）だけで行う。認められた小テストがないときは、上の見立てのページでのテストだけにし、実際の e-class では確かめていないと記録する
 
-確認方法: （Implemented にするときに書く）
+確認方法: （`Accepted` のまま。段階 5c の分が残る）段階 5b の分は、次のとおり。
+
+- テスト（`tests/eclass-quiz.test.js`）：「ECORE-005: a marked quiz-export-ui-ready shows the state on the button frame without a reply」
+- テスト（`tests/eclass-video.test.js`）：「ECORE-005: the video frames find each other two levels down, past frames that throw」
+- 小テストと教材のフレームは、実際の e-class では確かめていない
 
 ### ECORE-006 保存名を整える
 
@@ -359,7 +363,10 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 - 添付ファイルの「ダウンロード」のテストで、中間ページでない DUET の URL のリンクのボタンを押すと、`fetch` は呼ばれず、ボタンが失敗の状態になり、上の文が出る
 - 教材動画の変換のテストで、配信の一覧の URL が DUET の URL のとき、また e-class の一覧の中の映像の断片の1つが DUET の URL のとき、DUET の URL への `fetch` は1回も起きず、何も保存されず、上の文が出る
 
-確認方法: （Implemented にするときに書く）
+確認方法: （`Accepted` のまま。段階 5c の分が残る）段階 5b の分は、次のとおり。
+
+- テスト（`tests/eclass-duet-guard.test.js`）：`ECORE-008` の名前を持つテスト（URL の見分け方）
+- テスト（`tests/eclass-message-tools.test.js`）：`MSG-004` の名前を持つテスト（受信箱の送信を断る）
 
 ### ECORE-009 リダイレクトの先へ e-class の機能から送らない
 

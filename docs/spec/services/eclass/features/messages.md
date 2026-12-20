@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `MSG`
-- 最終更新: 2026-12-13
+- 最終更新: 2026-12-20
 
 ## この機能が解決すること
 
@@ -55,7 +55,7 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 
 ### MSG-002 メッセージの画面をタブで開く
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 e-class がメッセージの画面を別ウインドウで開く操作を捕まえて、通常のタブで開きます。BetterE-class の `message-interceptor.js` の動きです。`/webclass/*` のページで、全フレームで、`document_start` に読み込みます（BetterE-class の `manifest.json:69-72`）。
@@ -81,7 +81,10 @@ e-class がメッセージの画面を別ウインドウで開く操作を捕ま
 - 同じテストで、`onclick` に `openMessageWindow` を含まないボタンを押すと、ページ本来の処理だけが呼ばれる
 - 実際の e-class で、トップページのメッセージのボタンを押すと、メッセージの画面が新しいタブに開き、別ウインドウは開かない。受信箱で既読のメッセージを開くと、同じタブで開く（未読のメッセージは、この文書の「共通する決まり」のとおり開かない）
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-20 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.110）に Deffica（バージョン 0.1.0、コミット 14bb8cb）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-message-interceptor.test.js`）：「MSG-002: the inbox button moves the same tab, the top page button opens a new one」（条件1、2）、「MSG-002: a link between message pages keeps the tab even with target=_blank」（条件3）、「MSG-002: with the switch off, or for an unrelated onclick, the page's own handler runs」（条件4、5）、ほか `MSG-002` の名前を持つテスト
+- 実際の e-class：トップページのメッセージのボタンを押すと、受信箱が新しいタブ1つに開き、元のタブはトップページのままだった。受信箱で既読のメッセージを押すと、新しいタブは増えず、同じタブで開いた
 
 ### MSG-003 受信箱のメッセージをまとめて既読にする
 
@@ -118,11 +121,14 @@ e-class がメッセージの画面を別ウインドウで開く操作を捕ま
 - 同じテストで、チェックボックス `id[]` が1つもないページ、`downloadmsg` がないページでは、ボタンは足されない。`UNSET_UNREADFLAG` がないページでボタンを押すと、どのチェックボックスも変わらず、フォームは送られない
 - 実際の e-class で、受信箱と科目の受信箱を開くと、「ダウンロード」の右に「すべて既読にする」が出る。押して既読になることは、この文書の「共通する決まり」のとおり、メンテナーが認めた回だけ確かめる
 
-確認方法: （Implemented にするときに書く）
+確認方法: （`Accepted` のまま。実際の e-class で「すべて既読にする」を押す確かめが残る）ここまでの分は、次のとおり。
+
+- テスト（`tests/eclass-message-tools.test.js`）：`MSG-003` の名前を持つテスト（条件1〜3）
+- 実際の e-class（2026-12-20、コミット 14bb8cb、BetterE-class と BetterDuet は無効）：受信箱と科目の受信箱で、「ダウンロード」の右に「すべて既読にする」が上下に1つずつ出た。ボタンは押していない
 
 ### MSG-004 メッセージの機能が送るリクエスト
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 この文書の機能が e-class へ送るリクエストを1か所にまとめます。どれも、利用者がボタンかリンクを押したときだけ起きます（e-class の P-1）。ページを開いただけでのリクエストと、決まった間隔でのリクエストはしません。
@@ -142,7 +148,11 @@ e-class がメッセージの画面を別ウインドウで開く操作を捕ま
 - `extension/` の、この文書の機能のスクリプトを検索すると、`fetch` と `XMLHttpRequest` の呼び出しがない
 - 実際の e-class で受信箱を開き、何も押さずに1分待つ間、DevTools のネットワークに、Deffica のスクリプトが始めたリクエストが1つもない
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-20 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.110）に Deffica（バージョン 0.1.0、コミット 14bb8cb）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-message-tools.test.js`）：「MSG-004: a DUET form action sends nothing and changes no box or button」（条件1）、「MSG-004: a DUET formaction on the submit button is refused too」「MSG-004: a destination that is not a URL is refused」「MSG-004: the e-class inbox action submits once」（条件2）
+- テスト（`tests/manifest.test.js`）：「DUE-003: no e-class script calls fetch in this unit」（条件3。`extension/eclass/` のすべてのスクリプトに `fetch` と `XMLHttpRequest` がないことを確かめる）
+- 実際の e-class：受信箱を開いて何も押さずに1分待つ間のリクエストを、Claude in Chrome のネットワークの記録で読んだ。e-class へのリクエストは、ページの GET 1回と、ページが読み込む CSS と JavaScript の6件だけで、Deffica を無効にして同じ手順で記録したものと同じだった（ほかの拡張機能が自分のファイルを読むリクエストは除く）
 
 ## 確かめていないこと
 
