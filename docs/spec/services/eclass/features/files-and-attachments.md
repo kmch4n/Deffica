@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `FILE`
-- 最終更新: 2026-12-13
+- 最終更新: 2026-12-20
 
 ## この機能が解決すること
 
@@ -62,7 +62,7 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 
 ### FILE-002 提出済みレポートのファイルをブラウザの中で表示する
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 提出済みレポートのページの応答から `Content-Disposition` ヘッダーを取り除き、ファイルをダウンロードではなくブラウザの中で表示させます。ルールセット `eclass_headers`（BASE-004）のルールの ID 1 で、BetterE-class の `rules.json:2-18` と同じ中身にします。
@@ -84,11 +84,15 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 - 実際の e-class で、コースの「レポート」から提出済みのレポートの一覧を開き、PDF のファイル（例：`sample.pdf`）を押すと、ダウンロードの一覧に何も増えず、ブラウザのタブの中に PDF が表示される
 - 同じ確かめを、設定画面で「レポートを新しいタブで開く」をオフにしてから行っても、PDF はブラウザの中に表示される
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-20 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.110）に Deffica（バージョン 0.1.0、コミット 14bb8cb）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-files.test.js`）：「FILE-002: rule 1 removes Content-Disposition on submitted reports」（条件1）
+- 実際の e-class（条件2）：提出済みの PDF がある過去の科目のレポートの一覧で PDF を押すと、新しいタブの中に表示され（`document.contentType` は `application/pdf`）、ダウンロードの保存先フォルダのファイルは増えなかった。一覧のタブから同じ URL へ移っても、同じくタブの中に表示された
+- 実際の e-class（条件3。2026-12-20、コミット 4cb661a）：設定画面で「レポートを新しいタブで開く」をオフにしてから PDF を押すと、同じタブの中に表示され（`document.contentType` は `application/pdf`）、ダウンロードの保存先フォルダのファイルは増えなかった
 
 ### FILE-003 提出済みレポートのファイルを新しいタブで開く
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 提出済みレポートのページで、ファイルへのリンクを新しいタブで開くようにします。BetterE-class の `content.js` の動きです。
@@ -123,7 +127,11 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 - 同じテストで、読み終えたあとに `href="sample.docx"` のリンクを足すと、`target="_blank"` が付く
 - 実際の e-class で提出済みのレポートの一覧を開き、ファイルを押すと、新しいタブでファイルが開き、元のタブは一覧のままである
 
-確認方法: （Implemented にするときに書く）
+確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-20 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.110）に Deffica（バージョン 0.1.0、コミット 14bb8cb）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
+
+- テスト（`tests/eclass-files.test.js`）：「FILE-003: file links get target=_blank and rel=noopener, logout and in-page links do not」（条件1）、「FILE-003: with the switch off no file link changes, and course links lose target=_blank either way」（条件2と、条件1の最後の項目）、「FILE-003: links present when the check finishes and links added later are both handled」（条件3）
+- 実際の e-class：提出済みのレポートの一覧のファイルへのリンクには `target="_blank"` と `rel="noopener"` が付いていた。PDF を押すと新しいタブでファイルが開き、元のタブは一覧のままだった（条件4）
+- 実際の e-class（2026-12-20、コミット 4cb661a）：「レポートを新しいタブで開く」をオフにすると、押した PDF へのリンクに `target` と `rel` は付いていなかった
 
 ### FILE-004 添付資料をポップアップではなく新しいタブで開く
 
@@ -151,7 +159,12 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 - 同じテストで、`enableAttachmentTab` をオフにして動かすと、リンクの `onclick` 属性は残り、押すとページの `filedownload` が呼ばれる
 - 実際の e-class で、添付資料のある教材を開き、添付資料のリンクを押すと、同じウインドウの新しいタブで資料が開き、別ウインドウは開かない
 
-確認方法: （Implemented にするときに書く）
+確認方法: （`Accepted` のまま。実際の e-class で添付資料のリンクを押す確かめが残る）ここまでの分は、次のとおり。
+
+- テスト（`tests/eclass-files.test.js`）：`FILE-004` の名前を持つテスト（条件1、2）
+- 実際の e-class（2026-12-20）：Deffica と BetterE-class を両方無効にして、今年度春学期の科目の教材2つを開き直し、`filedownload` を呼ぶリンクを数えた。1つは目次にだけ1件あり（目次の添付は FILE-008 の対象）、もう1つはどのフレームにもなかった。最初の回に開いたほかの教材2つは、Deffica を有効にした状態でしか数えていない。Deffica はこのリンクの `onclick` を外すため、内容のフレームに添付があったかは分からない
+- 実際の e-class（2026-12-20、コミット 4d1288d）：今学期の科目の動画の教材4つでは、どのフレームにも、ファイルへのリンク（`file_down.php` か文書ファイル）がなかった。`href` で数えた
+- 実際の e-class（2026-12-20、BetterE-class を有効、Deffica を無効）：今学期のほかの2科目の教材を2つずつ開いたが、内容のフレームに `file_down.php` のリンクはなかった（2つは目次にだけあった。ほかの2つは内容のフレームに `file_down.php` ではない文書ファイルへのリンクがあった）。`href` で数えた
 
 ### FILE-005 添付ファイルと PDF のリンクに保存のボタンを足す
 

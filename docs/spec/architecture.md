@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `BASE`、`UI`、`COEX`
-- 最終更新: 2026-12-19
+- 最終更新: 2026-12-20
 
 全サービスが共通に使う言葉、拡張機能の部品、全サービスに共通する要件を定めます。要件は3種類です。共通の土台（`BASE`）、設定画面（`UI`）、元の拡張機能と同時に有効になったときの扱い（`COEX`）です。サービスごとの仕組みは、各サービスのフォルダ（`services/duet/`、`services/eclass/`）にある文書が決めます。
 
@@ -574,6 +574,12 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - テスト（`tests/eclass-coex.test.js`）：「COEX-003: with BetterE-class enabled no 5a script touches the page, storage or listeners」、「COEX-003: with unknown the e-class features run」、「COEX-003: a dark mode message before the read is done is not applied」
 - テスト（`tests/manifest.test.js`）：「COEX-003: every selector of the e-class styles contains dfe-」、「COEX-003: every script a top page receives runs in one context」
 - 実際の e-class（2026-12-19、Chrome 159、コミット cba22d3）：BetterE-class と Deffica の両方を有効にすると、トップページとコースページに `dfe-` の付いた要素は1つも出ず、BetterE-class は動いた。保存のキーが増えないことは、3つのキーがそれまでの確認で作られていたため、確かめていない
+
+段階 5b の分は、次のとおり。
+
+- テスト（`tests/eclass-coex.test.js`）：「COEX-003: with BetterE-class enabled no 5b script touches the page, storage or listeners」、「COEX-003: with unknown the 5b features run on the same pages」
+- テスト（`tests/manifest.test.js`）：「COEX-003: every script the frames of a quiz and a textbook receive runs in one context each」
+- 実際の e-class（2026-12-20、コミット 14bb8cb）：BetterE-class と Deffica の両方を有効にすると、受信箱と提出済みレポートの一覧に `dfe-` の付いた要素は1つも出ず、「すべて既読にする」は BetterE-class のものだけだった。小テストと教材のフレームは確かめていない
 
 ### COEX-004 元の拡張機能を無効にしたら、止めた機能を戻す
 

@@ -1,0 +1,61 @@
+/* Hallmark · component: quiz copy/export controls · genre: modern-minimal · tone: utilitarian
+ * theme: custom (host-matched; tokens in dfe-tokens.css, buttons in dfe-controls.css)
+ * states: default · hover · focus · active · disabled · loading · error · success
+ */
+
+/* ---- Left column: copy all / export all ----------------------------------- */
+
+.dfe-quiz-export {
+    box-sizing: border-box;
+    display: grid;
+    gap: var(--dfe-space-xs);
+    margin: var(--dfe-space-sm) var(--dfe-space-2xs);
+    min-width: 0;
+}
+
+.dfe-quiz-export__actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--dfe-space-2xs);
+}
+
+.dfe-quiz-export .dfe-btn {
+    width: 100%;
+}
+
+.dfe-quiz-export .dfe-message,
+.dfe-quiz-export .dfe-progress {
+    font-size: var(--dfe-text-xs);
+}
+
+.dfe-quiz-export [hidden] {
+    display: none;
+}
+
+/* ---- Question frame: copy this question ----------------------------------- */
+
+.dfe-quiz-copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dfe-space-sm);
+    margin-bottom: var(--dfe-space-md);
+}
+
+.dfe-quiz-copy .dfe-message[hidden] {
+    display: none;
+}
+
+/* ---- Answer frame: attachment actions ------------------------------------- */
+
+.dfe-quiz-attachment {
+    display: inline-flex;
+    gap: var(--dfe-space-2xs);
+    margin-left: var(--dfe-space-sm);
+    vertical-align: middle;
+}
+
+.dfe-quiz-attachment .dfe-btn--icon {
+    width: 26px;
+    height: 26px;
+}

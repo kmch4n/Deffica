@@ -1,0 +1,40 @@
+/* Hallmark · component: file save / save-as / preview actions · genre: modern-minimal · tone: utilitarian
+ * theme: custom (host-matched; tokens in dfe-tokens.css, buttons in dfe-controls.css)
+ * layouts: block (under a link) · labeled (quiz left column) · floating (framed file)
+ */
+
+.dfe-file-actions {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--dfe-space-2xs);
+}
+
+.dfe-file-actions--block {
+    margin-top: var(--dfe-space-xs);
+}
+
+/* The quiz left column is about 160px wide, so labeled buttons stack like copy all / export all. */
+.dfe-file-actions--labeled {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.dfe-file-actions--labeled .dfe-btn {
+    width: 100%;
+}
+
+.dfe-file-actions--floating {
+    position: absolute;
+    top: var(--dfe-space-md);
+    right: var(--dfe-space-md);
+    z-index: 10;
+    padding: var(--dfe-space-2xs);
+    background: var(--dfe-color-paper);
+    border: 1px solid var(--dfe-color-rule);
+    border-radius: var(--dfe-radius-panel);
+}
+
+.dfe-file-actions-cell {
+    padding: var(--dfe-space-sm) var(--dfe-space-2xs);
+}

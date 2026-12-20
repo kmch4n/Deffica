@@ -31,7 +31,7 @@ GitHub Actions（`.github/workflows/test.yml`）も、`main` への push と Pul
 | テスト | 対象 |
 |---|---|
 | `tests/spec.test.js` | `tools/spec-lint.js`（仕様書の形の確認）を確かめる。あわせて、`docs/spec/` に問題がないことと、DUET の仕様に BetterDuet の古い名前が残っていないことを確かめる |
-| `tests/manifest.test.js` | `extension/manifest.json` の権限、対象ホスト、Chrome の下限、ルールセット、参照しているファイルの有無。あわせて、ツールバーのアイコンで設定画面（`popup/popup.html`）が開くことと、その画面が読むファイルがそろっていること、行 E1 のスクリプトが1つの文脈で動くこと（UI-001、SET-001、COEX-001）。e-class の行の並びと、ページが受け取るスクリプトが1つの文脈で動くこと、スタイルのセレクター、`fetch` がないこと（PAGE-002、LOOK-002、TOP-002、COEX-003、DUE-003） |
+| `tests/manifest.test.js` | `extension/manifest.json` の権限、対象ホスト、Chrome の下限、ルールセット、参照しているファイルの有無。あわせて、ツールバーのアイコンで設定画面（`popup/popup.html`）が開くことと、その画面が読むファイルがそろっていること、行 E1 のスクリプトが1つの文脈で動くこと（UI-001、SET-001、COEX-001）。e-class の行の並びと、ページや小テスト・教材のフレームが受け取るスクリプトが必要な部品を含めて動くこと、スタイルのセレクター、`fetch` がないこと（PAGE-002、LOOK-002、TOP-002、FILE-003、QUIZ-001、COEX-003、DUE-003） |
 | `tests/service-worker.test.js` | `background.js` と読み込むファイルを `node:vm` の1つの文脈で動かし、起動時の読み込み、併用の検出、ルールセットの切り替えを確かめる |
 | `tests/router.test.js` | メッセージの振り分け（BASE-001） |
 | `tests/coex.test.js` | 元の拡張機能の検出と結果の保存（COEX-001） |
@@ -56,6 +56,15 @@ GitHub Actions（`.github/workflows/test.yml`）も、`main` への push と Pul
 | `tests/eclass-deadline-list.test.js` | 締切課題の一覧に並べる知らせと、取得した課題の表示（DUE-003、DUE-005） |
 | `tests/eclass-debug-settings.test.js` | `debugMode` の変更への反応と、ダークモードの走査の記録（ECORE-002） |
 | `tests/eclass-coex.test.js` | BetterE-class が有効な間は e-class の画面の機能が何もしないこと（COEX-003） |
+| `tests/eclass-duet-guard.test.js` | URL が DUET のものかを確かめる部品 `extension/eclass/utils/duet-guard.js`（ECORE-008） |
+| `tests/eclass-message-interceptor.test.js` | メッセージの画面を同じタブや新しいタブで開くこと（MSG-002） |
+| `tests/eclass-message-tools.test.js` | 「すべて既読にする」と、送り先の確かめ（MSG-003、MSG-004） |
+| `tests/eclass-files.test.js` | 提出物のヘッダーのルール、提出物の一覧と添付資料のリンクを新しいタブで開くこと（FILE-002〜FILE-004） |
+| `tests/eclass-quiz.test.js` | 「問題をコピー」、「全てコピー」と「全て出力」、フレームの間の知らせ（QUIZ-001〜QUIZ-004、ECORE-005） |
+| `tests/eclass-quiz-text.test.js` | 問題文の読み取り（QUIZ-001） |
+| `tests/eclass-quiz-export-all.test.js` | 問題を順に表示して集める処理と、結果の出力（QUIZ-002〜QUIZ-004） |
+| `tests/eclass-video.test.js` | 教材の動画の連続再生とミュート、フレームの間の知らせ（VIDEO-005〜VIDEO-007、ECORE-005） |
+| `tests/eclass-textbook-video-autoplay.test.js` | 次に再生する動画と節の判定、ミュートの扱いの判定（VIDEO-005、VIDEO-006） |
 | `tests/popup.test.js` | 設定画面の枠組みと DUET のまとまり（UI-001、UI-002、UI-004、UI-005、SET-001、SET-002）。あわせて、偽の DOM `tests/popup-dom.js` を確かめる |
 
 `tests/popup-dom.js` と `tests/eclass-dom.js` はテストではありません。`tests/popup-dom.js` は、設定画面の2つのテスト（`tests/eclass-popup-settings.test.js` と `tests/popup.test.js`）が使う偽の DOM です。`tests/eclass-dom.js` は、`tests/popup-dom.js` を土台にした e-class のページの偽物で、e-class の画面のテストと `tests/manifest.test.js` が使います。レイアウトと CSS のカスケードは再現しないので、見た目は実機で確かめてください。

@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const { createPage, load } = require("./eclass-dom");
+const { createFrames, createPage, load } = require("./eclass-dom");
 
 const COEX_KEY = "deffica:base:coex";
 const SETTINGS_KEY = "deffica:eclass:settings";
@@ -150,4 +150,112 @@ test("COEX-003: a dark mode message before the read is done is not applied", asy
     await message(on);
     await finishRead(on);
     assert.equal(isDark(on), true);
+});
+
+// The parts only define functions, so every script of unit 5b gets all of them.
+const PARTS_5B = [
+    "base/coex-reader.js",
+    "eclass/utils/settings.js",
+    "eclass/utils/icons.js",
+    "eclass/utils/controls.js",
+    "eclass/utils/quiz-text.js",
+    "eclass/utils/duet-guard.js",
+];
+const WEBCLASS = "https://eclass.doshisha.ac.jp/webclass";
+
+// Each feature script of unit 5b, on a page and in a frame it acts in, and how that page shows that it ran.
+const FEATURES_5B = {
+    "eclass/content.js": {
+        url: `${WEBCLASS}/course.php/101/my-reports`,
+        html: '<a id="report" href="sample.pdf">report</a>',
+        ran: (page) => page.document.getElementById("report").getAttribute("target") === "_blank",
+    },
+    "eclass/message-interceptor.js": {
+        url: `${WEBCLASS}/messages.php/inbox`,
+        html: "",
+        ran: (page) => registered(page).nodes > 0,
+    },
+    "eclass/message-tools.js": {
+        url: `${WEBCLASS}/messages.php/inbox`,
+        html:
+            '<form id="message-form"><input type="checkbox" name="id[]" value="1" />' +
+            '<button type="submit" name="downloadmsg">ダウンロード</button></form>',
+        ran: (page) => page.document.querySelector(".dfe-mark-all-read") !== null,
+    },
+    "eclass/attachment-opener.js": {
+        url: `${WEBCLASS}/loadit.php?id=1`,
+        html: '<a id="attachment" href="sample.pdf" onclick="return filedownload()">資料A</a>',
+        ran: (page) => !page.document.getElementById("attachment").hasAttribute("onclick"),
+    },
+    "eclass/textbook-video-autoplay.js": {
+        url: `${WEBCLASS}/txtbk_show_text.php?id=1`,
+        name: "webclass_content",
+        html: "<video></video>",
+        ran: (page) => page.document.querySelector("video[data-dfe-autoplay-bound]") !== null,
+    },
+    "eclass/quiz-copy-button.js": {
+        url: `${WEBCLASS}/dqstn_question.php`,
+        name: "question",
+        html: '<div class="question"><p>〇〇</p></div>',
+        ran: (page) => page.document.querySelector(".dfe-quiz-copy-btn") !== null,
+    },
+    "eclass/quiz-export-controller.js": {
+        url: `${WEBCLASS}/qstn_frame.php`,
+        html: "",
+        ran: (page) => page.window.__dfeQuizExportController !== undefined,
+    },
+    "eclass/quiz-export-all.js": {
+        url: `${WEBCLASS}/dqstn_button.php`,
+        name: "button",
+        html: '<table><tbody><tr><td><input type="button" name="page_num" value="1" /></td></tr></tbody></table>',
+        ran: (page) => page.document.querySelector(".dfe-quiz-export-controls") !== null,
+    },
+};
+
+async function run5b(script, betterEclass, { readyState = "complete" } = {}) {
+    const { url, name, html } = FEATURES_5B[script];
+    const storage = { [COEX_KEY]: { betterDuet: "absent", betterEclass } };
+    const page = createFrames({ url, name, html }, { storage }).top;
+    page.document.readyState = readyState;
+    const changes = [];
+    const watcher = new page.window.MutationObserver((records) =>
+        changes.push(...records.map((r) => `${r.type} ${r.target.localName} ${r.attributeName ?? ""}`)),
+    );
+    watcher.observe(page.document.documentElement, { childList: true, subtree: true, attributes: true });
+    load(page, PARTS_5B);
+    const before = Object.keys(page.window);
+    load(page, [script]);
+    await page.advance(61000);
+    const globals = Object.keys(page.window).filter((key) => !before.includes(key));
+    return { page, changes, globals };
+}
+
+test("COEX-003: with BetterE-class enabled no 5b script touches the page, storage or listeners", async () => {
+    assert.equal(Object.keys(FEATURES_5B).length, 8);
+    for (const script of Object.keys(FEATURES_5B)) {
+        for (const readyState of ["complete", "loading"]) {
+            const { page, changes, globals } = await run5b(script, "enabled", { readyState });
+            const label = `${script} (${readyState})`;
+
+            assert.deepEqual(changes, [], label);
+            assert.deepEqual(registered(page), NONE, label);
+            assert.deepEqual(globals, [], label);
+            assert.deepEqual(page.storage.sets, [], label);
+            assert.deepEqual(page.storage.removes, [], label);
+            assert.deepEqual(page.storage.gets, [COEX_KEY], label);
+            assert.deepEqual(page.pageStorage.calls, [], label);
+            assert.deepEqual(page.posts, [], label);
+            assert.deepEqual(page.opened, [], label);
+            assert.deepEqual(page.logs, [], label);
+        }
+    }
+});
+
+// Without this, the test above would also pass on pages that the scripts never act on.
+test("COEX-003: with unknown the 5b features run on the same pages", async () => {
+    for (const [script, { ran }] of Object.entries(FEATURES_5B)) {
+        const { page } = await run5b(script, "unknown");
+
+        assert.ok(ran(page), script);
+    }
 });

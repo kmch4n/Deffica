@@ -164,7 +164,7 @@ extension/
 | E1 | `E/*` | `document_start` | 全 | 検知の読み取り、`utils/settings.js` | | EC 1 | 3b |
 | E2 | `E/webclass/course.php/*` | `document_end` | | `utils/material-icons.js`、`utils/icons.js`、`utils/ui-state.js`、`utils/expand-transition.js`、`eclass-top-button.js`、`course-toc-sidebar.js`、`course-timeline-toggle.js` | `dfe-tokens.css`、`dfe-controls.css`、`course-sidebars.css` | EC 2 | 5a |
 | E3 | `E/webclass/course.php/*/my-reports*` | `document_idle` | | `content.js` | | EC 3 | 5b |
-| E4 | `E/webclass/messages.php/inbox*`、`E/webclass/messages.php/course/*/inbox*` | `document_idle` | | `message-tools.js` | | EC 4 | 5b |
+| E4 | `E/webclass/messages.php/inbox*`、`E/webclass/messages.php/course/*/inbox*` | `document_idle` | | `utils/duet-guard.js`、`message-tools.js` | | EC 4 | 5b |
 | E5 | `E/webclass/*` | `document_start` | 全 | `message-interceptor.js` | | EC 5 | 5b |
 | E6 | `E/*` | `document_start` | | `deadline-highlight.js` | `dfe-tokens.css`、`deadline-highlight.css` | EC 6 | 5a |
 | E7 | `E/*` | `document_start` | | `dark-mode.js` | | EC 7 | 5a |
@@ -179,7 +179,7 @@ extension/
 | E16 | `E/webclass/loadit.php?action=providePDF*` | `document_end` | 全 | `textbook-loadit-extractor.js` | | EC 16 | 5c |
 | E17 | `E/webclass/loadit.php*` | `document_end` | 全 | `utils/icons.js`、`utils/controls.js`、`attachment-opener.js` | `dfe-tokens.css`、`dfe-controls.css`、`file-actions.css` | EC 17 | 5b（保存は 5c） |
 | E18 | `E/webclass/txtbk_show_text.php*` | `document_end` | 全 | E17 と同じ | E17 と同じ | EC 18 | 5b（保存は 5c） |
-| E19 | `E/webclass/qstn_frame.php*`、`dqstn_answer.php*`、`dqstn_button.php*`、`dqstn_question.php*`（パスはどれも `E/webclass/` の下） | `document_end` | 全 | `utils/icons.js`、`utils/controls.js`、`utils/quiz-text.js`、`attachment-opener.js`、`quiz-attachment-buttons.js`、`quiz-copy-button.js`、`quiz-export-controller.js`、`quiz-export-all.js` | `dfe-tokens.css`、`dfe-controls.css`、`file-actions.css`、`quiz.css` | EC 19 | 5b（添付の保存は 5c） |
+| E19 | `E/webclass/qstn_frame.php*`、`dqstn_answer.php*`、`dqstn_button.php*`、`dqstn_question.php*`（パスはどれも `E/webclass/` の下） | `document_end` | 全 | `utils/icons.js`、`utils/controls.js`、`utils/quiz-text.js`、`attachment-opener.js`、`quiz-attachment-buttons.js`、`quiz-copy-button.js`、`quiz-export-controller.js`、`quiz-export-all.js` | `dfe-tokens.css`、`dfe-controls.css`、`file-actions.css`、`quiz.css` | EC 19 | 5b（添付の保存は 5c。`quiz-attachment-buttons.js` は 5c で入れる：5b の計画の Scope の「範囲の外」） |
 
 トップページは `E/webclass/`、`E/webclass/?*`、`E/webclass/index.php*` の3つです。
 
@@ -188,6 +188,7 @@ extension/
 - e-class のどのスクリプトも、検知の結果を待ってから動き出します（COEX-001、COEX-003）。読み取りの部品は E1 で先に読み込みます
 - CSS は検知の前に注入されます。そのため、すべてのセレクターに `dfe-` か、`dfd-` または `deffica-landing` を含めます（COEX-002、COEX-003）
 - `matches` は移植元のままで、変わるのは D3 の `/betterduet-landing*` から `/deffica-landing*` だけです
+- E4 の `utils/duet-guard.js` は移植元の行にない部品で、「すべて既読にする」が送り先を確かめるために使います（ECORE-008、MSG-004。`docs/plan/2026-12-19-phase5b-plan.md`）
 
 ## 4. 名前の対応表
 
