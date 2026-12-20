@@ -9,6 +9,24 @@
     const DEFAULT_CONCURRENCY = 4;
     const MAX_RETRIES = 2;
 
+    // A line that cannot be resolved is kept as written, so that assertSendable refuses it (VIDEO-008).
+    function resolveUrl(line, manifestUrl) {
+        try {
+            return new URL(line, manifestUrl).href;
+        } catch (_) {
+            return line;
+        }
+    }
+
+    // VIDEO-008, ECORE-008: Deffica also holds the DUET host permission, so every URL is checked before
+    // anything is requested. Without the guard this throws too: nothing is fetched unchecked.
+    function assertSendable(urls, base) {
+        urls.forEach((url) => {
+            const reason = window.DefficaEclass.duetGuard.refusalReason(url, base);
+            if (reason) throw new Error(reason);
+        });
+    }
+
     /**
      * Parse an HLS media playlist.
      * @param {string} text - Playlist body
@@ -49,7 +67,7 @@
             } else if (line.startsWith("#EXTINF:")) {
                 pendingDuration = parseFloat(line.slice("#EXTINF:".length)) || 0;
             } else if (!line.startsWith("#")) {
-                segments.push({ url: new URL(line, manifestUrl).href, duration: pendingDuration });
+                segments.push({ url: resolveUrl(line, manifestUrl), duration: pendingDuration });
                 pendingDuration = 0;
             }
         });
@@ -96,20 +114,29 @@
         return response.text();
     }
 
+    // Parse a fetched playlist and check every URL it lists (in a master, the variants) before any is used.
+    function readPlaylist(text, url) {
+        const playlist = parsePlaylist(text, url);
+        assertSendable(playlist.segments.map((segment) => segment.url)); // VIDEO-008
+        return playlist;
+    }
+
     /**
      * Load a media playlist, following one master-playlist hop if needed.
      * @param {string} manifestUrl
      */
     async function loadPlaylist(manifestUrl) {
         let url = new URL(manifestUrl, window.location.href).href;
-        let playlist = parsePlaylist(await fetchText(url), url);
+        let playlist = readPlaylist(await fetchText(url), url);
 
         if (playlist.isMaster) {
             if (playlist.hasSeparateAudio) throw new Error("音声が別配信になっている動画には対応していません");
-            const variantUrl = pickBestVariant(await fetchText(url), url);
+            const master = await fetchText(url);
+            readPlaylist(master, url); // VIDEO-008: the second read may list other URLs.
+            const variantUrl = pickBestVariant(master, url);
             if (!variantUrl) throw new Error("再生可能な動画が見つかりませんでした");
             url = variantUrl;
-            playlist = parsePlaylist(await fetchText(url), url);
+            playlist = readPlaylist(await fetchText(url), url);
         }
         if (playlist.encrypted) throw new Error("暗号化された動画のため変換できません");
         if (playlist.hasInitMap) throw new Error("この形式の動画（fMP4）には対応していません");
@@ -898,6 +925,9 @@
         const report = (phase, ratio) => {
             if (onProgress) onProgress({ phase, ratio: Math.max(0, Math.min(1, ratio)) });
         };
+
+        // VIDEO-008: every section's playlist URL, before the first request of any section.
+        assertSendable(manifestUrls, window.location.href);
 
         report("fetch", 0);
         const playlists = [];

@@ -6,14 +6,22 @@ const vm = require("node:vm");
 
 const FIXTURE_DIR = path.join("tests", "fixtures", "hls");
 
+// The parts in the order the chapter frame loads them; the guard comes before the converter (VIDEO-008).
+function runScripts(context, { guard = true } = {}) {
+    [
+        "extension/vendor/mux.js/mux-mp4.min.js",
+        ...(guard ? ["extension/eclass/utils/duet-guard.js"] : []),
+        "extension/eclass/utils/hls-mp4.js",
+    ].forEach((file) => vm.runInContext(fs.readFileSync(file, "utf8"), context));
+}
+
 function loadHlsMp4() {
     const context = { URL, Blob, console, setTimeout };
     context.window = context;
     context.self = context;
     context.globalThis = context;
     vm.createContext(context);
-    vm.runInContext(fs.readFileSync("extension/vendor/mux.js/mux-mp4.min.js", "utf8"), context);
-    vm.runInContext(fs.readFileSync("extension/eclass/utils/hls-mp4.js", "utf8"), context);
+    runScripts(context);
     return { hlsMp4: context.DefficaEclass.hlsMp4, muxjs: context.muxjs };
 }
 
@@ -355,8 +363,9 @@ test("VIDEO-003: saves a video that has no audio track at all", () => {
  * Load hls-mp4.js with fetch() served from the fixture directory, so the whole
  * download pipeline (playlist -> segments -> conversion -> checks) runs end to end.
  * @param {(url: URL) => {status?: number, body: string|Buffer}|null} [override]
+ * @param {{fetched?: string[], guard?: boolean}} [options] fetched: receives every URL that fetch is asked for
  */
-function loadHlsMp4WithFixtureFetch(override) {
+function loadHlsMp4WithFixtureFetch(override, { fetched = [], guard } = {}) {
     const context = { URL, Blob, console, setTimeout, Promise, Uint8Array };
     context.window = context;
     context.self = context;
@@ -366,6 +375,7 @@ function loadHlsMp4WithFixtureFetch(override) {
         origin: "https://eclass.example",
     };
     context.fetch = async (input) => {
+        fetched.push(String(input));
         const url = new URL(input);
         const custom = override && override(url);
         const { status = 200, body } = custom || {
@@ -380,8 +390,7 @@ function loadHlsMp4WithFixtureFetch(override) {
         };
     };
     vm.createContext(context);
-    vm.runInContext(fs.readFileSync("extension/vendor/mux.js/mux-mp4.min.js", "utf8"), context);
-    vm.runInContext(fs.readFileSync("extension/eclass/utils/hls-mp4.js", "utf8"), context);
+    runScripts(context, { guard });
     return context.DefficaEclass.hlsMp4;
 }
 
@@ -428,4 +437,294 @@ test("VIDEO-003: refuses master playlists that carry audio as a separate renditi
     );
 
     await assert.rejects(hlsMp4.downloadAsMp4(["https://eclass.example/master.m3u8"]), /音声が別配信/);
+});
+
+const DUET_REASON = "DUET の URL のため、保存もプレビューもしませんでした。";
+const UNREADABLE_REASON = "URL を読み取れなかったため、保存もプレビューもしませんでした。";
+const DUET = "https://duet.doshisha.ac.jp/x";
+const ECLASS = "https://eclass.doshisha.ac.jp";
+
+// A finished media playlist of the given segment lines.
+const mediaPlaylist = (...uris) => `#EXTM3U\n${uris.map((uri) => `#EXTINF:1,\n${uri}\n`).join("")}#EXT-X-ENDLIST\n`;
+// A master playlist of [bandwidth, URI] pairs.
+const masterPlaylist = (...variants) =>
+    `#EXTM3U\n${variants.map(([bandwidth, uri]) => `#EXT-X-STREAM-INF:BANDWIDTH=${bandwidth}\n${uri}\n`).join("")}`;
+
+// Run a download of the given playlist URLs, with the bodies that fetch answers per path.
+async function downloadRefused(manifestUrls, bodies, reason, options) {
+    const fetched = [];
+    const hlsMp4 = loadHlsMp4WithFixtureFetch(
+        (url) => (bodies[url.pathname] === undefined ? null : { body: bodies[url.pathname] }),
+        { ...options, fetched },
+    );
+    await assert.rejects(hlsMp4.downloadAsMp4(manifestUrls), { message: reason });
+    return fetched;
+}
+
+test("VIDEO-008: a DUET playlist url is never fetched", async () => {
+    assert.deepEqual(await downloadRefused([`${DUET}/index.m3u8`], {}, DUET_REASON), []);
+});
+
+test("VIDEO-008: a DUET segment stops the save before any segment is fetched", async () => {
+    const playlist = mediaPlaylist("seg0.ts", "seg1.ts", `${DUET}/seg2.ts`);
+
+    assert.deepEqual(await downloadRefused([`${ECLASS}/a/index.m3u8`], { "/a/index.m3u8": playlist }, DUET_REASON), [
+        `${ECLASS}/a/index.m3u8`,
+    ]);
+});
+
+test("VIDEO-008: a DUET variant stops both variants", async () => {
+    // The DUET variant has the lower bandwidth, so it would not even be the one chosen.
+    const master = masterPlaylist([2000000, `${ECLASS}/a/index.m3u8`], [800000, `${DUET}/low.m3u8`]);
+
+    assert.deepEqual(await downloadRefused([`${ECLASS}/master.m3u8`], { "/master.m3u8": master }, DUET_REASON), [
+        `${ECLASS}/master.m3u8`,
+    ]);
+});
+
+test("VIDEO-008: a DUET variant that only the second read of the master lists is not fetched", async () => {
+    // BetterE-class reads the master twice and picks the variant from the second body.
+    const bodies = [masterPlaylist([1, "a/index.m3u8"]), masterPlaylist([1, `${DUET}/index.m3u8`])];
+    const fetched = [];
+    const hlsMp4 = loadHlsMp4WithFixtureFetch(() => ({ body: bodies.shift() }), { fetched });
+
+    await assert.rejects(hlsMp4.downloadAsMp4([`${ECLASS}/master.m3u8`]), { message: DUET_REASON });
+    assert.deepEqual(fetched, [`${ECLASS}/master.m3u8`, `${ECLASS}/master.m3u8`]);
+});
+
+test("VIDEO-008: a DUET playlist of the second section means no fetch at all", async () => {
+    assert.deepEqual(await downloadRefused([`${ECLASS}/a/index.m3u8`, `${DUET}/index.m3u8`], {}, DUET_REASON), []);
+});
+
+test("VIDEO-008: an unreadable line in a playlist is refused", async () => {
+    const line = "http://[bad]/x.ts";
+    assert.deepEqual(
+        await downloadRefused(
+            [`${ECLASS}/a/index.m3u8`],
+            { "/a/index.m3u8": mediaPlaylist("seg0.ts", line) },
+            UNREADABLE_REASON,
+        ),
+        [`${ECLASS}/a/index.m3u8`],
+    );
+    assert.deepEqual(
+        await downloadRefused(
+            [`${ECLASS}/master.m3u8`],
+            { "/master.m3u8": masterPlaylist([2, "a/index.m3u8"], [1, "http://[bad]/x.m3u8"]) },
+            UNREADABLE_REASON,
+        ),
+        [`${ECLASS}/master.m3u8`],
+    );
+    // A playlist URL that cannot be read stops the save before the first request.
+    assert.deepEqual(await downloadRefused([`${ECLASS}/a/index.m3u8`, "http://["], {}, UNREADABLE_REASON), []);
+});
+
+test("VIDEO-008: nothing is fetched while the guard is not loaded", async () => {
+    const fetched = [];
+    const hlsMp4 = loadHlsMp4WithFixtureFetch(null, { fetched, guard: false });
+
+    await assert.rejects(hlsMp4.downloadAsMp4([`${ECLASS}/a/index.m3u8`]));
+    assert.deepEqual(fetched, []);
+});
+
+test("VIDEO-008: an all e-class stream is saved", async () => {
+    const master = masterPlaylist([1, `${ECLASS}/a/absolute.m3u8`]);
+    const playlist = mediaPlaylist(`${ECLASS}/a/seg0.ts`, `${ECLASS}/a/seg1.ts`);
+    const fetched = [];
+    const hlsMp4 = loadHlsMp4WithFixtureFetch(
+        (url) => {
+            if (url.pathname === "/master.m3u8") return { body: master };
+            return url.pathname === "/a/absolute.m3u8" ? { body: playlist } : null;
+        },
+        { fetched },
+    );
+
+    const blob = await hlsMp4.downloadAsMp4([`${ECLASS}/master.m3u8`]);
+
+    assert.equal(blob.type, "video/mp4");
+    assert.ok(blob.size > 0);
+    assert.deepEqual(fetched.slice(0, 3), [
+        `${ECLASS}/master.m3u8`,
+        `${ECLASS}/master.m3u8`,
+        `${ECLASS}/a/absolute.m3u8`,
+    ]);
+    assert.deepEqual(fetched.slice(3).sort(), [`${ECLASS}/a/seg0.ts`, `${ECLASS}/a/seg1.ts`]);
+});
+
+// ---- VIDEO-003 -------------------------------------------------------------
+
+const TS_PACKET = 188;
+const pidOf = (bytes, packet) => ((bytes[packet + 1] & 0x1f) << 8) | bytes[packet + 2];
+const startsUnit = (bytes, packet) => Boolean(bytes[packet + 1] & 0x40);
+// Where the payload of a TS packet starts, after the header and the adaptation field.
+const payloadOf = (bytes, packet) => (bytes[packet + 3] & 0x20 ? packet + 5 + bytes[packet + 4] : packet + 4);
+
+// The offsets of the packets of one PID in a segment.
+function packetsOf(bytes, pid) {
+    const offsets = [];
+    for (let packet = 0; packet < bytes.byteLength; packet += TS_PACKET) {
+        if (pidOf(bytes, packet) === pid) offsets.push(packet);
+    }
+    return offsets;
+}
+
+// The CRC that closes a PSI section (CRC-32/MPEG-2).
+function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (const byte of bytes) {
+        crc ^= byte << 24;
+        for (let bit = 0; bit < 8; bit++) crc = (crc << 1) ^ (crc & 0x80000000 ? 0x04c11db7 : 0);
+    }
+    return crc >>> 0;
+}
+
+/**
+ * Fixture "a" with the stream list of every PMT packet rewritten.
+ * @param {(entries: Array<{type: number, pid: number, info: number[]}>) => typeof entries} change
+ */
+function sectionWithPmt(hlsMp4, change) {
+    const section = loadFixtureSection(hlsMp4, "a");
+    section.segments.forEach((bytes) => {
+        const pat = packetsOf(bytes, 0)[0];
+        const entry = payloadOf(bytes, pat) + 1 + 8;
+        const pmtPid = ((bytes[entry + 2] & 0x1f) << 8) | bytes[entry + 3];
+        packetsOf(bytes, pmtPid).forEach((packet) => {
+            const start = payloadOf(bytes, packet) + 1 + bytes[payloadOf(bytes, packet)];
+            const sectionEnd = start + 3 + (((bytes[start + 1] & 0x0f) << 8) | bytes[start + 2]) - 4;
+            const first = start + 12 + (((bytes[start + 10] & 0x0f) << 8) | bytes[start + 11]);
+            const entries = [];
+            for (let at = first; at + 5 <= sectionEnd; ) {
+                const length = ((bytes[at + 3] & 0x0f) << 8) | bytes[at + 4];
+                entries.push({
+                    type: bytes[at],
+                    pid: ((bytes[at + 1] & 0x1f) << 8) | bytes[at + 2],
+                    info: [...bytes.subarray(at + 5, at + 5 + length)],
+                });
+                at += 5 + length;
+            }
+            const list = change(entries).flatMap(({ type, pid, info }) => [
+                type,
+                0xe0 | (pid >> 8),
+                pid & 0xff,
+                0xf0 | (info.length >> 8),
+                info.length & 0xff,
+                ...info,
+            ]);
+            const body = [...bytes.subarray(start, first), ...list];
+            const length = body.length - 3 + 4;
+            body[1] = 0xb0 | (length >> 8);
+            body[2] = length & 0xff;
+            const crc = crc32(body);
+            body.push(crc >>> 24, (crc >>> 16) & 0xff, (crc >>> 8) & 0xff, crc & 0xff);
+            bytes.fill(0xff, start, packet + TS_PACKET);
+            bytes.set(body, start);
+        });
+    });
+    return section;
+}
+
+const retype = (from, to) => (entries) =>
+    entries.map((entry) => (entry.type === from ? { ...entry, type: to } : entry));
+const addStream =
+    (type, info = []) =>
+    (entries) => [...entries, { type, pid: 0x1f0, info }];
+const unsupported = (name) => `動画に未対応の形式（${name}）が含まれているため変換できません`;
+
+test("VIDEO-003: HEVC, MP3, AC-3 in a private stream and an unknown type are refused; ID3, SCTE-35 and an undescribed private stream are not", () => {
+    const { hlsMp4, muxjs } = loadHlsMp4();
+    const convert = (change) => hlsMp4.transmuxSections([sectionWithPmt(hlsMp4, change)], muxjs);
+
+    [
+        [retype(0x1b, 0x24), "映像: HEVC"],
+        [retype(0x0f, 0x03), "音声: MP3"],
+        [addStream(0x06, [0x6a, 0x00]), "音声: AC-3"],
+        [addStream(0x05), "不明な形式 0x05"],
+    ].forEach(([change, name]) => assert.throws(() => convert(change), { message: unsupported(name) }, name));
+
+    [0x15, 0x86, 0x06].forEach((type) => {
+        const boxes = readBoxes(concat(convert(addStream(type))));
+        assert.equal(trackIntervals(boxes, 1).length, 1, `0x${type.toString(16)}`);
+        assert.equal(trackIntervals(boxes, 2).length, 1, `0x${type.toString(16)}`);
+    });
+});
+
+test("VIDEO-003: each playlist check fails with its message and fetches no segment", async () => {
+    const segment = "#EXTINF:1,\nseg0.ts\n";
+    const end = "#EXT-X-ENDLIST\n";
+    const audioRendition = '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",URI="audio.m3u8"\n';
+    const rows = [
+        [
+            `#EXTM3U\n${audioRendition}${masterPlaylist([1, "a/index.m3u8"])}`,
+            "音声が別配信になっている動画には対応していません",
+        ],
+        ["#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\n", "再生可能な動画が見つかりませんでした"],
+        [`#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="k"\n${segment}${end}`, "暗号化された動画のため変換できません"],
+        [`#EXTM3U\n#EXT-X-MAP:URI="init.mp4"\n${segment}${end}`, "この形式の動画（fMP4）には対応していません"],
+        [`#EXTM3U\n#EXT-X-BYTERANGE:188@0\n${segment}${end}`, "この形式の動画（バイト範囲指定）には対応していません"],
+        [
+            `#EXTM3U\n${segment}#EXT-X-DISCONTINUITY\n${segment}${end}`,
+            "途中で区切りのある動画（DISCONTINUITY）には対応していません",
+        ],
+        [`#EXTM3U\n${segment}`, "配信が完了していない動画のため保存できません"],
+        [`#EXTM3U\n${end}`, "動画のセグメントが見つかりませんでした"],
+    ];
+
+    for (const [playlist, message] of rows) {
+        const fetched = await downloadRefused([`${ECLASS}/index.m3u8`], { "/index.m3u8": playlist }, message);
+        assert.ok(fetched.length > 0 && fetched.every((url) => url.endsWith(".m3u8")), message);
+    }
+});
+
+// Fill the elementary data of these video frames (by position in the segment) with 0xff. The TS headers and
+// the PES headers, so the timestamps, stay: the converter no longer finds a picture in them.
+function blankVideoFrames(bytes, videoPid, frames) {
+    let frame = -1;
+    packetsOf(bytes, videoPid).forEach((packet) => {
+        let from = payloadOf(bytes, packet);
+        if (startsUnit(bytes, packet)) {
+            frame += 1;
+            from += 9 + bytes[from + 8]; // PES header
+        }
+        if (frames.includes(frame)) bytes.fill(0xff, from, packet + TS_PACKET);
+    });
+}
+
+test("VIDEO-003: damaged video frames are reported as a gap", () => {
+    const { hlsMp4, muxjs } = loadHlsMp4();
+    const section = loadFixtureSection(hlsMp4, "a");
+    // 10 frames a second with a key frame first in each segment: three of the others, in the middle.
+    blankVideoFrames(section.segments[0], 256, [4, 5, 6]);
+    let parts = null;
+
+    assert.throws(
+        () => {
+            parts = hlsMp4.transmuxSections([section], muxjs);
+        },
+        {
+            message:
+                "動画の映像に途切れ（0.4秒）が見つかりました。データの一部が欠けている可能性があるため保存を中止しました",
+        },
+    );
+    assert.equal(parts, null);
+});
+
+test("VIDEO-003: audio shorter than video is reported", async () => {
+    // Fixture "f" is fixture "a" with about a second of audio missing. Its EXTINF values are integers, so the
+    // check against the playlist is skipped and the video is compared with the audio.
+    const hlsMp4 = loadHlsMp4WithFixtureFetch();
+
+    await assert.rejects(hlsMp4.downloadAsMp4([`${ECLASS}/f/index.m3u8`]), {
+        message:
+            /^動画の映像（\d+\.\d秒）と音声（\d+\.\d秒）の長さが一致しません。どちらかの一部が欠けている可能性があるため保存を中止しました$/,
+    });
+});
+
+test("VIDEO-003: the movie duration is the later end", () => {
+    const { hlsMp4, muxjs } = loadHlsMp4();
+    const boxes = readBoxes(concat(hlsMp4.transmuxSections([loadFixtureSection(hlsMp4, "a")], muxjs)));
+    const [video] = trackIntervals(boxes, 1);
+    const [audio] = trackIntervals(boxes, 2);
+
+    // The audio of fixture "a" ends later than its video by more than the allowed difference.
+    assert.ok(audio.end - video.end > 0.1);
+    assert.ok(Math.abs(movieDurationSeconds(boxes) - audio.end) <= 0.1);
 });
