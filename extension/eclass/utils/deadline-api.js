@@ -55,6 +55,9 @@
         if (!/^\d+$/.test(String(groupId))) throw new Error("Invalid course ID");
         const url = new URL(ENDPOINT, location.origin);
         url.searchParams.set("group_id", groupId);
+        // ECORE-008: nothing is sent to DUET. Without the guard this throws too: nothing is fetched unchecked.
+        const reason = DefficaEclass.duetGuard.refusalReason(url.href);
+        if (reason) throw new Error(reason);
 
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);

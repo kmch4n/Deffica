@@ -267,6 +267,9 @@
             }
         }
 
+        // DUE-004: a list that found no place (DUE-003) sends no request.
+        if (!deadlineListUI.isConnected) return;
+
         void enrichDeadlineList(courses, deadlineListUI);
     }
 
