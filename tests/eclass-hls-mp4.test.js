@@ -708,8 +708,8 @@ test("VIDEO-003: damaged video frames are reported as a gap", () => {
 });
 
 test("VIDEO-003: audio shorter than video is reported", async () => {
-    // Fixture "f" is fixture "a" with about a second of audio missing. Its EXTINF values are integers, so the
-    // check against the playlist is skipped and the video is compared with the audio.
+    // The audio of fixture "f" stops more than a second before its 2 second video ends. Its EXTINF values are
+    // integers, so the check against the playlist is skipped and the video is compared with the audio.
     const hlsMp4 = loadHlsMp4WithFixtureFetch();
 
     await assert.rejects(hlsMp4.downloadAsMp4([`${ECLASS}/f/index.m3u8`]), {

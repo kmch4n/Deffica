@@ -4,7 +4,7 @@ const path = require("node:path");
 const test = require("node:test");
 const { createPage, load } = require("./eclass-dom");
 
-// The stream fixtures are generated test patterns, tones and silence; nothing comes from e-class.
+// The stream fixtures show generated test patterns ("a" to "g") or plain black; nothing comes from e-class.
 // "h" (1920x1080, 48 kHz stereo) and "i" (1920x1200, 32 kHz mono) are one black, silent second each, made in
 // their own directory with:
 //   ffmpeg -f lavfi -i color=black:size=1920x1080:rate=5 -f lavfi -i anullsrc=r=48000:cl=stereo -t 1
