@@ -166,7 +166,7 @@ test("VIDEO-002: picks the highest-bandwidth variant from a master playlist", ()
 test("VIDEO-002: builds safe MP4 filenames", () => {
     const { hlsMp4 } = loadHlsMp4();
 
-    assert.equal(hlsMp4.toMp4Filename("2-1-〇〇学1-1-1再掲"), "2-1-〇〇学1-1-1再掲.mp4");
+    assert.equal(hlsMp4.toMp4Filename("第1節 〇〇の概要"), "第1節 〇〇の概要.mp4");
     assert.equal(hlsMp4.toMp4Filename("講義/第２回:資料　前半.m3u8"), "講義_第２回_資料 前半.mp4");
     assert.equal(hlsMp4.toMp4Filename(""), "video.mp4");
 });
