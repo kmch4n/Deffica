@@ -58,7 +58,7 @@ const fakeChrome = () => {
     return {
         runtime: { onMessage: fakeEvent(), onConnect: fakeEvent(), onInstalled: fakeEvent(), onStartup: fakeEvent() },
         storage: { local: fakeArea(onChanged), session: { get: async () => ({}), set: async () => {} }, onChanged },
-        tabs: { onRemoved: fakeEvent() },
+        tabs: { onRemoved: fakeEvent(), create: () => {} },
         declarativeNetRequest: fakeDnr(),
         management: {
             getAll: async () => [],
@@ -114,7 +114,8 @@ const stored = (fake, key) => JSON.parse(JSON.stringify(fake.storage.local.items
 
 // One context for all scripts, as in a real Service Worker: a top-level name declared twice throws.
 const createServiceWorkerContext = (fake) => {
-    const context = vm.createContext({ chrome: fake });
+    // URL is a Web API that a new vm context lacks; the ECORE-008 check refuses every URL without it.
+    const context = vm.createContext({ chrome: fake, URL });
     const run = (file) => {
         const filename = path.join(extensionDir, file);
         vm.runInContext(fs.readFileSync(filename, "utf8"), context, { filename });
@@ -146,6 +147,32 @@ test("BASE-001: background.js loads its parts and registers one message listener
         true,
     );
     assert.deepEqual(received, ["base:ping"]);
+});
+
+test("BASE-001, ECORE-004: eclass:previewFile reaches the save worker", () => {
+    const fake = fakeChrome();
+    const tabs = [];
+    fake.tabs.create = (options, callback) => {
+        tabs.push(JSON.parse(JSON.stringify(options)));
+        callback({ id: 7 });
+    };
+    loadServiceWorker(fake);
+    const responses = [];
+    const send = (url) =>
+        fake.runtime.onMessage.listeners[0]({ type: "eclass:previewFile", url }, { tab: { index: 3 } }, (response) =>
+            responses.push(JSON.parse(JSON.stringify(response))),
+        );
+    const file = "https://eclass.doshisha.ac.jp/webclass/data/course01/sample.pdf";
+
+    assert.equal(send(file), true);
+    // ECORE-008: the real check of the worker, not only the one the unit tests load.
+    assert.equal(send("https://duet.doshisha.ac.jp/gakusei/sample.pdf"), true);
+
+    assert.deepEqual(tabs, [{ url: `${file}?_preview=1`, active: true, index: 4 }]);
+    assert.deepEqual(responses, [
+        { success: true, tabId: 7 },
+        { error: "DUET の URL のため、保存もプレビューもしませんでした。" },
+    ]);
 });
 
 test("BASE-001: the loader rejects a duplicate top-level name and a wrong path", () => {

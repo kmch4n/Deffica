@@ -4,6 +4,7 @@
     "use strict";
 
     const settingsAPI = globalThis.DefficaEclass.settings;
+    const duetGuard = globalThis.DefficaEclass.duetGuard;
 
     // File extension whitelist. Must stay in sync with extWhitelist in content.js
     // (service workers cannot import shared modules in Manifest V3).
@@ -284,8 +285,21 @@
         return previewUrl.href;
     }
 
-    // Handle download and preview requests
-    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    // ECORE-008: answers with the reason and returns true when the URL must not be requested, saved or
+    // opened. A refused URL is neither logged nor stored.
+    function refuse(url, sendResponse) {
+        const reason = duetGuard.refusalReason(url);
+        if (reason === null) return false;
+        sendResponse({ error: reason });
+        return true;
+    }
+
+    // Handle download and preview requests. BASE-001, ECORE-004: the router passes only the three types
+    // registered below, and all three reply asynchronously.
+    function handleMessage(message, sender, sendResponse) {
+        // ECORE-008: before needsHtmlExtraction, so a DUET page is not fetched either.
+        if (refuse(message.url, sendResponse)) return true;
+
         if (message.type === "eclass:downloadDirect" || message.type === "eclass:downloadWithDialog") {
             const saveAs = message.type === "eclass:downloadWithDialog";
 
@@ -296,6 +310,8 @@
                             sendResponse({ error: "ファイルのダウンロードリンクが見つかりませんでした。" });
                             return;
                         }
+                        // ECORE-008, FILE-011: a DUET URL picked from the page ends here; no other link is tried.
+                        if (refuse(actualFileUrl, sendResponse)) return;
                         if (message.rejectStreamManifest && isStreamManifestUrl(actualFileUrl)) {
                             sendResponse({ streamOnly: true });
                             return;
@@ -309,7 +325,7 @@
             } else {
                 if (message.rejectStreamManifest && isStreamManifestUrl(message.url)) {
                     sendResponse({ streamOnly: true });
-                    return false;
+                    return true;
                 }
                 performDownload(message.url, message.filename, saveAs, sendResponse);
             }
@@ -325,6 +341,8 @@
                             sendResponse({ error: "ファイルのプレビューリンクが見つかりませんでした。" });
                             return;
                         }
+                        // ECORE-008, FILE-011: the same check as for saving.
+                        if (refuse(actualFileUrl, sendResponse)) return;
                         const previewUrl = buildPreviewUrl(actualFileUrl);
                         openPreviewTab(previewUrl, sender, sendResponse);
                     })
@@ -338,5 +356,11 @@
 
             return true; // Indicate async response
         }
-    });
+    }
+
+    DefficaRouter.register(
+        "eclass",
+        ["eclass:downloadDirect", "eclass:downloadWithDialog", "eclass:previewFile"],
+        handleMessage,
+    );
 })();
