@@ -88,7 +88,7 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 
 - テスト（`tests/eclass-files.test.js`）：「FILE-002: rule 1 removes Content-Disposition on submitted reports」（条件1）
 - 実際の e-class（条件2）：提出済みの PDF がある過去の科目のレポートの一覧で PDF を押すと、新しいタブの中に表示され（`document.contentType` は `application/pdf`）、ダウンロードの保存先フォルダのファイルは増えなかった。一覧のタブから同じ URL へ移っても、同じくタブの中に表示された
-- 未確認：設定画面で「レポートを新しいタブで開く」をオフにしてからの確かめ（条件3）。自動操作で設定画面を開けなかった。このルールが設定で切り替わらないことは、ルールのファイルと仕様（Q-ECORE-1、BASE-006）による。同じタブで開いたときに表示されることは上で確かめた
+- 実際の e-class（条件3。2026-12-20、コミット 4cb661a）：設定画面で「レポートを新しいタブで開く」をオフにしてから PDF を押すと、同じタブの中に表示され（`document.contentType` は `application/pdf`）、ダウンロードの保存先フォルダのファイルは増えなかった
 
 ### FILE-003 提出済みレポートのファイルを新しいタブで開く
 
@@ -131,6 +131,7 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 
 - テスト（`tests/eclass-files.test.js`）：「FILE-003: file links get target=_blank and rel=noopener, logout and in-page links do not」（条件1）、「FILE-003: with the switch off no file link changes, and course links lose target=_blank either way」（条件2と、条件1の最後の項目）、「FILE-003: links present when the check finishes and links added later are both handled」（条件3）
 - 実際の e-class：提出済みのレポートの一覧のファイルへのリンクには `target="_blank"` と `rel="noopener"` が付いていた。PDF を押すと新しいタブでファイルが開き、元のタブは一覧のままだった（条件4）
+- 実際の e-class（2026-12-20、コミット 4cb661a）：「レポートを新しいタブで開く」をオフにすると、ファイルへのリンクに `target` と `rel` は付かなかった
 
 ### FILE-004 添付資料をポップアップではなく新しいタブで開く
 
@@ -158,7 +159,10 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 - 同じテストで、`enableAttachmentTab` をオフにして動かすと、リンクの `onclick` 属性は残り、押すとページの `filedownload` が呼ばれる
 - 実際の e-class で、添付資料のある教材を開き、添付資料のリンクを押すと、同じウインドウの新しいタブで資料が開き、別ウインドウは開かない
 
-確認方法: （Implemented にするときに書く）
+確認方法: （`Accepted` のまま。実際の e-class で添付資料のリンクを押す確かめが残る）ここまでの分は、次のとおり。
+
+- テスト（`tests/eclass-files.test.js`）：`FILE-004` の名前を持つテスト（条件1、2）
+- 実際の e-class（2026-12-20、コミット 4cb661a）：過去の科目の教材を4つ開いたが、内容のフレームに添付資料のリンクがある教材はなかった（目次に添付がある教材はあった。目次の添付は FILE-008 の対象）
 
 ### FILE-005 添付ファイルと PDF のリンクに保存のボタンを足す
 
