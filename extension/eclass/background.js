@@ -6,11 +6,37 @@ const settingsAPI = globalThis.BetterEclassUtils.settings;
 // File extension whitelist. Must stay in sync with extWhitelist in content.js
 // (service workers cannot import shared modules in Manifest V3).
 const FILE_EXT_WHITELIST = new Set([
-    "pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx",
-    "csv", "txt", "rtf", "odt", "odp", "ods",
-    "png", "jpg", "jpeg", "gif", "svg", "webp",
-    "zip", "rar", "7z", "tar", "gz", "bz2", "xz",
-    "mp4", "webm", "ogg", "mp3", "wav",
+    "pdf",
+    "doc",
+    "docx",
+    "ppt",
+    "pptx",
+    "xls",
+    "xlsx",
+    "csv",
+    "txt",
+    "rtf",
+    "odt",
+    "odp",
+    "ods",
+    "png",
+    "jpg",
+    "jpeg",
+    "gif",
+    "svg",
+    "webp",
+    "zip",
+    "rar",
+    "7z",
+    "tar",
+    "gz",
+    "bz2",
+    "xz",
+    "mp4",
+    "webm",
+    "ogg",
+    "mp3",
+    "wav",
 ]);
 
 // Extensions that identify web pages or scripts rather than downloadable files.
@@ -54,7 +80,9 @@ function isStreamManifestUrl(url) {
     try {
         const parsedUrl = new URL(url);
         if (parsedUrl.pathname.toLowerCase().endsWith(".m3u8")) return true;
-        return Array.from(parsedUrl.searchParams.values()).some((value) => value.split(/[?#]/)[0].toLowerCase().endsWith(".m3u8"));
+        return Array.from(parsedUrl.searchParams.values()).some((value) =>
+            value.split(/[?#]/)[0].toLowerCase().endsWith(".m3u8"),
+        );
     } catch (_) {
         return url.split(/[?#]/)[0].toLowerCase().endsWith(".m3u8");
     }
@@ -132,7 +160,15 @@ function extractFileUrlFromHtml(html, sourceUrl) {
         ["download.php", () => anchors.find((c) => isDownloadPhpUrl(c.url))],
         ["target=_blank+extension", () => anchors.find((c) => c.hasTargetBlank && hasAllowedExtension(c.url))],
         ["extension", () => anchors.find((c) => hasAllowedExtension(c.url))],
-        ["embedded", () => embedded.find((c) => isSameOrigin(c.url, sourceUrl) && (isDownloadPhpUrl(c.url) || (hasAllowedExtension(c.url) && isCourseDataUrl(c.url, sourceUrl))))],
+        [
+            "embedded",
+            () =>
+                embedded.find(
+                    (c) =>
+                        isSameOrigin(c.url, sourceUrl) &&
+                        (isDownloadPhpUrl(c.url) || (hasAllowedExtension(c.url) && isCourseDataUrl(c.url, sourceUrl))),
+                ),
+        ],
         ["course-data", () => anchors.find((c) => isCourseDataUrl(c.url, sourceUrl))],
     ];
 

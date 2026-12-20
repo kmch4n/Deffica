@@ -105,7 +105,10 @@ test("decodes numeric apostrophe entities in links", () => {
 
 test("extracts files embedded without anchors", () => {
     const context = createBackgroundContext();
-    const result = extract(context, '<img src="/webclass/images/icon.gif"><iframe src="/webclass/data/course/1/slides.pptx"></iframe>');
+    const result = extract(
+        context,
+        '<img src="/webclass/images/icon.gif"><iframe src="/webclass/data/course/1/slides.pptx"></iframe>',
+    );
 
     assert.equal(result.url, "https://eclass.doshisha.ac.jp/webclass/data/course/1/slides.pptx");
     assert.equal(result.reason, "embedded");
@@ -114,7 +117,10 @@ test("extracts files embedded without anchors", () => {
 
 test("reads the data attribute of object elements", () => {
     const context = createBackgroundContext();
-    const result = extract(context, "<object data='/webclass/data/course/1/report.pdf' type='application/pdf'></object>");
+    const result = extract(
+        context,
+        "<object data='/webclass/data/course/1/report.pdf' type='application/pdf'></object>",
+    );
 
     assert.equal(result.url, "https://eclass.doshisha.ac.jp/webclass/data/course/1/report.pdf");
     assert.equal(result.reason, "embedded");
@@ -122,7 +128,10 @@ test("reads the data attribute of object elements", () => {
 
 test("ignores embedded resources outside course data", () => {
     const context = createBackgroundContext();
-    const result = extract(context, '<iframe src="/webclass/images/banner.png"></iframe><embed src="https://example.test/data/x.pdf"><iframe src="https://example.test/webclass/download.php?f=1"></iframe>');
+    const result = extract(
+        context,
+        '<iframe src="/webclass/images/banner.png"></iframe><embed src="https://example.test/data/x.pdf"><iframe src="https://example.test/webclass/download.php?f=1"></iframe>',
+    );
 
     assert.equal(result.url, null);
     assert.equal(result.reason, "no-matching-extension");
@@ -130,7 +139,10 @@ test("ignores embedded resources outside course data", () => {
 
 test("prefers anchors over embedded resources", () => {
     const context = createBackgroundContext();
-    const result = extract(context, '<embed src="/webclass/data/course/1/preview.pdf"><a href="download.php?file=report.pdf">Report</a>');
+    const result = extract(
+        context,
+        '<embed src="/webclass/data/course/1/preview.pdf"><a href="download.php?file=report.pdf">Report</a>',
+    );
 
     assert.equal(result.url, "https://eclass.doshisha.ac.jp/webclass/download.php?file=report.pdf");
     assert.equal(result.reason, "download.php");
@@ -138,7 +150,10 @@ test("prefers anchors over embedded resources", () => {
 
 test("accepts course data links with extensions outside the allowlist", () => {
     const context = createBackgroundContext();
-    const result = extract(context, '<a href="index.php">Back</a><a href="/webclass/data/course/1/main.py">main.py</a>');
+    const result = extract(
+        context,
+        '<a href="index.php">Back</a><a href="/webclass/data/course/1/main.py">main.py</a>',
+    );
 
     assert.equal(result.url, "https://eclass.doshisha.ac.jp/webclass/data/course/1/main.py");
     assert.equal(result.reason, "course-data");
@@ -157,7 +172,10 @@ test("does not fall back to course data pages, scripts, or stream manifests", ()
 
 test("skips non-navigational and invalid hrefs without throwing", () => {
     const context = createBackgroundContext();
-    const result = extract(context, '<a href="javascript:void(0)">x</a><a href="#top">y</a><a href="mailto:a@b.test">z</a><a href="http://[bad">w</a><a href="files/a.pdf">a</a>');
+    const result = extract(
+        context,
+        '<a href="javascript:void(0)">x</a><a href="#top">y</a><a href="mailto:a@b.test">z</a><a href="http://[bad">w</a><a href="files/a.pdf">a</a>',
+    );
 
     assert.equal(result.url, "https://eclass.doshisha.ac.jp/webclass/files/a.pdf");
     assert.equal(result.candidateCount, 1);
@@ -285,7 +303,11 @@ test("passes a sanitized file name to chrome.downloads and omits empty names", (
         callback(1);
     };
     const send = (filename) =>
-        context.messageListener({ type: "downloadDirect", url: "https://eclass.doshisha.ac.jp/webclass/data/course/1/a.pdf", filename }, {}, () => {});
+        context.messageListener(
+            { type: "downloadDirect", url: "https://eclass.doshisha.ac.jp/webclass/data/course/1/a.pdf", filename },
+            {},
+            () => {},
+        );
 
     send("Q1: intro?.pdf");
     send("...");

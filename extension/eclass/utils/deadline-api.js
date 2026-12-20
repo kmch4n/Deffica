@@ -40,7 +40,14 @@
                 due: parseServerDate(content.end_date),
                 submitted: isSubmitted(content),
             }))
-            .filter((task) => task.name && task.due && (!task.start || task.start <= now) && task.due > now && task.due - now <= APPROACHING_MS)
+            .filter(
+                (task) =>
+                    task.name &&
+                    task.due &&
+                    (!task.start || task.start <= now) &&
+                    task.due > now &&
+                    task.due - now <= APPROACHING_MS,
+            )
             .sort((a, b) => a.due - b.due);
     }
 
@@ -80,7 +87,15 @@
     // "10/9(金) 12:00" in e-class time
     function formatDue(date) {
         const parts = Object.fromEntries(
-            new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+            new Intl.DateTimeFormat("ja-JP", {
+                timeZone: "Asia/Tokyo",
+                month: "numeric",
+                day: "numeric",
+                weekday: "short",
+                hour: "2-digit",
+                minute: "2-digit",
+                hourCycle: "h23",
+            })
                 .formatToParts(date)
                 .map((part) => [part.type, part.value]),
         );
@@ -88,5 +103,12 @@
     }
 
     window.BetterEclassUtils = window.BetterEclassUtils || {};
-    window.BetterEclassUtils.deadlines = { URGENT_MS, parseServerDate, selectApproachingTasks, fetchApproachingTasks, formatRemaining, formatDue };
+    window.BetterEclassUtils.deadlines = {
+        URGENT_MS,
+        parseServerDate,
+        selectApproachingTasks,
+        fetchApproachingTasks,
+        formatRemaining,
+        formatDue,
+    };
 })();

@@ -31,7 +31,10 @@
         const toc = document.querySelector("#TOCLayout");
         if (!toc || !toc.parentElement) return null;
 
-        const panel = createElement("section", "bec-scope bec-panel", { id: PANEL_ID, "aria-label": "BetterE-class: 教材の操作" });
+        const panel = createElement("section", "bec-scope bec-panel", {
+            id: PANEL_ID,
+            "aria-label": "BetterE-class: 教材の操作",
+        });
         panel.hidden = true;
 
         const current = createElement("div", "bec-panel__section", { "data-role": "current" });
@@ -46,7 +49,11 @@
         const status = createElement("div", "bec-panel__status");
         const progress = createElement("div", "bec-progress", { "data-role": "progress" });
         progress.hidden = true;
-        const track = createElement("div", "bec-progress__track", { role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100" });
+        const track = createElement("div", "bec-progress__track", {
+            role: "progressbar",
+            "aria-valuemin": "0",
+            "aria-valuemax": "100",
+        });
         track.appendChild(createElement("div", "bec-progress__bar"));
         const progressText = createElement("p", "bec-progress__text");
         progress.append(track, progressText);

@@ -75,7 +75,9 @@
      * @returns {string|null}
      */
     function pickBestVariant(text, manifestUrl) {
-        const lines = String(text).split(/\r?\n/).map((line) => line.trim());
+        const lines = String(text)
+            .split(/\r?\n/)
+            .map((line) => line.trim());
         let best = null;
         for (let i = 0; i < lines.length; i++) {
             if (!lines[i].startsWith("#EXT-X-STREAM-INF")) continue;
@@ -280,7 +282,11 @@
                             const [unsupportedKind, name] = UNSUPPORTED_STREAM_TYPES[streamType];
                             result.unsupported.push(`${unsupportedKind === "video" ? "映像" : "音声"}: ${name}`);
                         } else if (streamType === 0x06) {
-                            const audioName = describePrivateStream(bytes, entry + 5, Math.min(entry + 5 + esInfoLength, pmt.end));
+                            const audioName = describePrivateStream(
+                                bytes,
+                                entry + 5,
+                                Math.min(entry + 5 + esInfoLength, pmt.end),
+                            );
                             if (audioName) result.unsupported.push(`音声: ${audioName}`);
                         } else if (!IGNORABLE_STREAM_TYPES.has(streamType)) {
                             result.unsupported.push(`不明な形式 0x${streamType.toString(16).padStart(2, "0")}`);
@@ -320,7 +326,10 @@
                 const field = ptsDtsFlags === 0x3 ? pes + 14 : pes + 9;
                 const dts =
                     (bytes[field] & 0x0e) * 2 ** 29 +
-                    ((bytes[field + 1] << 22) | ((bytes[field + 2] & 0xfe) << 14) | (bytes[field + 3] << 7) | (bytes[field + 4] >> 1));
+                    ((bytes[field + 1] << 22) |
+                        ((bytes[field + 2] & 0xfe) << 14) |
+                        (bytes[field + 3] << 7) |
+                        (bytes[field + 4] >> 1));
                 if (previous !== null) {
                     // Handle the 33-bit timestamp wrap.
                     const delta = (dts - previous + 2 ** 33) % 2 ** 33;
@@ -436,7 +445,8 @@
                 }
             }
         });
-        if (firstValues.length > 0) details.unshift(`${first.name}は${firstValues.join("・")}、${other.name}は${otherValues.join("・")}`);
+        if (firstValues.length > 0)
+            details.unshift(`${first.name}は${firstValues.join("・")}、${other.name}は${otherValues.join("・")}`);
         if (kinds.length === 0) kinds.push("形式");
         const reason = details.length > 0 ? `（${details.join("。")}）` : "";
         return `動画ごとに${kinds.join("と")}が異なるため結合できません${reason}。保存ボタンで1本ずつ保存してください`;
@@ -456,7 +466,16 @@
             if (type === "mvhd") {
                 mvhdOffset = offset;
             } else if (type === "trak") {
-                current = { id: 0, tkhdOffset: -1, handler: "", timescale: 0, entryOffset: -1, signature: "", avcC: null, format: "" };
+                current = {
+                    id: 0,
+                    tkhdOffset: -1,
+                    handler: "",
+                    timescale: 0,
+                    entryOffset: -1,
+                    signature: "",
+                    avcC: null,
+                    format: "",
+                };
                 tracks.push(current);
             } else if (type === "trex") {
                 trexOffsets.push(offset);
@@ -593,7 +612,8 @@
                 } else if (type === "tfdt") {
                     const delta = Math.round(seconds * (timescales.get(trackId) || TS_CLOCK_RATE));
                     if (fragment[offset + 8] === 1) {
-                        const value = readUint32(fragment, offset + 12) * 2 ** 32 + readUint32(fragment, offset + 16) + delta;
+                        const value =
+                            readUint32(fragment, offset + 12) * 2 ** 32 + readUint32(fragment, offset + 16) + delta;
                         writeUint32(fragment, offset + 12, Math.floor(value / 2 ** 32));
                         writeUint32(fragment, offset + 16, value % 2 ** 32);
                     } else {
@@ -659,7 +679,8 @@
                     let field = offset + 16;
                     if (flags & 0x1) field += 8; // base_data_offset
                     if (flags & 0x2) field += 4; // sample_description_index
-                    traf.defaultDuration = flags & 0x8 ? readUint32(fragment, field) : defaultDurations.get(traf.trackId) || 0;
+                    traf.defaultDuration =
+                        flags & 0x8 ? readUint32(fragment, field) : defaultDurations.get(traf.trackId) || 0;
                 } else if (type === "tfdt") {
                     traf.cursor =
                         fragment[offset + 8] === 1
@@ -794,7 +815,9 @@
             const streams = probeTsStreams(section.segments);
             if (!streams.found) throw new Error(`${label}の構成（映像・音声）を読み取れませんでした`);
             if (streams.unsupported.length > 0) {
-                throw new Error(`${label}に未対応の形式（${streams.unsupported.join("、")}）が含まれているため変換できません`);
+                throw new Error(
+                    `${label}に未対応の形式（${streams.unsupported.join("、")}）が含まれているため変換できません`,
+                );
             }
 
             // mux.js applies baseMediaDecodeTime only when a track is first created, so each
@@ -831,7 +854,9 @@
                 expectedSignature = signature;
                 remapInitTrackIds(initSegment, description, idMap);
             } else if (signature !== expectedSignature) {
-                throw new Error(describeMismatch({ name: initName, description: initDescription }, { name, description }));
+                throw new Error(
+                    describeMismatch({ name: initName, description: initDescription }, { name, description }),
+                );
             } else {
                 const firstVideo = initDescription.tracks.find((track) => track.handler === "vide");
                 const video = description.tracks.find((track) => track.handler === "vide");
@@ -845,7 +870,11 @@
             // so an inaccurate playlist cannot leave a gap or overlap at the join.
             const videoTrack = tracks.find((track) => track.handler === "vide" && track.samples);
             const ends = tracks.filter((track) => track.samples).map((track) => track.endSeconds);
-            timelineSeconds = videoTrack ? videoTrack.endSeconds : ends.length > 0 ? Math.max(...ends) : timelineSeconds + section.duration;
+            timelineSeconds = videoTrack
+                ? videoTrack.endSeconds
+                : ends.length > 0
+                  ? Math.max(...ends)
+                  : timelineSeconds + section.duration;
             if (audioTrack) previousAudioEndSeconds = audioTrack.endSeconds;
             totalSeconds = Math.max(totalSeconds, ...ends);
         });

@@ -55,21 +55,21 @@
 
     // Load settings and initialize
     settingsAPI.getSettings(["enableDirectDownload", "debugMode"]).then((items) => {
-            settings = items;
-            DEBUG = items.debugMode;
+        settings = items;
+        DEBUG = items.debugMode;
 
-            // Parse JSON data to get page information
-            parsePageInfo();
+        // Parse JSON data to get page information
+        parsePageInfo();
 
-            // Detect file_down.php attachment links
-            detectAttachmentLinks();
+        // Detect file_down.php attachment links
+        detectAttachmentLinks();
 
-            // Add buttons to current page
-            updateButtonsForCurrentPage();
+        // Add buttons to current page
+        updateButtonsForCurrentPage();
 
-            // Watch for page changes
-            observePageChanges();
-        });
+        // Watch for page changes
+        observePageChanges();
+    });
 
     /**
      * Extract file extension from file path
@@ -96,7 +96,9 @@
         try {
             const parsedUrl = new URL(url, window.location.origin);
             if (parsedUrl.pathname.toLowerCase().endsWith(".m3u8")) return true;
-            return Array.from(parsedUrl.searchParams.values()).some((value) => value.split(/[?#]/)[0].toLowerCase().endsWith(".m3u8"));
+            return Array.from(parsedUrl.searchParams.values()).some((value) =>
+                value.split(/[?#]/)[0].toLowerCase().endsWith(".m3u8"),
+            );
         } catch (_) {
             return url.split(/[?#]/)[0].toLowerCase().endsWith(".m3u8");
         }
@@ -174,7 +176,7 @@
                     fileUrl: null,
                     fileExtension: null,
                     isPdf: false,
-                    fileDownloadUrl: null
+                    fileDownloadUrl: null,
                 };
 
                 // Construct loadit.php URL if file exists
@@ -213,7 +215,7 @@
         if (!pageInfo) return;
 
         const rows = document.querySelectorAll("#TOCLayout tr[data-page]");
-        rows.forEach(row => {
+        rows.forEach((row) => {
             const pageNum = row.getAttribute("data-page");
             if (!pageInfo[pageNum]) return;
 
@@ -316,7 +318,11 @@
             return;
         }
 
-        panel.setCurrentActions(getSectionTitle(currentPage), [createDownloadButton(), createSaveAsButton(), createPreviewButton()]);
+        panel.setCurrentActions(getSectionTitle(currentPage), [
+            createDownloadButton(),
+            createSaveAsButton(),
+            createPreviewButton(),
+        ]);
 
         if (DEBUG) console.log(`[BetterE-class] Showing actions for page ${currentPage}`);
     }
@@ -378,7 +384,8 @@
 
     // Listen for PDF URL from loadit.php frame
     window.addEventListener("message", (event) => {
-        const isValidOrigin = event.origin === window.location.origin || event.origin === "https://eclass.doshisha.ac.jp";
+        const isValidOrigin =
+            event.origin === window.location.origin || event.origin === "https://eclass.doshisha.ac.jp";
 
         if (!isValidOrigin) {
             return;

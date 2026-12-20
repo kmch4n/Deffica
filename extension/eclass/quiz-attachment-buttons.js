@@ -38,12 +38,7 @@
 
         // Check if parent has button frame (quiz/survey indicator)
         try {
-            return (
-                window.parent &&
-                window.parent !== window &&
-                window.parent.frames &&
-                window.parent.frames["button"]
-            );
+            return window.parent && window.parent !== window && window.parent.frames && window.parent.frames["button"];
         } catch (e) {
             return false;
         }

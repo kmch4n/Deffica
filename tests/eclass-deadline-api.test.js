@@ -4,7 +4,15 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 function loadDeadlines(fetchImpl = async () => ({ ok: true, json: async () => [] })) {
-    const context = { URL, Intl, AbortController, setTimeout, clearTimeout, location: { origin: "https://eclass.example.test" }, fetch: fetchImpl };
+    const context = {
+        URL,
+        Intl,
+        AbortController,
+        setTimeout,
+        clearTimeout,
+        location: { origin: "https://eclass.example.test" },
+        fetch: fetchImpl,
+    };
     context.window = context;
     vm.createContext(context);
     vm.runInContext(fs.readFileSync("extension/utils/deadline-api.js", "utf8"), context);
@@ -84,7 +92,10 @@ test("requests the course's contents and rejects non-numeric course IDs", async 
         return { ok: true, json: async () => [content({})] };
     });
     const tasks = await fetchApproachingTasks("2616002335055", NOW);
-    assert.equal(requested.url, "https://eclass.example.test/webclass/ip_mods.php/plugin/score_summary_table/contents?group_id=2616002335055");
+    assert.equal(
+        requested.url,
+        "https://eclass.example.test/webclass/ip_mods.php/plugin/score_summary_table/contents?group_id=2616002335055",
+    );
     assert.equal(requested.options.credentials, "same-origin");
     assert.equal(tasks.length, 1);
     await assert.rejects(fetchApproachingTasks("../x", NOW));

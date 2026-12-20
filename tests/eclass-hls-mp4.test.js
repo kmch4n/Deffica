@@ -19,9 +19,14 @@ function loadHlsMp4() {
 
 function loadFixtureSection(hlsMp4, name) {
     const manifestUrl = `https://eclass.example/${name}/index.m3u8`;
-    const playlist = hlsMp4.parsePlaylist(fs.readFileSync(path.join(FIXTURE_DIR, name, "index.m3u8"), "utf8"), manifestUrl);
+    const playlist = hlsMp4.parsePlaylist(
+        fs.readFileSync(path.join(FIXTURE_DIR, name, "index.m3u8"), "utf8"),
+        manifestUrl,
+    );
     return {
-        segments: playlist.segments.map((segment) => new Uint8Array(fs.readFileSync(path.join(FIXTURE_DIR, name, segment.url.split("/").pop())))),
+        segments: playlist.segments.map(
+            (segment) => new Uint8Array(fs.readFileSync(path.join(FIXTURE_DIR, name, segment.url.split("/").pop()))),
+        ),
         duration: playlist.duration,
     };
 }
@@ -59,7 +64,9 @@ function sampleEntryType(mp4) {
  * Presentation intervals of every fragment of one track, in seconds (tfdt + trun durations).
  */
 function trackIntervals(boxes, trackId) {
-    const tkhdIndex = boxes.findIndex((box) => box.type === "tkhd" && box.buffer.readUInt32BE(box.offset + 20) === trackId);
+    const tkhdIndex = boxes.findIndex(
+        (box) => box.type === "tkhd" && box.buffer.readUInt32BE(box.offset + 20) === trackId,
+    );
     const mdhd = boxes.slice(tkhdIndex).find((box) => box.type === "mdhd");
     const timescale = mdhd.buffer.readUInt32BE(mdhd.offset + 20);
     const intervals = [];
@@ -67,13 +74,17 @@ function trackIntervals(boxes, trackId) {
         if (box.type !== "tfhd" || box.buffer.readUInt32BE(box.offset + 12) !== trackId) return;
         const tfdt = boxes.slice(index).find((candidate) => candidate.type === "tfdt");
         const trun = boxes.slice(index).find((candidate) => candidate.type === "trun");
-        const start = tfdt.buffer[tfdt.offset + 8] === 1 ? Number(tfdt.buffer.readBigUInt64BE(tfdt.offset + 12)) : tfdt.buffer.readUInt32BE(tfdt.offset + 12);
+        const start =
+            tfdt.buffer[tfdt.offset + 8] === 1
+                ? Number(tfdt.buffer.readBigUInt64BE(tfdt.offset + 12))
+                : tfdt.buffer.readUInt32BE(tfdt.offset + 12);
         const flags = trun.buffer.readUIntBE(trun.offset + 9, 3);
         assert.ok(flags & 0x100, "mux.js writes per-sample durations");
         let field = trun.offset + 16 + (flags & 0x1 ? 4 : 0) + (flags & 0x4 ? 4 : 0);
         const stride = [0x100, 0x200, 0x400, 0x800].filter((flag) => flags & flag).length * 4;
         let end = start;
-        for (let i = 0; i < trun.buffer.readUInt32BE(trun.offset + 12); i++, field += stride) end += trun.buffer.readUInt32BE(field);
+        for (let i = 0; i < trun.buffer.readUInt32BE(trun.offset + 12); i++, field += stride)
+            end += trun.buffer.readUInt32BE(field);
         intervals.push({ start: start / timescale, end: end / timescale });
     });
     return intervals;
@@ -120,7 +131,10 @@ test("detects encrypted playlists but ignores METHOD=NONE", () => {
     const { hlsMp4 } = loadHlsMp4();
     const base = "https://eclass.example/v/index.m3u8";
 
-    assert.equal(hlsMp4.parsePlaylist('#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="k"\n#EXTINF:1,\na.ts\n', base).encrypted, true);
+    assert.equal(
+        hlsMp4.parsePlaylist('#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="k"\n#EXTINF:1,\na.ts\n', base).encrypted,
+        true,
+    );
     assert.equal(hlsMp4.parsePlaylist("#EXTM3U\n#EXT-X-KEY:METHOD=NONE\n#EXTINF:1,\na.ts\n", base).encrypted, false);
 });
 
@@ -135,7 +149,10 @@ test("picks the highest-bandwidth variant from a master playlist", () => {
     ].join("\n");
 
     assert.equal(hlsMp4.parsePlaylist(master, "https://eclass.example/v/master.m3u8").isMaster, true);
-    assert.equal(hlsMp4.pickBestVariant(master, "https://eclass.example/v/master.m3u8"), "https://eclass.example/v/high/index.m3u8");
+    assert.equal(
+        hlsMp4.pickBestVariant(master, "https://eclass.example/v/master.m3u8"),
+        "https://eclass.example/v/high/index.m3u8",
+    );
 });
 
 test("builds safe MP4 filenames", () => {
@@ -152,7 +169,10 @@ test("converts a single TS stream into an MP4 with a known duration", () => {
     const boxes = readBoxes(mp4);
 
     assert.deepEqual(
-        boxes.filter((box) => ["ftyp", "moov", "moof", "mdat"].includes(box.type)).map((box) => box.type).slice(0, 2),
+        boxes
+            .filter((box) => ["ftyp", "moov", "moof", "mdat"].includes(box.type))
+            .map((box) => box.type)
+            .slice(0, 2),
         ["ftyp", "moov"],
     );
     const [video] = trackIntervals(boxes, 1);
@@ -183,7 +203,10 @@ test("merges videos whose H.264 profile and stream PIDs differ", () => {
 
     assert.equal(sampleEntryType(mp4), "avc3");
     assert.deepEqual(
-        boxes.filter((box) => box.type === "tkhd").map((box) => box.buffer.readUInt32BE(box.offset + 20)).sort(),
+        boxes
+            .filter((box) => box.type === "tkhd")
+            .map((box) => box.buffer.readUInt32BE(box.offset + 20))
+            .sort(),
         [1, 2],
     );
     assertSeamlessJoin(boxes);
@@ -191,7 +214,9 @@ test("merges videos whose H.264 profile and stream PIDs differ", () => {
 
 test("keeps avc1 when every video shares the same parameter sets", () => {
     const { hlsMp4, muxjs } = loadHlsMp4();
-    const mp4 = concat(hlsMp4.transmuxSections([loadFixtureSection(hlsMp4, "a"), loadFixtureSection(hlsMp4, "b")], muxjs));
+    const mp4 = concat(
+        hlsMp4.transmuxSections([loadFixtureSection(hlsMp4, "a"), loadFixtureSection(hlsMp4, "b")], muxjs),
+    );
 
     assert.equal(sampleEntryType(mp4), "avc1");
 });
@@ -203,13 +228,10 @@ test("refuses to merge videos with different resolutions and names both sizes", 
         { ...loadFixtureSection(hlsMp4, "d"), label: "第2節 統計学と確率論" },
     ];
 
-    assert.throws(
-        () => hlsMp4.transmuxSections(sections, muxjs),
-        {
-            message:
-                "動画ごとに画面の大きさが異なるため結合できません（第1節 講義の概要は160×90、第2節 統計学と確率論は128×72）。保存ボタンで1本ずつ保存してください",
-        },
-    );
+    assert.throws(() => hlsMp4.transmuxSections(sections, muxjs), {
+        message:
+            "動画ごとに画面の大きさが異なるため結合できません（第1節 講義の概要は160×90、第2節 統計学と確率論は128×72）。保存ボタンで1本ずつ保存してください",
+    });
 });
 
 test("falls back to numbered names when sections have no titles", () => {
@@ -223,7 +245,10 @@ test("names the section without audio when only one has it", () => {
     const { hlsMp4, muxjs } = loadHlsMp4();
     const sections = [loadFixtureSection(hlsMp4, "a"), { ...loadFixtureSection(hlsMp4, "g"), label: "第2節" }];
 
-    assert.throws(() => hlsMp4.transmuxSections(sections, muxjs), /音声の有無が異なるため結合できません（第2節には音声がありません）/);
+    assert.throws(
+        () => hlsMp4.transmuxSections(sections, muxjs),
+        /音声の有無が異なるため結合できません（第2節には音声がありません）/,
+    );
 });
 
 test("groups each section's values when size and audio both differ", () => {
@@ -254,7 +279,10 @@ test("describes a differing audio format by rate and channels", () => {
     });
 
     assert.equal(
-        hlsMp4.describeMismatch({ name: "第1節", description: describe("48kHz・ステレオ") }, { name: "第2節", description: describe("44.1kHz・モノラル") }),
+        hlsMp4.describeMismatch(
+            { name: "第1節", description: describe("48kHz・ステレオ") },
+            { name: "第2節", description: describe("44.1kHz・モノラル") },
+        ),
         "動画ごとに音声の形式が異なるため結合できません（第1節は48kHz・ステレオ、第2節は44.1kHz・モノラル）。保存ボタンで1本ずつ保存してください",
     );
 });
@@ -316,7 +344,9 @@ test("saves a video that has no audio track at all", () => {
     const boxes = readBoxes(concat(hlsMp4.transmuxSections([loadFixtureSection(hlsMp4, "g")], muxjs)));
 
     assert.deepEqual(
-        boxes.filter((box) => box.type === "hdlr").map((box) => box.buffer.toString("ascii", box.offset + 16, box.offset + 20)),
+        boxes
+            .filter((box) => box.type === "hdlr")
+            .map((box) => box.buffer.toString("ascii", box.offset + 16, box.offset + 20)),
         ["vide"],
     );
 });
@@ -331,11 +361,16 @@ function loadHlsMp4WithFixtureFetch(override) {
     context.window = context;
     context.self = context;
     context.globalThis = context;
-    context.location = { href: "https://eclass.example/webclass/txtbk_show_chapter.php", origin: "https://eclass.example" };
+    context.location = {
+        href: "https://eclass.example/webclass/txtbk_show_chapter.php",
+        origin: "https://eclass.example",
+    };
     context.fetch = async (input) => {
         const url = new URL(input);
         const custom = override && override(url);
-        const { status = 200, body } = custom || { body: fs.readFileSync(path.join(FIXTURE_DIR, ...url.pathname.split("/").filter(Boolean))) };
+        const { status = 200, body } = custom || {
+            body: fs.readFileSync(path.join(FIXTURE_DIR, ...url.pathname.split("/").filter(Boolean))),
+        };
         const bytes = typeof body === "string" ? Buffer.from(body, "utf8") : body;
         return {
             ok: status >= 200 && status < 300,
@@ -353,8 +388,9 @@ function loadHlsMp4WithFixtureFetch(override) {
 test("downloads and merges playlists end to end", async () => {
     const hlsMp4 = loadHlsMp4WithFixtureFetch();
     const phases = [];
-    const blob = await hlsMp4.downloadAsMp4(["https://eclass.example/a/index.m3u8", "https://eclass.example/c/index.m3u8"], ({ phase, ratio }) =>
-        phases.push(`${phase}:${ratio}`),
+    const blob = await hlsMp4.downloadAsMp4(
+        ["https://eclass.example/a/index.m3u8", "https://eclass.example/c/index.m3u8"],
+        ({ phase, ratio }) => phases.push(`${phase}:${ratio}`),
     );
     const boxes = readBoxes(new Uint8Array(await blob.arrayBuffer()));
 
@@ -364,14 +400,18 @@ test("downloads and merges playlists end to end", async () => {
 });
 
 test("aborts the download when a segment comes back as an HTML page", async () => {
-    const hlsMp4 = loadHlsMp4WithFixtureFetch((url) => (url.pathname.endsWith("seg1.ts") ? { body: "<!DOCTYPE html><html>login</html>".padEnd(376, " ") } : null));
+    const hlsMp4 = loadHlsMp4WithFixtureFetch((url) =>
+        url.pathname.endsWith("seg1.ts") ? { body: "<!DOCTYPE html><html>login</html>".padEnd(376, " ") } : null,
+    );
 
     await assert.rejects(hlsMp4.downloadAsMp4(["https://eclass.example/a/index.m3u8"]), /ログインが切れた可能性/);
 });
 
 test("refuses playlists that are still being recorded", async () => {
     const playlist = fs.readFileSync(path.join(FIXTURE_DIR, "a", "index.m3u8"), "utf8").replace("#EXT-X-ENDLIST", "");
-    const hlsMp4 = loadHlsMp4WithFixtureFetch((url) => (url.pathname.endsWith("index.m3u8") ? { body: playlist } : null));
+    const hlsMp4 = loadHlsMp4WithFixtureFetch((url) =>
+        url.pathname.endsWith("index.m3u8") ? { body: playlist } : null,
+    );
 
     await assert.rejects(hlsMp4.downloadAsMp4(["https://eclass.example/a/index.m3u8"]), /配信が完了していない/);
 });
@@ -383,7 +423,9 @@ test("refuses master playlists that carry audio as a separate rendition", async 
         '#EXT-X-STREAM-INF:BANDWIDTH=300000,AUDIO="aud"',
         "a/index.m3u8",
     ].join("\n");
-    const hlsMp4 = loadHlsMp4WithFixtureFetch((url) => (url.pathname.endsWith("master.m3u8") ? { body: master } : null));
+    const hlsMp4 = loadHlsMp4WithFixtureFetch((url) =>
+        url.pathname.endsWith("master.m3u8") ? { body: master } : null,
+    );
 
     await assert.rejects(hlsMp4.downloadAsMp4(["https://eclass.example/master.m3u8"]), /音声が別配信/);
 });
