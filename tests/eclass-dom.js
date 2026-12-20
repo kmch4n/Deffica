@@ -1071,54 +1071,68 @@ function createChrome(tree, changeListeners, messages) {
     };
 }
 
+// Settles as the promise of start() does, unless the signal (which may be absent) aborts first or already has.
+function unlessAborted(signal, start) {
+    return new Promise((resolve, reject) => {
+        const abort = () => reject(signal.reason);
+        if (signal?.aborted) {
+            abort();
+            return;
+        }
+        signal?.addEventListener("abort", abort, { once: true });
+        start().then(resolve, reject);
+    });
+}
+
 // window.fetch: records each call and answers with what network.respond(url, options) returns or resolves with,
-// { status = 200, body = "" }. A body that is neither a string nor a byte array is sent as JSON. A respond that
-// throws is a network error, and one that never settles can only be ended by the signal.
+// { status = 200, body = "" }. A body that is neither a string nor a byte array is sent as JSON, and a promise
+// is a body that arrives when it resolves. A respond that throws is a network error. Aborting the signal ends a
+// request that has no answer yet, and every read of a body that has not finished or starts later.
 function createFetch(frame, PageBlob) {
-    const toResponse = ({ status = 200, body = "" }) => {
+    const encode = (body) => {
         const binary = ArrayBuffer.isView(body);
         const content = binary || typeof body === "string" ? body : JSON.stringify(body);
         const bytes = binary ? Buffer.from(body.buffer, body.byteOffset, body.byteLength) : Buffer.from(content);
+        return { content, bytes };
+    };
+    const toResponse = ({ status = 200, body = "" }, signal) => {
+        const read = (convert) => () =>
+            unlessAborted(signal, () => Promise.resolve(body).then((value) => convert(encode(value))));
         return {
             ok: status >= 200 && status < 300,
             status,
-            text: async () => bytes.toString("utf8"),
-            json: async () => frame.realm.parse(bytes.toString("utf8")),
-            arrayBuffer: async () => new Uint8Array(bytes).buffer,
-            blob: async () => new PageBlob([content]),
+            text: read(({ bytes }) => bytes.toString("utf8")),
+            json: read(({ bytes }) => frame.realm.parse(bytes.toString("utf8"))),
+            arrayBuffer: read(({ bytes }) => new Uint8Array(bytes).buffer),
+            blob: read(({ content }) => new PageBlob([content])),
         };
     };
     return (input, options = {}) => {
         const call = { url: String(input), options: { ...options } };
         frame.network.calls.push(call);
         const { signal } = options;
-        return new Promise((resolve, reject) => {
-            const abort = () => reject(signal.reason);
-            if (signal?.aborted) {
-                abort();
-                return;
-            }
-            signal?.addEventListener("abort", abort, { once: true });
-            Promise.resolve()
-                .then(() => {
-                    const { respond } = frame.network;
-                    if (!respond) throw new Error(`eclass-dom: no response is set for fetch(${call.url})`);
-                    return respond(call.url, call.options);
-                })
-                .then((answer) => resolve(toResponse(answer)), reject);
+        return unlessAborted(signal, async () => {
+            // The answer is asked for in a later job, so that a test sees the call first.
+            await null;
+            const { respond } = frame.network;
+            if (!respond) throw new Error(`eclass-dom: no response is set for fetch(${call.url})`);
+            return toResponse(await respond(call.url, call.options), signal);
         });
     };
 }
 
 // chrome.runtime.sendMessage: records a copy of each message. The callback runs later, as a task, with what
-// runtime.respond(message) returns or resolves with. While runtime.lastError is a string, respond is not asked:
-// the callback gets nothing and sees that string as chrome.runtime.lastError.message.
+// runtime.respond(message) returns or resolves with. While runtime.lastError is a string, or when no respond is
+// set (nothing receives the message), the callback gets nothing and sees chrome.runtime.lastError.message.
 function createSendMessage(frame) {
     return (message, callback) => {
         const { generation } = frame;
-        const { lastError, respond } = frame.runtime;
+        const { respond } = frame.runtime;
+        const lastError =
+            frame.runtime.lastError ||
+            (respond ? null : "Could not establish connection. Receiving end does not exist.");
         frame.runtime.sent.push(plain(message));
-        const answer = lastError || !respond ? undefined : respond(plain(message));
+        const answer = lastError ? undefined : respond(plain(message));
         Promise.resolve(answer).then((value) => {
             const run = () => {
                 if (!callback) return;
