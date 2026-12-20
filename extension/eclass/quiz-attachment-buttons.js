@@ -15,7 +15,7 @@
 
     // Debug mode - loaded from settings
     let DEBUG = false;
-    const settingsAPI = window.BetterEclassUtils.settings;
+    const settingsAPI = DefficaEclass.settings;
 
     // Load debug mode setting
     settingsAPI.getSetting("debugMode").then((debugMode) => {
@@ -25,7 +25,7 @@
         if (changes.debugMode) DEBUG = changes.debugMode.newValue;
     });
 
-    console.log("[BetterE-class] Quiz attachment buttons script initialized");
+    console.log("[Deffica] Quiz attachment buttons script initialized");
 
     /**
      * Check if current frame is answer frame in quiz/survey page
@@ -62,7 +62,7 @@
      */
     function addButtonsToAttachment(link) {
         // Check if buttons already added
-        if (link.nextElementSibling?.classList.contains("betterEclass-attachment-btns")) {
+        if (link.nextElementSibling?.classList.contains("dfe-attachment-btns")) {
             return true;
         }
 
@@ -79,13 +79,13 @@
 
         const filename = extractFilename(url);
 
-        const controls = window.BetterEclassUtils.controls;
+        const controls = DefficaEclass.controls;
         const buttonContainer = document.createElement("span");
-        buttonContainer.className = "bec-scope bec-quiz-attachment betterEclass-attachment-btns";
+        buttonContainer.className = "dfe-scope dfe-quiz-attachment dfe-attachment-btns";
 
         // Errors show on the button itself (icon + tooltip) instead of an alert().
         function requestDownload(type, button) {
-            if (DEBUG) console.log(`[BetterE-class] ${type}:`, filename, absoluteUrl);
+            if (DEBUG) console.log(`[Deffica] ${type}:`, filename, absoluteUrl);
             controls.setButtonState(button, "busy");
             chrome.runtime.sendMessage({ type, url: absoluteUrl, filename }, (response) => {
                 const error = chrome.runtime.lastError?.message || response?.error;
@@ -103,14 +103,14 @@
             label: "保存",
             title: `${filename} をダウンロードします`,
             variant: "icon",
-            onClick: (_event, button) => requestDownload("downloadDirect", button),
+            onClick: (_event, button) => requestDownload("eclass:downloadDirect", button),
         });
         const saveAsButton = controls.createButton({
             icon: "saveAs",
             label: "保存先を選んで保存",
             title: "保存先と名前を選んで保存します",
             variant: "icon",
-            onClick: (_event, button) => requestDownload("downloadWithDialog", button),
+            onClick: (_event, button) => requestDownload("eclass:downloadWithDialog", button),
         });
 
         buttonContainer.appendChild(downloadButton);
@@ -120,7 +120,7 @@
         link.parentNode.insertBefore(buttonContainer, link.nextSibling);
 
         if (DEBUG) {
-            console.log("[BetterE-class] Added buttons to:", filename);
+            console.log("[Deffica] Added buttons to:", filename);
         }
 
         return true;
@@ -135,7 +135,7 @@
         const links = document.querySelectorAll('a[href*="file_down.php"][target="download"]');
 
         if (DEBUG) {
-            console.log(`[BetterE-class] Found ${links.length} attachment link(s)`);
+            console.log(`[Deffica] Found ${links.length} attachment link(s)`);
         }
 
         let addedCount = 0;
@@ -146,7 +146,7 @@
         });
 
         if (DEBUG && addedCount > 0) {
-            console.log(`[BetterE-class] Added buttons to ${addedCount} attachment(s)`);
+            console.log(`[Deffica] Added buttons to ${addedCount} attachment(s)`);
         }
 
         return addedCount > 0;
@@ -158,12 +158,12 @@
     function init() {
         // Check if we're in quiz answer frame
         if (!isQuizAnswerFrame()) {
-            if (DEBUG) console.log("[BetterE-class] Not in quiz answer frame, skipping");
+            if (DEBUG) console.log("[Deffica] Not in quiz answer frame, skipping");
             return;
         }
 
-        if (!window.BetterEclassUtils?.controls) {
-            console.warn("[BetterE-class] Shared controls not available");
+        if (!window.DefficaEclass?.controls) {
+            console.warn("[Deffica] Shared controls not available");
             return;
         }
 
@@ -187,7 +187,7 @@
         // Timeout after 10 seconds
         setTimeout(() => {
             observer.disconnect();
-            if (DEBUG) console.log("[BetterE-class] Observer timeout");
+            if (DEBUG) console.log("[Deffica] Observer timeout");
         }, 10000);
     }
 

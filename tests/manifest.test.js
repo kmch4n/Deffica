@@ -635,11 +635,15 @@ test("COEX-003: every script the frames of a quiz and a textbook receive runs in
     }
 });
 
-test("DUE-003: no e-class script calls fetch in this unit", () => {
+test("DUE-003, ECORE-008: fetch is called only by the four ECORE-008 sites", () => {
     const files = eclassFiles(".js");
     assert.ok(files.length >= 15, "the e-class scripts are there");
-    for (const file of files) {
+    const fetching = files.filter((file) => {
         const source = fs.readFileSync(path.join(extensionDir, "eclass", file), "utf8");
-        assert.doesNotMatch(source, /\bfetch\s*\(|XMLHttpRequest/, file);
-    }
+        return /\bfetch\s*\(|XMLHttpRequest/.test(source);
+    });
+    assert.deepEqual(
+        sorted(fetching.map((file) => file.replaceAll("\\", "/"))),
+        sorted(["attachment-opener.js", "background.js", "utils/deadline-api.js", "utils/hls-mp4.js"]),
+    );
 });

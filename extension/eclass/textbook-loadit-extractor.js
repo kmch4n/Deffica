@@ -15,7 +15,7 @@
 
     // Debug mode - loaded from settings
     let DEBUG = false;
-    const settingsAPI = window.BetterEclassUtils.settings;
+    const settingsAPI = DefficaEclass.settings;
 
     // Load debug mode setting
     settingsAPI.getSetting("debugMode").then((debugMode) => {
@@ -67,7 +67,9 @@
             // Send message to parent frames (going up through the frame hierarchy)
             try {
                 const message = {
-                    type: "betterEclass_pdfUrl",
+                    // ECORE-005: the mark that tells this extension's frame messages apart.
+                    source: "__deffica_eclass",
+                    type: "pdfUrl",
                     url: pdfUrl,
                     filename: filename,
                 };
@@ -91,7 +93,7 @@
                             }
                         }
                     } catch (e) {
-                        if (DEBUG) console.log("[BetterE-class] Error accessing frames:", e);
+                        if (DEBUG) console.log("[Deffica] Error accessing frames:", e);
                     }
 
                     if (chapterFrame) {
@@ -99,7 +101,7 @@
                     }
                 }
             } catch (error) {
-                console.error("[BetterE-class] Error sending message to parent:", error);
+                console.error("[Deffica] Error sending message to parent:", error);
             }
             return true;
         }
@@ -124,7 +126,9 @@
             const extension = getFileExtension(filename);
 
             const message = {
-                type: "betterEclass_pdfUrl",
+                // ECORE-005: the mark that tells this extension's frame messages apart.
+                source: "__deffica_eclass",
+                type: "pdfUrl",
                 url: window.location.href,
                 filename: filename,
                 extension: extension,
@@ -147,18 +151,18 @@
                     }
                 }
             } catch (e) {
-                if (DEBUG) console.log("[BetterE-class] Error accessing frames:", e);
+                if (DEBUG) console.log("[Deffica] Error accessing frames:", e);
             }
 
             if (chapterFrame) {
                 chapterFrame.postMessage(message, "*");
-                if (DEBUG) console.log("[BetterE-class] Sent fallback URL:", filename);
+                if (DEBUG) console.log("[Deffica] Sent fallback URL:", filename);
                 return true;
             }
 
             return false;
         } catch (error) {
-            console.error("[BetterE-class] Error extracting URL from location:", error);
+            console.error("[Deffica] Error extracting URL from location:", error);
             return false;
         }
     }

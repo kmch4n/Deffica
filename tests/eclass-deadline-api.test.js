@@ -15,8 +15,8 @@ function loadDeadlines(fetchImpl = async () => ({ ok: true, json: async () => []
     };
     context.window = context;
     vm.createContext(context);
-    vm.runInContext(fs.readFileSync("extension/utils/deadline-api.js", "utf8"), context);
-    return context.BetterEclassUtils.deadlines;
+    vm.runInContext(fs.readFileSync("extension/eclass/utils/deadline-api.js", "utf8"), context);
+    return context.DefficaEclass.deadlines;
 }
 
 const NOW = new Date("2026-10-03T12:00:00+09:00");
@@ -33,7 +33,7 @@ function content(overrides) {
     };
 }
 
-test("parses e-class server time as JST", () => {
+test("DUE-004: parses e-class server time as JST", () => {
     const { parseServerDate } = loadDeadlines();
     assert.equal(parseServerDate("2026-10-09 12:00:59").toISOString(), "2026-10-09T03:00:59.000Z");
     assert.equal(parseServerDate(""), null);
@@ -41,7 +41,7 @@ test("parses e-class server time as JST", () => {
     assert.equal(parseServerDate("10/9 12:00"), null);
 });
 
-test("keeps open tasks due within seven days, nearest first", () => {
+test("DUE-004: keeps open tasks due within seven days, nearest first", () => {
     const { selectApproachingTasks } = loadDeadlines();
     const tasks = selectApproachingTasks(
         [
@@ -61,19 +61,19 @@ test("keeps open tasks due within seven days, nearest first", () => {
     );
 });
 
-test("flags submitted tasks instead of dropping them", () => {
+test("DUE-004: flags submitted tasks instead of dropping them", () => {
     const { selectApproachingTasks } = loadDeadlines();
     const [task] = selectApproachingTasks([content({ scores: [{ answer_datetime: "2026-10-03 10:00:00" }] })], NOW);
     assert.equal(task.submitted, true);
 });
 
-test("ignores malformed responses", () => {
+test("DUE-004: ignores malformed responses", () => {
     const { selectApproachingTasks } = loadDeadlines();
     assert.equal(selectApproachingTasks(null, NOW).length, 0);
     assert.equal(selectApproachingTasks([null, "x", content({ contents_name: "" })], NOW).length, 0);
 });
 
-test("formats remaining time and due date", () => {
+test("DUE-006: formats remaining time and due date", () => {
     const { formatRemaining, formatDue } = loadDeadlines();
     const minute = 60 * 1000;
     assert.equal(formatRemaining(0), "締切を過ぎました");
@@ -85,7 +85,7 @@ test("formats remaining time and due date", () => {
     assert.equal(formatDue(new Date("2026-10-09T12:00:59+09:00")), "10/9(金) 12:00");
 });
 
-test("requests the course's contents and rejects non-numeric course IDs", async () => {
+test("DUE-004: requests the course's contents and rejects non-numeric course IDs", async () => {
     let requested = null;
     const { fetchApproachingTasks } = loadDeadlines(async (url, options) => {
         requested = { url, options };
@@ -101,7 +101,7 @@ test("requests the course's contents and rejects non-numeric course IDs", async 
     await assert.rejects(fetchApproachingTasks("../x", NOW));
 });
 
-test("rejects failed or unexpected responses", async () => {
+test("DUE-004: rejects failed or unexpected responses", async () => {
     const failing = loadDeadlines(async () => ({ ok: false, status: 500, json: async () => [] }));
     await assert.rejects(failing.fetchApproachingTasks("1", NOW));
     const wrongShape = loadDeadlines(async () => ({ ok: true, json: async () => ({ error: "x" }) }));

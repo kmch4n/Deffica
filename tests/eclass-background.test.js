@@ -6,7 +6,7 @@ const vm = require("node:vm");
 function createBackgroundContext(fetchImplementation = async () => ({ ok: true, status: 200, text: async () => "" })) {
     const context = {
         URL,
-        BetterEclassUtils: {
+        DefficaEclass: {
             settings: {
                 async getSetting() {
                     return false;
@@ -38,10 +38,15 @@ function createBackgroundContext(fetchImplementation = async () => ({ ok: true, 
         },
         console,
         fetch: fetchImplementation,
-        importScripts() {},
     };
     vm.createContext(context);
-    vm.runInContext(fs.readFileSync("extension/background.js", "utf8"), context);
+    // The worker keeps its functions inside a closure, so the ones under test are taken out as it loads.
+    const source = fs.readFileSync("extension/eclass/background.js", "utf8");
+    const exposed = source.replace(
+        /\}\)\(\);\s*$/,
+        "Object.assign(globalThis, { extractFileUrlFromHtml, resolveActualFileUrl, buildPreviewUrl, isStreamManifestUrl, sanitizeDownloadFilename });\n})();",
+    );
+    vm.runInContext(exposed, context);
     return context;
 }
 
@@ -51,7 +56,7 @@ function extract(context, html, sourceUrl = "https://eclass.doshisha.ac.jp/webcl
     return vm.runInContext("extractFileUrlFromHtml(fixtureHtml, fixtureSourceUrl)", context);
 }
 
-test("resolves relative attachment URLs against the intermediate page", () => {
+test("FILE-011: resolves relative attachment URLs against the intermediate page", () => {
     const context = createBackgroundContext();
     const result = extract(
         context,
@@ -63,7 +68,7 @@ test("resolves relative attachment URLs against the intermediate page", () => {
     assert.equal(result.reason, "target=_blank+extension");
 });
 
-test("decodes HTML entities in download links", () => {
+test("FILE-011: decodes HTML entities in download links", () => {
     const context = createBackgroundContext();
     const result = extract(context, '<a href="download.php?file=report.pdf&amp;token=abc">Report</a>');
 
@@ -71,7 +76,7 @@ test("decodes HTML entities in download links", () => {
     assert.equal(result.reason, "download.php");
 });
 
-test("recognizes supported office attachment formats", () => {
+test("FILE-011: recognizes supported office attachment formats", () => {
     const context = createBackgroundContext();
     const result = extract(context, '<a href="files/grades.xlsx">Grades</a>');
 
@@ -79,7 +84,7 @@ test("recognizes supported office attachment formats", () => {
     assert.equal(result.reason, "extension");
 });
 
-test("reports why an intermediate page has no attachment candidates", () => {
+test("FILE-011: reports why an intermediate page has no attachment candidates", () => {
     const context = createBackgroundContext();
     const result = extract(context, "<html><body>Login required</body></html>");
 
@@ -88,7 +93,7 @@ test("reports why an intermediate page has no attachment candidates", () => {
     assert.equal(result.candidateCount, 0);
 });
 
-test("reads unquoted href and target attributes", () => {
+test("FILE-011: reads unquoted href and target attributes", () => {
     const context = createBackgroundContext();
     const result = extract(context, "<a href=../data/course/notes.pdf target=_blank>Notes</a>");
 
@@ -96,14 +101,14 @@ test("reads unquoted href and target attributes", () => {
     assert.equal(result.reason, "target=_blank+extension");
 });
 
-test("decodes numeric apostrophe entities in links", () => {
+test("FILE-011: decodes numeric apostrophe entities in links", () => {
     const context = createBackgroundContext();
     const result = extract(context, '<a href="download.php?file=it&#39;s&#x26;.pdf&amp;t=1">File</a>');
 
     assert.equal(result.url, "https://eclass.doshisha.ac.jp/webclass/download.php?file=it%27s&.pdf&t=1");
 });
 
-test("extracts files embedded without anchors", () => {
+test("FILE-011: extracts files embedded without anchors", () => {
     const context = createBackgroundContext();
     const result = extract(
         context,
@@ -115,7 +120,7 @@ test("extracts files embedded without anchors", () => {
     assert.equal(result.candidateCount, 1);
 });
 
-test("reads the data attribute of object elements", () => {
+test("FILE-011: reads the data attribute of object elements", () => {
     const context = createBackgroundContext();
     const result = extract(
         context,
@@ -126,7 +131,7 @@ test("reads the data attribute of object elements", () => {
     assert.equal(result.reason, "embedded");
 });
 
-test("ignores embedded resources outside course data", () => {
+test("FILE-011: ignores embedded resources outside course data", () => {
     const context = createBackgroundContext();
     const result = extract(
         context,
@@ -137,7 +142,7 @@ test("ignores embedded resources outside course data", () => {
     assert.equal(result.reason, "no-matching-extension");
 });
 
-test("prefers anchors over embedded resources", () => {
+test("FILE-011: prefers anchors over embedded resources", () => {
     const context = createBackgroundContext();
     const result = extract(
         context,
@@ -148,7 +153,7 @@ test("prefers anchors over embedded resources", () => {
     assert.equal(result.reason, "download.php");
 });
 
-test("accepts course data links with extensions outside the allowlist", () => {
+test("FILE-011: accepts course data links with extensions outside the allowlist", () => {
     const context = createBackgroundContext();
     const result = extract(
         context,
@@ -159,7 +164,7 @@ test("accepts course data links with extensions outside the allowlist", () => {
     assert.equal(result.reason, "course-data");
 });
 
-test("does not fall back to course data pages, scripts, or stream manifests", () => {
+test("FILE-011: does not fall back to course data pages, scripts, or stream manifests", () => {
     const context = createBackgroundContext();
     const result = extract(
         context,
@@ -170,7 +175,7 @@ test("does not fall back to course data pages, scripts, or stream manifests", ()
     assert.equal(result.candidateCount, 3);
 });
 
-test("skips non-navigational and invalid hrefs without throwing", () => {
+test("FILE-011: skips non-navigational and invalid hrefs without throwing", () => {
     const context = createBackgroundContext();
     const result = extract(
         context,
@@ -181,7 +186,7 @@ test("skips non-navigational and invalid hrefs without throwing", () => {
     assert.equal(result.candidateCount, 1);
 });
 
-test("rejects unsuccessful intermediate-page responses", async () => {
+test("FILE-010: rejects unsuccessful intermediate-page responses", async () => {
     const context = createBackgroundContext(async () => ({
         ok: false,
         status: 403,
@@ -195,7 +200,7 @@ test("rejects unsuccessful intermediate-page responses", async () => {
     );
 });
 
-test("adds the preview marker before URL fragments", () => {
+test("FILE-010: adds the preview marker before URL fragments", () => {
     const context = createBackgroundContext();
     context.fixtureUrl = "https://eclass.doshisha.ac.jp/webclass/files/report.pdf?download=1#page=2";
 
@@ -204,22 +209,22 @@ test("adds the preview marker before URL fragments", () => {
     assert.equal(result, "https://eclass.doshisha.ac.jp/webclass/files/report.pdf?download=1&_preview=1#page=2");
 });
 
-test("does not add preview markers to external URLs", () => {
+test("FILE-010: does not add preview markers to external URLs", () => {
     const context = createBackgroundContext();
     context.fixtureUrl = "https://example.test/report.pdf";
 
     assert.equal(vm.runInContext("buildPreviewUrl(fixtureUrl)", context), context.fixtureUrl);
 });
 
-test("preview header rule covers marked e-class URLs without affecting unmarked requests", () => {
-    const rules = JSON.parse(fs.readFileSync("extension/rules.json", "utf8"));
+test("FILE-012: preview header rule covers marked e-class URLs without affecting unmarked requests", () => {
+    const rules = JSON.parse(fs.readFileSync("extension/eclass/rules.json", "utf8"));
     const previewRule = rules.find((rule) => rule.id === 2);
 
     assert.equal(previewRule.condition.urlFilter, "||eclass.doshisha.ac.jp/*_preview=1*");
     assert.deepEqual(previewRule.condition.resourceTypes, ["main_frame", "sub_frame"]);
 });
 
-test("recognizes stream manifests in paths and encoded query values", () => {
+test("FILE-010: recognizes stream manifests in paths and encoded query values", () => {
     const context = createBackgroundContext();
     context.pathManifest = "https://eclass.doshisha.ac.jp/video/MASTER.M3U8?token=abc#play";
     context.queryManifest = "https://eclass.doshisha.ac.jp/webclass/file_down.php?file=video%2Fmaster.m3u8";
@@ -230,7 +235,7 @@ test("recognizes stream manifests in paths and encoded query values", () => {
     assert.equal(vm.runInContext("isStreamManifestUrl(videoFile)", context), false);
 });
 
-test("does not start a guarded download for a stream manifest", () => {
+test("FILE-010: does not start a guarded download for a stream manifest", () => {
     const context = createBackgroundContext();
     let downloadStarted = false;
     let response = null;
@@ -240,7 +245,7 @@ test("does not start a guarded download for a stream manifest", () => {
 
     const asynchronous = context.messageListener(
         {
-            type: "downloadDirect",
+            type: "eclass:downloadDirect",
             url: "https://eclass.doshisha.ac.jp/video/master.m3u8",
             filename: "master.m3u8",
             rejectStreamManifest: true,
@@ -261,7 +266,7 @@ function sanitize(context, name) {
     return vm.runInContext("sanitizeDownloadFilename(fixtureName)", context);
 }
 
-test("replaces characters that chrome.downloads rejects in file names", () => {
+test("ECORE-006: replaces characters that chrome.downloads rejects in file names", () => {
     const context = createBackgroundContext();
 
     assert.equal(sanitize(context, 'a/b\\c:d*e?f"g<h>i|j.pdf'), "a_b_c_d_e_f_g_h_i_j.pdf");
@@ -269,7 +274,7 @@ test("replaces characters that chrome.downloads rejects in file names", () => {
     assert.equal(sanitize(context, "100%達成.pdf"), "100%達成.pdf");
 });
 
-test("trims leading and trailing dots and spaces", () => {
+test("ECORE-006: trims leading and trailing dots and spaces", () => {
     const context = createBackgroundContext();
 
     assert.equal(sanitize(context, "  report.pdf. "), "report.pdf");
@@ -278,7 +283,7 @@ test("trims leading and trailing dots and spaces", () => {
     assert.equal(sanitize(context, undefined), undefined);
 });
 
-test("prefixes reserved Windows device names", () => {
+test("ECORE-006: prefixes reserved Windows device names", () => {
     const context = createBackgroundContext();
 
     assert.equal(sanitize(context, "CON.tar.gz"), "_CON.tar.gz");
@@ -287,7 +292,7 @@ test("prefixes reserved Windows device names", () => {
     assert.equal(sanitize(context, "console.pdf"), "console.pdf");
 });
 
-test("shortens long file names while keeping the extension", () => {
+test("ECORE-006: shortens long file names while keeping the extension", () => {
     const context = createBackgroundContext();
     const result = sanitize(context, `${"資料".repeat(150)}.pptx`);
 
@@ -295,7 +300,7 @@ test("shortens long file names while keeping the extension", () => {
     assert.ok(result.endsWith("資料.pptx") || result.endsWith("資.pptx"));
 });
 
-test("passes a sanitized file name to chrome.downloads and omits empty names", () => {
+test("ECORE-006: passes a sanitized file name to chrome.downloads and omits empty names", () => {
     const context = createBackgroundContext();
     const calls = [];
     context.chrome.downloads.download = (options, callback) => {
@@ -304,7 +309,11 @@ test("passes a sanitized file name to chrome.downloads and omits empty names", (
     };
     const send = (filename) =>
         context.messageListener(
-            { type: "downloadDirect", url: "https://eclass.doshisha.ac.jp/webclass/data/course/1/a.pdf", filename },
+            {
+                type: "eclass:downloadDirect",
+                url: "https://eclass.doshisha.ac.jp/webclass/data/course/1/a.pdf",
+                filename,
+            },
             {},
             () => {},
         );

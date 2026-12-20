@@ -13,8 +13,8 @@ function loadHlsMp4() {
     context.globalThis = context;
     vm.createContext(context);
     vm.runInContext(fs.readFileSync("extension/vendor/mux.js/mux-mp4.min.js", "utf8"), context);
-    vm.runInContext(fs.readFileSync("extension/utils/hls-mp4.js", "utf8"), context);
-    return { hlsMp4: context.BetterEclassUtils.hlsMp4, muxjs: context.muxjs };
+    vm.runInContext(fs.readFileSync("extension/eclass/utils/hls-mp4.js", "utf8"), context);
+    return { hlsMp4: context.DefficaEclass.hlsMp4, muxjs: context.muxjs };
 }
 
 function loadFixtureSection(hlsMp4, name) {
@@ -113,7 +113,7 @@ function assertSeamlessJoin(boxes) {
     assert.ok(Math.abs(movieDurationSeconds(boxes) - Math.max(video[1].end, audio[1].end)) < 0.01);
 }
 
-test("parses segment URLs and durations relative to the playlist", () => {
+test("VIDEO-002: parses segment URLs and durations relative to the playlist", () => {
     const { hlsMp4 } = loadHlsMp4();
     const playlist = hlsMp4.parsePlaylist(
         "#EXTM3U\n#EXTINF:2.5,\nseg0.ts\n#EXTINF:1.5,\nsub/seg1.ts\n#EXT-X-ENDLIST\n",
@@ -127,7 +127,7 @@ test("parses segment URLs and durations relative to the playlist", () => {
     assert.equal(playlist.isMaster, false);
 });
 
-test("detects encrypted playlists but ignores METHOD=NONE", () => {
+test("VIDEO-003: detects encrypted playlists but ignores METHOD=NONE", () => {
     const { hlsMp4 } = loadHlsMp4();
     const base = "https://eclass.example/v/index.m3u8";
 
@@ -138,7 +138,7 @@ test("detects encrypted playlists but ignores METHOD=NONE", () => {
     assert.equal(hlsMp4.parsePlaylist("#EXTM3U\n#EXT-X-KEY:METHOD=NONE\n#EXTINF:1,\na.ts\n", base).encrypted, false);
 });
 
-test("picks the highest-bandwidth variant from a master playlist", () => {
+test("VIDEO-002: picks the highest-bandwidth variant from a master playlist", () => {
     const { hlsMp4 } = loadHlsMp4();
     const master = [
         "#EXTM3U",
@@ -155,7 +155,7 @@ test("picks the highest-bandwidth variant from a master playlist", () => {
     );
 });
 
-test("builds safe MP4 filenames", () => {
+test("VIDEO-002: builds safe MP4 filenames", () => {
     const { hlsMp4 } = loadHlsMp4();
 
     assert.equal(hlsMp4.toMp4Filename("2-1-福祉経済1-1-1再掲"), "2-1-福祉経済1-1-1再掲.mp4");
@@ -163,7 +163,7 @@ test("builds safe MP4 filenames", () => {
     assert.equal(hlsMp4.toMp4Filename(""), "video.mp4");
 });
 
-test("converts a single TS stream into an MP4 with a known duration", () => {
+test("VIDEO-002: converts a single TS stream into an MP4 with a known duration", () => {
     const { hlsMp4, muxjs } = loadHlsMp4();
     const mp4 = concat(hlsMp4.transmuxSections([loadFixtureSection(hlsMp4, "a")], muxjs));
     const boxes = readBoxes(mp4);
@@ -181,7 +181,7 @@ test("converts a single TS stream into an MP4 with a known duration", () => {
     assert.ok(Math.abs(movieDurationSeconds(boxes) - Math.max(video.end, audio.end)) < 0.01);
 });
 
-test("places merged sections back-to-back with increasing fragment numbers", () => {
+test("VIDEO-004: places merged sections back-to-back with increasing fragment numbers", () => {
     const { hlsMp4, muxjs } = loadHlsMp4();
     const sections = [loadFixtureSection(hlsMp4, "a"), loadFixtureSection(hlsMp4, "b")];
     const boxes = readBoxes(concat(hlsMp4.transmuxSections(sections, muxjs)));
@@ -194,7 +194,7 @@ test("places merged sections back-to-back with increasing fragment numbers", () 
     assertSeamlessJoin(boxes);
 });
 
-test("merges videos whose H.264 profile and stream PIDs differ", () => {
+test("VIDEO-004: merges videos whose H.264 profile and stream PIDs differ", () => {
     const { hlsMp4, muxjs } = loadHlsMp4();
     // Fixture "c" is Main profile with audio/video PIDs swapped, like some e-class uploads.
     const sections = [loadFixtureSection(hlsMp4, "a"), loadFixtureSection(hlsMp4, "c")];
@@ -212,7 +212,7 @@ test("merges videos whose H.264 profile and stream PIDs differ", () => {
     assertSeamlessJoin(boxes);
 });
 
-test("keeps avc1 when every video shares the same parameter sets", () => {
+test("VIDEO-004: keeps avc1 when every video shares the same parameter sets", () => {
     const { hlsMp4, muxjs } = loadHlsMp4();
     const mp4 = concat(
         hlsMp4.transmuxSections([loadFixtureSection(hlsMp4, "a"), loadFixtureSection(hlsMp4, "b")], muxjs),
@@ -221,7 +221,7 @@ test("keeps avc1 when every video shares the same parameter sets", () => {
     assert.equal(sampleEntryType(mp4), "avc1");
 });
 
-test("refuses to merge videos with different resolutions and names both sizes", () => {
+test("VIDEO-004: refuses to merge videos with different resolutions and names both sizes", () => {
     const { hlsMp4, muxjs } = loadHlsMp4();
     const sections = [
         { ...loadFixtureSection(hlsMp4, "a"), label: "第1節 講義の概要" },
@@ -234,14 +234,14 @@ test("refuses to merge videos with different resolutions and names both sizes", 
     });
 });
 
-test("falls back to numbered names when sections have no titles", () => {
+test("VIDEO-004: falls back to numbered names when sections have no titles", () => {
     const { hlsMp4, muxjs } = loadHlsMp4();
     const sections = [loadFixtureSection(hlsMp4, "a"), loadFixtureSection(hlsMp4, "d")];
 
     assert.throws(() => hlsMp4.transmuxSections(sections, muxjs), /1本目の動画は160×90、2本目の動画は128×72/);
 });
 
-test("names the section without audio when only one has it", () => {
+test("VIDEO-004: names the section without audio when only one has it", () => {
     const { hlsMp4, muxjs } = loadHlsMp4();
     const sections = [loadFixtureSection(hlsMp4, "a"), { ...loadFixtureSection(hlsMp4, "g"), label: "第2節" }];
 
@@ -251,7 +251,7 @@ test("names the section without audio when only one has it", () => {
     );
 });
 
-test("groups each section's values when size and audio both differ", () => {
+test("VIDEO-004: groups each section's values when size and audio both differ", () => {
     const { hlsMp4 } = loadHlsMp4();
     const describe = (size, audio) => ({
         tracks: [
@@ -269,7 +269,7 @@ test("groups each section's values when size and audio both differ", () => {
     );
 });
 
-test("describes a differing audio format by rate and channels", () => {
+test("VIDEO-004: describes a differing audio format by rate and channels", () => {
     const { hlsMp4 } = loadHlsMp4();
     const describe = (audio) => ({
         tracks: [
@@ -287,13 +287,13 @@ test("describes a differing audio format by rate and channels", () => {
     );
 });
 
-test("rejects merging when no converter is available", () => {
+test("VIDEO-004: rejects merging when no converter is available", () => {
     const { hlsMp4 } = loadHlsMp4();
 
     assert.throws(() => hlsMp4.transmuxSections([], null), /動画変換ライブラリ/);
 });
 
-test("treats an HTML login page as an invalid segment", () => {
+test("VIDEO-002: treats an HTML login page as an invalid segment", () => {
     const { hlsMp4 } = loadHlsMp4();
     const html = new TextEncoder().encode("<!DOCTYPE html><html><body>login</body></html>".padEnd(400, " "));
     const ts = new Uint8Array(fs.readFileSync(path.join(FIXTURE_DIR, "a", "seg0.ts")));
@@ -302,7 +302,7 @@ test("treats an HTML login page as an invalid segment", () => {
     assert.equal(hlsMp4.isTransportStream(ts), true);
 });
 
-test("reads the declared streams from the PMT", () => {
+test("VIDEO-003: reads the declared streams from the PMT", () => {
     const { hlsMp4 } = loadHlsMp4();
     const read = (name) => JSON.parse(JSON.stringify(hlsMp4.probeTsStreams(loadFixtureSection(hlsMp4, name).segments)));
 
@@ -312,26 +312,26 @@ test("reads the declared streams from the PMT", () => {
     assert.deepEqual(read("e"), { found: true, video: true, audio: false, videoPid: 256, unsupported: ["音声: MP3"] });
 });
 
-test("stops before saving a video whose audio codec cannot be converted", () => {
+test("VIDEO-003: stops before saving a video whose audio codec cannot be converted", () => {
     const { hlsMp4, muxjs } = loadHlsMp4();
 
     assert.throws(() => hlsMp4.transmuxSections([loadFixtureSection(hlsMp4, "e")], muxjs), /未対応の形式（音声: MP3）/);
 });
 
-test("stops when audio ends partway through a video", () => {
+test("VIDEO-003: stops when audio ends partway through a video", () => {
     const { hlsMp4, muxjs } = loadHlsMp4();
 
     assert.throws(() => hlsMp4.transmuxSections([loadFixtureSection(hlsMp4, "f")], muxjs), /音声の長さ.*一致しません/);
 });
 
-test("names the section whose audio is missing when merging", () => {
+test("VIDEO-004: names the section whose audio is missing when merging", () => {
     const { hlsMp4, muxjs } = loadHlsMp4();
     const sections = [loadFixtureSection(hlsMp4, "a"), loadFixtureSection(hlsMp4, "f")];
 
     assert.throws(() => hlsMp4.transmuxSections(sections, muxjs), /^Error: 2本目の動画の音声/);
 });
 
-test("stops when a segment is missing from the downloaded data", () => {
+test("VIDEO-003: stops when a segment is missing from the downloaded data", () => {
     const { hlsMp4, muxjs } = loadHlsMp4();
     const section = loadFixtureSection(hlsMp4, "a");
     section.segments = section.segments.slice(0, 1);
@@ -339,7 +339,7 @@ test("stops when a segment is missing from the downloaded data", () => {
     assert.throws(() => hlsMp4.transmuxSections([section], muxjs), /長さ.*一致しません/);
 });
 
-test("saves a video that has no audio track at all", () => {
+test("VIDEO-003: saves a video that has no audio track at all", () => {
     const { hlsMp4, muxjs } = loadHlsMp4();
     const boxes = readBoxes(concat(hlsMp4.transmuxSections([loadFixtureSection(hlsMp4, "g")], muxjs)));
 
@@ -381,11 +381,11 @@ function loadHlsMp4WithFixtureFetch(override) {
     };
     vm.createContext(context);
     vm.runInContext(fs.readFileSync("extension/vendor/mux.js/mux-mp4.min.js", "utf8"), context);
-    vm.runInContext(fs.readFileSync("extension/utils/hls-mp4.js", "utf8"), context);
-    return context.BetterEclassUtils.hlsMp4;
+    vm.runInContext(fs.readFileSync("extension/eclass/utils/hls-mp4.js", "utf8"), context);
+    return context.DefficaEclass.hlsMp4;
 }
 
-test("downloads and merges playlists end to end", async () => {
+test("VIDEO-004: downloads and merges playlists end to end", async () => {
     const hlsMp4 = loadHlsMp4WithFixtureFetch();
     const phases = [];
     const blob = await hlsMp4.downloadAsMp4(
@@ -399,7 +399,7 @@ test("downloads and merges playlists end to end", async () => {
     assertSeamlessJoin(boxes);
 });
 
-test("aborts the download when a segment comes back as an HTML page", async () => {
+test("VIDEO-002: aborts the download when a segment comes back as an HTML page", async () => {
     const hlsMp4 = loadHlsMp4WithFixtureFetch((url) =>
         url.pathname.endsWith("seg1.ts") ? { body: "<!DOCTYPE html><html>login</html>".padEnd(376, " ") } : null,
     );
@@ -407,7 +407,7 @@ test("aborts the download when a segment comes back as an HTML page", async () =
     await assert.rejects(hlsMp4.downloadAsMp4(["https://eclass.example/a/index.m3u8"]), /ログインが切れた可能性/);
 });
 
-test("refuses playlists that are still being recorded", async () => {
+test("VIDEO-003: refuses playlists that are still being recorded", async () => {
     const playlist = fs.readFileSync(path.join(FIXTURE_DIR, "a", "index.m3u8"), "utf8").replace("#EXT-X-ENDLIST", "");
     const hlsMp4 = loadHlsMp4WithFixtureFetch((url) =>
         url.pathname.endsWith("index.m3u8") ? { body: playlist } : null,
@@ -416,7 +416,7 @@ test("refuses playlists that are still being recorded", async () => {
     await assert.rejects(hlsMp4.downloadAsMp4(["https://eclass.example/a/index.m3u8"]), /配信が完了していない/);
 });
 
-test("refuses master playlists that carry audio as a separate rendition", async () => {
+test("VIDEO-003: refuses master playlists that carry audio as a separate rendition", async () => {
     const master = [
         "#EXTM3U",
         '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="ja",URI="audio/index.m3u8"',

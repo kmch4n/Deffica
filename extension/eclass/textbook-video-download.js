@@ -6,9 +6,9 @@
 (function () {
     "use strict";
 
-    const MERGE_BUTTON_ID = "betterEclass-video-merge-download";
-    const settingsAPI = window.BetterEclassUtils && window.BetterEclassUtils.settings;
-    const hlsMp4 = window.BetterEclassUtils && window.BetterEclassUtils.hlsMp4;
+    const MERGE_BUTTON_ID = "dfe-video-merge-download";
+    const settingsAPI = window.DefficaEclass && window.DefficaEclass.settings;
+    const hlsMp4 = window.DefficaEclass && window.DefficaEclass.hlsMp4;
     let busy = false;
 
     function isManifestPath(path) {
@@ -71,7 +71,7 @@
     }
 
     function getPanel() {
-        return (window.BetterEclassUtils && window.BetterEclassUtils.textbookPanel) || null;
+        return (window.DefficaEclass && window.DefficaEclass.textbookPanel) || null;
     }
 
     function notify(tone, text) {
@@ -154,7 +154,7 @@
             outcome = "success";
             notify("success", `保存しました: ${mp4Name}`);
         } catch (error) {
-            console.error("[BetterE-class] Video download failed:", error);
+            console.error("[Deffica] Video download failed:", error);
             outcome = "error";
             notify("error", `動画を保存できませんでした。${error && error.message ? error.message : error}`);
         } finally {
@@ -204,8 +204,8 @@
         panel.setMergeAction(button);
     }
 
-    window.BetterEclassUtils = window.BetterEclassUtils || {};
-    window.BetterEclassUtils.textbookVideo = { getVideoPages, downloadPage };
+    window.DefficaEclass = window.DefficaEclass || {};
+    window.DefficaEclass.textbookVideo = { getVideoPages, downloadPage };
 
     if (!settingsAPI) return;
 

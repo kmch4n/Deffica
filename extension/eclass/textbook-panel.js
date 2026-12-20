@@ -6,8 +6,8 @@
 (function () {
     "use strict";
 
-    const PANEL_ID = "betterEclass-textbook-panel";
-    const icons = window.BetterEclassUtils && window.BetterEclassUtils.icons;
+    const PANEL_ID = "dfe-textbook-panel";
+    const icons = window.DefficaEclass && window.DefficaEclass.icons;
     let messageTimer = null;
 
     function createElement(tag, className, attributes = {}) {
@@ -18,7 +18,7 @@
     }
 
     // Buttons come from utils/controls.js so every injected page shares one button style.
-    const { createButton, setButtonState } = window.BetterEclassUtils.controls;
+    const { createButton, setButtonState } = DefficaEclass.controls;
 
     function getPanel() {
         return document.getElementById(PANEL_ID);
@@ -31,33 +31,34 @@
         const toc = document.querySelector("#TOCLayout");
         if (!toc || !toc.parentElement) return null;
 
-        const panel = createElement("section", "bec-scope bec-panel", {
+        const panel = createElement("section", "dfe-scope dfe-panel", {
             id: PANEL_ID,
-            "aria-label": "BetterE-class: 教材の操作",
+            // FILE-007: the name this extension gives the panel.
+            "aria-label": "Deffica: 教材の操作",
         });
         panel.hidden = true;
 
-        const current = createElement("div", "bec-panel__section", { "data-role": "current" });
+        const current = createElement("div", "dfe-panel__section", { "data-dfe-role": "current" });
         current.hidden = true;
-        const title = createElement("p", "bec-panel__title");
-        const actions = createElement("div", "bec-panel__actions", { role: "group", "aria-label": "この節の資料" });
+        const title = createElement("p", "dfe-panel__title");
+        const actions = createElement("div", "dfe-panel__actions", { role: "group", "aria-label": "この節の資料" });
         current.append(title, actions);
 
-        const merge = createElement("div", "bec-panel__section", { "data-role": "merge" });
+        const merge = createElement("div", "dfe-panel__section", { "data-dfe-role": "merge" });
         merge.hidden = true;
 
-        const status = createElement("div", "bec-panel__status");
-        const progress = createElement("div", "bec-progress", { "data-role": "progress" });
+        const status = createElement("div", "dfe-panel__status");
+        const progress = createElement("div", "dfe-progress", { "data-dfe-role": "progress" });
         progress.hidden = true;
-        const track = createElement("div", "bec-progress__track", {
+        const track = createElement("div", "dfe-progress__track", {
             role: "progressbar",
             "aria-valuemin": "0",
             "aria-valuemax": "100",
         });
-        track.appendChild(createElement("div", "bec-progress__bar"));
-        const progressText = createElement("p", "bec-progress__text");
+        track.appendChild(createElement("div", "dfe-progress__bar"));
+        const progressText = createElement("p", "dfe-progress__text");
         progress.append(track, progressText);
-        const message = createElement("p", "bec-message", { role: "status", "data-role": "message" });
+        const message = createElement("p", "dfe-message", { role: "status", "data-dfe-role": "message" });
         message.hidden = true;
         status.append(progress, message);
 
@@ -69,8 +70,9 @@
     function updateVisibility() {
         const panel = getPanel();
         if (!panel) return;
-        const visible = Array.from(panel.querySelectorAll("[data-role]")).some(
-            (element) => !element.hidden && ["current", "merge", "progress", "message"].includes(element.dataset.role),
+        const visible = Array.from(panel.querySelectorAll("[data-dfe-role]")).some(
+            (element) =>
+                !element.hidden && ["current", "merge", "progress", "message"].includes(element.dataset.dfeRole),
         );
         panel.hidden = !visible;
     }
@@ -83,9 +85,9 @@
     function setCurrentActions(title, buttons) {
         const panel = ensurePanel();
         if (!panel) return;
-        const current = panel.querySelector('[data-role="current"]');
-        const titleElement = current.querySelector(".bec-panel__title");
-        const actions = current.querySelector(".bec-panel__actions");
+        const current = panel.querySelector('[data-dfe-role="current"]');
+        const titleElement = current.querySelector(".dfe-panel__title");
+        const actions = current.querySelector(".dfe-panel__actions");
 
         actions.replaceChildren(...buttons);
         titleElement.textContent = title || "";
@@ -100,7 +102,7 @@
     function setMergeAction(button) {
         const panel = ensurePanel();
         if (!panel) return;
-        const merge = panel.querySelector('[data-role="merge"]');
+        const merge = panel.querySelector('[data-dfe-role="merge"]');
         merge.replaceChildren(...(button ? [button] : []));
         merge.hidden = !button;
         updateVisibility();
@@ -112,12 +114,12 @@
     function showProgress({ ratio, text }) {
         const panel = ensurePanel();
         if (!panel) return;
-        const progress = panel.querySelector('[data-role="progress"]');
-        const track = progress.querySelector(".bec-progress__track");
-        const bar = progress.querySelector(".bec-progress__bar");
+        const progress = panel.querySelector('[data-dfe-role="progress"]');
+        const track = progress.querySelector(".dfe-progress__track");
+        const bar = progress.querySelector(".dfe-progress__bar");
         const indeterminate = typeof ratio !== "number";
 
-        progress.dataset.indeterminate = String(indeterminate);
+        progress.dataset.dfeIndeterminate = String(indeterminate);
         if (indeterminate) {
             track.removeAttribute("aria-valuenow");
             bar.style.removeProperty("transform");
@@ -127,7 +129,7 @@
             bar.style.transform = `scaleX(${clamped})`;
         }
         track.setAttribute("aria-valuetext", text);
-        progress.querySelector(".bec-progress__text").textContent = text;
+        progress.querySelector(".dfe-progress__text").textContent = text;
         progress.hidden = false;
         updateVisibility();
     }
@@ -135,7 +137,7 @@
     function hideProgress() {
         const panel = getPanel();
         if (!panel) return;
-        panel.querySelector('[data-role="progress"]').hidden = true;
+        panel.querySelector('[data-dfe-role="progress"]').hidden = true;
         updateVisibility();
     }
 
@@ -147,10 +149,10 @@
     function showMessage(tone, text, { autoHideMs = tone === "error" ? 0 : 5000 } = {}) {
         const panel = ensurePanel();
         if (!panel) return;
-        const message = panel.querySelector('[data-role="message"]');
+        const message = panel.querySelector('[data-dfe-role="message"]');
         if (messageTimer) clearTimeout(messageTimer);
 
-        message.dataset.tone = tone;
+        message.dataset.dfeTone = tone;
         message.setAttribute("role", tone === "error" ? "alert" : "status");
         const content = [];
         if (icons && tone !== "info") content.push(icons.create(tone === "error" ? "alert" : "check", { size: 14 }));
@@ -169,14 +171,14 @@
     function clearMessage() {
         const panel = getPanel();
         if (!panel) return;
-        const message = panel.querySelector('[data-role="message"]');
+        const message = panel.querySelector('[data-dfe-role="message"]');
         message.hidden = true;
         message.replaceChildren();
         updateVisibility();
     }
 
-    window.BetterEclassUtils = window.BetterEclassUtils || {};
-    window.BetterEclassUtils.textbookPanel = {
+    window.DefficaEclass = window.DefficaEclass || {};
+    window.DefficaEclass.textbookPanel = {
         createButton,
         setButtonState,
         setCurrentActions,

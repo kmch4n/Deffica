@@ -1,53 +1,53 @@
 /* Hallmark · component: textbook action panel · genre: modern-minimal · tone: utilitarian
- * theme: custom (host-matched; tokens in bec-tokens.css)
+ * theme: custom (host-matched; tokens in dfe-tokens.css)
  */
 
-/* Tokens live in bec-tokens.css; buttons, progress and messages in bec-controls.css. */
+/* Tokens live in dfe-tokens.css; buttons, progress and messages in dfe-controls.css. */
 
 /* ---- Panel ---------------------------------------------------------------- */
 
-.bec-panel {
+.dfe-panel {
     box-sizing: border-box;
-    margin: var(--bec-space-sm) var(--bec-space-2xs);
-    padding: var(--bec-space-md);
-    background: var(--bec-color-paper);
-    color: var(--bec-color-ink);
-    border: 1px solid var(--bec-color-rule);
-    border-radius: var(--bec-radius-panel);
+    margin: var(--dfe-space-sm) var(--dfe-space-2xs);
+    padding: var(--dfe-space-md);
+    background: var(--dfe-color-paper);
+    color: var(--dfe-color-ink);
+    border: 1px solid var(--dfe-color-rule);
+    border-radius: var(--dfe-radius-panel);
     display: grid;
-    gap: var(--bec-space-sm);
+    gap: var(--dfe-space-sm);
     min-width: 0;
 }
 
-.bec-panel[hidden],
-.bec-panel [hidden] {
+.dfe-panel[hidden],
+.dfe-panel [hidden] {
     display: none;
 }
 
-.bec-panel__section {
+.dfe-panel__section {
     display: grid;
-    gap: var(--bec-space-xs);
+    gap: var(--dfe-space-xs);
     min-width: 0;
 }
 
-.bec-panel__section + .bec-panel__section {
-    padding-top: var(--bec-space-sm);
-    border-top: 1px solid var(--bec-color-rule);
+.dfe-panel__section + .dfe-panel__section {
+    padding-top: var(--dfe-space-sm);
+    border-top: 1px solid var(--dfe-color-rule);
 }
 
-.bec-panel__title {
+.dfe-panel__title {
     margin: 0;
-    font-size: var(--bec-text-sm);
+    font-size: var(--dfe-text-sm);
     font-weight: 600;
     line-height: 1.4;
-    color: var(--bec-color-ink);
+    color: var(--dfe-color-ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.bec-panel__actions {
+.dfe-panel__actions {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--bec-space-2xs);
+    gap: var(--dfe-space-2xs);
 }

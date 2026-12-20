@@ -1,6 +1,11 @@
-// Add download button for attachments and prevent popup windows
-(function () {
+// FILE-004: opens attachment links in a new tab instead of e-class's small popup window.
+// FILE-005, FILE-006: adds save and preview buttons for attachments and PDF links.
+(async function () {
     "use strict";
+
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
 
     // Names may already be decoded by URLSearchParams; a literal "%" must not throw
     function safeDecodeURIComponent(value) {
@@ -18,7 +23,7 @@
         enableAttachmentTab: true,
         enableDirectDownload: true,
     };
-    const settingsAPI = window.BetterEclassUtils.settings;
+    const settingsAPI = DefficaEclass.settings;
 
     // Load settings
     settingsAPI.getSettings(["enableAttachmentTab", "enableDirectDownload", "debugMode"]).then((result) => {
@@ -60,7 +65,8 @@
 
         if (!isValidOrigin) return;
 
-        if (event.data && event.data.type === "betterEclass_quizPdfUrl") {
+        // ECORE-005: a message without the mark is not from this extension.
+        if (event.data && event.data.source === "__deffica_eclass" && event.data.type === "quizPdfUrl") {
             const { url, filename } = event.data;
             addButtonsToSidebar(url, filename);
         }
@@ -74,7 +80,9 @@
             const filename = safeDecodeURIComponent(urlParts[urlParts.length - 1]);
 
             const message = {
-                type: "betterEclass_quizPdfUrl",
+                // ECORE-005: the mark that tells this extension's frame messages apart.
+                source: "__deffica_eclass",
+                type: "quizPdfUrl",
                 url: pdfUrl,
                 filename: filename,
             };
@@ -95,17 +103,17 @@
                     }
                 }
             } catch (e) {
-                if (DEBUG) console.log("[BetterE-class] Error accessing button frame:", e);
+                if (DEBUG) console.log("[Deffica] Error accessing button frame:", e);
             }
 
             if (buttonFrame) {
                 buttonFrame.postMessage(message, "*");
             } else {
-                if (DEBUG) console.log("[BetterE-class] buttonFrame not found, skipping postMessage");
+                if (DEBUG) console.log("[Deffica] buttonFrame not found, skipping postMessage");
             }
             // Note: If button frame not found, isQuizPage check should prevent this from being called
         } catch (error) {
-            console.error("[BetterE-class] Error sending PDF to button frame:", error);
+            console.error("[Deffica] Error sending PDF to button frame:", error);
         }
     }
 
@@ -116,7 +124,7 @@
         if (!table) return;
 
         // Check if buttons already exist
-        if (document.querySelector(".betterEclass-quiz-download-btns")) return;
+        if (document.querySelector(".dfe-quiz-download-btns")) return;
 
         // Create a new row for buttons
         const tbody = table.querySelector("tbody");
@@ -125,9 +133,9 @@
         const newRow = document.createElement("tr");
         const cell = document.createElement("td");
         cell.setAttribute("colspan", "2");
-        cell.className = "bec-file-actions-cell";
+        cell.className = "dfe-file-actions-cell";
         cell.appendChild(
-            createFileActions(pdfUrl, filename, { layout: "labeled", className: "betterEclass-quiz-download-btns" }),
+            createFileActions(pdfUrl, filename, { layout: "labeled", className: "dfe-quiz-download-btns" }),
         );
         newRow.appendChild(cell);
 
@@ -274,7 +282,7 @@
                 if (!href) return;
 
                 // Skip if already processed
-                if (link.closest(".betterEclass-download-btns")) return;
+                if (link.closest(".dfe-download-btns")) return;
 
                 const url = new URL(href, window.location.origin);
                 const fileParam = url.searchParams.get("file");
@@ -308,7 +316,7 @@
         }
 
         // Check if button already exists
-        if (frameContainer.querySelector(".betterEclass-frame-download")) {
+        if (frameContainer.querySelector(".dfe-frame-download")) {
             return;
         }
 
@@ -316,7 +324,7 @@
         const actions = createFileActions(loaditUrl, decodedFileName, {
             layout: "floating",
             preview: false,
-            className: "betterEclass-frame-download",
+            className: "dfe-frame-download",
         });
 
         if (frameContainer.style.position === "" || frameContainer.style.position === "static") {
@@ -328,20 +336,20 @@
     function addDownloadButtonForLoaditLink(link, loaditUrl, filePath) {
         // Check if button already exists
         const parent = link.parentElement;
-        if (!parent || parent.querySelector(".betterEclass-download-btns")) {
+        if (!parent || parent.querySelector(".dfe-download-btns")) {
             return;
         }
 
         const decodedFileName = safeDecodeURIComponent(filePath.split("/").pop());
         parent.appendChild(
-            createFileActions(loaditUrl, decodedFileName, { layout: "block", className: "betterEclass-download-btns" }),
+            createFileActions(loaditUrl, decodedFileName, { layout: "block", className: "dfe-download-btns" }),
         );
     }
 
     function addDownloadButton(attachmentLink, downloadUrl) {
         // Check if button already exists
         const parent = attachmentLink.closest("td");
-        if (!parent || parent.querySelector(".betterEclass-download-btns")) {
+        if (!parent || parent.querySelector(".dfe-download-btns")) {
             return;
         }
 
@@ -350,14 +358,14 @@
         parent.appendChild(
             createFileActions(downloadUrl, decodedFileName, {
                 layout: "block",
-                className: "betterEclass-download-btns",
+                className: "dfe-download-btns",
             }),
         );
     }
 
     function addDownloadButtonForDirectLink(pdfLink, pdfUrl) {
         // Check if button already exists
-        if (pdfLink.nextElementSibling?.classList.contains("betterEclass-download-btns")) {
+        if (pdfLink.nextElementSibling?.classList.contains("dfe-download-btns")) {
             return;
         }
 
@@ -365,7 +373,7 @@
         const decodedFileName = safeDecodeURIComponent(urlPath.substring(urlPath.lastIndexOf("/") + 1));
         const actions = createFileActions(pdfUrl, decodedFileName, {
             layout: "block",
-            className: "betterEclass-download-btns",
+            className: "dfe-download-btns",
         });
         pdfLink.parentNode.insertBefore(actions, pdfLink.nextSibling);
     }
@@ -380,10 +388,10 @@
      * @returns {HTMLElement}
      */
     function createFileActions(url, fileName, { layout, preview = true, className = "" }) {
-        const controls = window.BetterEclassUtils.controls;
+        const controls = DefficaEclass.controls;
         const labeled = layout === "labeled";
         const container = document.createElement("div");
-        container.className = `bec-scope bec-file-actions bec-file-actions--${layout} ${className}`.trim();
+        container.className = `dfe-scope dfe-file-actions dfe-file-actions--${layout} ${className}`.trim();
         container.setAttribute("role", "group");
         container.setAttribute("aria-label", fileName);
 
@@ -398,7 +406,7 @@
                 icon: "saveAs",
                 label: "保存先を選ぶ",
                 title: "保存先と名前を選んで保存します",
-                run: () => requestBackground("downloadWithDialog", url, fileName),
+                run: () => requestBackground("eclass:downloadWithDialog", url, fileName),
             },
         ];
         if (preview) {
@@ -406,7 +414,7 @@
                 icon: "preview",
                 label: "プレビュー",
                 title: "新しいタブでプレビューします",
-                run: () => requestBackground("previewFile", url, fileName),
+                run: () => requestBackground("eclass:previewFile", url, fileName),
             });
         }
 
@@ -436,7 +444,7 @@
         return new Promise((resolve) => {
             chrome.runtime.sendMessage({ type, url: resolveAbsoluteUrl(url), filename: fileName }, (response) => {
                 const error = chrome.runtime.lastError?.message || response?.error || null;
-                if (error) console.error(`[BetterE-class] ${type} failed:`, error);
+                if (error) console.error(`[Deffica] ${type} failed:`, error);
                 resolve(error);
             });
         });
@@ -446,7 +454,7 @@
         const absoluteUrl = resolveAbsoluteUrl(url);
 
         // Intermediate pages return HTML, so let the background resolve the real file
-        if (needsHtmlExtraction(absoluteUrl)) return requestBackground("downloadDirect", url, fileName);
+        if (needsHtmlExtraction(absoluteUrl)) return requestBackground("eclass:downloadDirect", url, fileName);
 
         // Fetch the file with credentials to maintain session
         const response = await fetch(absoluteUrl, { credentials: "include" });

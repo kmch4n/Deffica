@@ -960,8 +960,8 @@
     }
 
     const root = typeof window !== "undefined" ? window : globalThis;
-    root.BetterEclassUtils = root.BetterEclassUtils || {};
-    root.BetterEclassUtils.hlsMp4 = {
+    root.DefficaEclass = root.DefficaEclass || {};
+    root.DefficaEclass.hlsMp4 = {
         parsePlaylist,
         isTransportStream,
         probeTsStreams,

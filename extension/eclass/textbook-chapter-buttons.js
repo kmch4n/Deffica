@@ -28,10 +28,10 @@
 
     // Store page information from JSON
     let pageInfo = null;
-    const settingsAPI = window.BetterEclassUtils.settings;
+    const settingsAPI = DefficaEclass.settings;
 
     function getPanel() {
-        return window.BetterEclassUtils.textbookPanel || null;
+        return DefficaEclass.textbookPanel || null;
     }
 
     // Report problems inside the action panel instead of blocking the page with alert().
@@ -143,7 +143,7 @@
      * @returns {boolean} true when the page was handled as a video
      */
     function downloadStreamPage(page, button, saveAs) {
-        const textbookVideo = window.BetterEclassUtils.textbookVideo;
+        const textbookVideo = DefficaEclass.textbookVideo;
         return Boolean(textbookVideo && textbookVideo.downloadPage(page, { button, saveAs }));
     }
 
@@ -152,7 +152,7 @@
         try {
             const jsonScript = document.querySelector("script#json-data");
             if (!jsonScript) {
-                if (DEBUG) console.log("[BetterE-class] JSON data not found");
+                if (DEBUG) console.log("[Deffica] JSON data not found");
                 return;
             }
 
@@ -160,7 +160,7 @@
             const textUrls = data.text_urls || {};
 
             if (DEBUG) {
-                console.log("[BetterE-class] === parsePageInfo START (v1.7.8-fix) ===");
+                console.log("[Deffica] === parsePageInfo START (v1.7.8-fix) ===");
             }
 
             pageInfo = {};
@@ -194,16 +194,16 @@
                     pageData.isPdf = extension === "pdf";
 
                     if (DEBUG) {
-                        console.log(`[BetterE-class] Page ${pageNum}: ${file} (${extension})`);
+                        console.log(`[Deffica] Page ${pageNum}: ${file} (${extension})`);
                     }
                 }
 
                 pageInfo[pageNum] = pageData;
             }
 
-            if (DEBUG) console.log("[BetterE-class] Parsed page info:", pageInfo);
+            if (DEBUG) console.log("[Deffica] Parsed page info:", pageInfo);
         } catch (error) {
-            console.error("[BetterE-class] Error parsing page info:", error);
+            console.error("[Deffica] Error parsing page info:", error);
         }
     }
 
@@ -245,7 +245,7 @@
                     const ext = getFileExtension(filename);
 
                     if (DEBUG) {
-                        console.log(`[BetterE-class] Found attachment for page ${pageNum}:`);
+                        console.log(`[Deffica] Found attachment for page ${pageNum}:`);
                         console.log(`  - Filename: ${filename}`);
                         console.log(`  - Extension (before): ${pageInfo[pageNum].fileExtension}`);
                         console.log(`  - Extension (extracted): ${ext}`);
@@ -269,7 +269,7 @@
         const currentRow = document.querySelector("#TOCLayout tr.bkkhaki[data-page]");
         if (currentRow) {
             const pageNum = currentRow.getAttribute("data-page");
-            if (DEBUG) console.log(`[BetterE-class] Current page from highlighted row: ${pageNum}`);
+            if (DEBUG) console.log(`[Deffica] Current page from highlighted row: ${pageNum}`);
             return pageNum;
         }
 
@@ -279,12 +279,12 @@
             if (jsonScript) {
                 const data = JSON.parse(jsonScript.textContent);
                 if (data.page) {
-                    if (DEBUG) console.log(`[BetterE-class] Current page from JSON (fallback): ${data.page}`);
+                    if (DEBUG) console.log(`[Deffica] Current page from JSON (fallback): ${data.page}`);
                     return String(data.page);
                 }
             }
         } catch (error) {
-            console.error("[BetterE-class] Error getting current page number:", error);
+            console.error("[Deffica] Error getting current page number:", error);
         }
         return null;
     }
@@ -304,7 +304,7 @@
 
         const currentPage = getCurrentPageNumber();
         if (!currentPage) {
-            if (DEBUG) console.log("[BetterE-class] Could not determine current page");
+            if (DEBUG) console.log("[Deffica] Could not determine current page");
             return;
         }
 
@@ -313,7 +313,7 @@
 
         const pageData = pageInfo[currentPage];
         if (!pageData || !pageData.hasFile) {
-            if (DEBUG) console.log(`[BetterE-class] Current page ${currentPage} has no file, hiding actions`);
+            if (DEBUG) console.log(`[Deffica] Current page ${currentPage} has no file, hiding actions`);
             panel.setCurrentActions(null, []);
             return;
         }
@@ -324,7 +324,7 @@
             createPreviewButton(),
         ]);
 
-        if (DEBUG) console.log(`[BetterE-class] Showing actions for page ${currentPage}`);
+        if (DEBUG) console.log(`[Deffica] Showing actions for page ${currentPage}`);
     }
 
     /**
@@ -349,7 +349,7 @@
     function observePageChanges() {
         const tocTable = document.querySelector("#TOCLayout");
         if (!tocTable) {
-            if (DEBUG) console.log("[BetterE-class] TOC table not found");
+            if (DEBUG) console.log("[Deffica] TOC table not found");
             return;
         }
 
@@ -359,7 +359,7 @@
                 if (mutation.type === "attributes" && mutation.attributeName === "class") {
                     const target = mutation.target;
                     if (target.tagName === "TR" && target.hasAttribute("data-page")) {
-                        if (DEBUG) console.log("[BetterE-class] Page change detected");
+                        if (DEBUG) console.log("[Deffica] Page change detected");
                         // Reset PDF URL when page changes
                         currentPdfUrl = null;
                         currentPdfFilename = null;
@@ -379,7 +379,7 @@
             subtree: true,
         });
 
-        if (DEBUG) console.log("[BetterE-class] Started observing page changes");
+        if (DEBUG) console.log("[Deffica] Started observing page changes");
     }
 
     // Listen for PDF URL from loadit.php frame
@@ -391,10 +391,11 @@
             return;
         }
 
-        if (event.data && event.data.type === "betterEclass_pdfUrl") {
+        // ECORE-005: a message without the mark is not from this extension.
+        if (event.data && event.data.source === "__deffica_eclass" && event.data.type === "pdfUrl") {
             currentPdfUrl = event.data.url;
             currentPdfFilename = event.data.filename;
-            if (DEBUG) console.log(`[BetterE-class] Received PDF URL:`, currentPdfUrl);
+            if (DEBUG) console.log(`[Deffica] Received PDF URL:`, currentPdfUrl);
         }
     });
 
@@ -415,7 +416,7 @@
                 const downloadUrl = target.selected ? target.selected.url : null;
 
                 if (DEBUG) {
-                    console.log("[BetterE-class] === Download URL Selection ===");
+                    console.log("[Deffica] === Download URL Selection ===");
                     console.log("  - fileDownloadUrl:", pageData.fileDownloadUrl || "(not set)");
                     console.log("  - currentPdfUrl:", currentPdfUrl || "(not set)");
                     console.log("  - fileUrl:", pageData.fileUrl || "(not set)");
@@ -429,19 +430,19 @@
                         return;
                     }
                     notifyError("ファイルURLが取得できませんでした。");
-                    if (DEBUG) console.error("[BetterE-class] No URL available for download");
+                    if (DEBUG) console.error("[Deffica] No URL available for download");
                     return;
                 }
 
                 const filename = getDownloadFilename(pageData, target.selected);
 
                 if (DEBUG) {
-                    console.log(`[BetterE-class] Downloading: ${downloadUrl}`);
+                    console.log(`[Deffica] Downloading: ${downloadUrl}`);
                 }
 
                 chrome.runtime.sendMessage(
                     {
-                        type: "downloadDirect",
+                        type: "eclass:downloadDirect",
                         url: downloadUrl,
                         filename: filename,
                         rejectStreamManifest: true,
@@ -452,7 +453,7 @@
                             return;
                         }
                         if (response && response.error) {
-                            console.error("[BetterE-class] Download error:", response.error);
+                            console.error("[Deffica] Download error:", response.error);
                             notifyError(`ダウンロードエラー: ${response.error}`);
                         }
                     },
@@ -484,19 +485,19 @@
                         return;
                     }
                     notifyError("ファイルURLが取得できませんでした。");
-                    if (DEBUG) console.error("[BetterE-class] No URL available for save");
+                    if (DEBUG) console.error("[Deffica] No URL available for save");
                     return;
                 }
 
                 const filename = getDownloadFilename(pageData, target.selected);
 
                 if (DEBUG) {
-                    console.log(`[BetterE-class] Save as: ${downloadUrl}`);
+                    console.log(`[Deffica] Save as: ${downloadUrl}`);
                 }
 
                 chrome.runtime.sendMessage(
                     {
-                        type: "downloadWithDialog",
+                        type: "eclass:downloadWithDialog",
                         url: downloadUrl,
                         filename: filename,
                         rejectStreamManifest: true,
@@ -507,7 +508,7 @@
                             return;
                         }
                         if (response && response.error) {
-                            console.error("[BetterE-class] Download error:", response.error);
+                            console.error("[Deffica] Download error:", response.error);
                             notifyError(`保存エラー: ${response.error}`);
                         }
                     },
@@ -547,7 +548,7 @@
 
                 if (!downloadUrl) {
                     notifyError("ファイルURLが取得できませんでした。");
-                    if (DEBUG) console.error("[BetterE-class] No URL available for preview");
+                    if (DEBUG) console.error("[Deffica] No URL available for preview");
                     return;
                 }
 
@@ -565,18 +566,18 @@
                 }
 
                 if (DEBUG) {
-                    console.log(`[BetterE-class] Preview: ${downloadUrl}`);
+                    console.log(`[Deffica] Preview: ${downloadUrl}`);
                 }
 
                 chrome.runtime.sendMessage(
                     {
-                        type: "previewFile",
+                        type: "eclass:previewFile",
                         url: downloadUrl,
                         filename: filename,
                     },
                     (response) => {
                         if (response && response.error) {
-                            console.error("[BetterE-class] Preview error:", response.error);
+                            console.error("[Deffica] Preview error:", response.error);
                             notifyError(`プレビューエラー: ${response.error}`);
                         }
                     },
@@ -632,12 +633,12 @@
                 // Find the parent row
                 const row = link.closest("tr[data-page]");
                 if (!row) {
-                    if (DEBUG) console.log("[BetterE-class] Could not find parent row for attachment");
+                    if (DEBUG) console.log("[Deffica] Could not find parent row for attachment");
                     return;
                 }
 
                 // Check if buttons already exist
-                if (row.querySelector(".betterEclass-attachment-btns")) {
+                if (row.querySelector(".dfe-attachment-btns")) {
                     return;
                 }
 
@@ -649,7 +650,7 @@
 
                 // Create button container
                 const buttonContainer = document.createElement("div");
-                buttonContainer.className = "bec-scope bec-row-actions betterEclass-attachment-btns";
+                buttonContainer.className = "dfe-scope dfe-row-actions dfe-attachment-btns";
                 buttonContainer.setAttribute("role", "group");
                 buttonContainer.setAttribute("aria-label", decodedFilename);
 
@@ -660,7 +661,7 @@
 
                 attachmentCell.appendChild(buttonContainer);
             } catch (error) {
-                console.error("[BetterE-class] Error processing attachment link:", error);
+                console.error("[Deffica] Error processing attachment link:", error);
             }
         });
     }
@@ -671,13 +672,13 @@
             () => {
                 chrome.runtime.sendMessage(
                     {
-                        type: "downloadDirect",
+                        type: "eclass:downloadDirect",
                         url: url,
                         filename: filename || "document.pdf",
                     },
                     (response) => {
                         if (response && response.error) {
-                            console.error("[BetterE-class] Download error:", response.error);
+                            console.error("[Deffica] Download error:", response.error);
                         }
                     },
                 );
@@ -691,13 +692,13 @@
             () => {
                 chrome.runtime.sendMessage(
                     {
-                        type: "downloadWithDialog",
+                        type: "eclass:downloadWithDialog",
                         url: url,
                         filename: filename || "document.pdf",
                     },
                     (response) => {
                         if (response && response.error) {
-                            console.error("[BetterE-class] Download error:", response.error);
+                            console.error("[Deffica] Download error:", response.error);
                         }
                     },
                 );
@@ -711,13 +712,13 @@
             () => {
                 chrome.runtime.sendMessage(
                     {
-                        type: "previewFile",
+                        type: "eclass:previewFile",
                         url: url,
                         filename: filename || "document.pdf",
                     },
                     (response) => {
                         if (response && response.error) {
-                            console.error("[BetterE-class] Preview error:", response.error);
+                            console.error("[Deffica] Preview error:", response.error);
                         }
                     },
                 );
@@ -733,7 +734,7 @@
         if (changes.debugMode) {
             settings.debugMode = changes.debugMode.newValue;
             DEBUG = changes.debugMode.newValue;
-            if (DEBUG) console.log("[BetterE-class] Debug mode enabled");
+            if (DEBUG) console.log("[Deffica] Debug mode enabled");
         }
     });
 })();

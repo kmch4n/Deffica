@@ -4,7 +4,7 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 function loadDownloadHelpers() {
-    const source = fs.readFileSync("extension/textbook-chapter-buttons.js", "utf8");
+    const source = fs.readFileSync("extension/eclass/textbook-chapter-buttons.js", "utf8");
     const exposedSource = source.replace(
         /\}\)\(\);\s*$/,
         "window.__textbookDownloadTest = { isStreamManifestUrl, selectDownloadTarget, getDownloadFilename };\n})();",
@@ -12,7 +12,7 @@ function loadDownloadHelpers() {
     const context = {
         URL,
         Array,
-        BetterEclassUtils: {
+        DefficaEclass: {
             settings: {
                 getSettings() {
                     return new Promise(() => {});
@@ -44,7 +44,7 @@ function loadDownloadHelpers() {
     return context.window.__textbookDownloadTest;
 }
 
-test("prefers a downloadable file over a higher-priority stream manifest", () => {
+test("FILE-007: prefers a downloadable file over a higher-priority stream manifest", () => {
     const helpers = loadDownloadHelpers();
     const result = helpers.selectDownloadTarget({
         fileDownloadUrl: "https://eclass.doshisha.ac.jp/webclass/file_down.php?file=master.m3u8",
@@ -56,7 +56,7 @@ test("prefers a downloadable file over a higher-priority stream manifest", () =>
     assert.equal(result.streamOnly, false);
 });
 
-test("reports stream-only content when every candidate is an m3u8 manifest", () => {
+test("FILE-007: reports stream-only content when every candidate is an m3u8 manifest", () => {
     const helpers = loadDownloadHelpers();
     const result = helpers.selectDownloadTarget({
         fileDownloadUrl: "https://eclass.doshisha.ac.jp/webclass/file_down.php?file=MASTER.M3U8",
@@ -67,14 +67,14 @@ test("reports stream-only content when every candidate is an m3u8 manifest", () 
     assert.equal(result.streamOnly, true);
 });
 
-test("keeps file names that contain a literal percent sign", () => {
+test("FILE-007: keeps file names that contain a literal percent sign", () => {
     const helpers = loadDownloadHelpers();
     const url = `https://eclass.doshisha.ac.jp/webclass/file_down.php?file_name=${encodeURIComponent("100%達成.pdf")}`;
 
     assert.equal(helpers.getDownloadFilename({}, { source: "fileDownloadUrl", url }), "100%達成.pdf");
 });
 
-test("still decodes file names that arrive double-encoded", () => {
+test("FILE-007: still decodes file names that arrive double-encoded", () => {
     const helpers = loadDownloadHelpers();
     const url = `https://eclass.doshisha.ac.jp/webclass/file_down.php?file_name=${encodeURIComponent(encodeURIComponent("資料.pdf"))}`;
 

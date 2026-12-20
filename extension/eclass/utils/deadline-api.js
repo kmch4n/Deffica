@@ -102,8 +102,8 @@
         return `${parts.month}/${parts.day}(${parts.weekday}) ${parts.hour}:${parts.minute}`;
     }
 
-    window.BetterEclassUtils = window.BetterEclassUtils || {};
-    window.BetterEclassUtils.deadlines = {
+    window.DefficaEclass = window.DefficaEclass || {};
+    window.DefficaEclass.deadlines = {
         URGENT_MS,
         parseServerDate,
         selectApproachingTasks,
