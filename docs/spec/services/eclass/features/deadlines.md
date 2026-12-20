@@ -141,7 +141,7 @@ e-class が出す締切の知らせ（`.course-contents-info` の要素）を、
 
 - テスト（`tests/eclass-deadline-highlight.test.js`）：「DUE-003: one list before the e-class block with short names」、「DUE-003: the standard notice text is not shown」、「DUE-003: another notice text is shown under the course name」、「DUE-003: without notices or with the switch off no list appears and fetch is never called」、「DUE-003: running twice leaves one list」
 - テスト（`tests/eclass-deadline-list.test.js`）：「DUE-003: keeps distinct deadline warnings from the same course」、「DUE-003: keeps separate linkless deadlines with identical warning text」、「DUE-003: removes repeated warnings with the same explicit assignment ID」、「DUE-003: keeps warnings with a shared link but no explicit assignment ID」、「DUE-003: keeps equal warning text when assignment links differ」、「DUE-003: renders course names and warnings as text instead of markup」
-- テスト（`tests/manifest.test.js`）：「DUE-003: no e-class script calls fetch in this unit」
+- テスト（`tests/manifest.test.js`）：「DUE-003, ECORE-008: fetch is called only by the four ECORE-008 sites」
 - 未確認：実際の e-class の締切課題リスト（確認の日は、締切が近い課題のある科目がトップページに出ていなかった）。テストだけで確かめた
 
 ### DUE-004 科目ごとの課題の締切を取りに行く
