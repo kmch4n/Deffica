@@ -264,7 +264,8 @@
                 const url = new URL(src, window.location.origin);
                 const fileParam = url.searchParams.get("file");
 
-                if (fileParam && fileParam.includes(".pdf")) {
+                // FILE-005: these buttons follow the download switch like the others.
+                if (settings.enableDirectDownload && fileParam && fileParam.includes(".pdf")) {
                     // Create a visual indicator/button near the frame or in a dedicated area
                     addDownloadButtonForFramedFile(frame, src, fileParam);
                 }
@@ -442,7 +443,10 @@
      */
     function requestBackground(type, url, fileName) {
         return new Promise((resolve) => {
-            chrome.runtime.sendMessage({ type, url: resolveAbsoluteUrl(url), filename: fileName }, (response) => {
+            const absoluteUrl = resolveAbsoluteUrl(url);
+            // ECORE-008: a URL that cannot be read is not sent.
+            if (!absoluteUrl) return resolve(refusalReason(url));
+            chrome.runtime.sendMessage({ type, url: absoluteUrl, filename: fileName }, (response) => {
                 const error = chrome.runtime.lastError?.message || response?.error || null;
                 if (error) console.error(`[Deffica] ${type} failed:`, error);
                 resolve(error);
@@ -452,9 +456,14 @@
 
     async function downloadFile(url, fileName) {
         const absoluteUrl = resolveAbsoluteUrl(url);
+        if (!absoluteUrl) return refusalReason(url);
 
         // Intermediate pages return HTML, so let the background resolve the real file
         if (needsHtmlExtraction(absoluteUrl)) return requestBackground("eclass:downloadDirect", url, fileName);
+
+        // ECORE-008, FILE-013: no direct request to DUET. The background checks what it is sent itself.
+        const refused = refusalReason(absoluteUrl);
+        if (refused) return refused;
 
         // Fetch the file with credentials to maintain session
         const response = await fetch(absoluteUrl, { credentials: "include" });
@@ -472,8 +481,23 @@
         return null;
     }
 
+    // Relative e-class URLs are relative to /webclass/.
+    function webclassBase() {
+        return `${window.location.origin}/webclass/`;
+    }
+
+    // Null when the URL cannot be read.
     function resolveAbsoluteUrl(url) {
-        return new URL(url, `${window.location.origin}/webclass/`).href;
+        try {
+            return new URL(url, webclassBase()).href;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    // ECORE-008: why the URL must not be used, or null.
+    function refusalReason(url) {
+        return DefficaEclass.duetGuard.refusalReason(url, webclassBase());
     }
 
     // Must match needsHtmlExtraction in background.js

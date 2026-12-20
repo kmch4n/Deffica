@@ -9,7 +9,15 @@ const TEXT_URL = "https://eclass.doshisha.ac.jp/webclass/txtbk_show_text.php?id=
 const QUIZ_URL = "https://eclass.doshisha.ac.jp/webclass/qstn_frame.php";
 const PDF_URL = "https://eclass.doshisha.ac.jp/webclass/data/course01/sample.pdf";
 const CONTENT = ["base/coex-reader.js", "eclass/utils/settings.js", "eclass/content.js"];
-const OPENER = ["base/coex-reader.js", "eclass/utils/settings.js", "eclass/attachment-opener.js"];
+// The save buttons need the last three parts when the download switch is on.
+const OPENER = [
+    "base/coex-reader.js",
+    "eclass/utils/settings.js",
+    "eclass/utils/icons.js",
+    "eclass/utils/controls.js",
+    "eclass/utils/duet-guard.js",
+    "eclass/attachment-opener.js",
+];
 
 test("FILE-002: rule 1 removes Content-Disposition on submitted reports", () => {
     const rules = JSON.parse(fs.readFileSync("extension/eclass/rules.json", "utf8"));
