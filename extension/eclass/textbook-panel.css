@@ -1,0 +1,53 @@
+/* Hallmark · component: textbook action panel · genre: modern-minimal · tone: utilitarian
+ * theme: custom (host-matched; tokens in bec-tokens.css)
+ */
+
+/* Tokens live in bec-tokens.css; buttons, progress and messages in bec-controls.css. */
+
+/* ---- Panel ---------------------------------------------------------------- */
+
+.bec-panel {
+    box-sizing: border-box;
+    margin: var(--bec-space-sm) var(--bec-space-2xs);
+    padding: var(--bec-space-md);
+    background: var(--bec-color-paper);
+    color: var(--bec-color-ink);
+    border: 1px solid var(--bec-color-rule);
+    border-radius: var(--bec-radius-panel);
+    display: grid;
+    gap: var(--bec-space-sm);
+    min-width: 0;
+}
+
+.bec-panel[hidden],
+.bec-panel [hidden] {
+    display: none;
+}
+
+.bec-panel__section {
+    display: grid;
+    gap: var(--bec-space-xs);
+    min-width: 0;
+}
+
+.bec-panel__section + .bec-panel__section {
+    padding-top: var(--bec-space-sm);
+    border-top: 1px solid var(--bec-color-rule);
+}
+
+.bec-panel__title {
+    margin: 0;
+    font-size: var(--bec-text-sm);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--bec-color-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bec-panel__actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--bec-space-2xs);
+}
