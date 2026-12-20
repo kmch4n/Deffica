@@ -20,10 +20,10 @@
 
 | # | 決めること | 選択肢（先頭が推奨） |
 | --- | --- | --- |
-| D1 | 仕様の受け入れ条件2つが、移植元の動きと合いません。(1) VIDEO-002「保存の途中にもう一度『保存』を押すと『別の動画を保存しています…』が出る」。処理中のボタンは押しても何も起きないので、押した同じ「保存」では文が出ません。「保存先」や、節を移って作り直された「保存」では出ます。(2) VIDEO-003「映像の PES を数個取り除くと『映像に途切れ』で失敗する」。PES を丸ごと取り除くと、元の映像の間隔も一緒に広がるので、移植元はそのまま保存します（同梱のテスト用の断片で確かめました）。PES の見出しを残して映像の中身だけを壊すと、この文で失敗します | A（推奨）：受け入れ条件の方を直す。(1) は「『保存先』を押すと出る」、(2) は「PES の見出しを残して中身を壊すと失敗する」。B：コードを変えて受け入れ条件に合わせる。移植元と動きが変わる |
+| D1 | 仕様の受け入れ条件2つが、移植元の動きと合いません。(1) VIDEO-002「保存の途中にもう一度『保存』を押すと『別の動画を保存しています…』が出る」。処理中のボタンは押しても何も起きないので、押した同じ「保存」では文が出ません。「保存先」や、節を移って作り直された「保存」では出ます。(2) VIDEO-003「映像の PES を数個取り除くと『映像に途切れ』で失敗する」。PES を丸ごと取り除くと、元の映像の間隔も一緒に広がるので、移植元はそのまま保存します（同梱のテスト用の断片で確かめました）。3個以上の PES の見出しを残して映像の中身だけを壊すと、この文で失敗します | A（推奨）：受け入れ条件の方を直す。(1) は「『保存先』を押すと出る」、(2) は「3個以上の PES の見出しを残して中身を壊すと失敗する」。B：コードを変えて受け入れ条件に合わせる。移植元と動きが変わる |
 | D2 | 動画の配信の一覧が親の一覧（画質ごとの一覧を並べたもの）のとき、移植元は同じ URL を2回取りに行きます。textbook-video.md の「確かめていないこと」が、Deffica で回数をどうするかを残しています | A（推奨）：移植元のとおり2回。B：1回にする。e-class へのリクエストが1つ減るが、移植元と動きが変わる |
 | D3 | 教材のファイルと動画の保存を実機で確かめるか。教材を開くこと、再生、節の移動は、学習の記録に残ることがあります。保存の確認では、教材のファイルと動画がこの PC のダウンロードに保存されます | A（推奨）：次の教材をあなたが選ぶ（1つで複数を兼ねてよい）。PDF の節がある教材、目次の行に添付がある教材、内容の画面に添付がある教材、動画の節が2つ以上ある視聴し終えた教材。確認は私が行い、保存されたファイルは残して場所を伝える。内容の画面の添付が見つかれば、5b の残りの FILE-004 も同じ回に確かめる。B：確かめず、「未確認」と書く |
-| D4 | 「保存先」の確認（FILE-010、VIDEO-002）は、Windows の保存の画面が出ます。私はキー入力を送らず画面も撮らないので、この画面を操作できません。保存した MP4 が最後まで再生されること（VIDEO-002、VIDEO-004）も、私には確かめられません | A（推奨）：画面が出たら、あなたが保存を押す。MP4 はあなたが再生して、映像と音声が最後まで出るかを教える。B：この部分は「未確認」と書く |
+| D4 | 「保存先」の確認（FILE-010、VIDEO-002）は、Windows の保存の画面が出ます。私はキー入力を送らず画面も撮らないので、この画面を操作できません。保存した MP4 が最後まで再生されること（VIDEO-002、VIDEO-004）も、私には確かめられません | A（推奨）：保存の画面はあなたが操作する。動画の「保存先」は利用者の操作でないと画面が開かないので、そのボタンもあなたが押す。MP4 はあなたが再生して、映像と音声が最後まで出るかを教える。B：この部分は「未確認」と書く |
 | D5 | 小テストの添付の保存（FILE-006、FILE-009）を実機で確かめるか。開くと受験が始まる小テストがあります | A（推奨）：成績にも受験回数にも影響せず、問題に PDF があり、解答の画面に添付がある小テストか課題を、あなたが1つ選ぶ。解答は入力も送信もしない。そういうものがなければ B になる。B：確かめず、「未確認」と書く |
 | D6 | BASE-004 の実機の確認は、DUET の遮断ルール `duet_guard` をいったん無効にします。無効の間は DUET を守るルールがありません | A（推奨）：DUET のタブをすべて閉じ、あなたが Service Worker の DevTools で無効にする（貼るコードは私が出す）。私が教材の「表示」を確かめ、終わったらすぐ有効に戻して `getEnabledRulesets` で2つあることを確かめる。B：行わず、「未確認」と書く |
 
@@ -146,14 +146,14 @@ Task 1 の逐語コピーから Task 3 の終わりまで、`node --test tests/*
 - [ ] **Step 2: 5b の変更を適用し直す。** `attachment-opener.js` に、5b の版の検知の判定と名前を適用する。`git diff <5b の版のコミット> -- extension/eclass/attachment-opener.js` が、行の追加と 5c で変える行だけであることを確かめる
 - [ ] **Step 3: グローバルの名前。** `eclass/background.js` を即時関数で包み、先頭の `importScripts` を消す（読み込みは Task 5 でルートの `background.js` が行う）。テストが中の関数を呼ぶときは、5b の QUIZ-004 と同じく、読み込むときに取り出しの1行を差し込む
 - [ ] **Step 4:** `DUE-003: no e-class script calls fetch in this unit` を、`DUE-003, ECORE-008: fetch is called only by the four ECORE-008 sites`（`fetch(` か `XMLHttpRequest` を含む e-class のファイルが、Global Constraints の4つだけ）に置き換える
-- [ ] **Step 5:** 移したテストの名前の頭に要件の ID を付ける（`FILE-010:`、`FILE-011:`、`ECORE-006:`、`DUE-004:`、`DUE-006:`、`FILE-007:`、`VIDEO-002:`〜`VIDEO-004:`）。`grep -niE "bec-|better[-_ ]?e[-_ ]?class"` が `extension/eclass/` で何も出ないことを確かめる。件名：`Rename the e-class save and deadline features`
+- [ ] **Step 5:** 移したテストの名前の頭に要件の ID を付ける（`FILE-010:`、`FILE-011:`、`ECORE-006:`、`DUE-004:`、`DUE-006:`、`FILE-007:`、`VIDEO-002:`〜`VIDEO-004:`）。`grep -nE "bec-|betterEclass[_-]|BetterEclassUtils|\[BetterE-class\]|better-eclass"` が `extension/eclass/` で何も出ないことを確かめる（`coex.betterEclass` とコメントの「BetterE-class」は残る）。件名：`Rename the e-class save and deadline features`
 
 ### Task 3: Extend the fake DOM
 
 **Files:**
 - Modify: `tests/eclass-dom.js`
 
-- [ ] **Step 1:** 次を足す。`window.fetch`（呼び出しを `url` と `options` で記録し、応答をテストが決める。`text`、`json`、`arrayBuffer`、`blob`）、`AbortController`、`chrome.runtime.sendMessage` の記録と応答と `lastError`、`showSaveFilePicker`（記録し、失敗させられる）、`location` の `href` と `origin`、`frameset` と `frame` 要素の解析と `tagName`、テキストノードの `nodeType`、`previousSibling`、`nextSibling`、`textContent` の代入、`style.position`、セレクター `td:nth-child(3)`、`[src*=…]`、`tree.load` で `../vendor/mux.js/mux-mp4.min.js` も読み込めること
+- [ ] **Step 1:** 次を足す。`window.fetch`（呼び出しを `url` と `options` で記録し、応答をテストが決める。`text`、`json`、`arrayBuffer`、`blob`）、`AbortController`、`chrome.runtime.sendMessage` の記録と応答と `lastError`、`showSaveFilePicker`（記録し、失敗させられる）、`location` の `href` と `origin`、`frameset` と `frame` 要素の解析と `tagName`、テキストノードの `nodeType`、`previousSibling`、`nextSibling`、`textContent` の代入、`style.position`、セレクター `td:nth-child(3)`、`[src*=…]`、`tree.load` で `vendor/mux.js/mux-mp4.min.js` も読み込めること
 - [ ] **Step 2:** 5b の `FILE-004: a quiz PDF link stays visible and nothing is posted` は、5c で動きが変わる。`enableDirectDownload` をオフにする形に直し、名前を `FILE-006: with the switch off the quiz PDF link stays visible and nothing is posted` にする
 - [ ] **Step 3:** すべてのテストが通ることを確かめる。見立てのページそのもののテストは足さない。件名：`Extend the fake DOM for the save features`
 
@@ -185,13 +185,16 @@ Task 1 の逐語コピーから Task 3 の終わりまで、`node --test tests/*
   - `FILE-011: each priority step picks its candidate`（仕様の7つの HTML）
   - `ECORE-008: a DUET url or a DUET link on the page reaches no fetch, download or tab`（大文字、ポート、末尾の `.`、相対の URL を含む）
   - `ECORE-006: the file name examples`
+  - `FILE-011: a DUET candidate is refused without picking the e-class link after it`
+  - `FILE-010: a refused download and a failed fetch return their error`
+  - `FILE-010: the debug log of a failure has no HTML`
   - `FILE-012: rules 1 and 2 are the only e-class rules and rule 2 matches _preview=1`
-  - `BASE-001: eclass types reach only the e-class handler and no other file adds an onMessage listener`
-  - `ECORE-004: every sendMessage type in extension/ is one of the five eclass types`
+  - `BASE-001: eclass types reach only the e-class handler, and no other service worker or popup file adds an onMessage listener`
+  - `ECORE-004: every sendMessage type in eclass/ and popup/ is one of the five eclass types`
   - `ECORE-004: the dark mode script ignores the unprefixed type`
 
   BASE-004 のテストは、`tests/manifest.test.js` と `tests/rulesets.test.js` の今のテストを使う。`tests/service-worker.test.js` には、読み込んだあと `eclass:previewFile` が保存の係に届くことを足す
-- [ ] **Step 2: 実装。** FILE-010 の手順1と手順2の最後で `refusalReason` を呼ぶ。`needsHtmlExtraction` の判定より先にメッセージの `url` を確かめる。移植元の `chrome.runtime.onMessage.addListener` は消して振り分け係に登録し、移したテストもそれに合わせる
+- [ ] **Step 2: 実装。** FILE-010 の手順1と手順2の最後で `refusalReason` を呼ぶ。`needsHtmlExtraction` の判定より先にメッセージの `url` を確かめる。移植元の `chrome.runtime.onMessage.addListener` は消して振り分け係に登録し、移したテストもそれに合わせる。移植元は直接の `.m3u8` を断るとき同期で応答して `false` を返すが、ECORE-004 が「非同期で応答する」と定めるので `true` を返し、移したテストの比較を直す（応答の中身は同じ）
 - [ ] **Step 3:** 件名：`Port the e-class save worker`
 
 ### Task 6: Attachment save buttons (FILE-005, FILE-006, FILE-013)
@@ -208,11 +211,13 @@ Task 1 の逐語コピーから Task 3 の終わりまで、`node --test tests/*
   - `FILE-005: no group on a frameset frame or a txt loadit link, and SAMPLE.PDF gets one`
   - `FILE-005: a pdf attachment with target=_blank gets two groups only with the tab switch on`
   - `FILE-005: with the switch off no group is added`
+  - `FILE-005: a pdf frame outside a frameset gets floating buttons without preview, and none with the switch off`
   - `FILE-005: an intermediate link is sent to the worker and nothing is fetched`
   - `FILE-005: a direct link is fetched with credentials and clicked with its file name, a 404 shows on the button`
   - `FILE-005: an error from the worker shows on the button`
   - `ECORE-008: a direct DUET link reaches neither fetch nor the worker`（`http://[x.pdf` のような読めない URL は「URL を読み取れなかったため…」）
   - `FILE-006: the question frame hides its link and the button frame gets one labelled group`
+  - `FILE-006: several pdf links give one group, and the text around each link is blanked`
   - `FILE-006: a marked message from another origin, or an unmarked one, adds nothing`
   - `FILE-006: the listener is there before the question frame posts`（Review Focus 1）
   - `FILE-013: fetch appears once in the content scripts of this document, after the DUET check`
@@ -231,6 +236,11 @@ Task 1 の逐語コピーから Task 3 の終わりまで、`node --test tests/*
   - `FILE-007: save sends the built url and name with rejectStreamManifest`
   - `FILE-007: a docx attachment is saved and preview is disabled without a message`
   - `FILE-007: an error response shows as an alert in the panel`
+  - `FILE-007: save-as sends downloadWithDialog and its error starts with 保存エラー`
+  - `FILE-007: preview sends previewFile and its error starts with プレビューエラー`
+  - `FILE-007: a streamOnly answer shows the streaming message`
+  - `FILE-007: without page data or a file url the panel says so`
+  - `FILE-007: moving to another section drops the received pdf url`
   - `FILE-007: with both switches off there is no panel`
   - `FILE-007: the providePDF page posts its link once to the chapter frame, and nothing without that frame`
   - `ECORE-005: a marked pdfUrl from the e-class origin is used, other origins and the BetterE-class form are not`
@@ -278,7 +288,7 @@ Task 1 の逐語コピーから Task 3 の終わりまで、`node --test tests/*
   - `VIDEO-003: damaged video frames are reported as a gap`
   - `VIDEO-003: audio shorter than video is reported`（`#EXTINF` が整数の一覧で）
   - `VIDEO-003: the movie duration is the later end`
-- [ ] **Step 4: テスト（VIDEO-002、VIDEO-004）。** textbook-video.md の受け入れ条件の章のフレームで書く。
+- [ ] **Step 4: テスト（VIDEO-002、VIDEO-004）。** textbook-video.md の受け入れ条件の章のフレームで書く。VIDEO-004 の不一致の条件は 1920×1080・48kHz・ステレオと 1920×1200・32kHz・モノラルの断片が要り、移したテストの断片（160×90 など）では作れないので、`ffmpeg` で黒い画面と無音の短い断片を `tests/fixtures/hls/h`、`i` に作る（作ったコマンドはテストのコメントに書く）。
   - `VIDEO-002: save clicks a link named after the section and reports it`
   - `VIDEO-002: the highest bandwidth variant is used, fetched as D2 says`
   - `VIDEO-002: a segment is retried twice, then fails with HTTP 500; an HTML body fails`
@@ -306,10 +316,10 @@ Task 1 の逐語コピーから Task 3 の終わりまで、`node --test tests/*
   - `DUE-004: a non-array, HTTP 500, HTML or a thrown fetch fails only that course`
   - `DUE-004: only open tasks due within seven days are picked`
   - `ECORE-008: the deadline url is checked before the fetch`
-  - `DUE-005:` 仕様の受け入れ条件のうち、5a のテストにないもの（全部提出済みで一覧が消える、全部失敗で変わらない、取得の間に消した一覧は戻らない）
+  - `DUE-005:` 仕様の受け入れ条件のうち、5a のテストにないもの（未提出の課題の並びと件数、全部提出済みで一覧が消える、101 が失敗して 102 が成功すると 102 の行のあとに 101 の詳細のない行が2つ並ぶ、取得の間に消した一覧は戻らない）
   - `DUE-006: the remaining time formats and the due date`
   - `DUE-006: rewrites every minute and marks urgent rows without fetching`
-- [ ] **Step 2: 実装。** `fetch` の前に `refusalReason(url.href)` を呼び、理由があれば例外にする（その科目の失敗になる）
+- [ ] **Step 2: 実装。** 移した deadline-api のテストの文脈にも `duet-guard.js` を読み込む。`fetch` の前に `refusalReason(url.href)` を呼び、理由があれば例外にする（その科目の失敗になる）
 - [ ] **Step 3:** 件名：`Fetch course deadlines on the e-class top page`
 
 ### Task 11: Wire the manifest (rows E11, E14, E16, E17〜E19)
@@ -317,7 +327,7 @@ Task 1 の逐語コピーから Task 3 の終わりまで、`node --test tests/*
 **Files:**
 - Modify: `extension/manifest.json`、`tests/manifest.test.js`
 
-js と css の名前は `extension/eclass/` の下のもの（mux.js は `vendor/mux.js/`）、`E` は `*://eclass.doshisha.ac.jp` です。版と権限は変えません。
+js と css の名前は `extension/eclass/` の下のもの（mux.js だけは `extension/vendor/` の下）、`E` は `*://eclass.doshisha.ac.jp` です。版と権限は変えません。
 
 | 行 | matches | run_at | all_frames | js | css |
 | --- | --- | --- | --- | --- | --- |
@@ -332,7 +342,7 @@ js と css の名前は `extension/eclass/` の下のもの（mux.js は `vendor
   - `ECORE-008: every row that loads a fetching script loads duet-guard.js before it`
   - `DUE-003, ECORE-008: fetch is called only by the four ECORE-008 sites` に、4つが `duetGuard` を参照することを足す
   - `COEX-003: every script a top page receives runs in one context` と、教材と小テストのフレームの並びに、足した行を含める
-- [ ] **Step 2:** 行を足す。`tests/manifest.test.js` の行の位置で比べている箇所（`eclassRows.slice(2, 5)`、`slice(5, 8)`、`slice(8, 13)`、`slice(13)`）は、足した行に合わせて直す。すべてのテスト、`node --check`、Prettier の確認、`node tools/build-zip.js` が通ることを確かめる。件名：`Run the save and deadline features on e-class pages`
+- [ ] **Step 2:** 行を足す。`tests/manifest.test.js` の行の位置で比べている箇所（`eclassRows.slice(2, 5)`、`slice(5, 8)`、`slice(8, 13)`、`slice(13)`）は、足した行に合わせて直す。章のフレームの `message` のリスナーの数を比べる箇所は、1 から 2 に直す（`textbook-chapter-buttons.js` が足すため）。すべてのテスト、`node --check`、Prettier の確認、`node tools/build-zip.js` が通ることを確かめる。件名：`Run the save and deadline features on e-class pages`
 
 ### Task 12: Documents that do not depend on the real-Chrome checks
 
@@ -365,6 +375,7 @@ js と css の名前は `extension/eclass/` の下のもの（mux.js は `vendor
 - 保存されたファイルは開かず、件数、拡張子、大きさが0でないことだけを調べる。ファイル名は記録にも出力にも書かない
 - フレームの中は、いちばん上のページの `javascript_tool` から `frames[...]` をたどって、要素の数、クラス、URL の形だけを読む
 - Windows の保存の画面が出る操作は、押す前にあなたに声をかける（D4）
+- Deffica だけが有効な R1～R9 の画面では、Deffica が足した要素のクラス名、ID、`data-` 属性が `dfe-` で始まることも調べる（BASE-003）
 
 ### Checks, in this order
 
@@ -380,7 +391,7 @@ js と css の名前は `extension/eclass/` の下のもの（mux.js は `vendor
 | R8 | 選んだ小テストか課題：左の列の「ダウンロード」と、解答の画面の添付の「保存」で、ダウンロードが増える | FILE-006、FILE-009 | D5 |
 | R9 | 締切が7日以内の課題がある日のトップページ：科目の数だけ `score_summary_table/contents` へのリクエストが出て、2分待っても増えない。一覧に課題の名前、残り時間、締切が出る | DUE-004〜DUE-006 | |
 | R10 | DUET のタブを閉じ、`duet_guard` を無効にして教材の「表示」で PDF がタブの中に表示される。有効に戻し、ルールセットが2つであることを確かめる | BASE-004 | D6 |
-| R11 | BetterE-class と Deffica を両方有効にして、トップページと教材を開き、`dfe-` の付いた要素が0であること。終わったら BetterE-class を無効に戻す | COEX-003、BASE-003 | D3 |
+| R11 | BetterE-class と Deffica を両方有効にして、トップページと教材を開き、`dfe-` の付いた要素が0であること。締切のリクエストが科目ごとに1回（BetterE-class の分）だけで、Deffica の分が増えないこと。終わったら BetterE-class を無効に戻す | COEX-003、BASE-003 | D3 |
 | R12 | 片付け：3つの拡張機能と設定を、始める前の記録のとおりに戻す | | |
 
 ## Acceptance criteria map
@@ -398,4 +409,5 @@ js と css の名前は `extension/eclass/` の下のもの（mux.js は `vendor
 | VIDEO-002〜VIDEO-004、VIDEO-008 | 9、11 | R6、R7 |
 | DUE-004〜DUE-006 | 10、11 | R9 |
 | BASE-001、BASE-004 | 5 | R1、R10 |
-| BASE-003、COEX-003（5c の部分） | 2、4、11 | R11 |
+| BASE-003（5c の部分） | 2、11 | R1～R9 |
+| COEX-003（5c の部分） | 4、11 | R11 |
