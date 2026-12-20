@@ -391,7 +391,7 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 
 Q-ECORE-1〜Q-ECORE-8 は、機能の目録（[README.md](README.md)）の「文書とコードの食い違い」の各項に1つずつ対応します。どれも、コードの動きを残すことを勧めます（[../../product.md](../../product.md) の「含める機能」のとおり、機能を減らさずに移すため）。Q-ECORE-9 と Q-ECORE-10 は、Deffica で決め直す必要がある項目です。Q-ECORE-11 と Q-ECORE-12 は、この文書を書くときにコードを読んで見つけた、e-class の P-2 と P-3 に関わる項目です。Q-ECORE-13 は、ECORE-005 で BetterE-class にない名前の付け方を案にしたものです。Q-ECORE-14 は、ECORE-008 の確かめをリダイレクトがすり抜ける問題で、`FILE` と `VIDEO` の要件を書くときに見つけました。
 
-どれも、メンテナーが段階 1 の受け入れ（`Accepted` にするかの確認）のときに決めます。2026-12-11 に、Q-ECORE-1〜Q-ECORE-12 は勧める答えのとおりに、Q-ECORE-13 と Q-ECORE-14 は案のとおりに決まりました。各機能の仕様は、その答えで書いています。Q-ECORE-14 の決定は、2026-12-12 にメンテナーが取り消しました（Q-ECORE-14 の末尾。ECORE-009 は `Deprecated`）。
+どれも、メンテナーが段階 1 の受け入れ（`Accepted` にするかの確認）のときに決めます。2026-12-11 に、Q-ECORE-1〜Q-ECORE-12 は勧める答えのとおりに、Q-ECORE-13 と Q-ECORE-14 は案のとおりに決まりました。各機能の仕様は、その答えで書いています。Q-ECORE-14 の決定は、2026-12-12 にメンテナーが取り消しました（Q-ECORE-14 の末尾。ECORE-009 は `Deprecated`）。Q-ECORE-15 は段階 5c の実装のレビューで足したもので、まだ決まっていません。
 
 ### Q-ECORE-1 設定のない機能と、レポートの直接閲覧
 
@@ -586,3 +586,12 @@ e-class には、外のサイトへ転送するリンク `loadit.php?action=redi
 補足（2026-12-11）：この決定の規則は ECORE-009 に書いた。送る前の URL の確かめ（ECORE-008）は `Accepted` にし、ECORE-009 だけを、選択肢 D の観察まで `Draft` にしている。ECORE-009 を使う要件は `Accepted` にし、ECORE-009 が `Accepted` になるまでその経路を出さないことを、それぞれに注記した。
 
 決定の取り消し（2026-12-12、メンテナー）：プロジェクトの目標は BetterE-class v1.8.4 の動きをそのまま引き継ぐことなので、上の決定（選択肢 A と B）を取り消した。ECORE-009 は `Deprecated` にした。`fetch` は BetterE-class と同じく既定のままで、`redirect` を指定せず、`loadit.php?action=redirect` のリンクも断らない。ECORE-008（送る前の URL の確かめ）は変えない。残る危険（e-class の URL が DUET の URL へリダイレクトすること）は、BetterE-class と同じく受け入れる。これを防ぐ案は、改善の案として GitHub の Issue #15 に残す。選択肢 D の観察は、ECORE-009 を `Accepted` にするためのものだったので、その目的では行わない。上の本文と決定は、経緯として残す。
+
+### Q-ECORE-15 ホストのない URL の確かめ
+
+ECORE-008 は、ホストが `duet.doshisha.ac.jp` の URL を DUET の URL とします。`view-source:https://duet.doshisha.ac.jp/…` のような URL は、URL を解析するとホストが空になるため、この確かめを通ります。たとえば中間ページに `view-source:` の DUET のリンクがあると、「プレビュー」で `chrome.tabs.create` にその URL が渡ります。Chrome がその URL を開いて DUET へリクエストを送るかは、確かめていません。送る場合は、DUET からログアウトされることがあります。e-class のページがそのようなリンクを持つ例は、見つかっていません。
+
+- 選択肢 A（勧める）：保存の係が、`http:` と `https:` 以外の URL を断る。BetterE-class と動きが変わる
+- 選択肢 B：今のまま、ホストの確かめだけにする
+
+決定: （未決。ECORE-008 は今の文のとおりに実装した。A に決まれば確かめを足す）
