@@ -671,63 +671,43 @@
     }
 
     function createDownloadButtonForAttachment(url, filename) {
-        return createPanelButton(
-            { icon: "download", label: `${filename || "添付ファイル"}をダウンロード`, variant: "icon" },
-            () => {
-                chrome.runtime.sendMessage(
-                    {
-                        type: "eclass:downloadDirect",
-                        url: url,
-                        filename: filename || "document.pdf",
-                    },
-                    (response) => {
-                        if (response && response.error) {
-                            console.error("[Deffica] Download error:", response.error);
-                        }
-                    },
-                );
-            },
+        return createAttachmentButton("download", `${filename || "添付ファイル"}をダウンロード`, () =>
+            requestBackground("eclass:downloadDirect", url, filename || "document.pdf"),
         );
     }
 
     function createSaveAsButtonForAttachment(url, filename) {
-        return createPanelButton(
-            { icon: "saveAs", label: `${filename || "添付ファイル"}を保存先を選んで保存`, variant: "icon" },
-            () => {
-                chrome.runtime.sendMessage(
-                    {
-                        type: "eclass:downloadWithDialog",
-                        url: url,
-                        filename: filename || "document.pdf",
-                    },
-                    (response) => {
-                        if (response && response.error) {
-                            console.error("[Deffica] Download error:", response.error);
-                        }
-                    },
-                );
-            },
+        return createAttachmentButton("saveAs", `${filename || "添付ファイル"}を保存先を選んで保存`, () =>
+            requestBackground("eclass:downloadWithDialog", url, filename || "document.pdf"),
         );
     }
 
     function createPreviewButtonForAttachment(url, filename) {
-        return createPanelButton(
-            { icon: "preview", label: `${filename || "添付ファイル"}をプレビュー`, variant: "icon" },
-            () => {
-                chrome.runtime.sendMessage(
-                    {
-                        type: "eclass:previewFile",
-                        url: url,
-                        filename: filename || "document.pdf",
-                    },
-                    (response) => {
-                        if (response && response.error) {
-                            console.error("[Deffica] Preview error:", response.error);
-                        }
-                    },
-                );
-            },
+        return createAttachmentButton("preview", `${filename || "添付ファイル"}をプレビュー`, () =>
+            requestBackground("eclass:previewFile", url, filename || "document.pdf"),
         );
+    }
+
+    // FILE-008 (Q-FILE-4): a row button shows that it is working, and why it failed, like FILE-005's buttons.
+    function createAttachmentButton(icon, label, send) {
+        return createPanelButton({ icon, label, variant: "icon" }, async (_event, button) => {
+            const { setButtonState } = getPanel();
+            setButtonState(button, "busy");
+            const error = await send().catch((caught) => caught.message || String(caught));
+            setButtonState(button, error ? "error" : "idle");
+            button.title = error ? `できませんでした: ${error}` : label;
+        });
+    }
+
+    // Ask background.js to handle a file. Resolves with an error message, or null on success.
+    function requestBackground(type, url, filename) {
+        return new Promise((resolve) => {
+            chrome.runtime.sendMessage({ type, url, filename }, (response) => {
+                const error = chrome.runtime.lastError?.message || response?.error || null;
+                if (error) console.error(`[Deffica] ${type} failed:`, error);
+                resolve(error);
+            });
+        });
     }
 
     // Monitor for changes in settings
