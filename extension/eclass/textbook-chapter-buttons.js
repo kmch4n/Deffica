@@ -328,7 +328,7 @@
     }
 
     /**
-     * Read the TOC row label, e.g. "第1節 2-1-2026福祉経済1-1-1再掲".
+     * Read the TOC row label, e.g. "第1節 2-1-2026〇〇学1-1-1再掲".
      * @param {string} page
      * @returns {string}
      */

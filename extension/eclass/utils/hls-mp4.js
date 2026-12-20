@@ -809,7 +809,7 @@
 
         sections.forEach((section, index) => {
             const label = sections.length > 1 ? `${index + 1}本目の動画` : "動画";
-            // The section's own title (e.g. "第1節 講義の概要") reads better in a mismatch report.
+            // The section's own title (e.g. "第1節 〇〇の概要") reads better in a mismatch report.
             const name = section.label || label;
 
             const streams = probeTsStreams(section.segments);

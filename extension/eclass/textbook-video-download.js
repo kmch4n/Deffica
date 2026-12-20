@@ -57,7 +57,7 @@
             .filter(Boolean);
     }
 
-    // "第2節「統計学と確率論」", used to point at a section in error messages.
+    // "第2節「〇〇の基礎」", used to point at a section in error messages.
     function sectionLabel(page) {
         const title = getRowTitle(page.page);
         return title ? `第${page.page}節「${title}」` : `第${page.page}節`;

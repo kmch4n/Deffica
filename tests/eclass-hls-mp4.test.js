@@ -158,7 +158,7 @@ test("VIDEO-002: picks the highest-bandwidth variant from a master playlist", ()
 test("VIDEO-002: builds safe MP4 filenames", () => {
     const { hlsMp4 } = loadHlsMp4();
 
-    assert.equal(hlsMp4.toMp4Filename("2-1-福祉経済1-1-1再掲"), "2-1-福祉経済1-1-1再掲.mp4");
+    assert.equal(hlsMp4.toMp4Filename("2-1-〇〇学1-1-1再掲"), "2-1-〇〇学1-1-1再掲.mp4");
     assert.equal(hlsMp4.toMp4Filename("講義/第２回:資料　前半.m3u8"), "講義_第２回_資料 前半.mp4");
     assert.equal(hlsMp4.toMp4Filename(""), "video.mp4");
 });
@@ -224,13 +224,13 @@ test("VIDEO-004: keeps avc1 when every video shares the same parameter sets", ()
 test("VIDEO-004: refuses to merge videos with different resolutions and names both sizes", () => {
     const { hlsMp4, muxjs } = loadHlsMp4();
     const sections = [
-        { ...loadFixtureSection(hlsMp4, "a"), label: "第1節 講義の概要" },
-        { ...loadFixtureSection(hlsMp4, "d"), label: "第2節 統計学と確率論" },
+        { ...loadFixtureSection(hlsMp4, "a"), label: "第1節 〇〇の概要" },
+        { ...loadFixtureSection(hlsMp4, "d"), label: "第2節 〇〇の基礎" },
     ];
 
     assert.throws(() => hlsMp4.transmuxSections(sections, muxjs), {
         message:
-            "動画ごとに画面の大きさが異なるため結合できません（第1節 講義の概要は160×90、第2節 統計学と確率論は128×72）。保存ボタンで1本ずつ保存してください",
+            "動画ごとに画面の大きさが異なるため結合できません（第1節 〇〇の概要は160×90、第2節 〇〇の基礎は128×72）。保存ボタンで1本ずつ保存してください",
     });
 });
 
@@ -262,10 +262,10 @@ test("VIDEO-004: groups each section's values when size and audio both differ", 
 
     assert.equal(
         hlsMp4.describeMismatch(
-            { name: "第1節「講義の概要」", description: describe("1920×1080", "48kHz・ステレオ") },
-            { name: "第2節「統計学と確率論」", description: describe("1920×1200", "32kHz・モノラル") },
+            { name: "第1節「〇〇の概要」", description: describe("1920×1080", "48kHz・ステレオ") },
+            { name: "第2節「〇〇の基礎」", description: describe("1920×1200", "32kHz・モノラル") },
         ),
-        "動画ごとに画面の大きさと音声の形式が異なるため結合できません（第1節「講義の概要」は1920×1080・48kHz・ステレオ、第2節「統計学と確率論」は1920×1200・32kHz・モノラル）。保存ボタンで1本ずつ保存してください",
+        "動画ごとに画面の大きさと音声の形式が異なるため結合できません（第1節「〇〇の概要」は1920×1080・48kHz・ステレオ、第2節「〇〇の基礎」は1920×1200・32kHz・モノラル）。保存ボタンで1本ずつ保存してください",
     );
 });
 

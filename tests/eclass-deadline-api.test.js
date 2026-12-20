@@ -91,10 +91,10 @@ test("DUE-004: requests the course's contents and rejects non-numeric course IDs
         requested = { url, options };
         return { ok: true, json: async () => [content({})] };
     });
-    const tasks = await fetchApproachingTasks("2616002335055", NOW);
+    const tasks = await fetchApproachingTasks("1000000000001", NOW);
     assert.equal(
         requested.url,
-        "https://eclass.example.test/webclass/ip_mods.php/plugin/score_summary_table/contents?group_id=2616002335055",
+        "https://eclass.example.test/webclass/ip_mods.php/plugin/score_summary_table/contents?group_id=1000000000001",
     );
     assert.equal(requested.options.credentials, "same-origin");
     assert.equal(tasks.length, 1);
