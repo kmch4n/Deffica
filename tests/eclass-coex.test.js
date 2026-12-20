@@ -259,3 +259,146 @@ test("COEX-003: with unknown the 5b features run on the same pages", async () =>
         assert.ok(ran(page), script);
     }
 });
+
+// The parts only define functions, so every script of unit 5c gets all of them.
+const PARTS_5C = [...PARTS_5B, "eclass/textbook-panel.js"];
+
+// The chapter list of a textbook: one section with an attachment, and two video sections.
+const CHAPTER = {
+    url: `${WEBCLASS}/txtbk_show_chapter.php`,
+    name: "webclass_chapter",
+    html:
+        '<div><table id="TOCLayout"><tbody><tr class="bkkhaki" data-page="1"><td>第1節</td>' +
+        '<td><a href="file_down.php?file_name=a.pdf">資料A</a></td></tr></tbody></table></div>' +
+        '<script id="json-data" type="application/json">{"contents_url":"/webclass/data/",' +
+        '"text_urls":{"1":"loadit.php?file=a.m3u8","2":"loadit.php?file=b.m3u8"}}</script>',
+};
+
+// Each feature script of unit 5c, the frames it acts in, the frames it is loaded into, and how they show that
+// it ran.
+const FEATURES_5C = {
+    "eclass/textbook-chapter-buttons.js": {
+        frames: [CHAPTER],
+        targets: ["webclass_chapter"],
+        ran: (tree) => tree.frame("webclass_chapter").document.querySelector(".dfe-attachment-btns") !== null,
+    },
+    "eclass/textbook-loadit-extractor.js": {
+        frames: [
+            CHAPTER,
+            {
+                url: `${WEBCLASS}/loadit.php?file=a.pdf`,
+                name: "webclass_content",
+                html: '<a href="a.pdf" target="_blank">別ウィンドウ</a>',
+            },
+        ],
+        targets: ["webclass_content"],
+        ran: (tree) => tree.top.posts.some((post) => post.to === "webclass_chapter" && post.data.type === "pdfUrl"),
+    },
+    "eclass/textbook-video-download.js": {
+        frames: [CHAPTER],
+        targets: ["webclass_chapter"],
+        settings: { enableVideoMergeDownload: true },
+        ran: (tree) => tree.frame("webclass_chapter").document.getElementById("dfe-video-merge-download") !== null,
+    },
+    "eclass/quiz-attachment-buttons.js": {
+        frames: [
+            {
+                url: `${WEBCLASS}/dqstn_answer.php`,
+                name: "answer",
+                html: '<p><a href="file_down.php?file_name=a.pdf" target="download">a.pdf</a></p>',
+            },
+            { url: `${WEBCLASS}/dqstn_button.php`, name: "button", html: "" },
+        ],
+        targets: ["answer"],
+        ran: (tree) => tree.frame("answer").document.querySelector(".dfe-attachment-btns") !== null,
+    },
+    // The save parts: a PDF link sent from the question frame to the button frame, and a loadit.php link.
+    "eclass/attachment-opener.js": {
+        frames: [
+            {
+                url: `${WEBCLASS}/dqstn_button.php`,
+                name: "button",
+                html: '<table align="CENTER"><tbody><tr><td>Q.1</td></tr></tbody></table>',
+            },
+            {
+                url: `${WEBCLASS}/loadit.php?file=a.pdf`,
+                name: "question",
+                html: '<p><a href="a.pdf" target="_blank">a</a></p><p><a href="loadit.php?file=b.pdf">資料B</a></p>',
+            },
+        ],
+        targets: ["button", "question"],
+        ran: (tree) =>
+            tree.frame("button").document.querySelector(".dfe-quiz-download-btns") !== null &&
+            tree.frame("question").document.querySelector(".dfe-download-btns") !== null,
+    },
+};
+
+// The globals of a frame, with what the extension's namespace holds.
+const globalsOf = (page) => [
+    ...Object.keys(page.window),
+    ...Object.keys(page.window.DefficaEclass).map((key) => `DefficaEclass.${key}`),
+];
+
+async function run5c(script, betterEclass, { readyState = "complete" } = {}) {
+    const { frames, targets, settings = {} } = FEATURES_5C[script];
+    const storage = { [COEX_KEY]: { betterDuet: "absent", betterEclass }, [SETTINGS_KEY]: settings };
+    const tree = createFrames({ html: "", frames }, { storage });
+    // A script may act on another frame than its own, so every frame is watched.
+    const pages = [tree.top, ...frames.map(({ name }) => tree.frame(name))];
+    const changes = [];
+    pages.forEach((page) => {
+        const watcher = new page.window.MutationObserver((records) =>
+            changes.push(...records.map((r) => `${r.type} ${r.target.localName} ${r.attributeName ?? ""}`)),
+        );
+        watcher.observe(page.document.documentElement, { childList: true, subtree: true, attributes: true });
+    });
+    const loaded = targets.map((name) => tree.frame(name));
+    const added = loaded.map((page) => {
+        page.document.readyState = readyState;
+        load(page, PARTS_5C);
+        const before = globalsOf(page);
+        load(page, [script]);
+        return () => globalsOf(page).filter((key) => !before.includes(key));
+    });
+    await tree.advance(61000);
+    return { tree, pages, loaded, changes, globals: added.flatMap((read) => read()) };
+}
+
+test("COEX-003: with BetterE-class enabled no 5c script touches the page, storage or listeners", async () => {
+    assert.equal(Object.keys(FEATURES_5C).length, 5);
+    for (const script of Object.keys(FEATURES_5C)) {
+        for (const readyState of ["complete", "loading"]) {
+            const { tree, pages, loaded, changes, globals } = await run5c(script, "enabled", { readyState });
+            const label = `${script} (${readyState})`;
+
+            assert.deepEqual(changes, [], label);
+            pages.forEach((page) => assert.deepEqual(registered(page), NONE, label));
+            assert.deepEqual(globals, [], label);
+            assert.deepEqual(tree.top.storage.sets, [], label);
+            assert.deepEqual(tree.top.storage.removes, [], label);
+            assert.deepEqual(
+                tree.top.storage.gets,
+                loaded.map(() => COEX_KEY),
+                label,
+            );
+            assert.deepEqual(tree.top.pageStorage.calls, [], label);
+            assert.deepEqual(tree.top.posts, [], label);
+            loaded.forEach((page) => {
+                assert.deepEqual(page.opened, [], label);
+                assert.deepEqual(page.logs, [], label);
+                assert.deepEqual(page.network.calls, [], label);
+                assert.deepEqual(page.runtime.sent, [], label);
+                assert.deepEqual(page.picker.calls, [], label);
+            });
+        }
+    }
+});
+
+// Without this, the test above would also pass on pages that the scripts never act on.
+test("COEX-003: with unknown the 5c features run on the same pages", async () => {
+    for (const [script, { ran }] of Object.entries(FEATURES_5C)) {
+        const { tree } = await run5c(script, "unknown");
+
+        assert.ok(ran(tree), script);
+    }
+});

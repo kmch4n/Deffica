@@ -3,15 +3,24 @@ const fs = require("node:fs");
 const test = require("node:test");
 const vm = require("node:vm");
 
+// The script waits for the coexistence result, so the helpers appear only after that.
 function loadDownloadHelpers() {
+    let expose;
+    const helpers = new Promise((resolve) => {
+        expose = resolve;
+    });
     const source = fs.readFileSync("extension/eclass/textbook-chapter-buttons.js", "utf8");
     const exposedSource = source.replace(
         /\}\)\(\);\s*$/,
-        "window.__textbookDownloadTest = { isStreamManifestUrl, selectDownloadTarget, getDownloadFilename };\n})();",
+        "window.__expose({ isStreamManifestUrl, selectDownloadTarget, getDownloadFilename });\n})();",
     );
     const context = {
         URL,
         Array,
+        __expose: expose,
+        DefficaCoexReader: {
+            readCoex: async () => ({ betterDuet: "absent", betterEclass: "absent" }),
+        },
         DefficaEclass: {
             settings: {
                 getSettings() {
@@ -41,11 +50,11 @@ function loadDownloadHelpers() {
     context.addEventListener = () => {};
     vm.createContext(context);
     vm.runInContext(exposedSource, context);
-    return context.window.__textbookDownloadTest;
+    return helpers;
 }
 
-test("FILE-007: prefers a downloadable file over a higher-priority stream manifest", () => {
-    const helpers = loadDownloadHelpers();
+test("FILE-007: prefers a downloadable file over a higher-priority stream manifest", async () => {
+    const helpers = await loadDownloadHelpers();
     const result = helpers.selectDownloadTarget({
         fileDownloadUrl: "https://eclass.doshisha.ac.jp/webclass/file_down.php?file=master.m3u8",
         fileUrl: "https://eclass.doshisha.ac.jp/webclass/data/course/lecture.mp4",
@@ -56,8 +65,8 @@ test("FILE-007: prefers a downloadable file over a higher-priority stream manife
     assert.equal(result.streamOnly, false);
 });
 
-test("FILE-007: reports stream-only content when every candidate is an m3u8 manifest", () => {
-    const helpers = loadDownloadHelpers();
+test("FILE-007: reports stream-only content when every candidate is an m3u8 manifest", async () => {
+    const helpers = await loadDownloadHelpers();
     const result = helpers.selectDownloadTarget({
         fileDownloadUrl: "https://eclass.doshisha.ac.jp/webclass/file_down.php?file=MASTER.M3U8",
         fileUrl: "https://eclass.doshisha.ac.jp/video/master.m3u8?token=abc#play",
@@ -67,15 +76,15 @@ test("FILE-007: reports stream-only content when every candidate is an m3u8 mani
     assert.equal(result.streamOnly, true);
 });
 
-test("FILE-007: keeps file names that contain a literal percent sign", () => {
-    const helpers = loadDownloadHelpers();
+test("FILE-007: keeps file names that contain a literal percent sign", async () => {
+    const helpers = await loadDownloadHelpers();
     const url = `https://eclass.doshisha.ac.jp/webclass/file_down.php?file_name=${encodeURIComponent("100%達成.pdf")}`;
 
     assert.equal(helpers.getDownloadFilename({}, { source: "fileDownloadUrl", url }), "100%達成.pdf");
 });
 
-test("FILE-007: still decodes file names that arrive double-encoded", () => {
-    const helpers = loadDownloadHelpers();
+test("FILE-007: still decodes file names that arrive double-encoded", async () => {
+    const helpers = await loadDownloadHelpers();
     const url = `https://eclass.doshisha.ac.jp/webclass/file_down.php?file_name=${encodeURIComponent(encodeURIComponent("資料.pdf"))}`;
 
     assert.equal(helpers.getDownloadFilename({}, { source: "fileDownloadUrl", url }), "資料.pdf");

@@ -1,8 +1,12 @@
 // textbook-loadit-extractor.js
 // Extracts PDF URL from "別ウィンドウ" link in loadit.php and sends to parent frame
 
-(function () {
+(async function () {
     "use strict";
+
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
 
     // Names may already be decoded by URLSearchParams; a literal "%" must not throw
     function safeDecodeURIComponent(value) {

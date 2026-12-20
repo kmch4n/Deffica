@@ -3,8 +3,12 @@
 // - Per-section download is used by textbook-chapter-buttons.js for stream-only pages.
 // - An optional button merges every video section into one MP4.
 
-(function () {
+(async function () {
     "use strict";
+
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
 
     const MERGE_BUTTON_ID = "dfe-video-merge-download";
     const settingsAPI = window.DefficaEclass && window.DefficaEclass.settings;

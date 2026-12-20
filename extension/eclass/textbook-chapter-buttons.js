@@ -2,8 +2,12 @@
 // Adds download buttons next to chapter items in txtbk_show_chapter.php
 // Supports both loadit.php (PDF preview) and file_down.php (attachments)
 
-(function () {
+(async function () {
     "use strict";
+
+    // COEX-003: do nothing while BetterE-class is enabled.
+    const coex = await DefficaCoexReader.readCoex();
+    if (coex.betterEclass === "enabled") return;
 
     // Names may already be decoded by URLSearchParams; a literal "%" must not throw
     function safeDecodeURIComponent(value) {
