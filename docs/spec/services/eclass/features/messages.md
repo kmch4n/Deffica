@@ -84,7 +84,8 @@ e-class がメッセージの画面を別ウインドウで開く操作を捕ま
 確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-20 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.110）に Deffica（バージョン 0.1.0、コミット 14bb8cb）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
 
 - テスト（`tests/eclass-message-interceptor.test.js`）：「MSG-002: the inbox button moves the same tab, the top page button opens a new one」（条件1、2）、「MSG-002: a link between message pages keeps the tab even with target=_blank」（条件3）、「MSG-002: with the switch off, or for an unrelated onclick, the page's own handler runs」（条件4、5）、ほか `MSG-002` の名前を持つテスト
-- 実際の e-class：トップページのメッセージのボタンを押すと、受信箱が新しいタブ1つに開き、元のタブはトップページのままだった。受信箱で既読のメッセージを押すと、新しいタブは増えず、同じタブで開いた
+- 実際の e-class（条件6）：トップページのメッセージのボタンを押すと、受信箱が新しいタブ1つに開き、元のタブはトップページのままだった。受信箱で既読のメッセージを押すと、新しいタブは増えず、同じタブで開いた
+- 未確認：別ウインドウが追加で開いていないこと（条件6の一部）。押した前後で、ブラウザのウインドウの数を数えていない
 
 ### MSG-003 受信箱のメッセージをまとめて既読にする
 
@@ -124,7 +125,7 @@ e-class がメッセージの画面を別ウインドウで開く操作を捕ま
 確認方法: （`Accepted` のまま。実際の e-class で「すべて既読にする」を押す確かめが残る）ここまでの分は、次のとおり。
 
 - テスト（`tests/eclass-message-tools.test.js`）：`MSG-003` の名前を持つテスト（条件1〜3）
-- 実際の e-class（2026-12-20、コミット 14bb8cb、BetterE-class と BetterDuet は無効）：受信箱と科目の受信箱で、「ダウンロード」の右に「すべて既読にする」が上下に1つずつ出た。ボタンは押していない
+- 実際の e-class（2026-12-20、コミット 14bb8cb、BetterE-class と BetterDuet は無効）：受信箱と科目の受信箱で、「すべて既読にする」が2つずつ出た。ボタンは押しておらず、「ダウンロード」との位置関係は画面では確かめていない
 
 ### MSG-004 メッセージの機能が送るリクエスト
 
@@ -150,7 +151,7 @@ e-class がメッセージの画面を別ウインドウで開く操作を捕ま
 
 確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-20 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.110）に Deffica（バージョン 0.1.0、コミット 14bb8cb）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
 
-- テスト（`tests/eclass-message-tools.test.js`）：「MSG-004: a DUET form action sends nothing and changes no box or button」（条件1）、「MSG-004: a DUET formaction on the submit button is refused too」「MSG-004: a destination that is not a URL is refused」「MSG-004: the e-class inbox action submits once」（条件2）
+- テスト（`tests/eclass-message-tools.test.js`）：「MSG-004: a DUET form action sends nothing and changes no box or button」（条件1）、「MSG-004: the e-class inbox action submits once」（条件2）、「MSG-004: a DUET formaction on the submit button is refused too」「MSG-004: a destination that is not a URL is refused」（本文の、`formaction` と解釈できない URL の扱い）
 - テスト（`tests/manifest.test.js`）：「DUE-003: no e-class script calls fetch in this unit」（条件3。`extension/eclass/` のすべてのスクリプトに `fetch` と `XMLHttpRequest` がないことを確かめる）
 - 実際の e-class：受信箱を開いて何も押さずに1分待つ間のリクエストを、Claude in Chrome のネットワークの記録で読んだ。e-class へのリクエストは、ページの GET 1回と、ページが読み込む CSS と JavaScript の6件だけで、Deffica を無効にして同じ手順で記録したものと同じだった（ほかの拡張機能が自分のファイルを読むリクエストは除く）
 

@@ -87,8 +87,8 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-20 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.110）に Deffica（バージョン 0.1.0、コミット 14bb8cb）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
 
 - テスト（`tests/eclass-files.test.js`）：「FILE-002: rule 1 removes Content-Disposition on submitted reports」（条件1）
-- 実際の e-class：提出済みの PDF がある過去の科目のレポートの一覧で PDF を押すと、新しいタブの中に表示され（`document.contentType` は `application/pdf`）、ダウンロードの保存先フォルダのファイルは増えなかった。一覧のタブから同じ URL へ移っても、同じくタブの中に表示された
-- 未確認：設定画面で「レポートを新しいタブで開く」をオフにしてからの確かめ（条件3）。自動操作で設定画面を開けなかった。このルールは設定で切り替わらず、同じタブで開いたときに表示されることは上で確かめた
+- 実際の e-class（条件2）：提出済みの PDF がある過去の科目のレポートの一覧で PDF を押すと、新しいタブの中に表示され（`document.contentType` は `application/pdf`）、ダウンロードの保存先フォルダのファイルは増えなかった。一覧のタブから同じ URL へ移っても、同じくタブの中に表示された
+- 未確認：設定画面で「レポートを新しいタブで開く」をオフにしてからの確かめ（条件3）。自動操作で設定画面を開けなかった。このルールが設定で切り替わらないことは、ルールのファイルと仕様（Q-ECORE-1、BASE-006）による。同じタブで開いたときに表示されることは上で確かめた
 
 ### FILE-003 提出済みレポートのファイルを新しいタブで開く
 
@@ -129,7 +129,7 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 
 確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-20 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.110）に Deffica（バージョン 0.1.0、コミット 14bb8cb）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
 
-- テスト（`tests/eclass-files.test.js`）：「FILE-003: file links get target=_blank and rel=noopener, logout and in-page links do not」（条件1）、「FILE-003: with the switch off no file link changes, and course links lose target=_blank either way」（条件2）、「FILE-003: links present when the check finishes and links added later are both handled」（条件3）
+- テスト（`tests/eclass-files.test.js`）：「FILE-003: file links get target=_blank and rel=noopener, logout and in-page links do not」（条件1）、「FILE-003: with the switch off no file link changes, and course links lose target=_blank either way」（条件2と、条件1の最後の項目）、「FILE-003: links present when the check finishes and links added later are both handled」（条件3）
 - 実際の e-class：提出済みのレポートの一覧のファイルへのリンクには `target="_blank"` と `rel="noopener"` が付いていた。PDF を押すと新しいタブでファイルが開き、元のタブは一覧のままだった（条件4）
 
 ### FILE-004 添付資料をポップアップではなく新しいタブで開く
