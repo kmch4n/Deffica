@@ -152,7 +152,7 @@ e-class がメッセージの画面を別ウインドウで開く操作を捕ま
 確認方法: `node --test tests/*.test.js` と、次の手動確認。2026-12-20 に、メンテナーの指示でエージェントが、メンテナーのサインイン済みの Chrome 159（インストールされている版は 159.0.8154.110）に Deffica（バージョン 0.1.0、コミット 14bb8cb）を読み込み、BetterE-class と BetterDuet を無効にして、実際の e-class で確かめた。
 
 - テスト（`tests/eclass-message-tools.test.js`）：「MSG-004: a DUET form action sends nothing and changes no box or button」（条件1）、「MSG-004: the e-class inbox action submits once」（条件2）、「MSG-004: a DUET formaction on the submit button is refused too」「MSG-004: a destination that is not a URL is refused」（本文の、`formaction` と解釈できない URL の扱い）
-- テスト（`tests/manifest.test.js`）：「DUE-003: no e-class script calls fetch in this unit」（条件3。`extension/eclass/` のすべてのスクリプトに `fetch` と `XMLHttpRequest` がないことを確かめる）
+- テスト（`tests/manifest.test.js`）：「DUE-003, ECORE-008: fetch is called only by the four ECORE-008 sites」（条件3。`extension/eclass/` で `fetch` か `XMLHttpRequest` を呼ぶのは ECORE-008 の4つのファイル（`background.js`、`attachment-opener.js`、`utils/hls-mp4.js`、`utils/deadline-api.js`）だけで、`message-tools.js` はその中にないことを確かめる）
 - 実際の e-class：受信箱を開いて何も押さずに1分待つ間のリクエストを、Claude in Chrome のネットワークの記録で読んだ。e-class へのリクエストは、ページの GET 1回と、ページが読み込む CSS と JavaScript の6件だけで、Deffica を無効にして同じ手順で記録したものと同じだった（ほかの拡張機能が自分のファイルを読むリクエストは除く）
 
 ## 確かめていないこと

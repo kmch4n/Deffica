@@ -131,7 +131,12 @@
                 "*://eclass.doshisha.ac.jp/webclass/?*",
                 "*://eclass.doshisha.ac.jp/webclass/index.php*"
             ],
-            "js": ["eclass/utils/icons.js", "eclass/deadline-list.js"],
+            "js": [
+                "eclass/utils/icons.js",
+                "eclass/utils/duet-guard.js",
+                "eclass/utils/deadline-api.js",
+                "eclass/deadline-list.js"
+            ],
             "css": ["eclass/dfe-tokens.css", "eclass/side-widgets.css", "eclass/deadline-list.css"],
             "run_at": "document_idle"
         },
@@ -156,6 +161,22 @@
             "run_at": "document_idle"
         },
         {
+            "matches": ["*://eclass.doshisha.ac.jp/webclass/txtbk_show_chapter.php*"],
+            "js": [
+                "eclass/utils/icons.js",
+                "eclass/utils/controls.js",
+                "eclass/textbook-panel.js",
+                "vendor/mux.js/mux-mp4.min.js",
+                "eclass/utils/duet-guard.js",
+                "eclass/utils/hls-mp4.js",
+                "eclass/textbook-video-download.js",
+                "eclass/textbook-chapter-buttons.js"
+            ],
+            "css": ["eclass/dfe-tokens.css", "eclass/dfe-controls.css", "eclass/textbook-panel.css"],
+            "run_at": "document_end",
+            "all_frames": true
+        },
+        {
             "matches": [
                 "*://eclass.doshisha.ac.jp/webclass/txtbk_show_chapter.php*",
                 "*://eclass.doshisha.ac.jp/webclass/txtbk_show_text.php*"
@@ -166,15 +187,31 @@
             "all_frames": true
         },
         {
+            "matches": ["*://eclass.doshisha.ac.jp/webclass/loadit.php?action=providePDF*"],
+            "js": ["eclass/textbook-loadit-extractor.js"],
+            "run_at": "document_end",
+            "all_frames": true
+        },
+        {
             "matches": ["*://eclass.doshisha.ac.jp/webclass/loadit.php*"],
-            "js": ["eclass/utils/icons.js", "eclass/utils/controls.js", "eclass/attachment-opener.js"],
+            "js": [
+                "eclass/utils/icons.js",
+                "eclass/utils/controls.js",
+                "eclass/utils/duet-guard.js",
+                "eclass/attachment-opener.js"
+            ],
             "css": ["eclass/dfe-tokens.css", "eclass/dfe-controls.css", "eclass/file-actions.css"],
             "run_at": "document_end",
             "all_frames": true
         },
         {
             "matches": ["*://eclass.doshisha.ac.jp/webclass/txtbk_show_text.php*"],
-            "js": ["eclass/utils/icons.js", "eclass/utils/controls.js", "eclass/attachment-opener.js"],
+            "js": [
+                "eclass/utils/icons.js",
+                "eclass/utils/controls.js",
+                "eclass/utils/duet-guard.js",
+                "eclass/attachment-opener.js"
+            ],
             "css": ["eclass/dfe-tokens.css", "eclass/dfe-controls.css", "eclass/file-actions.css"],
             "run_at": "document_end",
             "all_frames": true
@@ -190,7 +227,9 @@
                 "eclass/utils/icons.js",
                 "eclass/utils/controls.js",
                 "eclass/utils/quiz-text.js",
+                "eclass/utils/duet-guard.js",
                 "eclass/attachment-opener.js",
+                "eclass/quiz-attachment-buttons.js",
                 "eclass/quiz-copy-button.js",
                 "eclass/quiz-export-controller.js",
                 "eclass/quiz-export-all.js"

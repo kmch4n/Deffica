@@ -30,7 +30,7 @@ e-class の機能は次の部品で動きます。部品の分け方はファイ
 
 | 部品 | 動く場所 | 責任 | 元のファイル |
 |---|---|---|---|
-| 保存の係 | Service Worker | 振り分け係（BASE-001）から `eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` を受け取る。中間ページを取りに行って本物のファイルの URL を探し、`chrome.downloads.download` で保存するか、プレビューのタブを `chrome.tabs.create` で開く。DUET の URL は ECORE-008 のとおり断る。保存名は ECORE-006 のとおり整える。動きの詳細は `FILE` の要件が決める | `background.js` |
+| 保存の係 | Service Worker | 振り分け係（BASE-001）から `eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` を受け取る。中間ページを取りに行って本物のファイルの URL を探し、`chrome.downloads.download` で保存するか、プレビューのタブを `chrome.tabs.create` で開く。DUET の URL と、`http:` と `https:` 以外の URL は、ECORE-008 のとおり断る。保存名は ECORE-006 のとおり整える。動きの詳細は `FILE` の要件が決める | `background.js` |
 | ルールセット `eclass_headers` | `declarativeNetRequest` の静的なルール | e-class の応答から `Content-Disposition` ヘッダーを取り除く2つのルール（ルールの ID 1 はレポートのページ、ID 2 はプレビューの URL）。中身は `FILE` の要件が決める。有効・無効は BASE-004 と BASE-006 のとおりで、e-class の設定では切り替えない | `rules.json`（`ruleset_1`） |
 | 設定の係 | コンテンツスクリプト（全フレーム、`document_start`、e-class のスクリプトの中で最初に読み込む）、Service Worker、設定画面 | `deffica:eclass:settings` を読み、既定値で補い、変更を知らせる。書くのは設定画面だけ（ECORE-001） | `utils/settings.js` |
 | 画面の状態の係 | コンテンツスクリプト | `deffica:eclass:ui:<キー>` を読み書きする（BASE-002）。キーは `pinnedCourses`、`collapsedSections`、`courseTimelineCollapsed` の3つ。どのキーをどう使うかは `TOP` と `PAGE` の要件が決める。古い版の値を移す処理は持たない | `utils/ui-state.js` |
@@ -176,7 +176,7 @@ Deffica の設定画面の「e-class」の見出しの下に並べる、カテ�
 
 ### ECORE-004 e-class のメッセージ
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 e-class が `chrome.runtime.sendMessage` と `chrome.tabs.sendMessage` で送るメッセージは、次の5つだけです。名前は BetterE-class の名前に `eclass:` を付けたもので、振り分けの規則は BASE-001 が決めます（Q-BASE-5 の決定）。ページの中のフレームどうしの `postMessage` は、このメッセージに含めず、ECORE-005 が決めます。
@@ -193,7 +193,7 @@ e-class が `chrome.runtime.sendMessage` と `chrome.tabs.sendMessage` で送る
 - 下の2つは Service Worker を通らない。受けるのは e-class のタブのコンテンツスクリプト（ダークモードと時間割の表示の調整）で、`type` がちょうど一致するものだけを扱い、ほかの `type` は無視する。受けたあとの動きは `LOOK` と `TOP` の要件が決める
 - 接頭辞のない BetterE-class の名前（`downloadDirect`、`darkModeSettingChanged` など）は送らず、受けても扱わない
 - `filename` は、保存の係が `chrome.downloads.download` に渡す前に ECORE-006 のとおり整える
-- 保存の係は、上の3つの `type` の `url` と、中間ページから見つけた本物のファイルの URL を、ECORE-008 のとおり確かめる。ホストが DUET の URL には、取りに行かず、保存もプレビューもせず、ECORE-008 の文で `{ error: <文> }` を返す
+- 保存の係は、上の3つの `type` の `url` と、中間ページから見つけた本物のファイルの URL を、ECORE-008 のとおり確かめる。ホストが DUET の URL と、`http:` と `https:` 以外の URL には、取りに行かず、保存もプレビューもせず、ECORE-008 の文で `{ error: <文> }` を返す
 
 受け入れ条件:
 - 振り分け係のテストで、e-class の処理を登録した状態で `eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` を渡すと、どれも e-class の処理が1回呼ばれ、受け口が `true` を返し、処理の応答が送り元に届く
@@ -201,11 +201,14 @@ e-class が `chrome.runtime.sendMessage` と `chrome.tabs.sendMessage` で送る
 - ダークモードのスクリプトのテストで、`{ type: "eclass:darkModeSettingChanged", settings: { enableDarkMode: true } }` を受けると反映し、`{ type: "darkModeSettingChanged", settings: { enableDarkMode: true } }` を受けても何もしない
 - `extension/` の e-class のコードを検索すると、`chrome.runtime.sendMessage` と `chrome.tabs.sendMessage` に渡す `type` は、上の表の5つのどれかである
 
-確認方法: （Implemented にするときに書く）
+確認方法: 次のテストと手動の確認。
+
+- テスト（`tests/eclass-background.test.js`、`tests/service-worker.test.js`）：`ECORE-004` の名前を持つテスト
+- 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：教材の操作パネルの「保存」「保存先」「表示」と、目次の行のダウンロードのボタンで、保存の係が保存またはタブに表示した
 
 ### ECORE-005 フレームと `postMessage`
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 e-class の教材と小テストの機能は、フレームをまたいで部品を連携させます（e-class の P-2）。この要件は、フレームの探し方、`postMessage` の送り方と受け方、メッセージの名前を決めます。どのフレームがどのメッセージを送るかは、各機能の要件が決めます。
@@ -254,15 +257,22 @@ e-class の教材と小テストの機能は、フレームをまたいで部品
 - 小テストの全て出力のテストで、小テストのフレームを見立てたページ（`qstn_frame.php` の役のページの中に `question`、`answer`、`button` のフレームを2段に重ねたもの）を使う。`button` のフレームから印付きの `quiz-export-ui-ready` を送ると、集める処理の状態が `button` のフレームの表示に映る（集める処理は `quiz-export-controller-ready` を返さない）。印のない同じ `type` を送っても、表示は変わらない
 - 実際の e-class の小テストで「全て出力」を押す確かめは、問題を順に表示する操作が解答を保存することがあるため、メンテナーがその回の確かめのために使ってよいと認めた小テスト（採点されない練習用の小テストなど）だけで行う。認められた小テストがないときは、上の見立てのページでのテストだけにし、実際の e-class では確かめていないと記録する
 
-確認方法: （`Accepted` のまま。段階 5c の分が残る）段階 5b の分は、次のとおり。
+確認方法: 次のテストと手動の確認。段階 5b の分は、次のとおり。
 
 - テスト（`tests/eclass-quiz.test.js`）：「ECORE-005: a marked quiz-export-ui-ready shows the state on the button frame without a reply」
 - テスト（`tests/eclass-video.test.js`）：「ECORE-005: the video frames find each other two levels down, past frames that throw」
-- 小テストと教材のフレームは、実際の e-class では確かめていない
+- 小テストと教材のフレームは、段階 5b では実際の e-class で確かめていない
+
+段階 5c の分は、次のとおり。
+
+- テスト（`tests/eclass-textbook-panel.test.js`）：`ECORE-005` の名前を持つテスト
+- 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：PDF の節がある教材の操作パネルの「保存」で、大きさが0でない PDF が1つ増えた
+- 未確認：保存したファイルが、選んでいる節の PDF であること（ファイルは開いていない）
+- 未確認：小テストの `quizPdfUrl`（FILE-006）と「全て出力」
 
 ### ECORE-006 保存名を整える
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 保存の係は、`eclass:downloadDirect` と `eclass:downloadWithDialog` で受け取った `filename` を、`chrome.downloads.download` に渡す前に整えます。`chrome.downloads` は、Windows で使えない文字や名前を含む保存名を「Invalid filename」で断るためです。手順は BetterE-class v1.8.4 の `background.js:185-209`（`sanitizeDownloadFilename`）のとおりです。
@@ -292,7 +302,10 @@ e-class の教材と小テストの機能は、フレームをまたいで部品
   - `null`、数値の `1` → 保存名なし
 - 保存の係のテストで、`{ type: "eclass:downloadDirect", url: "https://eclass.doshisha.ac.jp/webclass/data/〇〇演習.pdf", filename: "〇〇演習: 第1回?.pdf" }` を渡すと、`chrome.downloads.download` に `filename: "〇〇演習_ 第1回_.pdf"` と `saveAs: false` が渡る。`filename: "..."` を渡すと、`chrome.downloads.download` の引数に `filename` がない
 
-確認方法: （Implemented にするときに書く）
+確認方法: 次のテストと手動の確認。
+
+- テスト（`tests/eclass-background.test.js`）：`ECORE-006` の名前を持つテスト
+- 実際の e-class では確かめていない
 
 ### ECORE-007 e-class のお知らせ帯の見た目
 
@@ -327,7 +340,7 @@ e-class の教材と小テストの機能は、フレームをまたいで部品
 
 ### ECORE-008 e-class の機能から DUET へリクエストを送らない
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshisha.ac.jp/*`）も持ちます（BASE-005）。そのため、e-class の機能が DUET の URL を取りに行くと、DUET のセッションの Cookie が付いた GET が DUET に届きます。DUET は、現在の画面に合わない GET を1回でも受けると、すべてのタブでログアウトすることがあります（DUET の [platform.md](../duet/platform.md)）。BetterE-class 単体では DUET のホストの権限がなかったので、この危険は Deffica で新しく生じるものです。e-class の教材や添付資料に DUET へのリンクがあっても、e-class の機能がそのリンク先へリクエストを送らないようにします（e-class の P-3）。
@@ -336,12 +349,13 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 
 - URL を絶対の URL として解釈したときのホスト名（`new URL(...).hostname`。大文字と小文字は区別しない）が `duet.doshisha.ac.jp` のものを、DUET の URL とする。ホスト名の末尾に `.` が1つあれば、取り除いてから比べる（`duet.doshisha.ac.jp.` も DUET の URL とする）。`http` か `https` か、ポート番号、パスにはよらない
 - 絶対の URL として解釈できない URL も、同じく断る。DUET の URL かどうかを決められないためである。このときの文は、下の表の DUET の文ではなく「URL を読み取れなかったため、保存もプレビューもしませんでした。」にする（表のどの場所でも同じ。文を出さない場所では出さない）
+- Service Worker の保存の係は、これに加えて、スキーム（`new URL(...).protocol`）が `http:` と `https:` のどちらでもない URL も断る（Q-ECORE-15 の決定）。`view-source:https://duet.doshisha.ac.jp/…` のような URL は、ホストが空になり、上の確かめを通るためである。このときの文は「http と https 以外の URL のため、保存もプレビューもしませんでした。」にする。上の2つの確かめを先に行い、それに当たる URL には上の文を返す。表のほかの場所は、ホストの確かめのまま変えない
 
 断る場所と、それぞれを決める要件:
 
 | 場所 | 確かめる URL | 断ったときの動き | この規則を引く要件 |
 |---|---|---|---|
-| Service Worker の保存の係（`eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile`） | メッセージの `url` と、中間ページから見つけた本物のファイルの URL の両方 | `fetch`、`chrome.downloads.download`、`chrome.tabs.create` のどれも呼ばず、`{ error: "DUET の URL のため、保存もプレビューもしませんでした。" }` を返す | ECORE-004、`FILE` |
+| Service Worker の保存の係（`eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile`） | メッセージの `url` と、中間ページから見つけた本物のファイルの URL の両方 | `fetch`、`chrome.downloads.download`、`chrome.tabs.create` のどれも呼ばず、`{ error: "DUET の URL のため、保存もプレビューもしませんでした。" }` を返す。`http:` と `https:` 以外の URL も、同じように断る（文は上の箇条書き） | ECORE-004、`FILE` |
 | コンテンツスクリプトがファイルを直接取りに行く保存（添付ファイルの「ダウンロード」で、中間ページでない URL。BetterE-class の `attachment-opener.js:412-432`） | 取りに行くファイルの URL | `fetch` を呼ばず、ボタンを失敗の状態にして、同じ文を理由として示す | `FILE` |
 | 教材動画の変換（BetterE-class の `utils/hls-mp4.js:91-95`、`:140-144`） | 配信の一覧（`.m3u8`）の URL と、一覧の中から解決したすべての URL（画質ごとの一覧、映像の断片） | 一覧の中に DUET の URL が1つでもあれば、その URL を取りに行かず、変換をやめ、何も保存せず、同じ文を理由として示す。取りに行く前に、一覧から解決した URL をすべて確かめる | `VIDEO` |
 | 締切課題リストの締切の取得（BetterE-class の `utils/deadline-api.js:47-63`。`credentials: "same-origin"`） | 取りに行く `score_summary_table/contents` の URL | `fetch` を呼ばず、その科目の取得を失敗として扱う（その科目は詳細のない行のまま）。利用者に文は出さない | `DUE`（DUE-004） |
@@ -352,7 +366,7 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 - e-class 自身のボタンを押させる移動では、Deffica は送り先の URL を渡さず、知ることもできない。押すのは、Deffica が中を読める（同じオリジンの）e-class のフレームの中にある e-class 自身のボタンだけで、押すと e-class のページのスクリプト（`gopage`、`setpage`）が、そのフレームを次の節や次の問題へ移す。送り先は、利用者が同じボタンを押したときと同じで、e-class が決める。Deffica が DUET の URL を選ぶことはないので、この要件の確かめの対象にしない。e-class のスクリプトが DUET へ送る場合と、送ったあとのリダイレクトは防げない。この残りの危険は、BetterE-class と同じく受け入れる（Q-ECORE-14 に書いてある）。小テストの問題の切り替えは、e-class が表示中の問題の解答を保存することがある（QUIZ-003）
 - 利用者がページのリンクを自分で押して開く移動は、この要件の対象にしない。`target="_blank"` を付けるなど、e-class のリンクの開き方を変える機能（`FILE`）も、リンク先へ Deffica から送ることはしない
 - 断ったことを e-class へも DUET へも知らせない。断った URL を保存もしない（G-1）
-- DUET 以外のホストは、BetterE-class のとおりに扱い、中間ページを e-class だけには限らない（Q-ECORE-12 の決定、選択肢 B）
+- DUET 以外のホストは BetterE-class のとおりに扱い（保存の係では `http:` と `https:` の URL に限る）、中間ページを e-class だけには限らない（Q-ECORE-12 の決定、選択肢 B）
 - 上の確かめは、送る前の URL の文字列だけを見る。`fetch` は既定でリダイレクトに従い、`chrome.downloads.download` と `chrome.tabs.create` もリダイレクトに従うので、e-class の URL が DUET の URL へリダイレクトすると、確かめを通ったあとで DUET に GET が届く。BetterE-class も同じ動きなので、この危険は受け入れ、Deffica では防がない。`fetch` に `redirect` の指定は付けず、`loadit.php?action=redirect` のリンクも断らない（Q-ECORE-14 の決定は 2026-12-11 のあと取り消した。改善の案は GitHub の Issue #15）
 
 受け入れ条件:
@@ -360,13 +374,16 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 - 同じテストで、`url` が `https://eclass.doshisha.ac.jp/webclass/loadit.php?file=〇〇演習.pdf` で、その中間ページの HTML（見立て）に `<a href="https://duet.doshisha.ac.jp/gakusei/〇〇.pdf" target="_blank">` だけがあるとき、`fetch` は中間ページへの1回だけで、`chrome.downloads.download` と `chrome.tabs.create` は呼ばれず、同じ `{ error }` が返る
 - 同じテストで、`url` が `HTTP://DUET.doshisha.ac.jp:8080/x.pdf` でも、`https://duet.doshisha.ac.jp./x.pdf`（ホスト名の末尾に `.`）でも、同じ `{ error }` で断る。`url` が `〇〇.pdf`（絶対の URL でない）なら、どの呼び出しも起きず、応答は `{ error: "URL を読み取れなかったため、保存もプレビューもしませんでした。" }` である
 - 同じテストで、`url` が `https://eclass.doshisha.ac.jp/webclass/data/〇〇演習.pdf` なら、断らずに `chrome.downloads.download` が1回呼ばれる
+- 同じテストで、`url` が `view-source:https://duet.doshisha.ac.jp/x.pdf`、`javascript:void("x.pdf")`、`data:application/pdf,x`、`view-source:https://eclass.doshisha.ac.jp/webclass/loadit.php?file=x.pdf` のとき、どの呼び出しも起きず、応答は `{ error: "http と https 以外の URL のため、保存もプレビューもしませんでした。" }` である。中間ページの HTML に `view-source:` の DUET の `.pdf` のリンクだけがあるときは、`fetch` が中間ページへ1回呼ばれたあと、同じ `{ error }` が返る。`url` が `ftp://duet.doshisha.ac.jp/x.pdf` のときは、DUET の文を返す
 - 添付ファイルの「ダウンロード」のテストで、中間ページでない DUET の URL のリンクのボタンを押すと、`fetch` は呼ばれず、ボタンが失敗の状態になり、上の文が出る
 - 教材動画の変換のテストで、配信の一覧の URL が DUET の URL のとき、また e-class の一覧の中の映像の断片の1つが DUET の URL のとき、DUET の URL への `fetch` は1回も起きず、何も保存されず、上の文が出る
 
-確認方法: （`Accepted` のまま。段階 5c の分が残る）段階 5b の分は、次のとおり。
+確認方法: 次のテストで確かめた。
 
-- テスト（`tests/eclass-duet-guard.test.js`）：`ECORE-008` の名前を持つテスト（URL の見分け方）
-- テスト（`tests/eclass-message-tools.test.js`）：`MSG-004` の名前を持つテスト（受信箱の送信を断る）
+- 段階 5b の分：テスト（`tests/eclass-duet-guard.test.js`）の `ECORE-008` の名前を持つテスト（URL の見分け方）と、テスト（`tests/eclass-message-tools.test.js`）の `MSG-004` の名前を持つテスト（受信箱の送信を断る）
+- 段階 5c の分：テスト（`tests/eclass-duet-guard.test.js`、`tests/eclass-background.test.js`、`tests/eclass-attachments.test.js`、`tests/eclass-deadline-api.test.js`、`tests/eclass-deadline-fetch.test.js`、`tests/manifest.test.js`）の `ECORE-008` の名前を持つテスト。教材動画の変換の受け入れ条件は、テスト（`tests/eclass-hls-mp4.test.js`、`tests/eclass-video-download.test.js`）の `VIDEO-008` の名前を持つテストが確かめる
+- 実際の e-class（2026-12-22、Chrome 159.0.8154.110、スキームの確かめを足したコード、Deffica と BetterDuet を有効、BetterE-class を無効）：使ったことのある PDF の教材で、操作パネルの「保存」は PDF を1件保存し、「表示」は `_preview=1` の付いた e-class の PDF のタブを開いた。確かめを足しても、`https:` の URL の保存とプレビューは変わらなかった
+- 未確認：実際の e-class で URL を断る場面は確かめていない（DUET の URL や、`http:` と `https:` 以外の URL を持つページは探していない）
 
 ### ECORE-009 リダイレクトの先へ e-class の機能から送らない
 
@@ -391,7 +408,7 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 
 Q-ECORE-1〜Q-ECORE-8 は、機能の目録（[README.md](README.md)）の「文書とコードの食い違い」の各項に1つずつ対応します。どれも、コードの動きを残すことを勧めます（[../../product.md](../../product.md) の「含める機能」のとおり、機能を減らさずに移すため）。Q-ECORE-9 と Q-ECORE-10 は、Deffica で決め直す必要がある項目です。Q-ECORE-11 と Q-ECORE-12 は、この文書を書くときにコードを読んで見つけた、e-class の P-2 と P-3 に関わる項目です。Q-ECORE-13 は、ECORE-005 で BetterE-class にない名前の付け方を案にしたものです。Q-ECORE-14 は、ECORE-008 の確かめをリダイレクトがすり抜ける問題で、`FILE` と `VIDEO` の要件を書くときに見つけました。
 
-どれも、メンテナーが段階 1 の受け入れ（`Accepted` にするかの確認）のときに決めます。2026-12-11 に、Q-ECORE-1〜Q-ECORE-12 は勧める答えのとおりに、Q-ECORE-13 と Q-ECORE-14 は案のとおりに決まりました。各機能の仕様は、その答えで書いています。Q-ECORE-14 の決定は、2026-12-12 にメンテナーが取り消しました（Q-ECORE-14 の末尾。ECORE-009 は `Deprecated`）。
+どれも、メンテナーが段階 1 の受け入れ（`Accepted` にするかの確認）のときに決めます。2026-12-11 に、Q-ECORE-1〜Q-ECORE-12 は勧める答えのとおりに、Q-ECORE-13 と Q-ECORE-14 は案のとおりに決まりました。各機能の仕様は、その答えで書いています。Q-ECORE-14 の決定は、2026-12-12 にメンテナーが取り消しました（Q-ECORE-14 の末尾。ECORE-009 は `Deprecated`）。Q-ECORE-15 は段階 5c の実装のレビューで足したもので、2026-12-22 にメンテナーが選択肢 A に決めました。
 
 ### Q-ECORE-1 設定のない機能と、レポートの直接閲覧
 
@@ -586,3 +603,16 @@ e-class には、外のサイトへ転送するリンク `loadit.php?action=redi
 補足（2026-12-11）：この決定の規則は ECORE-009 に書いた。送る前の URL の確かめ（ECORE-008）は `Accepted` にし、ECORE-009 だけを、選択肢 D の観察まで `Draft` にしている。ECORE-009 を使う要件は `Accepted` にし、ECORE-009 が `Accepted` になるまでその経路を出さないことを、それぞれに注記した。
 
 決定の取り消し（2026-12-12、メンテナー）：プロジェクトの目標は BetterE-class v1.8.4 の動きをそのまま引き継ぐことなので、上の決定（選択肢 A と B）を取り消した。ECORE-009 は `Deprecated` にした。`fetch` は BetterE-class と同じく既定のままで、`redirect` を指定せず、`loadit.php?action=redirect` のリンクも断らない。ECORE-008（送る前の URL の確かめ）は変えない。残る危険（e-class の URL が DUET の URL へリダイレクトすること）は、BetterE-class と同じく受け入れる。これを防ぐ案は、改善の案として GitHub の Issue #15 に残す。選択肢 D の観察は、ECORE-009 を `Accepted` にするためのものだったので、その目的では行わない。上の本文と決定は、経緯として残す。
+
+### Q-ECORE-15 http と https 以外の URL の確かめ
+
+ECORE-008 は、ホストが `duet.doshisha.ac.jp` の URL を DUET の URL とします。見るのはホストだけなので、`http:` と `https:` 以外の URL のうち、URL を解析するとホストが空になるもの（`view-source:`、`javascript:`、`data:` など）は、この確かめを通ります。`view-source:https://duet.doshisha.ac.jp/…` のような URL がその例です。たとえば中間ページに `view-source:` の DUET のリンクがあると、「プレビュー」で `chrome.tabs.create` にその URL が渡ります。
+
+`javascript:` と `data:` の href も同じです。`attachment-opener.js` は `a[href*=".pdf"][target="_blank"]` に一致するリンクにボタンを足すので、`.pdf` を含むこれらの href にも「プレビュー」のボタンが付き、押すとその URL が `chrome.tabs.create` に渡ります。
+
+Chrome がこれらの URL を開くか、または実行するか、その結果 DUET へリクエストを送るかは、確かめていません。送る場合は、DUET からログアウトされることがあります。BetterE-class も同じ動きです。e-class のページがそのようなリンクを持つ実際の例は、見つかっていません。
+
+- 選択肢 A（勧める）：保存の係が、`http:` と `https:` 以外の URL を断る。BetterE-class と動きが変わる
+- 選択肢 B：今のまま、ホストの確かめだけにする
+
+決定: 選択肢 A（2026-12-22、メンテナー）。保存の係の確かめを ECORE-008 に足した。表のほかの場所（ファイルの直接の取得、教材動画の変換、締切の取得、受信箱の送信）は、ホストの確かめのまま変えない。

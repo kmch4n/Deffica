@@ -9,7 +9,15 @@ const TEXT_URL = "https://eclass.doshisha.ac.jp/webclass/txtbk_show_text.php?id=
 const QUIZ_URL = "https://eclass.doshisha.ac.jp/webclass/qstn_frame.php";
 const PDF_URL = "https://eclass.doshisha.ac.jp/webclass/data/course01/sample.pdf";
 const CONTENT = ["base/coex-reader.js", "eclass/utils/settings.js", "eclass/content.js"];
-const OPENER = ["base/coex-reader.js", "eclass/utils/settings.js", "eclass/attachment-opener.js"];
+// The save buttons need the last three parts when the download switch is on.
+const OPENER = [
+    "base/coex-reader.js",
+    "eclass/utils/settings.js",
+    "eclass/utils/icons.js",
+    "eclass/utils/controls.js",
+    "eclass/utils/duet-guard.js",
+    "eclass/attachment-opener.js",
+];
 
 test("FILE-002: rule 1 removes Content-Disposition on submitted reports", () => {
     const rules = JSON.parse(fs.readFileSync("extension/eclass/rules.json", "utf8"));
@@ -142,18 +150,21 @@ test("FILE-004: with the switch off the link keeps its onclick", async () => {
     assert.deepEqual(page.opened, []);
 });
 
-test("FILE-004: a quiz PDF link stays visible and nothing is posted", async () => {
+test("FILE-006: with the switch off the quiz PDF link stays visible and nothing is posted", async () => {
     // The attachment link shows that the script did run in this frame.
     const question = `<p>before <a href="${PDF_URL}" target="_blank">open</a> after</p>${ATTACHMENT}`;
-    const tree = createFrames({
-        url: QUIZ_URL,
-        html: "",
-        frames: [
-            { name: "question", url: "dqstn_question.php", html: question },
-            { name: "answer", url: "dqstn_answer.php", html: "" },
-            { name: "button", url: "dqstn_button.php", html: '<table align="CENTER"><tbody></tbody></table>' },
-        ],
-    });
+    const tree = createFrames(
+        {
+            url: QUIZ_URL,
+            html: "",
+            frames: [
+                { name: "question", url: "dqstn_question.php", html: question },
+                { name: "answer", url: "dqstn_answer.php", html: "" },
+                { name: "button", url: "dqstn_button.php", html: '<table align="CENTER"><tbody></tbody></table>' },
+            ],
+        },
+        { storage: { [SETTINGS_KEY]: { enableDirectDownload: false } } },
+    );
     tree.load("question", OPENER);
     tree.load("button", OPENER);
     const { document } = tree.frame("question");

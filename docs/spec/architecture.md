@@ -34,7 +34,7 @@
 
 ### BASE-001 メッセージを1つの受け口で振り分ける
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 Service Worker は1つの `background.js` で、共通の部品とサービスごとの部品を `importScripts` で読み込みます。コンテンツスクリプトや設定画面から `chrome.runtime.sendMessage` で届くメッセージは、振り分け係が1か所で受け、`type` の接頭辞を見て、該当するサービスの処理に渡します（Q-BASE-1 の決定）。
@@ -55,7 +55,11 @@ Service Worker は1つの `background.js` で、共通の部品とサービス�
 - `extension/` のコードを検索すると、`chrome.runtime.onMessage.addListener` を呼ぶのは、Service Worker が読み込むファイルでは振り分け係の1か所だけで、設定画面のファイルにはない
 - Chrome に読み込み、e-class の添付資料の「ダウンロード」のボタンを押すと、DUET の処理を読み込んだ Service Worker のもとで、ファイルが保存される
 
-確認方法: （Implemented にするときに書く）
+確認方法: 次のテストと手動の確認。
+
+- テスト（`tests/router.test.js`、`tests/background.test.js`、`tests/service-worker.test.js`、`tests/eclass-background.test.js`、`tests/popup.test.js`）：`BASE-001` の名前を持つテスト
+- 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：DUET の処理を読み込んだ Service Worker のもとで、教材の操作パネルの「保存」「保存先」「表示」と、目次の行のダウンロードのボタンが、ファイルを保存またはタブに表示した
+- 未確認：受け入れ条件の、内容の画面の添付資料の「ダウンロード」のボタン。開いた教材の表示中の節に、添付がなかった
 
 ### BASE-002 保存のキーと設定の形
 
@@ -105,9 +109,13 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 確認方法: （Implemented にするときに書く）
 
+段階 5c で確かめた分は、次のとおり（`Accepted` のまま）。
+
+- 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：教材の操作パネルと目次の行のボタンは、`dfe-` で始まるクラスを持つ要素の中にあった
+
 ### BASE-004 `declarativeNetRequest` のルールセット
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 ルールセットは、サービスごとに1つずつ、静的なルールセットとして `manifest.json` に置きます（Q-BASE-4 の決定）。
@@ -129,7 +137,12 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - Chrome に読み込み、Service Worker の DevTools で `duet_guard` だけを `updateEnabledRulesets` で無効にすると、`getEnabledRulesets` の結果は `eclass_headers` だけになる。その状態で e-class の教材の「表示」で PDF を開くと、保存されずにタブの中に表示される
 - `extension/` のコードを検索すると、`updateStaticRules`、`updateDynamicRules`、`updateSessionRules` の呼び出しがない
 
-確認方法: （Implemented にするときに書く）
+確認方法: 次のテストと手動の確認。
+
+- テスト（`tests/manifest.test.js`、`tests/rulesets.test.js`）：`BASE-004` の名前を持つテスト
+- 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：DUET のタブをタイトルで探して見つからない状態で、設定画面の DUET の保護をオフにし、PDF の教材の「表示」を押すと、`_preview=1` の付いた URL のタブに PDF が表示され、ダウンロードは増えなかった。そのあと保護をオンに戻した
+- 未確認：受け入れ条件の DevTools での `updateEnabledRulesets` と `getEnabledRulesets`。DevTools を使わず、保護の設定で `duet_guard` を外したので、ルールセットの一覧は読んでいない。`duet_guard` が無効になることは、`extension/base/rulesets.js` と、`tests/rulesets.test.js` の `BASE-006` と `SET-007` の名前を持つテストによる
+- 未確認：DUET のタブが1つもなかったこと。タブの一覧をタイトルだけで調べた
 
 ### BASE-005 `manifest.json` の権限と、対応する Chrome
 
@@ -580,6 +593,11 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - テスト（`tests/eclass-coex.test.js`）：「COEX-003: with BetterE-class enabled no 5b script touches the page, storage or listeners」、「COEX-003: with unknown the 5b features run on the same pages」
 - テスト（`tests/manifest.test.js`）：「COEX-003: every script the frames of a quiz and a textbook receive runs in one context each」
 - 実際の e-class（2026-12-20、コミット 14bb8cb）：BetterE-class と Deffica の両方を有効にすると、受信箱と提出済みレポートの一覧に `dfe-` の付いた要素は1つも出ず、「すべて既読にする」は BetterE-class のものだけだった。小テストと教材のフレームは確かめていない
+
+段階 5c の分は、次のとおり（`Accepted` のまま。段階 5d の分が残る）。
+
+- テスト（`tests/eclass-coex.test.js`）：「COEX-003: with BetterE-class enabled no 5c script touches the page, storage or listeners」、「COEX-003: with unknown the 5c features run on the same pages」
+- 実際の e-class（2026-12-22、コミット 6fda2a0）：BetterE-class v1.8.4 と Deffica の両方を有効にすると、トップページと動画の教材に `dfe-` の付いた要素は1つも出ず、BetterE-class のフッターと保存のボタンは出た。締切のリクエストは、知らせがないのでどちらからもなく、「科目ごとに1回だけ」は確かめていない
 
 ### COEX-004 元の拡張機能を無効にしたら、止めた機能を戻す
 

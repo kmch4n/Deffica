@@ -3,6 +3,9 @@
 // Every file loaded here shares one global scope and exposes only its own global.
 importScripts(
     "base/router.js",
+    "eclass/utils/settings.js",
+    "eclass/utils/duet-guard.js",
+    "eclass/background.js",
     "base/coex-reader.js",
     "base/coex.js",
     "duet/core.js",

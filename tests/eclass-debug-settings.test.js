@@ -7,6 +7,9 @@ test("ECORE-002: debug consumers update from canonical storage changes", () => {
         "extension/eclass/dark-mode.js",
         "extension/eclass/eclass-top-button.js",
         "extension/eclass/attachment-opener.js",
+        "extension/eclass/quiz-attachment-buttons.js",
+        "extension/eclass/textbook-chapter-buttons.js",
+        "extension/eclass/textbook-loadit-extractor.js",
     ];
 
     consumers.forEach((path) => {

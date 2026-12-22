@@ -31,8 +31,8 @@ GitHub Actions（`.github/workflows/test.yml`）も、`main` への push と Pul
 | テスト | 対象 |
 |---|---|
 | `tests/spec.test.js` | `tools/spec-lint.js`（仕様書の形の確認）を確かめる。あわせて、`docs/spec/` に問題がないことと、DUET の仕様に BetterDuet の古い名前が残っていないことを確かめる |
-| `tests/manifest.test.js` | `extension/manifest.json` の権限、対象ホスト、Chrome の下限、ルールセット、参照しているファイルの有無。あわせて、ツールバーのアイコンで設定画面（`popup/popup.html`）が開くことと、その画面が読むファイルがそろっていること、行 E1 のスクリプトが1つの文脈で動くこと（UI-001、SET-001、COEX-001）。e-class の行の並びと、ページや小テスト・教材のフレームが受け取るスクリプトが必要な部品を含めて動くこと、スタイルのセレクター、`fetch` がないこと（PAGE-002、LOOK-002、TOP-002、FILE-003、QUIZ-001、COEX-003、DUE-003） |
-| `tests/service-worker.test.js` | `background.js` と読み込むファイルを `node:vm` の1つの文脈で動かし、起動時の読み込み、併用の検出、ルールセットの切り替えを確かめる |
+| `tests/manifest.test.js` | `extension/manifest.json` の権限、対象ホスト、Chrome の下限、ルールセット、参照しているファイルの有無。あわせて、ツールバーのアイコンで設定画面（`popup/popup.html`）が開くことと、その画面が読むファイルがそろっていること、行 E1 のスクリプトが1つの文脈で動くこと（UI-001、SET-001、COEX-001）。e-class の行の並びと、ページや小テスト・教材のフレームが受け取るスクリプトが必要な部品を含めて動くこと、スタイルのセレクター。`fetch` を呼ぶのが ECORE-008 の4か所だけで、取得するスクリプトより先に `duet-guard.js` を読み込むこと（PAGE-002、LOOK-002、TOP-002、FILE-003、FILE-007、QUIZ-001、COEX-003、DUE-003、ECORE-008） |
+| `tests/service-worker.test.js` | `background.js` と読み込むファイルを `node:vm` の1つの文脈で動かし、起動時の読み込み、併用の検出、ルールセットの切り替え、e-class の保存の係へメッセージが届くことを確かめる |
 | `tests/router.test.js` | メッセージの振り分け（BASE-001） |
 | `tests/coex.test.js` | 元の拡張機能の検出と結果の保存（COEX-001） |
 | `tests/coex-reader.test.js` | 検出結果の読み取りと、結果がないときの待ち時間（COEX-001） |
@@ -59,7 +59,16 @@ GitHub Actions（`.github/workflows/test.yml`）も、`main` への push と Pul
 | `tests/eclass-duet-guard.test.js` | URL が DUET のものかを確かめる部品 `extension/eclass/utils/duet-guard.js`（ECORE-008） |
 | `tests/eclass-message-interceptor.test.js` | メッセージの画面を同じタブや新しいタブで開くこと（MSG-002） |
 | `tests/eclass-message-tools.test.js` | 「すべて既読にする」と、送り先の確かめ（MSG-003、MSG-004） |
-| `tests/eclass-files.test.js` | 提出物のヘッダーのルール、提出物の一覧と添付資料のリンクを新しいタブで開くこと（FILE-002〜FILE-004） |
+| `tests/eclass-files.test.js` | 提出物のヘッダーのルール、提出物の一覧と添付資料のリンクを新しいタブで開くこと（FILE-002〜FILE-004）。スイッチがオフなら小テストの PDF のリンクを隠さないこと（FILE-006） |
+| `tests/eclass-background.test.js` | e-class の保存の係 `extension/eclass/background.js`。保存とプレビュー、中間ページからのファイルの選び方、ファイル名、DUET の URL と http・https 以外の URL を断ること（FILE-010〜FILE-012、ECORE-004、ECORE-006、ECORE-008、BASE-001） |
+| `tests/eclass-attachments.test.js` | 添付資料と PDF の保存とプレビューのボタン、小テストの左の列のボタン（FILE-005、FILE-006、FILE-013、ECORE-008） |
+| `tests/eclass-quiz-attachments.test.js` | 小テストの解答の画面の添付の保存ボタン（FILE-009） |
+| `tests/eclass-textbook-panel.test.js` | 教材の目次の上のパネルと、目次の行の保存ボタン、フレームの間の PDF の URL（FILE-007、FILE-008、ECORE-005） |
+| `tests/eclass-textbook-download.test.js` | パネルが保存する URL の選び方とファイル名（FILE-007） |
+| `tests/eclass-video-download.test.js` | 動画の節の「保存」と「保存先」、結合保存のボタン（VIDEO-002、VIDEO-004、VIDEO-008） |
+| `tests/eclass-hls-mp4.test.js` | 動画の配信の読み取り、MP4 への変換と結合 `extension/eclass/utils/hls-mp4.js`。断片は `tests/fixtures/hls/`（VIDEO-002〜VIDEO-004、VIDEO-008） |
+| `tests/eclass-deadline-api.test.js` | 締切の取得と選び方 `extension/eclass/utils/deadline-api.js`（DUE-004、DUE-006、ECORE-008） |
+| `tests/eclass-deadline-fetch.test.js` | トップページでの締切の取得と一覧の表示（DUE-004〜DUE-006、ECORE-008） |
 | `tests/eclass-quiz.test.js` | 「問題をコピー」、「全てコピー」と「全て出力」、フレームの間の知らせ（QUIZ-001〜QUIZ-004、ECORE-005） |
 | `tests/eclass-quiz-text.test.js` | 問題文の読み取り（QUIZ-001） |
 | `tests/eclass-quiz-export-all.test.js` | 問題を順に表示して集める処理と、結果の出力（QUIZ-002〜QUIZ-004） |

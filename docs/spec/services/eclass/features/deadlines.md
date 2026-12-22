@@ -141,19 +141,20 @@ e-class が出す締切の知らせ（`.course-contents-info` の要素）を、
 
 - テスト（`tests/eclass-deadline-highlight.test.js`）：「DUE-003: one list before the e-class block with short names」、「DUE-003: the standard notice text is not shown」、「DUE-003: another notice text is shown under the course name」、「DUE-003: without notices or with the switch off no list appears and fetch is never called」、「DUE-003: running twice leaves one list」
 - テスト（`tests/eclass-deadline-list.test.js`）：「DUE-003: keeps distinct deadline warnings from the same course」、「DUE-003: keeps separate linkless deadlines with identical warning text」、「DUE-003: removes repeated warnings with the same explicit assignment ID」、「DUE-003: keeps warnings with a shared link but no explicit assignment ID」、「DUE-003: keeps equal warning text when assignment links differ」、「DUE-003: renders course names and warnings as text instead of markup」
-- テスト（`tests/manifest.test.js`）：「DUE-003: no e-class script calls fetch in this unit」
+- テスト（`tests/manifest.test.js`）：「DUE-003, ECORE-008: fetch is called only by the four ECORE-008 sites」
 - 未確認：実際の e-class の締切課題リスト（確認の日は、締切が近い課題のある科目がトップページに出ていなかった）。テストだけで確かめた
 
 ### DUE-004 科目ごとの課題の締切を取りに行く
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 一覧に並べた科目ごとに、e-class の読み取り用の JSON（「課題実施状況一覧」の中身）を取りに行き、締切が近い課題を選びます。BetterE-class の `utils/deadline-api.js` と `deadline-list.js:188-205` の動きです。これは、e-class の機能が e-class へ送る裏のリクエストのうち、トップページを読み込んだときに始まるもの（e-class の P-1 の1つ目）です。
 
 始まり方:
 
-- DUE-003 で一覧を置いた直後に、1回だけ始まる。一覧を置かなかったとき（設定がオフ、知らせがない）は、取りに行かない
+- DUE-003 で一覧を置いた直後に、1回だけ始まる。一覧を置かなかったとき（設定がオフ、知らせがない、置く場所がない）は、取りに行かない
+- BetterE-class は、置く場所がなくても取りに行き、結果を使わない。取りに行かないのは Deffica の違いである（2026-12-22 にメンテナーが認めた）
 - トップページを読み込むたびに、そのページで1回ずつ始まる。決まった間隔で取り直すこと、ほかのページを開いたときに取りに行くことはしない
 
 取り方（`utils/deadline-api.js:9`、`:47-67`）:
@@ -175,17 +176,21 @@ e-class が出す締切の知らせ（`.course-contents-info` の要素）を、
 
 受け入れ条件:
 - テストで、DUE-003 と同じ見立てのページに、科目の番号が 101 と 102 の知らせ（101 は時間割表とその他の科目の一覧の2か所）を置くと、`fetch` は `…/score_summary_table/contents?group_id=101` と `?group_id=102` の2回だけ呼ばれ、どちらも `credentials: "same-origin"` である
+- 同じテストで、右の列（`.col-sm-3`）も `#UserTopInfo` もないページに知らせを置くと、一覧は置かれず、`fetch` は呼ばれない
 - 同じテストで、101 の応答を返さずに5秒たつと、101 の取得は打ち切られて失敗になり、102 の結果は使われる
 - 同じテストで、応答が `{ "error": 1 }`（配列でない）、状態番号 500、HTML の文字のとき、`fetch` が例外を投げたときは、どれもその科目の失敗になり、例外は外に出ず、利用者への文も出ない
 - 選ぶ処理のテストで、今を 2026-04-01 12:00（日本時間）として、締切が 2026-04-02 12:00 の課題、2026-04-09 12:00 の課題（7日より後）、2026-04-01 11:00 の課題（過ぎた）、始まりが 2026-04-03 00:00 の課題（まだ始まっていない）、`hidden_content` が `true` の課題を渡すと、選ばれるのは 2026-04-02 12:00 の課題だけである。`scores` に `answer_datetime` がある課題は、提出済みの印付きで選ばれる
 - `extension/` の、この文書の機能のスクリプトを検索すると、`fetch` を呼ぶのは上の取得の1か所だけで、その前に ECORE-008 の確かめの処理を呼んでいる。`fetch` は DUE-003 の一覧を置く処理（ページの読み込みの終わり、または次の描画のあと約 50 ミリ秒の `setTimeout` から1回だけ動く）からだけ呼ばれ、繰り返しのタイマー（`setInterval`、自分を呼び直す `setTimeout`）からは呼ばれない。DUE-006 の1分ごとの更新は `fetch` を呼ばない
 - 実際の e-class で、締切が近い課題のある科目が出ているトップページを開くと、DevTools のネットワークに、知らせの出ている科目の数（番号の重なりを除く）だけ `score_summary_table/contents` へのリクエストが出て、ほかに Deffica のスクリプトが始めたリクエストはない。そのまま 2 分待っても、リクエストは増えない
 
-確認方法: （Implemented にするときに書く）
+確認方法: 次のテストと手動の確認。
+
+- テスト（`tests/eclass-deadline-api.test.js`、`tests/eclass-deadline-fetch.test.js`）：`DUE-004` の名前を持つテスト
+- 未確認：実際の e-class では確かめていない。締切が7日以内の知らせがなかった。取得のリクエストも、締切課題リストもなかった
 
 ### DUE-005 取った締切で一覧を詳しくする
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 DUE-004 で取った課題で、一覧の行を、科目ごとの未提出の課題の一覧に置き換えます。BetterE-class の `deadline-list.js:90-128`、`:207-221` の動きです。
@@ -209,13 +214,15 @@ DUE-004 で取った課題で、一覧の行を、科目ごとの未提出の課
 - 同じテストで、取得が終わる前に一覧をページから取り除いておくと、取得が終わっても一覧は置かれない
 - 実際の e-class で、締切が近い未提出の課題のある科目が出ているトップページを開くと、一覧に、その科目の下に課題の名前、残り時間、締切の日時が出る
 
-確認方法: （`Accepted` のまま。段階 5c で残りを実装する）段階 5a で移した、取った締切で一覧の行を置き換える部分は、次のテストで確かめた（締切を取りに行く処理はまだない）。実際の e-class の条件は未確認である。
+確認方法: 次のテストと手動の確認。
 
 - テスト（`tests/eclass-deadline-list.test.js`）：「DUE-005: replaces course rows with unsubmitted tasks, nearest course first」、「DUE-005: keeps the plain row when a course's deadlines cannot be loaded」
+- テスト（`tests/eclass-deadline-fetch.test.js`）：`DUE-005` の名前を持つテスト
+- 未確認：実際の e-class では確かめていない。締切が7日以内の知らせがなく、一覧が出なかった
 
 ### DUE-006 残り時間と締切の日時の表示
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 一覧の課題ごとに、締切までの残り時間と、締切の日時を出し、残り時間を1分ごとに更新します。BetterE-class の `utils/deadline-api.js:69-88` と `deadline-list.js:114-140`、`:216` の動きです。
@@ -240,7 +247,10 @@ DUE-004 で取った課題で、一覧の行を、科目ごとの未提出の課
 - テストで、DUE-005 の一覧の課題の締切を、今から 24 時間と 1 分後にして時計を進めると、2 分後の書き直しで残り時間が「あと23時間」になり、行に急ぎの印が付く。その間、`fetch` は呼ばれない
 - 実際の e-class で、締切が近い課題が一覧に出ている状態で2分待つと、残り時間の文字が変わることがあり（分の単位のとき）、DevTools のネットワークに新しいリクエストは出ない
 
-確認方法: （Implemented にするときに書く）
+確認方法: 次のテストと手動の確認。
+
+- テスト（`tests/eclass-deadline-api.test.js`、`tests/eclass-deadline-fetch.test.js`）：`DUE-006` の名前を持つテスト
+- 未確認：実際の e-class では確かめていない。締切が7日以内の知らせがなく、一覧が出なかった
 
 ## 確かめていないこと
 

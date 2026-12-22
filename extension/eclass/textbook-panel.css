@@ -1,0 +1,53 @@
+/* Hallmark · component: textbook action panel · genre: modern-minimal · tone: utilitarian
+ * theme: custom (host-matched; tokens in dfe-tokens.css)
+ */
+
+/* Tokens live in dfe-tokens.css; buttons, progress and messages in dfe-controls.css. */
+
+/* ---- Panel ---------------------------------------------------------------- */
+
+.dfe-panel {
+    box-sizing: border-box;
+    margin: var(--dfe-space-sm) var(--dfe-space-2xs);
+    padding: var(--dfe-space-md);
+    background: var(--dfe-color-paper);
+    color: var(--dfe-color-ink);
+    border: 1px solid var(--dfe-color-rule);
+    border-radius: var(--dfe-radius-panel);
+    display: grid;
+    gap: var(--dfe-space-sm);
+    min-width: 0;
+}
+
+.dfe-panel[hidden],
+.dfe-panel [hidden] {
+    display: none;
+}
+
+.dfe-panel__section {
+    display: grid;
+    gap: var(--dfe-space-xs);
+    min-width: 0;
+}
+
+.dfe-panel__section + .dfe-panel__section {
+    padding-top: var(--dfe-space-sm);
+    border-top: 1px solid var(--dfe-color-rule);
+}
+
+.dfe-panel__title {
+    margin: 0;
+    font-size: var(--dfe-text-sm);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--dfe-color-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dfe-panel__actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--dfe-space-2xs);
+}

@@ -1,6 +1,6 @@
 // A fake page for the e-class screen tests (not a test file: the test glob skips it).
 // It builds on the parser of popup-dom.js, so the markup has the same limits: no comments, no "&",
-// double-quoted attribute values only, and "/>" on void elements only.
+// double-quoted attribute values only, and "/>" on void elements only (<frame> is closed before parsing).
 // createPage() is one page; createFrames() is a tree of same-origin frames that share chrome.storage and
 // the clock. Each frame has its own vm context.
 // What it does not model: layout (tests set rect, scrollHeight and clientHeight themselves), the CSS
@@ -9,6 +9,8 @@
 // to values written through element.style. Date in the page follows the fake clock that advance() moves.
 // Navigating a frame keeps its window object (as a WindowProxy does) and resets what its scripts left there,
 // but a promise that was still pending would go on to see the new document.
+// fetch, chrome.runtime.sendMessage and showSaveFilePicker never leave the test: each frame records the calls
+// in network, runtime and picker, and the test says there what they answer.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -24,7 +26,7 @@ const DEFAULT_START = Date.parse("2026-04-01T03:00:00Z");
 // The internals of the page behind a test's object, for load().
 const FRAME = Symbol("eclass-dom frame");
 const MEDIA_EVENTS = new Set(["play", "pause", "ended", "volumechange", "loadedmetadata"]);
-const VOID_TAGS = new Set(["meta", "link", "img", "input", "br"]);
+const VOID_TAGS = new Set(["meta", "link", "img", "input", "br", "frame"]);
 const FORM_CONTROLS = new Set(["button", "input", "select", "textarea"]);
 
 // popup-dom exports no classes, so they are taken from a parsed document.
@@ -36,7 +38,8 @@ const NodeList = sample.querySelectorAll("body").constructor;
 
 // ---- Selectors -------------------------------------------------------------
 // Comma lists of compound selectors (tag, *, .class, #id, [attr], [attr="v"], [attr*="v"], [attr^="v"],
-// :not(compound), :has(compound), :scope) joined by the descendant or ">" combinator. Anything else throws.
+// :not(compound), :has(compound), :scope, :nth-child(number)) joined by the descendant or ">" combinator.
+// Anything else throws.
 
 function parseSelector(source) {
     let index = 0;
@@ -88,8 +91,16 @@ function parseSelector(source) {
         return result;
     };
 
+    // The argument of :nth-child(, a plain number.
+    const position = () => {
+        const match = /^\s*(\d+)\s*\)/.exec(source.slice(index));
+        if (!match) fail();
+        index += match[0].length;
+        return Number(match[1]);
+    };
+
     const compound = () => {
-        const result = { tag: null, ids: [], classes: [], attributes: [], nots: [], has: [], scope: false };
+        const result = { tag: null, ids: [], classes: [], attributes: [], nots: [], has: [], nths: [], scope: false };
         const start = index;
         if (!eat("*")) {
             const tag = /^[A-Za-z][A-Za-z0-9-]*/.exec(source.slice(index));
@@ -105,6 +116,7 @@ function parseSelector(source) {
             else if (eat(":scope")) result.scope = true;
             else if (eat(":not(")) result.nots.push(argument());
             else if (eat(":has(")) result.has.push(argument());
+            else if (eat(":nth-child(")) result.nths.push(position());
             else break;
         }
         if (index === start) fail();
@@ -136,6 +148,8 @@ function parseSelector(source) {
 
 function matchesCompound(element, compound, scope) {
     if (compound.scope && element !== scope) return false;
+    const elements = () => element.parentNode.childNodes.filter((node) => node.nodeType === 1);
+    if (!compound.nths.every((number) => elements().indexOf(element) + 1 === number)) return false;
     if (compound.tag && element.localName.toLowerCase() !== compound.tag) return false;
     if (!compound.ids.every((id) => element.id === id)) return false;
     if (!compound.classes.every((name) => element.classList.contains(name))) return false;
@@ -392,6 +406,19 @@ function isSubmitButton(element) {
 }
 
 class EclassText extends BaseText {
+    get textContent() {
+        return this.data;
+    }
+
+    set textContent(value) {
+        this.data = value === null || value === undefined ? "" : String(value);
+    }
+
+    get previousSibling() {
+        const siblings = siblingsOf(this);
+        return siblings[siblings.indexOf(this) - 1] || null;
+    }
+
     get nextSibling() {
         const siblings = siblingsOf(this);
         return siblings[siblings.indexOf(this) + 1] || null;
@@ -529,6 +556,11 @@ class EclassElement extends BaseElement {
 
     get firstElementChild() {
         return this.childNodes.find((node) => node.nodeType === 1) || null;
+    }
+
+    get previousSibling() {
+        const siblings = siblingsOf(this);
+        return siblings[siblings.indexOf(this) - 1] || null;
     }
 
     get nextSibling() {
@@ -846,10 +878,13 @@ class EclassDocument extends BaseDocument {
     }
 }
 
+// popup-dom does not know that <frame> is a void element, so each one is given an end tag.
+const closeFrames = (html) => html.replace(/<frame(?=[\s/>])([^<>]*?)\s*\/?>(?!<\/frame>)/gi, "<frame$1></frame>");
+
 // A whole document, or the content of <body>.
 function createDocument(html, url, frame) {
     const whole = /^\s*<(!doctype|html[\s>])/i.test(html);
-    const document = parseHtml(whole ? html : `<html><head></head><body>${html}</body></html>`);
+    const document = parseHtml(closeFrames(whole ? html : `<html><head></head><body>${html}</body></html>`));
     Object.setPrototypeOf(document, EclassDocument.prototype);
     document.frame = frame;
     document.url = url;
@@ -1033,6 +1068,102 @@ function createChrome(tree, changeListeners, messages) {
                 removeListener: (listener) => remove(changeListeners, listener),
             },
         },
+    };
+}
+
+// Settles as the promise of start() does, unless the signal (which may be absent) aborts first or already has.
+function unlessAborted(signal, start) {
+    return new Promise((resolve, reject) => {
+        const abort = () => reject(signal.reason);
+        if (signal?.aborted) {
+            abort();
+            return;
+        }
+        signal?.addEventListener("abort", abort, { once: true });
+        start().then(resolve, reject);
+    });
+}
+
+// window.fetch: records each call and answers with what network.respond(url, options) returns or resolves with,
+// { status = 200, body = "" }. A body that is neither a string nor a byte array is sent as JSON, and a promise
+// is a body that arrives when it resolves. A respond that throws is a network error. Aborting the signal ends a
+// request that has no answer yet, and every read of a body that has not finished or starts later.
+function createFetch(frame, PageBlob) {
+    const encode = (body) => {
+        const binary = ArrayBuffer.isView(body);
+        const content = binary || typeof body === "string" ? body : JSON.stringify(body);
+        const bytes = binary ? Buffer.from(body.buffer, body.byteOffset, body.byteLength) : Buffer.from(content);
+        return { content, bytes };
+    };
+    const toResponse = ({ status = 200, body = "" }, signal) => {
+        const read = (convert) => () =>
+            unlessAborted(signal, () => Promise.resolve(body).then((value) => convert(encode(value))));
+        return {
+            ok: status >= 200 && status < 300,
+            status,
+            text: read(({ bytes }) => bytes.toString("utf8")),
+            json: read(({ bytes }) => frame.realm.parse(bytes.toString("utf8"))),
+            arrayBuffer: read(({ bytes }) => new Uint8Array(bytes).buffer),
+            blob: read(({ content }) => new PageBlob([content])),
+        };
+    };
+    return (input, options = {}) => {
+        const call = { url: String(input), options: { ...options } };
+        frame.network.calls.push(call);
+        const { signal } = options;
+        return unlessAborted(signal, async () => {
+            // The answer is asked for in a later job, so that a test sees the call first.
+            await null;
+            const { respond } = frame.network;
+            if (!respond) throw new Error(`eclass-dom: no response is set for fetch(${call.url})`);
+            return toResponse(await respond(call.url, call.options), signal);
+        });
+    };
+}
+
+// chrome.runtime.sendMessage: records a copy of each message. The callback runs later, as a task, with what
+// runtime.respond(message) returns or resolves with. While runtime.lastError is a string, or when no respond is
+// set (nothing receives the message), the callback gets nothing and sees chrome.runtime.lastError.message.
+function createSendMessage(frame) {
+    return (message, callback) => {
+        const { generation } = frame;
+        const { respond } = frame.runtime;
+        const lastError =
+            frame.runtime.lastError ||
+            (respond ? null : "Could not establish connection. Receiving end does not exist.");
+        frame.runtime.sent.push(plain(message));
+        const answer = lastError ? undefined : respond(plain(message));
+        Promise.resolve(answer).then((value) => {
+            const run = () => {
+                if (!callback) return;
+                if (lastError) frame.chrome.runtime.lastError = { message: lastError };
+                try {
+                    callback(value === undefined ? undefined : frame.realm.copy(plain(value)));
+                } finally {
+                    delete frame.chrome.runtime.lastError;
+                }
+            };
+            frame.tree.tasks.push({ frame, generation, run });
+        });
+    };
+}
+
+// window.showSaveFilePicker: records the options at once, and rejects with an error named picker.failure.
+function createSaveFilePicker(frame) {
+    return async (options) => {
+        frame.picker.calls.push(plain(options));
+        const name = frame.picker.failure;
+        if (name) throw Object.assign(new Error(`eclass-dom: showSaveFilePicker failed (${name})`), { name });
+        return {
+            createWritable: async () => ({
+                async write(data) {
+                    frame.picker.writes.push(data);
+                },
+                async close() {
+                    frame.picker.closed += 1;
+                },
+            }),
+        };
     };
 }
 
@@ -1226,6 +1357,9 @@ function createFrame(tree, { url, html, name = "" }, parent) {
         objectUrls: { created: [], revoked: [] },
         linkClicks: [],
         submissions: [],
+        network: { calls: [], respond: null },
+        runtime: { sent: [], respond: null, lastError: null },
+        picker: { calls: [], failure: null, writes: [], closed: 0 },
         location: createLocation(url),
     };
     const messages = {
@@ -1241,6 +1375,7 @@ function createFrame(tree, { url, html, name = "" }, parent) {
     };
     frame.messages = messages;
     frame.chrome = createChrome(tree, frame.changeListeners, messages);
+    frame.chrome.runtime.sendMessage = createSendMessage(frame);
     const record =
         (level) =>
         (...args) =>
@@ -1282,6 +1417,9 @@ function createFrame(tree, { url, html, name = "" }, parent) {
         URL: PageURL,
         URLSearchParams,
         Blob: PageBlob,
+        AbortController,
+        fetch: createFetch(frame, PageBlob),
+        showSaveFilePicker: createSaveFilePicker(frame),
         Node: { ELEMENT_NODE: 1, TEXT_NODE: 3 },
         HTMLMediaElement: frame.media.HTMLMediaElement,
         HTMLVideoElement: frame.media.HTMLVideoElement,
@@ -1346,7 +1484,8 @@ function createFrame(tree, { url, html, name = "" }, parent) {
             const forget = (keys) => keys.forEach((key) => {
                 if (!delete globalThis[key]) throw new Error("eclass-dom: cannot reset the declared global " + key);
             });
-            return { objectPrototype: Object.prototype, arrayPrototype: Array.prototype, copy, forget };
+            const parse = (text) => JSON.parse(text);
+            return { objectPrototype: Object.prototype, arrayPrototype: Array.prototype, copy, forget, parse };
         })()`,
         window,
     );
@@ -1461,6 +1600,9 @@ function createHandle(frame, window) {
         objectUrls: frame.objectUrls,
         linkClicks: frame.linkClicks,
         submissions: frame.submissions,
+        network: frame.network,
+        runtime: frame.runtime,
+        picker: frame.picker,
         navigate: (html, options) => navigate(frame, html, options),
         // A message event with any origin and source, for forged messages; it runs at once.
         deliver({ data, origin, source = null }) {

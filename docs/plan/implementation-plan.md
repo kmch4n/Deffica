@@ -171,15 +171,15 @@ extension/
 | E8 | `E/*` | `document_end` | | `footer-branding.js` | | EC 8 | 5a |
 | E9 | トップページ | `document_start` | | `utils/ui-state.js` | | EC 9 | 5a |
 | E10 | トップページ | `document_idle` | | `schedule-customizer.js` | | EC 10 | 5a |
-| E11 | トップページ | `document_idle` | | `utils/icons.js`、`utils/deadline-api.js`、`deadline-list.js` | `dfe-tokens.css`、`side-widgets.css`、`deadline-list.css` | EC 11 | 5a（取得は 5c。`utils/deadline-api.js` は 5c で入れる：5a の計画の D1） |
+| E11 | トップページ | `document_idle` | | `utils/icons.js`、`utils/duet-guard.js`、`utils/deadline-api.js`、`deadline-list.js` | `dfe-tokens.css`、`side-widgets.css`、`deadline-list.css` | EC 11 | 5a（取得は 5c。`utils/deadline-api.js` は 5c で入れる：5a の計画の D1） |
 | E12 | トップページ | `document_idle` | | `utils/icons.js`、`utils/expand-transition.js`、`collapsible-sections.js` | `dfe-tokens.css`、`dfe-controls.css`、`collapsible.css` | EC 12 | 5a |
 | E13 | トップページ | `document_idle` | | `utils/icons.js`、`pinned-courses.js` | `dfe-tokens.css`、`side-widgets.css`、`pinned-courses.css` | EC 13 | 5a |
-| E14 | `E/webclass/txtbk_show_chapter.php*` | `document_end` | 全 | `utils/icons.js`、`utils/controls.js`、`textbook-panel.js`、`vendor/mux.js/mux-mp4.min.js`、`utils/hls-mp4.js`、`textbook-video-download.js`、`textbook-chapter-buttons.js` | `dfe-tokens.css`、`dfe-controls.css`、`textbook-panel.css` | EC 14 | 5c |
+| E14 | `E/webclass/txtbk_show_chapter.php*` | `document_end` | 全 | `utils/icons.js`、`utils/controls.js`、`textbook-panel.js`、`vendor/mux.js/mux-mp4.min.js`、`utils/duet-guard.js`、`utils/hls-mp4.js`、`textbook-video-download.js`、`textbook-chapter-buttons.js` | `dfe-tokens.css`、`dfe-controls.css`、`textbook-panel.css` | EC 14 | 5c |
 | E15 | `E/webclass/txtbk_show_chapter.php*`、`E/webclass/txtbk_show_text.php*` | `document_end` | 全 | `textbook-video-autoplay.js` | `dfe-tokens.css`、`dfe-controls.css` | EC 15 | 5b |
 | E16 | `E/webclass/loadit.php?action=providePDF*` | `document_end` | 全 | `textbook-loadit-extractor.js` | | EC 16 | 5c |
-| E17 | `E/webclass/loadit.php*` | `document_end` | 全 | `utils/icons.js`、`utils/controls.js`、`attachment-opener.js` | `dfe-tokens.css`、`dfe-controls.css`、`file-actions.css` | EC 17 | 5b（保存は 5c） |
+| E17 | `E/webclass/loadit.php*` | `document_end` | 全 | `utils/icons.js`、`utils/controls.js`、`utils/duet-guard.js`、`attachment-opener.js` | `dfe-tokens.css`、`dfe-controls.css`、`file-actions.css` | EC 17 | 5b（保存は 5c） |
 | E18 | `E/webclass/txtbk_show_text.php*` | `document_end` | 全 | E17 と同じ | E17 と同じ | EC 18 | 5b（保存は 5c） |
-| E19 | `E/webclass/qstn_frame.php*`、`dqstn_answer.php*`、`dqstn_button.php*`、`dqstn_question.php*`（パスはどれも `E/webclass/` の下） | `document_end` | 全 | `utils/icons.js`、`utils/controls.js`、`utils/quiz-text.js`、`attachment-opener.js`、`quiz-attachment-buttons.js`、`quiz-copy-button.js`、`quiz-export-controller.js`、`quiz-export-all.js` | `dfe-tokens.css`、`dfe-controls.css`、`file-actions.css`、`quiz.css` | EC 19 | 5b（添付の保存は 5c。`quiz-attachment-buttons.js` は 5c で入れる：5b の計画の Scope の「範囲の外」） |
+| E19 | `E/webclass/qstn_frame.php*`、`dqstn_answer.php*`、`dqstn_button.php*`、`dqstn_question.php*`（パスはどれも `E/webclass/` の下） | `document_end` | 全 | `utils/icons.js`、`utils/controls.js`、`utils/quiz-text.js`、`utils/duet-guard.js`、`attachment-opener.js`、`quiz-attachment-buttons.js`、`quiz-copy-button.js`、`quiz-export-controller.js`、`quiz-export-all.js` | `dfe-tokens.css`、`dfe-controls.css`、`file-actions.css`、`quiz.css` | EC 19 | 5b（添付の保存は 5c。`quiz-attachment-buttons.js` は 5c で入れる：5b の計画の Scope の「範囲の外」） |
 
 トップページは `E/webclass/`、`E/webclass/?*`、`E/webclass/index.php*` の3つです。
 
@@ -189,6 +189,7 @@ extension/
 - CSS は検知の前に注入されます。そのため、すべてのセレクターに `dfe-` か、`dfd-` または `deffica-landing` を含めます（COEX-002、COEX-003）
 - `matches` は移植元のままで、変わるのは D3 の `/betterduet-landing*` から `/deffica-landing*` だけです
 - E4 の `utils/duet-guard.js` は移植元の行にない部品で、「すべて既読にする」が送り先を確かめるために使います（ECORE-008、MSG-004。`docs/plan/2026-12-19-phase5b-plan.md`）
+- E11、E14、E17〜E19 の `utils/duet-guard.js` も移植元の行にない部品で、締切の取得、動画の取得、直接の取得が送る前に URL を確かめるために使います（ECORE-008。`docs/plan/2026-12-20-phase5c-plan.md`）。この部品がないと何も取りに行かないので、取得するスクリプトより先に読み込みます
 
 ## 4. 名前の対応表
 
