@@ -1,0 +1,18 @@
+---
+import { ISSUES_URL, REPOSITORY_URL, VERSION } from "../config";
+---
+
+<footer class="footer">
+    <div class="container footer__inner">
+        <p class="footer__mark">Deffica</p>
+        <ul class="footer__links">
+            <li><a href="/privacy/">プライバシーポリシー</a></li>
+            <li><a href={REPOSITORY_URL}>ソースコード</a></li>
+            <li><a href={ISSUES_URL}>不具合の報告</a></li>
+            <li><a href="/licenses.txt">ライセンス</a></li>
+        </ul>
+        <p class="footer__legal">
+            バージョン {VERSION}。Deffica は個人が作った非公式の拡張機能で、同志社大学とは関係ありません。
+        </p>
+    </div>
+</footer>

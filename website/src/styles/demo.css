@@ -1,0 +1,618 @@
+/* Controls of the two demos, then the imitated DUET and e-class screens.
+ * Elements here are created by script, so these rules are global and scoped by .demo. */
+
+.demo:not(.is-ready) .demo__live {
+    display: none;
+}
+.demo__fallback img {
+    width: 100%;
+    border-radius: var(--radius-card);
+}
+.demo.is-ready .demo__fallback {
+    display: none;
+}
+
+/* ---- Controls --------------------------------------------------------------- */
+
+.control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 44px;
+    padding: 0 var(--space-md);
+    border: 1px solid var(--color-muted);
+    border-radius: var(--radius-input);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.control:hover {
+    background: var(--color-paper-2);
+}
+.control:active {
+    background: var(--color-paper-3);
+}
+.control:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.switch__track {
+    flex: none;
+    width: 48px;
+    height: 30px;
+    padding: var(--space-2xs);
+    border: 1px solid currentColor;
+    border-radius: var(--radius-pill);
+}
+.switch__track::before {
+    content: "";
+    display: block;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: currentColor;
+    transition: transform var(--dur-short) var(--ease-out);
+}
+.switch[aria-checked="true"] .switch__track {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+}
+.switch[aria-checked="true"] .switch__track::before {
+    background: var(--color-accent-ink);
+    transform: translateX(20px);
+}
+.field .switch[aria-checked="true"] .switch__track {
+    background: var(--color-field-ink);
+    border-color: var(--color-field-ink);
+}
+.field .switch[aria-checked="true"] .switch__track::before {
+    background: var(--color-field);
+}
+.switch__state::after {
+    content: "オフ";
+}
+.switch[aria-checked="true"] .switch__state::after {
+    content: "オン";
+}
+.switch:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+.switch--main {
+    gap: var(--space-md);
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    font-weight: var(--display-weight);
+}
+.switch--main .switch__track {
+    width: 76px;
+    height: 42px;
+    padding: var(--space-2xs);
+}
+.switch--main .switch__track::before {
+    width: 32px;
+    height: 32px;
+}
+.switch--main[aria-checked="true"] .switch__track::before {
+    transform: translateX(34px);
+}
+
+.demo__note {
+    margin-top: var(--space-sm);
+    font-size: var(--text-sm);
+}
+.field .demo__note {
+    color: var(--color-field-muted);
+}
+
+/* ---- DUET demo layout --------------------------------------------------------- */
+
+.duet-demo__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: var(--space-lg) var(--gap-columns);
+}
+.duet-demo__guide {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+.duet-demo__steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: guide;
+}
+.duet-demo__steps li {
+    display: grid;
+    grid-template-columns: 1.6em minmax(0, 1fr);
+    padding-block: var(--space-xs);
+    border-top: 1px solid var(--color-field-rule);
+    line-height: 1.5;
+    counter-increment: guide;
+}
+.duet-demo__steps li::before {
+    content: counter(guide);
+    font-weight: 700;
+}
+.duet-demo__steps li.is-done::before {
+    content: "✓";
+}
+.duet-demo__steps li.is-done {
+    color: var(--color-field-muted);
+}
+.duet-demo__result {
+    min-height: 7lh;
+    padding-top: var(--space-sm);
+    border-top: 2px solid var(--color-field-ink);
+    line-height: 1.6;
+}
+
+.screen-box {
+    min-width: 0;
+    border-radius: var(--radius-card);
+    background: var(--host-white);
+    color: var(--host-ink);
+    box-shadow: var(--shadow-screen);
+}
+.demo .screen-box :focus-visible {
+    outline-color: var(--color-focus);
+}
+.screen-box__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-md);
+    padding: var(--space-xs);
+    border-bottom: 1px solid var(--color-rule);
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    background: var(--color-paper-2);
+    color: var(--color-ink);
+}
+.screen-box__buttons,
+.tabs {
+    display: flex;
+    gap: var(--space-xs);
+}
+.tabs [role="tab"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 44px;
+    padding: 0 var(--space-md);
+    border: 1px solid transparent;
+    border-radius: var(--radius-input);
+    background: transparent;
+    color: var(--color-ink-2);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+    cursor: pointer;
+}
+.tabs [role="tab"]:hover {
+    background: var(--color-paper-3);
+}
+.tabs [role="tab"][aria-selected="true"] {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    font-weight: 700;
+}
+.screen {
+    position: relative;
+    overflow: auto;
+    overscroll-behavior-x: contain;
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+    font-family: var(--host-font);
+    line-height: 1.5;
+}
+.screen :is(h3, h4) {
+    max-width: none;
+    margin: 0;
+    font-family: inherit;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.4;
+}
+.screen :is(ul, table) {
+    margin: 0;
+}
+
+/* ---- DUET --------------------------------------------------------------------- */
+
+.screen--duet {
+    height: 436px;
+    font-size: 13px;
+}
+.duet-page {
+    position: relative;
+    display: grid;
+    grid-template-columns: 172px minmax(0, 1fr);
+    min-width: 720px;
+    min-height: 100%;
+}
+.duet-menu {
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--space-xl);
+    background: var(--duet-side);
+}
+.duet-menu button {
+    min-height: 44px;
+    padding: 0 var(--space-md);
+    border: 0;
+    border-top: 1px solid var(--duet-side-hover);
+    background: transparent;
+    color: var(--duet-side-ink);
+    text-align: left;
+    cursor: pointer;
+}
+.duet-menu button:hover {
+    background: var(--duet-side-hover);
+}
+.duet-menu button[aria-current="page"] {
+    background: var(--host-white);
+    color: var(--duet-side);
+    font-weight: 700;
+}
+.demo .screen-box .duet-menu button:focus-visible {
+    outline-color: var(--duet-side-ink);
+    outline-offset: -4px;
+}
+.demo .screen-box .duet-menu button[aria-current="page"]:focus-visible {
+    outline-color: var(--color-focus);
+}
+.duet-main {
+    min-width: 0;
+    padding: var(--space-md);
+}
+.duet-block {
+    padding: var(--space-sm);
+    background: var(--duet-block);
+    color: var(--host-white);
+}
+.duet-block h3 {
+    padding: 0 var(--space-2xs) var(--space-xs);
+    color: var(--host-white);
+    font-size: 17px;
+}
+.duet-list {
+    padding: 0;
+    list-style: none;
+    background: var(--host-white);
+    color: var(--host-ink);
+}
+.duet-list li {
+    padding: var(--space-sm);
+    border-bottom: 1px solid var(--duet-block);
+}
+.duet-block table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--host-white);
+    color: var(--host-ink);
+}
+.duet-block :is(th, td) {
+    padding: var(--space-2xs) var(--space-xs);
+    border: 1px solid var(--duet-block);
+    text-align: left;
+}
+.duet-block th {
+    background: var(--duet-head);
+    color: var(--host-white);
+}
+.duet-link {
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--duet-link);
+    text-decoration: underline;
+    cursor: pointer;
+}
+.duet-link:hover {
+    text-decoration-thickness: 2px;
+}
+.duet-error {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-md);
+    padding: var(--space-2xl) var(--space-xl);
+}
+.duet-error h3 {
+    color: var(--eclass-warning);
+    font-size: var(--text-title);
+}
+.duet-error p {
+    font-size: var(--text-md);
+}
+.duet-alert {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-raised);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    background: var(--duet-alert-shade);
+}
+.duet-alert > * {
+    width: min(420px, 90%);
+}
+.duet-alert p {
+    margin-top: var(--space-2xl);
+    padding: var(--space-lg);
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    background: var(--host-white);
+    font-size: var(--text-md);
+}
+.duet-alert .control {
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+}
+/* DUET's own button image lives on its server, so the demo draws the button without it. */
+.demo .dfd-scope {
+    --dfd-image-button: none;
+}
+
+/* ---- e-class demo layout --------------------------------------------------------- */
+
+.eclass-demo__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-xl);
+    margin-bottom: var(--space-sm);
+}
+.eclass-demo__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-lg);
+}
+.eclass-demo__hint {
+    margin-bottom: var(--space-md);
+    color: var(--color-ink-2);
+}
+.section .screen-box {
+    border: 1px solid var(--color-rule);
+}
+
+/* ---- e-class ------------------------------------------------------------------------ */
+
+.screen--eclass {
+    height: 740px;
+    font-size: 14px;
+}
+.eclass-page {
+    min-width: 900px;
+}
+.eclass-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: var(--space-sm) var(--space-lg) 0;
+    background: var(--eclass-header);
+    color: var(--host-white);
+}
+.eclass-brand {
+    font-size: 18px;
+}
+.eclass-tabs {
+    display: flex;
+    flex-basis: 100%;
+    padding: var(--space-xs) 0 0;
+    list-style: none;
+}
+.eclass-tabs li {
+    padding: var(--space-xs) var(--space-md);
+}
+.eclass-tabs .is-current {
+    background: var(--host-white);
+    color: var(--host-muted);
+}
+.eclass-columns {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-lg);
+    padding: var(--space-lg);
+}
+.eclass-side {
+    display: grid;
+    gap: var(--space-md);
+    min-width: 0;
+}
+.eclass-side--sticky {
+    position: sticky;
+    top: 0;
+    max-height: 738px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+.screen .side-block {
+    border: 1px solid var(--host-rule);
+    border-radius: 4px;
+}
+.screen .side-block-title {
+    padding: var(--space-xs);
+    border-bottom: 1px solid var(--host-rule);
+    background: var(--host-panel);
+    font-size: 14px;
+}
+.screen .side-block-content > p {
+    padding: var(--space-2xs);
+    color: var(--host-muted);
+}
+.eclass-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--eclass-link);
+    text-align: left;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.eclass-link:hover {
+    text-decoration-thickness: 2px;
+}
+.eclass-course::before {
+    content: "» ";
+}
+.eclass-timetable {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+.eclass-timetable caption {
+    padding-bottom: var(--space-xs);
+    font-weight: 700;
+    text-align: left;
+}
+.eclass-timetable :is(th, td) {
+    padding: var(--space-xs);
+    border: 1px solid var(--host-rule);
+    vertical-align: top;
+}
+.eclass-timetable th {
+    background: var(--eclass-table-head);
+    color: var(--host-muted);
+    text-align: center;
+}
+.eclass-timetable tr > :first-child {
+    width: 48px;
+    padding-inline: 0;
+    background: var(--eclass-table-head);
+    text-align: center;
+    vertical-align: middle;
+}
+.eclass-timetable tbody td {
+    height: 42px;
+    background: var(--eclass-empty);
+}
+.eclass-timetable tbody td.is-filled {
+    height: 64px;
+    background: var(--host-panel);
+}
+.course-contents-info {
+    padding-left: var(--space-md);
+    color: var(--eclass-warning);
+    font-size: 11px;
+}
+.eclass-timeline {
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--host-rule);
+    font-size: 16px;
+    font-weight: 700;
+}
+.eclass-section {
+    margin-bottom: var(--space-sm);
+    border: 1px solid var(--host-rule);
+    border-radius: 4px;
+}
+.eclass-section h4 {
+    padding: var(--space-xs) var(--space-md);
+    background: var(--host-panel);
+    font-size: 15px;
+}
+.eclass-material {
+    padding: var(--space-xs) var(--space-md);
+    border-top: 1px solid var(--host-rule);
+}
+.eclass-material .eclass-link {
+    min-height: 28px;
+    font-weight: 700;
+}
+.eclass-material p {
+    color: var(--host-muted);
+}
+.eclass-new {
+    display: block;
+    color: var(--eclass-warning);
+    font-size: 12px;
+    font-weight: 700;
+}
+.eclass-viewer {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    background: var(--eclass-viewer);
+}
+.eclass-viewer-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-xs) var(--space-md);
+    background: var(--host-panel);
+}
+.eclass-viewer-body {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 320px minmax(0, 1fr);
+}
+.eclass-viewer-title {
+    padding: var(--space-sm) var(--space-md);
+    background: var(--eclass-viewer-title);
+    color: var(--host-white);
+    font-weight: 700;
+}
+.eclass-slide {
+    align-self: start;
+    margin: var(--space-xl);
+    padding: var(--space-2xl) var(--space-xl);
+    background: var(--host-white);
+}
+.eclass-slide h4 {
+    margin-block: var(--space-xs) var(--space-lg);
+    font-size: 30px;
+}
+
+/* The extension styles these as links; the demo uses buttons, so drop the button look. */
+.demo :is(.dfe-toc-link, .dfe-toc-sublink) {
+    width: 100%;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+#dfe-toc-sidebar {
+    margin-top: 0;
+}
+#dfe-toc-sidebar .dfe-toc-sidebar-title {
+    font-size: 16px;
+}
+
+@media (max-width: 60rem) {
+    .duet-demo__layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .duet-demo__result {
+        min-height: 4lh;
+    }
+}
+@media (max-width: 40rem) {
+    .tabs [role="tab"] {
+        padding-inline: var(--space-sm);
+    }
+    .screen--eclass {
+        height: 560px;
+    }
+}

@@ -1,0 +1,73 @@
+---
+import "../../../extension/eclass/dfe-tokens.css";
+import "../../../extension/eclass/dfe-controls.css";
+import "../../../extension/eclass/side-widgets.css";
+import "../../../extension/eclass/deadline-list.css";
+import "../../../extension/eclass/deadline-highlight.css";
+import "../../../extension/eclass/pinned-courses.css";
+import "../../../extension/eclass/course-sidebars.css";
+import "../../../extension/eclass/textbook-panel.css";
+import "../styles/demo.css";
+import { Image } from "astro:assets";
+import fallback from "../assets/eclass-course.png";
+import Switch from "./Switch.astro";
+---
+
+<div class="demo" data-eclass-demo>
+    <div class="demo__fallback">
+        <Image
+            src={fallback}
+            widths={[720, 1202]}
+            sizes="(min-width: 90rem) 1312px, 100vw"
+            alt="e-class の科目ページの左の列に、Deffica の目次が出ている"
+        />
+    </div>
+    <div class="demo__live">
+        <div class="eclass-demo__bar">
+            <Switch label="Deffica" checked main data-switch />
+            <div class="tabs" role="tablist" aria-label="e-class の画面" data-views>
+                <button
+                    type="button"
+                    role="tab"
+                    id="eclass-view-top"
+                    data-view="top"
+                    aria-controls="eclass-screen"
+                    aria-selected="true">トップページ</button
+                >
+                <button
+                    type="button"
+                    role="tab"
+                    id="eclass-view-course"
+                    data-view="course"
+                    aria-controls="eclass-screen"
+                    aria-selected="false">科目ページ</button
+                >
+            </div>
+            <div class="eclass-demo__options" data-top-options>
+                <Switch label="土曜日を非表示" data-hide-saturday />
+                <Switch label="6・7限を非表示" data-hide-late />
+            </div>
+        </div>
+        <p class="eclass-demo__hint" role="status" data-hint></p>
+        <div class="screen-box">
+            <div
+                class="screen screen--eclass"
+                role="tabpanel"
+                id="eclass-screen"
+                aria-labelledby="eclass-view-top"
+                data-screen
+            >
+            </div>
+        </div>
+    </div>
+    <p class="demo__note">画面は再現したもので、内容は架空です。e-class とは通信しません。</p>
+</div>
+
+<script>
+    import { mountEclassDemo } from "../demo/eclass-view.ts";
+
+    document.querySelectorAll<HTMLElement>("[data-eclass-demo]").forEach((root) => {
+        root.classList.add("is-ready");
+        mountEclassDemo(root);
+    });
+</script>

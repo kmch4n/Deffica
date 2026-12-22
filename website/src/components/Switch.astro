@@ -1,0 +1,17 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"button"> {
+    label: string;
+    checked?: boolean;
+    main?: boolean;
+}
+
+const { label, checked = false, main = false, ...rest } = Astro.props;
+---
+
+<button type="button" role="switch" aria-checked={checked ? "true" : "false"} class:list={["switch", main && "switch--main"]} {...rest}>
+    <span class="switch__track" aria-hidden="true"></span>
+    <span>{label}</span>
+    {main && <span class="switch__state" aria-hidden="true" />}
+</button>

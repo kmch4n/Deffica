@@ -1,0 +1,153 @@
+---
+import { Image } from "astro:assets";
+import settings from "../assets/settings.png";
+import DuetDemo from "../components/DuetDemo.astro";
+import EclassDemo from "../components/EclassDemo.astro";
+import { INSTALL, ISSUES_URL, MINIMUM_CHROME, REPOSITORY_URL } from "../config";
+import Page from "../layouts/Page.astro";
+
+const more = [
+    { name: "動画をまとめて保存", text: "分かれている講義動画を、1つの MP4 につなげて保存します。" },
+    { name: "小テストの問題をコピー", text: "問題と選択肢を、クリップボードかテキストファイルに書き出します。" },
+    { name: "メッセージを通常のタブで開く", text: "小さなポップアップの代わりに、いつものタブで読めます。" },
+    { name: "講義動画を続けて再生", text: "次の動画へ自動で進みます。ミュートで始めることもできます。" },
+    { name: "ダークモード（ベータ版）", text: "e-class を暗い配色にします。まだ崩れる画面があります。" },
+];
+---
+
+<Page
+    title="Deffica | DUET と e-class を使いやすくする Chrome 拡張機能"
+    description="DUET を複数のタブで使えるようにし、e-class の締切を一覧にする、同志社大学の学生向けの非公式 Chrome 拡張機能です。ページの中のデモで試せます。"
+>
+    <section class="hero field">
+        <div class="container">
+            <div class="hero__head">
+                <h1>DUETを、2つのタブで使える。</h1>
+                <p class="lead">再読み込みや「戻る」でも、ログアウトされにくくなります。</p>
+                <div class="hero__actions">
+                    <a class="btn" href={INSTALL.url}>{INSTALL.label}</a>
+                    <a class="link-on-field" href="#install">導入の手順</a>
+                </div>
+            </div>
+            <DuetDemo />
+        </div>
+    </section>
+
+    <section class="section section--eclass">
+        <div class="container">
+            <div class="section__head">
+                <h2>e-classの締切が、一覧になる。</h2>
+                <p class="lead">科目ページには目次が付き、教材をその場で保存できます。</p>
+            </div>
+            <EclassDemo />
+        </div>
+    </section>
+
+    <section class="section section--band">
+        <div class="container more">
+            <div>
+                <div class="section__head"><h2>講義動画も、小テストも。</h2></div>
+                <dl class="more__rows">
+                    {
+                        more.map((item) => (
+                            <div>
+                                <dt>{item.name}</dt>
+                                <dd>{item.text}</dd>
+                            </div>
+                        ))
+                    }
+                </dl>
+            </div>
+            <figure class="more__shot">
+                <Image src={settings} widths={[480, 731]} sizes="(min-width: 60rem) 620px, 100vw" alt="Deffica の設定画面" />
+                <figcaption>機能は、設定画面で1つずつオン、オフできます。</figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container trust">
+            <h2>データを集めるサーバーは、ありません。</h2>
+            <ul class="trust__facts">
+                <li>
+                    <p>成績や課題などの画面の内容は、ブラウザの中だけで処理します。広告もアクセス解析もありません。</p>
+                    <a class="text-link" href="/privacy/">プライバシーポリシーを読む</a>
+                </li>
+                <li>
+                    <p>ソースコードはすべて公開しています。何をしているかを、誰でも確かめられます。</p>
+                    <a class="text-link" href={REPOSITORY_URL}>GitHub で見る</a>
+                </li>
+                <li>
+                    <p>個人が作った非公式の拡張機能です。同志社大学とは関係ありません。</p>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="section field" id="install">
+        <div class="container install">
+            <div class="install__lead">
+                <h2>導入は、3つの手順です。</h2>
+                <p class="install__note">PC の Chrome {MINIMUM_CHROME} 以降で使えます。</p>
+                <a class="btn" href={INSTALL.url}>{INSTALL.label}</a>
+            </div>
+            <ol class="install__steps">
+                <li>
+                    <h3>zip を展開する</h3>
+                    <p>GitHub の Releases から zip をダウンロードし、消さない場所に展開します。</p>
+                </li>
+                <li>
+                    <h3>デベロッパー モードをオンにする</h3>
+                    <p>Chrome で chrome://extensions を開き、右上のスイッチを押します。</p>
+                </li>
+                <li>
+                    <h3>フォルダーを読み込む</h3>
+                    <p>「パッケージ化されていない拡張機能を読み込む」から、展開したフォルダーを選びます。</p>
+                </li>
+            </ol>
+            <div class="install__move">
+                <h3>BetterE-class、BetterDuet を使っている人へ</h3>
+                <p>
+                    先に、どちらも無効にするか削除してください。有効なままだと、Deffica はそのサービスの機能を止めます。設定は引き継がれないので、Deffica
+                    の設定画面で選び直してください。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container faq">
+            <h2>よくある質問</h2>
+            <div>
+                <details open>
+                    <summary>DUET から絶対にログアウトしなくなりますか？</summary>
+                    <p>
+                        いいえ。ログアウトされにくくする機能です。大学側の画面が変わって動かなくなったときは、DUET
+                        本来の動きに戻ります。
+                    </p>
+                </details>
+                <details>
+                    <summary>スマートフォンでも使えますか？</summary>
+                    <p>使えません。PC の Chrome 向けの拡張機能です。</p>
+                </details>
+                <details>
+                    <summary>使わない機能を止められますか？</summary>
+                    <p>止められます。設定画面で、機能を1つずつオフにできます。</p>
+                </details>
+                <details>
+                    <summary>更新は自動で届きますか？</summary>
+                    <p>
+                        GitHub から入れた場合は届きません。新しいリリースが出たら、同じ手順で入れ替えてください。
+                    </p>
+                </details>
+                <details>
+                    <summary>うまく動かないときは、どうすればいいですか？</summary>
+                    <p>
+                        <a href={ISSUES_URL}>GitHub の Issue</a
+                        >に書いてください。氏名、学生番号、成績、科目名などの個人情報は書かないでください。
+                    </p>
+                </details>
+            </div>
+        </div>
+    </section>
+</Page>
