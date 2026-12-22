@@ -47,8 +47,8 @@
 - [x] 戻したときのテスト（COEX-004）と、名前とキーのテスト（BASE-002、BASE-003）
 - [x] 仕様の記録と未決事項、`AGENTS.md`、`docs/DEVELOPMENT.md`
 - [ ] 監査
-- [x] 実際の Chrome での確認 R1、R2、R4、R5、R6、R7、R8（2026-12-22）。R3、R9 とネットワークの確認は、Service Worker の DevTools かストレージの読み取りが要るので、未実施
-- [x] 確認の記録と、状態の変更（ECORE-007 と COEX-005 を `Implemented` にした。COEX-003、COEX-004、BASE-002、BASE-003 は `Accepted` のまま）
+- [x] 実際の Chrome での確認 R1、R2、R4、R5、R6、R7、R8（2026-12-22）。同日、メンテナーが開いた Service Worker の DevTools で R3 と R9 の(2)(3)も確認（残りは R9 の(1)のページの記憶領域とネットワークの出どころ）
+- [x] 確認の記録と、状態の変更（ECORE-007、COEX-004、COEX-005 を `Implemented` にした。COEX-003、BASE-002、BASE-003 は `Accepted` のまま）
 
 ## Real-Chrome checks
 
