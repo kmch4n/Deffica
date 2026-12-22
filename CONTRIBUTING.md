@@ -133,6 +133,8 @@ npx --yes prettier@3.3.3 --check "tools/**/*.js" "tests/**/*.js" "extension/**/*
 
 Pull Request をマージするのはメンテナーです。
 
+マージした（または閉じた）Pull Request のブランチは、ローカルとリモートの両方から削除します。削除する前に、`git branch --merged main` と `gh pr list` で、マージされていないブランチと、開いている Pull Request のブランチが含まれていないことを確かめます。残すのは `main` と、作業中のブランチだけです。
+
 コミットメッセージは英語の現在形で、`[gitmoji] メッセージ` の形式にそろえています（例：`[🐛] Fix menu resync on the grades page`）。1行目は72文字以内にします。絵文字の意味は [gitmoji.dev](https://gitmoji.dev/) を参照してください。形式が違っていても、マージするときにメンテナーが整えるので気にしなくてかまいません。
 
 ## リリース
