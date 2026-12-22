@@ -22,7 +22,7 @@ export interface Slot {
 export interface Material {
     id: string;
     title: string;
-    type: "資料" | "動画" | "テスト";
+    type: "資料" | "動画" | "試験";
     isNew?: boolean;
 }
 
@@ -86,7 +86,7 @@ export const SECTIONS: readonly Section[] = [
             { id: "s1-guide", title: "シラバスと授業の進め方", type: "資料", isNew: true },
             { id: "s1-slides", title: "第1回 講義スライド", type: "資料" },
             { id: "s1-video", title: "第1回 講義動画", type: "動画" },
-            { id: "s1-quiz", title: "第1回 確認テスト", type: "テスト" },
+            { id: "s1-quiz", title: "第1回 確認テスト", type: "試験" },
         ],
     },
     ...TOPICS.map((topic, index): Section => {
@@ -96,7 +96,7 @@ export const SECTIONS: readonly Section[] = [
             title: `第${number}回 ${topic}`,
             materials: [
                 { id: `s${number}-slides`, title: `第${number}回 講義スライド`, type: "資料" },
-                { id: `s${number}-quiz`, title: `第${number}回 確認テスト`, type: "テスト" },
+                { id: `s${number}-quiz`, title: `第${number}回 確認テスト`, type: "試験" },
             ],
         };
     }),

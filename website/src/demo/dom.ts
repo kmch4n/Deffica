@@ -36,14 +36,17 @@ export function find<T extends Element>(root: ParentNode, selector: string): T {
 }
 
 /** Redraws a container and keeps the keyboard focus on the control that has the same data-key. */
-export function redraw(container: Element, ...children: Node[]): void {
+export function redraw(container: HTMLElement, ...children: Node[]): void {
     const active = document.activeElement;
     const key = active instanceof HTMLElement && container.contains(active) ? active.dataset.key : undefined;
     const hadFocus = active !== null && container.contains(active);
     container.replaceChildren(...children);
     if (!hadFocus) return;
     const next = key ? container.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`) : null;
-    (next ?? container.querySelector<HTMLElement>("[data-focus-fallback]"))?.focus({ preventScroll: true });
+    const target = next ?? container.querySelector<HTMLElement>("[data-focus-fallback]") ?? container;
+    // The pressed control is gone, so the focus goes to the screen itself instead of being lost.
+    if (target === container) container.tabIndex = -1;
+    target.focus({ preventScroll: true });
 }
 
 /** Arrow keys, Home, and End move between the tabs of a tab list. */

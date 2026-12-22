@@ -119,6 +119,9 @@
     margin-top: var(--space-sm);
     font-size: var(--text-sm);
 }
+.demo__scroll {
+    display: none;
+}
 .field .demo__note {
     color: var(--color-field-muted);
 }
@@ -601,6 +604,9 @@
 }
 
 @media (max-width: 60rem) {
+    .demo.is-ready .demo__scroll {
+        display: block;
+    }
     .duet-demo__layout {
         grid-template-columns: minmax(0, 1fr);
     }

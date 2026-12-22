@@ -34,7 +34,9 @@ const OPEN_COURSE = "stats";
 
 const HINTS: Record<View, { on: string; off: string }> = {
     top: {
-        on: "時間割の科目名に重ねると、ピンが出ます。押すと、左の一覧に加わります。",
+        on: matchMedia("(hover: none)").matches
+            ? "時間割の科目名の横にあるピンを押すと、左の一覧に加わります。"
+            : "時間割の科目名に重ねると、ピンが出ます。押すと、左の一覧に加わります。",
         off: "e-class だけの画面です。締切は、時間割の小さな赤い文字でしか分かりません。",
     },
     course: {
@@ -42,6 +44,8 @@ const HINTS: Record<View, { on: string; off: string }> = {
         off: "e-class だけの画面です。目次がないので、下まで送って探します。",
     },
 };
+
+const TYPE_ICONS: Record<Material["type"], string> = { 資料: "fileText", 動画: "video", 試験: "pencil" };
 
 const DEADLINE_TEXT = "締切が近い課題があります。";
 
@@ -323,7 +327,7 @@ export function mountEclassDemo(root: HTMLElement): void {
                         el(
                             "button",
                             { type: "button", class: "dfe-toc-sublink", click: () => jumpTo(material.id) },
-                            icon("fileText", 14, "dfe-toc-type-icon"),
+                            icon(TYPE_ICONS[material.type], 14, "dfe-toc-type-icon"),
                             el("span", { class: "dfe-toc-title" }, material.title),
                             material.isNew && el("span", { class: "dfe-new-badge" }, "New"),
                         ),
@@ -408,7 +412,8 @@ export function mountEclassDemo(root: HTMLElement): void {
                 el(
                     "div",
                     { class: `eclass-side${state.deffica ? " eclass-side--sticky" : ""}` },
-                    state.deffica ? toc() : el("p", { class: "eclass-timeline" }, "タイムライン"),
+                    el("p", { class: "eclass-timeline" }, "タイムライン"),
+                    state.deffica && toc(),
                 ),
                 el("div", { class: "eclass-main" }, ...sections),
             ),
@@ -430,6 +435,15 @@ export function mountEclassDemo(root: HTMLElement): void {
             icon(iconName, 16),
             el("span", { class: "dfe-btn__label" }, label),
         );
+    }
+
+    /** The extension disables this button for anything but a PDF. */
+    function pdfOnlyButton(): HTMLElement {
+        const reason = "プレビューはPDFファイルのみ対応しています";
+        const button = materialButton("preview", "表示", reason);
+        button.setAttribute("aria-disabled", "true");
+        button.title = reason;
+        return button;
     }
 
     function materialPage(material: Material): HTMLElement {
@@ -467,7 +481,9 @@ export function mountEclassDemo(root: HTMLElement): void {
                     "div",
                     { class: "eclass-viewer-side" },
                     el("p", { class: "eclass-viewer-title" }, section?.title ?? ""),
+                    // The panel belongs to textbook materials (FILE-007), not to quizzes.
                     state.deffica &&
+                        material.type !== "試験" &&
                         el(
                             "div",
                             { class: "dfe-scope dfe-panel", role: "region", "aria-label": "Deffica: 教材の操作" },
@@ -480,7 +496,9 @@ export function mountEclassDemo(root: HTMLElement): void {
                                     { class: "dfe-panel__actions" },
                                     materialButton("download", "保存", notSaved),
                                     materialButton("saveAs", "保存先", notSaved),
-                                    materialButton("preview", "表示", "実際の画面では、新しいタブで開きます"),
+                                    material.type === "動画"
+                                        ? pdfOnlyButton()
+                                        : materialButton("preview", "表示", "実際の画面では、新しいタブで開きます"),
                                 ),
                                 state.materialMessage &&
                                     el("p", { class: "dfe-message", role: "status" }, state.materialMessage),
@@ -537,10 +555,13 @@ export function mountEclassDemo(root: HTMLElement): void {
     saturday.addEventListener("click", () => {
         state.hideSaturday = !state.hideSaturday;
         draw();
+        // On a narrow screen the changed column is outside the frame.
+        panel.scrollTo({ left: panel.scrollWidth });
     });
     late.addEventListener("click", () => {
         state.hideLate = !state.hideLate;
         draw();
+        panel.scrollTo({ left: panel.scrollWidth, top: panel.scrollHeight });
     });
     viewButtons.forEach((button, index) => button.addEventListener("click", () => select(index)));
     moveWithArrows(viewList, select);

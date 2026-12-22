@@ -44,7 +44,7 @@ function explain(before: DuetState, after: DuetState, index: TabIndex, action: A
         return `${name}の画面は古かったので、DUET がエラーを返しました。もう片方のタブも、次の操作で止まります。`;
     }
     if (tab.status === "auth-error") {
-        return action === "reload"
+        return action === "reload" && before.server.alive
             ? "再読み込みで、DUET からログアウトしました。実際の DUET でも、ログアウトすることがあります。"
             : `DUET からログアウトしているので、${name}も使えません。`;
     }
