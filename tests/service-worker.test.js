@@ -55,10 +55,12 @@ const fakeDnr = () => {
 
 const fakeChrome = () => {
     const onChanged = fakeEvent();
+    const reloads = [];
     return {
+        reloads,
         runtime: { onMessage: fakeEvent(), onConnect: fakeEvent(), onInstalled: fakeEvent(), onStartup: fakeEvent() },
         storage: { local: fakeArea(onChanged), session: { get: async () => ({}), set: async () => {} }, onChanged },
-        tabs: { onRemoved: fakeEvent(), create: () => {} },
+        tabs: { onRemoved: fakeEvent(), create: () => {}, reload: (...args) => reloads.push(args) },
         declarativeNetRequest: fakeDnr(),
         management: {
             getAll: async () => [],
@@ -391,4 +393,54 @@ test("BASE-006: a later detection result reaches the rulesets through storage", 
     await settle();
 
     assertGuard(fake.declarativeNetRequest.calls.slice(before), true);
+});
+
+test("COEX-004: disabling BetterDuet restores duet_guard as protection says, and reloads no tab", async () => {
+    for (const protection of [true, false]) {
+        const fake = fakeChrome();
+        const settings = { protection, back: true, links: true };
+        fake.storage.local.items[DUET_SETTINGS] = settings;
+        let list = BETTERDUET;
+        fake.management.getAll = async () => list;
+        loadServiceWorker(fake);
+        await settle();
+        assert.equal(stored(fake, "deffica:base:coex").betterDuet, "enabled");
+        assertGuard(fake.declarativeNetRequest.calls, false);
+        const before = fake.declarativeNetRequest.calls.length;
+
+        list = [{ name: "BetterDuet", enabled: false }];
+        fake.management.onDisabled.fire(list[0]);
+        await settle();
+
+        assert.equal(stored(fake, "deffica:base:coex").betterDuet, "absent");
+        assertGuard(fake.declarativeNetRequest.calls.slice(before), protection, `protection ${protection}`);
+        assert.deepEqual(fake.reloads, []);
+        assert.deepEqual(stored(fake, DUET_SETTINGS), settings);
+    }
+});
+
+test("COEX-004: uninstalling BetterE-class restores eclass_headers, and reloads no tab", async () => {
+    const fake = fakeChrome();
+    const settings = { enableDarkMode: true };
+    fake.storage.local.items["deffica:eclass:settings"] = settings;
+    let list = [{ name: "BetterE-class", enabled: true }];
+    fake.management.getAll = async () => list;
+    loadServiceWorker(fake);
+    await settle();
+    assert.equal(stored(fake, "deffica:base:coex").betterEclass, "enabled");
+    const { calls } = fake.declarativeNetRequest;
+    assert.ok(calls.length > 0);
+    assert.ok(calls.every((call) => call.disableRulesetIds.includes("eclass_headers")));
+    const before = calls.length;
+
+    list = [];
+    // Only the ID arrives with this event.
+    fake.management.onUninstalled.fire("sampleid");
+    await settle();
+
+    assert.equal(stored(fake, "deffica:base:coex").betterEclass, "absent");
+    assert.ok(calls.length > before);
+    assertEclassStaysEnabled(calls.slice(before));
+    assert.deepEqual(fake.reloads, []);
+    assert.deepEqual(stored(fake, "deffica:eclass:settings"), settings);
 });

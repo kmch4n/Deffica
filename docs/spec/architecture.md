@@ -82,7 +82,12 @@ Deffica が保存するキーには、`deffica:` と、キーを持つサービ�
 - 設定画面で e-class のスイッチを1つ切り替えると、`chrome.storage.onChanged` に届く変更は `deffica:eclass:settings` だけで、`deffica:duet:settings` の変更は届かない
 - e-class のページの `localStorage` に `betterEclassPinnedCourses` を置き、`chrome.storage.local` に接頭辞のない `enableDarkMode: true` を置いてから e-class のトップページを開くと、ピン留め科目は空で、ダークモードはオフのまま（どちらも初期値）である。置いた値は書き換えも消去もされない
 
-確認方法: （Implemented にするときに書く）
+確認方法: （`Accepted` のまま。実際の Chrome の確認が残る）段階 5d のテストの分は、次のとおり。
+
+- 条件1の一部：`tests/names.test.js`「BASE-002: every storage key has the form deffica:<service>:<key> or deffica:base:<key>」、「BASE-002: no literal key without the prefix, no storage.sync and no key of the original extensions」（コードに書いたキーの名前だけを見る）
+- 条件2：`tests/popup.test.js`「BASE-002: an e-class switch changes the e-class settings key only」
+- 条件3：`tests/names.test.js`「BASE-002: values that BetterE-class stored are neither used nor changed on the top page」
+- 未確認（実際の Chrome）：Deffica が書いたキーの一覧（条件1）。条件2と条件3も、実際の Chrome では確かめていない
 
 ### BASE-003 ページに追加する UI の名前の接頭辞
 
@@ -107,7 +112,11 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - 同じ画面で、Deffica の CSS が定める CSS 変数が、DUET では `--dfd-`、e-class では `--dfe-` で始まる
 - `extension/` の CSS とスクリプトを検索すると、`bd-`、`bec-`、`betterEclass-` で始まるクラス名と ID、`--bd-`、`--bec-` で始まる CSS 変数、`data-bd-` で始まる属性が1つもない
 
-確認方法: （Implemented にするときに書く）
+確認方法: （`Accepted` のまま。実際の Chrome の確認が残る）段階 5d のテストの分は、次のとおり。
+
+- 条件3：`tests/names.test.js`「BASE-003: no name of BetterDuet or BetterE-class is left in extension/」（同梱の `vendor/` は除く）
+- 条件1と条件2の一部：同じファイルの「BASE-003: the scripts give only prefixed classes, IDs and data- attributes」（コードに文字で書いた名前だけを見る）、「BASE-003: every CSS variable the page styles define or use has the prefix of its service」
+- 未確認（実際の Chrome）：Deffica だけを有効にした DUET と e-class の画面で、足した要素の名前と CSS 変数をすべて調べること（条件1、条件2）
 
 段階 5c で確かめた分は、次のとおり（`Accepted` のまま）。
 
@@ -643,9 +652,14 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - 同じテストで、番号 6 の画面を記録すると印が消える。そのあとに DUET の応答がエラー画面になると、DUET の GUARD-003 のとおり入り直しの `fetch` が起きる
 - 同じテストで、印を書いたあとに Service Worker のメモリを捨てて起動し直した状態にしても（`chrome.storage.session` の値だけを残す）、`via=portal` のない着地ページでは入り直しの `fetch` は起きない
 
-確認方法: （Implemented にするときに書く）
+確認方法: （`Accepted` のまま。実際の Chrome の e-class の側の確認が残る）段階 5d のテストの分は、次のとおり。
 
-補足（2026-12-13〜14）：DUET の側は段階 4 で実装し、テスト（`tests/duet-content.test.js`、`tests/background.test.js`、`tests/popup.test.js`、`tests/core.test.js`）で確かめた。実機：2026-12-14 に、上の状態から DUET のタブを開いたまま BetterDuet を無効にした。`duet_guard` は有効になり、タブは再読み込みされなかった（そのあとも帯が残っていたかは読んでいない）。そのタブの「ホーム」のリンクを押すとホームが表示されて帯は出ず、最新の画面の記録が `FB02001G`（番号1）になった。続けて再読み込みすると、ホームが開き直され（番号2）、ログアウトしなかった。操作の前後で `deffica:duet:settings` の値は同じだった。e-class の側の条件は未確認。状態は、e-class の側を作る単位で変える。
+- 条件1〜3：`tests/service-worker.test.js`「COEX-004: disabling BetterDuet restores duet_guard as protection says, and reloads no tab」、「COEX-004: uninstalling BetterE-class restores eclass_headers, and reloads no tab」
+- e-class のページ：`tests/eclass-notice.test.js`「COEX-004: a stopped e-class page stays as it is, and the features run from the next load」
+- 設定画面：`tests/popup.test.js`「COEX-004: the texts follow the result while the settings screen is open」
+- 未確認（実際の Chrome）：BetterE-class を無効にしたときの e-class のタブ（条件7）と、その前後で設定の値が同じこと（条件8 の e-class の側）
+
+補足（2026-12-13〜14）：DUET の側は段階 4 で実装し、テスト（`tests/duet-content.test.js`、`tests/background.test.js`、`tests/popup.test.js`、`tests/core.test.js`）で確かめた。実機：2026-12-14 に、上の状態から DUET のタブを開いたまま BetterDuet を無効にした。`duet_guard` は有効になり、タブは再読み込みされなかった（そのあとも帯が残っていたかは読んでいない）。そのタブの「ホーム」のリンクを押すとホームが表示されて帯は出ず、最新の画面の記録が `FB02001G`（番号1）になった。続けて再読み込みすると、ホームが開き直され（番号2）、ログアウトしなかった。操作の前後で `deffica:duet:settings` の値は同じだった。
 
 ### COEX-005 二重動作を知らせる文言
 
