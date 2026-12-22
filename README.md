@@ -18,3 +18,5 @@ Chrome 111 以降が必要です。このリポジトリの `extension` フォ�
 
 - [仕様書](docs/spec/README.md)（準備中）
 - [基本設計](docs/plan/2026-12-10-foundation-design.md)
+- [プライバシーポリシー](docs/store/privacy-policy.md)
+- [リリースの手順とストア審査用の文書](docs/store/release.md)
