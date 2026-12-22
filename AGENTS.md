@@ -29,6 +29,7 @@
 - Use one branch per unit of work, cut from `main`, and merge it through a pull request into `main`.
 - Track each stage and each task with a GitHub Issue. Write Issue and pull request text in Japanese, and fill in `.github/pull_request_template.md` for pull requests.
 - Commit messages use `[gitmoji] English subject`: present tense, first line at most 72 characters. When one commit covers several logical changes, list them as bullet points in the body. Split unrelated work into separate commits.
+- Delete a branch, locally and on `origin`, once its pull request is merged or closed. Before deleting, confirm with `git branch --merged main` and `gh pr list` that nothing is lost, and never delete a branch that is unmerged or has an open pull request. Keep only `main` and the branches of work in progress.
 - Do not add `Co-Authored-By` or any other AI attribution trailer.
 - Stage files by name. Never run `git add .` or `git add -A`. Never stage `.superpowers/` or other local agent state.
 - Never push to `main` directly, never force-push, and never merge a pull request. The maintainer merges.
