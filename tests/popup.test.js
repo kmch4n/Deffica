@@ -286,7 +286,7 @@ test("UI-001, UI-002: the rail shows Deffica and the manifest version", async ()
     const manifest = JSON.parse(fs.readFileSync(path.join(EXTENSION_ROOT, "manifest.json"), "utf8"));
     assert.equal(h.document.querySelector(".brand-name").textContent, "Deffica");
     assert.equal(h.document.getElementById("version").textContent, `v${manifest.version}`);
-    assert.equal(h.document.getElementById("version").textContent, "v0.1.0");
+    assert.equal(h.document.getElementById("version").textContent, "v1.0.0");
 });
 
 test("UI-002: the count follows the switch at once", async () => {
