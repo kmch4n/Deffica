@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `BASE`、`UI`、`COEX`
-- 最終更新: 2026-12-20
+- 最終更新: 2026-12-22
 
 全サービスが共通に使う言葉、拡張機能の部品、全サービスに共通する要件を定めます。要件は3種類です。共通の土台（`BASE`）、設定画面（`UI`）、元の拡張機能と同時に有効になったときの扱い（`COEX`）です。サービスごとの仕組みは、各サービスのフォルダ（`services/duet/`、`services/eclass/`）にある文書が決めます。
 
@@ -582,7 +582,7 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - コンテンツスクリプトのテストで、`betterEclass` を `"unknown"` にして e-class のページを読み込むと、Deffica の e-class の機能は動き、帯は出ない
 - テストで、Deffica の e-class 用の CSS のすべてのセレクターが `dfe-` を含む
 
-確認方法: （`Accepted` のまま。段階 5c と 5d の分が残る）段階 5a の分は、次のとおり。
+確認方法: （`Accepted` のまま。段階 5d の実際の Chrome の確認が残る）段階 5a の分は、次のとおり。
 
 - テスト（`tests/eclass-coex.test.js`）：「COEX-003: with BetterE-class enabled no 5a script touches the page, storage or listeners」、「COEX-003: with unknown the e-class features run」、「COEX-003: a dark mode message before the read is done is not applied」
 - テスト（`tests/manifest.test.js`）：「COEX-003: every selector of the e-class styles contains dfe-」、「COEX-003: every script a top page receives runs in one context」
@@ -598,6 +598,12 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 
 - テスト（`tests/eclass-coex.test.js`）：「COEX-003: with BetterE-class enabled no 5c script touches the page, storage or listeners」、「COEX-003: with unknown the 5c features run on the same pages」
 - 実際の e-class（2026-12-22、コミット 6fda2a0）：BetterE-class v1.8.4 と Deffica の両方を有効にすると、トップページと動画の教材に `dfe-` の付いた要素は1つも出ず、BetterE-class のフッターと保存のボタンは出た。締切のリクエストは、知らせがないのでどちらからもなく、「科目ごとに1回だけ」は確かめていない
+
+段階 5d のテストの分は、次のとおり（`Accepted` のまま。実際の Chrome の確認が残る）。
+
+- テスト（`tests/eclass-notice.test.js`）：「COEX-003, COEX-005: while BetterE-class is enabled the banner opens the body with the exact texts」、「COEX-003: with absent, unknown or no stored result there is no banner」、「COEX-003: no banner on a frameset page or in any frame, even when the script runs there」、「COEX-003: a page without a body gets no banner and no error」、「COEX-003: running the script twice leaves one banner」、「COEX-003, ECORE-007: the close control is a focusable button that removes the banner」
+- テスト（`tests/manifest.test.js`）：「COEX-003: the banner row covers every e-class page and only top pages」、「COEX-003: every script a top page receives runs in one context」（`betterEclass` が `"enabled"` なら、`dfe-` の名前を持つ要素は帯とその中だけで、リクエスト、保存、メッセージの送信がないことを足した）
+- 未確認（実際の Chrome）：帯が出ること、`eclass_headers` が無効なこと、ダークモードをオンにしても変わらないこと、Deffica が始めるリクエストがないこと、教材のページに帯が出ないこと、Tab キーと Enter キーで閉じること。偽のページではキーを押せないので、テストで確かめたのは「×」がフォーカスを受けることと、クリックで帯が消えることだけである
 
 ### COEX-004 元の拡張機能を無効にしたら、止めた機能を戻す
 

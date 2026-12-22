@@ -1,0 +1,70 @@
+/* Banner shown while Deffica's e-class features are stopped (ECORE-007).
+ * It stays in the page flow, has a light palette only, and takes every colour from dfe-tokens.css.
+ */
+
+.dfe-notice {
+    --dfe-notice-close-paper: transparent;
+
+    box-sizing: border-box;
+    position: static;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--dfe-space-md);
+    margin: 0;
+    padding: var(--dfe-space-sm) var(--dfe-space-md);
+    background-color: var(--dfe-color-paper-2);
+    border-style: solid;
+    border-width: 1px 1px 1px 4px;
+    border-color: var(--dfe-color-rule);
+    border-left-color: var(--dfe-color-accent);
+    border-radius: var(--dfe-radius-panel);
+    text-align: left;
+}
+
+.dfe-notice-content {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.dfe-notice-title,
+.dfe-notice-text {
+    margin: 0;
+    padding: 0;
+    color: var(--dfe-color-ink);
+    font-size: var(--dfe-text-md);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.dfe-notice-title {
+    font-weight: 700;
+}
+
+.dfe-notice-text {
+    font-weight: 400;
+}
+
+.dfe-notice-close {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+    color: var(--dfe-color-muted);
+    background-color: var(--dfe-notice-close-paper);
+    background-image: none;
+    border: none;
+    border-radius: var(--dfe-radius-control);
+    font-family: inherit;
+    font-size: var(--dfe-text-lg);
+    line-height: 1;
+    cursor: pointer;
+}
+
+.dfe-notice-close:focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-color: var(--dfe-color-focus);
+    outline-offset: 0;
+}

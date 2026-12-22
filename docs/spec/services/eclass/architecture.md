@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `ECORE`
-- 最終更新: 2026-12-20
+- 最終更新: 2026-12-22
 
 e-class の各機能の仕様（`features/`）が共通して使う言葉、拡張機能の中の部品、共通の要件を定めます。全サービスに共通する土台（メッセージの振り分け、保存のキー、ページに追加する UI の名前、ルールセット、`manifest.json` の権限、設定画面の枠組み、元の拡張機能との二重動作）は [../../architecture.md](../../architecture.md) の BASE、UI、COEX の要件が決めます。この文書はそれらを言い直さず、引いて使います。e-class の目的と原則は [product.md](product.md) にあります。
 
@@ -336,7 +336,10 @@ e-class の教材と小テストの機能は、フレームをまたいで部品
 - 帯の「×」に Tab キーで移ると、輪郭線が見える
 - テストで、帯の本文の文字色 `oklch(32% 0.01 253)` と背景色 `oklch(97% 0.004 253)` のコントラスト比が 4.5:1 以上である
 
-確認方法: （Implemented にするときに書く）
+確認方法: （`Accepted` のまま。実際の Chrome の確認が残る）段階 5d のテストの分は、次のとおり。
+
+- テスト（`tests/eclass-notice.test.js`）：「ECORE-007: outside variable definitions every colour of the banner is a --dfe- variable」（条件3）、「ECORE-007: the text of the banner has a contrast of at least 4.5:1」（条件5）、「ECORE-007: the banner uses the values of the table, stays in the page flow and is light only」（CSS に書いた値が上の表と同じこと）
+- 未確認（実際の Chrome）：帯の並び方と e-class の要素に重ならないこと（条件1）、計算済みの値（条件2）、「×」のフォーカスの輪郭線（条件4）
 
 ### ECORE-008 e-class の機能から DUET へリクエストを送らない
 
