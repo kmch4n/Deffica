@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/banner.webp" alt="Deffica（DOSHISHA × EFFICIENCY）のロゴ" width="720">
+</p>
+
 # Deffica
 
 Deffica は、同志社大学の e-class と DUET を使いやすくする Chrome 拡張機能です。BetterE-class と BetterDuet の機能を、1 つの拡張機能にまとめて置き換えることを目指しています。
