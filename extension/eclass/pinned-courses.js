@@ -82,7 +82,7 @@
         }
     }
 
-    // "福祉経済１-000(2026-秋学期…)" -> "福祉経済１", matching the deadline widget
+    // "Sample Course-000(2026-fall…)" -> "Sample Course", matching the deadline widget
     function shortCourseName(name) {
         return name.replace(/^△/, "").split("-")[0].trim() || name;
     }
