@@ -13,8 +13,8 @@
 
 ## 2. バージョンを上げる
 
-1. 作業のブランチで `extension/manifest.json` の `version` を書き換える（初回は `1.0.0`）
-2. `tests/manifest.test.js` と `tests/popup.test.js` に書かれたバージョン（現在は `0.1.0` と `v0.1.0`）を、同じ値に直す。`node --test tests/*.test.js` を実行して通ることを確かめる
+1. 作業のブランチで `extension/manifest.json` の `version` を書き換える（初回の `1.0.0` は、2026-12-22 に済んだ）
+2. `tests/manifest.test.js` と `tests/popup.test.js` に書かれたバージョン（現在は `1.0.0` と `v1.0.0`）を、同じ値に直す。`node --test tests/*.test.js` を実行して通ることを確かめる
 3. pull request を出し、CI が通ったらマージする
 
 ## 3. zip を作る
