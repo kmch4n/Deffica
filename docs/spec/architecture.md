@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `BASE`、`UI`、`COEX`
-- 最終更新: 2026-12-20
+- 最終更新: 2026-12-22
 
 全サービスが共通に使う言葉、拡張機能の部品、全サービスに共通する要件を定めます。要件は3種類です。共通の土台（`BASE`）、設定画面（`UI`）、元の拡張機能と同時に有効になったときの扱い（`COEX`）です。サービスごとの仕組みは、各サービスのフォルダ（`services/duet/`、`services/eclass/`）にある文書が決めます。
 
@@ -82,7 +82,13 @@ Deffica が保存するキーには、`deffica:` と、キーを持つサービ�
 - 設定画面で e-class のスイッチを1つ切り替えると、`chrome.storage.onChanged` に届く変更は `deffica:eclass:settings` だけで、`deffica:duet:settings` の変更は届かない
 - e-class のページの `localStorage` に `betterEclassPinnedCourses` を置き、`chrome.storage.local` に接頭辞のない `enableDarkMode: true` を置いてから e-class のトップページを開くと、ピン留め科目は空で、ダークモードはオフのまま（どちらも初期値）である。置いた値は書き換えも消去もされない
 
-確認方法: （Implemented にするときに書く）
+確認方法: （`Accepted` のまま。実際の Chrome の確認が残る）段階 5d のテストの分は、次のとおり。
+
+- 条件1の一部：`tests/names.test.js`「BASE-002: every storage key has the form deffica:<service>:<key> or deffica:base:<key>」、「BASE-002: no unprefixed key, no storage.sync and no key of the original extensions」、「BASE-002: the storage scan sees literal keys in every form of call」。保存の呼び出しに直接書いたキー（`set({ foo: 1 })` の形を含む）と、定数で渡すキーの値を見る
+- 上のテストが見ていない形：関数の引数や変数で渡すキー（DUET の `nav.js` の `sessionStorage` など。元の定数 `KEY_…` の値は見る）、変数に入れたオブジェクトを `set` に渡す形、`storage.local` を `area` 以外の名前の変数に入れて呼ぶ形
+- 条件2：`tests/popup.test.js`「BASE-002: an e-class switch changes the e-class settings key only」
+- 条件3：`tests/names.test.js`「BASE-002: values that BetterE-class stored are neither used nor changed on the top page」
+- 未確認（実際の Chrome）：Deffica が書いたキーの一覧（条件1）。条件2と条件3も、実際の Chrome では確かめていない
 
 ### BASE-003 ページに追加する UI の名前の接頭辞
 
@@ -107,7 +113,12 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 - 同じ画面で、Deffica の CSS が定める CSS 変数が、DUET では `--dfd-`、e-class では `--dfe-` で始まる
 - `extension/` の CSS とスクリプトを検索すると、`bd-`、`bec-`、`betterEclass-` で始まるクラス名と ID、`--bd-`、`--bec-` で始まる CSS 変数、`data-bd-` で始まる属性が1つもない
 
-確認方法: （Implemented にするときに書く）
+確認方法: （`Accepted` のまま。実際の Chrome の確認が残る）段階 5d のテストの分は、次のとおり。
+
+- 条件3：`tests/names.test.js`「BASE-003: no name of BetterDuet or BetterE-class is left in extension/」（同梱の `vendor/` は除く）
+- 条件1と条件2の一部：同じファイルの「BASE-003: the scripts give only prefixed classes, IDs and data- attributes」、「BASE-003: every CSS variable the page styles define or use has the prefix of its service」。どの書き方を見るかは「BASE-003: the name scan sees every form the scripts use」のとおりで、代入、`classList`、`setAttribute`、`dataset`、クラス名を受け取る補助関数の引数、`ID` と `CLASS` の定数を見る
+- 上のテストが見ていない形：変数や式で組み立てた名前（テンプレートの `${…}` の中と、その中のテンプレート。例：`dfe-btn--` に続く種類の名前、目次の下の一覧の ID）、上に挙げた以外の補助関数や定数の名前で渡す名前
+- 未確認（実際の Chrome）：Deffica だけを有効にした DUET と e-class の画面で、足した要素の名前と CSS 変数をすべて調べること（条件1、条件2）
 
 段階 5c で確かめた分は、次のとおり（`Accepted` のまま）。
 
@@ -474,7 +485,7 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
   - テスト：`tests/manifest.test.js`「COEX-001: the E1 scripts load in one content-script context and the reader waits for a later write」
   - 手動確認：2026-12-13 に、メンテナーの指示でエージェントが、Chrome 158（158.0.8127.109）の使い捨てのプロファイル（画面なし）にバージョン 0.1.0（コミット e2a8782）を読み込み、e-class のページの「Deffica」のコンテンツスクリプトの環境で確かめた。`DefficaEclass.settings.getSettings` と `DefficaCoexReader.readCoex` は関数で、`readCoex()` は保存された値（両方 `absent`）を返した。キーを消して3秒後に書くと、書いた値が返った（3149 ミリ秒）。書かないと、前面のタブでは 5009 ミリ秒で両方 `unknown` になった（背面のタブでは 6002 ミリ秒。背面のタブのタイマーは1秒単位に丸められる）
   - 書いた値で e-class の機能の動きが決まることは、その値を読むスクリプトを足す段階 5a と 5d で確かめる（COEX-003 のコンテンツスクリプトのテスト）
-  - 段階 5a では、テスト `tests/eclass-coex.test.js` と、2026-12-19 の実機の確認（BetterE-class と Deffica の両方を有効にすると、トップページとコースページに Deffica の部品が1つも出なかった）で確かめた。5d の分は未確認である
+  - 段階 5a では、テスト `tests/eclass-coex.test.js` と、2026-12-19 の実機の確認（BetterE-class と Deffica の両方を有効にすると、トップページとコースページに Deffica の部品が1つも出なかった）で確かめた。5d の分（`"unknown"` のとき帯が出ないこと）は、テスト `tests/eclass-notice.test.js`「COEX-003: with absent, unknown or no stored result there is no banner」で確かめた。実際の Chrome では未確認である
   - E1 が実際の e-class のフレームの中でも動くことは、未確認である（段階 3b の実装計画の未決の点 14。フレームを持つ、ログインした e-class のページがなかった）。テストが確かめるのは、manifest の行が全フレーム（`all_frames`）の指定を持つことまでである（`tests/manifest.test.js`「ECORE-001: the e-class settings row comes first and runs in every frame at document_start」）
 
 ### COEX-002 BetterDuet が有効な間は、Deffica の DUET の機能を止める
@@ -582,7 +593,7 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - コンテンツスクリプトのテストで、`betterEclass` を `"unknown"` にして e-class のページを読み込むと、Deffica の e-class の機能は動き、帯は出ない
 - テストで、Deffica の e-class 用の CSS のすべてのセレクターが `dfe-` を含む
 
-確認方法: （`Accepted` のまま。段階 5c と 5d の分が残る）段階 5a の分は、次のとおり。
+確認方法: （`Accepted` のまま。段階 5d の実際の Chrome の確認が残る）段階 5a の分は、次のとおり。
 
 - テスト（`tests/eclass-coex.test.js`）：「COEX-003: with BetterE-class enabled no 5a script touches the page, storage or listeners」、「COEX-003: with unknown the e-class features run」、「COEX-003: a dark mode message before the read is done is not applied」
 - テスト（`tests/manifest.test.js`）：「COEX-003: every selector of the e-class styles contains dfe-」、「COEX-003: every script a top page receives runs in one context」
@@ -598,6 +609,13 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 
 - テスト（`tests/eclass-coex.test.js`）：「COEX-003: with BetterE-class enabled no 5c script touches the page, storage or listeners」、「COEX-003: with unknown the 5c features run on the same pages」
 - 実際の e-class（2026-12-22、コミット 6fda2a0）：BetterE-class v1.8.4 と Deffica の両方を有効にすると、トップページと動画の教材に `dfe-` の付いた要素は1つも出ず、BetterE-class のフッターと保存のボタンは出た。締切のリクエストは、知らせがないのでどちらからもなく、「科目ごとに1回だけ」は確かめていない
+
+段階 5d のテストの分は、次のとおり（`Accepted` のまま。実際の Chrome の確認が残る）。
+
+- テスト（`tests/eclass-notice.test.js`）：「COEX-003, COEX-005: while BetterE-class is enabled the banner opens the body with the exact texts」、「COEX-003: with absent, unknown or no stored result there is no banner」、「COEX-003: no banner on a frameset page or in any frame, even when the script runs there」、「COEX-003: a page without a body gets no banner and no error」、「COEX-003: running the script twice leaves one banner」、「COEX-003, ECORE-007: the close control is a focusable button that removes the banner」
+- テスト（`tests/manifest.test.js`）：「COEX-003: the banner row covers every e-class page and only top pages」、「COEX-003: every script a top page receives runs in one context」（`betterEclass` が `"enabled"` なら、`dfe-` の名前を持つ要素は帯とその中だけで、リクエスト、保存、メッセージの送信がないことを足した）
+- テスト（`tests/eclass-coex.test.js`）：「COEX-003: the banner leaves only the click listener of its close control behind」。段階 5a〜5c の「with BetterE-class enabled no … script touches the page, storage or listeners」の3件には、ページの関数（`window`、`document`、要素、動画の要素のもの）を差し替えないことの確認を足した
+- 未確認（実際の Chrome）：帯が出ること、`eclass_headers` が無効なこと、ダークモードをオンにしても変わらないこと、Deffica が始めるリクエストがないこと、教材のページに帯が出ないこと、Tab キーと Enter キーで閉じること。偽のページではキーを押せないので、テストで確かめたのは「×」がフォーカスを受けることと、クリックで帯が消えることだけである
 
 ### COEX-004 元の拡張機能を無効にしたら、止めた機能を戻す
 
@@ -637,9 +655,23 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - 同じテストで、番号 6 の画面を記録すると印が消える。そのあとに DUET の応答がエラー画面になると、DUET の GUARD-003 のとおり入り直しの `fetch` が起きる
 - 同じテストで、印を書いたあとに Service Worker のメモリを捨てて起動し直した状態にしても（`chrome.storage.session` の値だけを残す）、`via=portal` のない着地ページでは入り直しの `fetch` は起きない
 
-確認方法: （Implemented にするときに書く）
+確認方法: （`Accepted` のまま。実際の Chrome の e-class の側の確認が残る）段階 5d のテストの分は、次のとおり。
 
-補足（2026-12-13〜14）：DUET の側は段階 4 で実装し、テスト（`tests/duet-content.test.js`、`tests/background.test.js`、`tests/popup.test.js`、`tests/core.test.js`）で確かめた。実機：2026-12-14 に、上の状態から DUET のタブを開いたまま BetterDuet を無効にした。`duet_guard` は有効になり、タブは再読み込みされなかった（そのあとも帯が残っていたかは読んでいない）。そのタブの「ホーム」のリンクを押すとホームが表示されて帯は出ず、最新の画面の記録が `FB02001G`（番号1）になった。続けて再読み込みすると、ホームが開き直され（番号2）、ログアウトしなかった。操作の前後で `deffica:duet:settings` の値は同じだった。e-class の側の条件は未確認。状態は、e-class の側を作る単位で変える。
+- 条件1〜3：`tests/service-worker.test.js`「COEX-004: disabling BetterDuet restores duet_guard as protection says, and reloads no tab」、「COEX-004: uninstalling BetterE-class restores eclass_headers, and reloads no tab」
+- e-class のページ：`tests/eclass-notice.test.js`「COEX-004: a stopped e-class page stays as it is, and the features run from the next load」
+- 設定画面：`tests/popup.test.js`「COEX-004: the texts follow the result while the settings screen is open」
+- 未確認（実際の Chrome）：BetterDuet を無効にしたあとも DUET のタブに帯が残ること（条件6の一部。ほかの部分は下の補足のとおり確かめた）、BetterE-class を無効にしたときの e-class のタブ（条件7）、その前後で設定の値が同じこと（条件8 の e-class の側）
+
+段階 4 で作った DUET の側のテストは、次のとおり。
+
+- 条件4：`tests/background.test.js`「COEX-004: after the restore, screens from before the stop are blocked, common forms too」
+- 条件5：同じファイルの「COEX-004: a restart while stopped still blocks the old screens after the restore」
+- 条件9：同じファイルの「COEX-004: the restore holds revivals until a new screen is recorded」、`tests/duet-content.test.js`「COEX-004: a held revival shows GUARD-3 on the landing page and fetches nothing」、「COEX-004: reopen on a TAB-1 bar under the hold fetches nothing」
+- 条件10：`tests/background.test.js`「COEX-004: a portal entry revives despite the hold」、`tests/duet-content.test.js`「COEX-004: portal entry under the hold revives」
+- 条件11：`tests/background.test.js`「COEX-004: a new screen ends the hold」
+- 条件12：同じファイルの「COEX-004: the hold survives a worker restart」
+
+補足（2026-12-13〜14）：DUET の側は段階 4 で実装し、テスト（`tests/duet-content.test.js`、`tests/background.test.js`、`tests/popup.test.js`、`tests/core.test.js`）で確かめた。実機：2026-12-14 に、上の状態から DUET のタブを開いたまま BetterDuet を無効にした。`duet_guard` は有効になり、タブは再読み込みされなかった（そのあとも帯が残っていたかは読んでいない）。そのタブの「ホーム」のリンクを押すとホームが表示されて帯は出ず、最新の画面の記録が `FB02001G`（番号1）になった。続けて再読み込みすると、ホームが開き直され（番号2）、ログアウトしなかった。操作の前後で `deffica:duet:settings` の値は同じだった。
 
 ### COEX-005 二重動作を知らせる文言
 
@@ -667,7 +699,13 @@ COEX-002 と COEX-003 で出すお知らせの文言です。どの拡張機能�
 - NOTICE-COEX-1 には「BetterDuet」、NOTICE-COEX-2 には「BetterE-class」の名前が入り、どちらも無効にする場所として「chrome://extensions」が入る
 - BetterDuet と BetterE-class を両方有効にして Deffica の設定画面を開くと、「DUET」の下のカテゴリでは NOTICE-COEX-1 が、「e-class」の下のカテゴリでは NOTICE-COEX-2 が出る
 
-確認方法: （Implemented にするときに書く）
+確認方法: （`Accepted` のまま。実際の Chrome の確認が残る）テストの分は、次のとおり。
+
+- 条件1：`tests/popup.test.js`「COEX-005: the settings screen shows the texts of the table, per service」と「COEX-005: the DUET texts equal the table」、`tests/eclass-notice.test.js`「COEX-003, COEX-005: while BetterE-class is enabled the banner opens the body with the exact texts」（どれも、この文書の表から読んだ文と比べる）、`tests/core.test.js`「COEX-005: the three DUET texts are verbatim」
+- 条件2：`tests/duet-content.test.js`「NOTICE-001: the COEX-4 button opens the portal and sends nothing」
+- 条件3：`tests/popup.test.js`「COEX-005: each text names the extension to disable and where」
+- 条件4：`tests/popup.test.js`「COEX-005: the settings screen shows the texts of the table, per service」。出す場所は「COEX-002, COEX-003: the text sits between the heading and the switches of every category」、検索に当たらないことは「COEX-005: the search never matches the texts」
+- 未確認（実際の Chrome）：BetterDuet と BetterE-class を両方有効にしたときの設定画面（条件4）
 
 ## 確かめていないこと
 
@@ -921,3 +959,12 @@ COEX-002 は、止める前に読み込まれた画面の送信の扱いを決�
 - 選択肢 B：捨てる
 
 決定（2026-12-13、メンテナー。単位 4 の実装計画の D2 の案を承認）：選択肢 A。
+
+### Q-COEX-7 設定画面に出す NOTICE-COEX-2 の見た目
+
+COEX-005 は、NOTICE-COEX-2 の種類を「情報」、NOTICE-COEX-1 と NOTICE-COEX-3 の種類を「注意」としています。設定画面での見た目を種類で分けるかどうかは決めていません。段階 5d の実装では、どれも同じ見た目（注意の色の小さな文字）で出しています。COEX-005 の受け入れ条件には関わりません。
+
+- 選択肢 A（勧める）：同じ見た目のままにする。どちらも、下のスイッチが今は効かないことを知らせる文である
+- 選択肢 B：NOTICE-COEX-2 だけ、情報の色にする。設定画面の CSS に色を1つ足す
+
+決める人と時期：メンテナーが、段階 5d の実際の Chrome の確認のときに決める。

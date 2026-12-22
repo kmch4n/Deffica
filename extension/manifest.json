@@ -237,6 +237,12 @@
             "css": ["eclass/dfe-tokens.css", "eclass/dfe-controls.css", "eclass/file-actions.css", "eclass/quiz.css"],
             "run_at": "document_end",
             "all_frames": true
+        },
+        {
+            "matches": ["*://eclass.doshisha.ac.jp/*"],
+            "js": ["eclass/utils/notices.js", "eclass/notice.js"],
+            "css": ["eclass/dfe-tokens.css", "eclass/notice.css"],
+            "run_at": "document_end"
         }
     ],
     "background": {

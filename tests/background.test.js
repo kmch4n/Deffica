@@ -763,8 +763,11 @@ test("COEX-004: after the restore, screens from before the stop are blocked, com
     const env = await twoTabs();
     await env.setCoex("enabled");
     await env.setCoex("absent");
+    // Screen 5 was the latest one when the stop began: its own submit and a common one.
+    await assertNotice(submit(env, 1, 5), "TAB-1");
     await assertNotice(submit(env, 1, 5, "menuform", "goFb01701g"), "TAB-1");
     await assertNotice(submit(env, 2, 4), "TAB-1");
+    await assertNotice(submit(env, 2, 4, "menuform", "goFb01701g"), "TAB-1");
     assert.deepEqual(env.duetBound(), []);
     assert.equal(await env.load(3, HOME_PATH), 6);
     assert.equal((await submit(env, 3, 6)).type, "send");

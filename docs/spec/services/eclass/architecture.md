@@ -2,7 +2,7 @@
 
 - 状態: Accepted
 - 要件 ID の接頭辞: `ECORE`
-- 最終更新: 2026-12-20
+- 最終更新: 2026-12-22
 
 e-class の各機能の仕様（`features/`）が共通して使う言葉、拡張機能の中の部品、共通の要件を定めます。全サービスに共通する土台（メッセージの振り分け、保存のキー、ページに追加する UI の名前、ルールセット、`manifest.json` の権限、設定画面の枠組み、元の拡張機能との二重動作）は [../../architecture.md](../../architecture.md) の BASE、UI、COEX の要件が決めます。この文書はそれらを言い直さず、引いて使います。e-class の目的と原則は [product.md](product.md) にあります。
 
@@ -336,7 +336,10 @@ e-class の教材と小テストの機能は、フレームをまたいで部品
 - 帯の「×」に Tab キーで移ると、輪郭線が見える
 - テストで、帯の本文の文字色 `oklch(32% 0.01 253)` と背景色 `oklch(97% 0.004 253)` のコントラスト比が 4.5:1 以上である
 
-確認方法: （Implemented にするときに書く）
+確認方法: （`Accepted` のまま。実際の Chrome の確認が残る）段階 5d のテストの分は、次のとおり。
+
+- テスト（`tests/eclass-notice.test.js`）：「ECORE-007: outside variable definitions every colour of the banner is a --dfe- variable」（条件3）、「ECORE-007: the text of the banner has a contrast of at least 4.5:1」（条件5）、「ECORE-007: the banner uses the values of the table, stays in the page flow and is light only」（CSS に書いた値が上の表と同じこと）
+- 未確認（実際の Chrome）：帯の並び方と e-class の要素に重ならないこと（条件1）、計算済みの値（条件2）、「×」のフォーカスの輪郭線（条件4）
 
 ### ECORE-008 e-class の機能から DUET へリクエストを送らない
 
@@ -402,6 +405,7 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 |---|---|
 | `http` の e-class のページと `https` のフレームが混ざる場合があるか。BetterE-class の受け手が、自分のページのオリジンに加えて `https://eclass.doshisha.ac.jp` を受けている理由は、コードからは分からない | ECORE-005、Q-ECORE-11 |
 | BetterE-class のダークモードがオンのとき、BetterE-class が `button` に当てる指定（`!important` 付き）で、帯の「×」の色が変わるか。変わっても本文の読みやすさには関わらないので、受け入れる | ECORE-007 |
+| e-class の PDF や画像をタブに直接開いたとき、お知らせ帯がどう出るか。帯のスクリプトは e-class のすべての URL のいちばん上のページで動く | COEX-003、ECORE-007 |
 | `tabs` 権限なしで、設定画面の `chrome.tabs.sendMessage` が、受け手のある e-class のタブに届くこと（Q-BASE-9 の決定）は、2026-12-19 の段階 5a の確認で確かめた（ダークモードと時間割表の切り替えが届いた）。`tabs.query`、`tabs.reload`、`index` を指定した `tabs.create` が動くことと、`sendMessage` が権限のエラーにならないことは、2026-12-13 に確かめた（[../../architecture.md](../../architecture.md) の BASE-005） | ECORE-003、ECORE-004 |
 
 ## 未決事項
@@ -616,3 +620,12 @@ Chrome がこれらの URL を開くか、または実行するか、その結�
 - 選択肢 B：今のまま、ホストの確かめだけにする
 
 決定: 選択肢 A（2026-12-22、メンテナー）。保存の係の確かめを ECORE-008 に足した。表のほかの場所（ファイルの直接の取得、教材動画の変換、締切の取得、受信箱の送信）は、ホストの確かめのまま変えない。
+
+### Q-ECORE-16 お知らせ帯の、表にない見た目の値
+
+ECORE-007 は、帯の外側の余白、「×」の大きさと文字の大きさ、行の高さを決めていません。段階 5d の実装では、外側の余白を 0、「×」を 24px 四方で文字は `--dfe-text-lg`（14px）、行の高さを 1.5 にしています。ECORE-007 の受け入れ条件には関わりません。
+
+- 選択肢 A（勧める）：今の値のままにし、ECORE-007 の表に書き足す
+- 選択肢 B：実際の画面を見て値を決め直す。`extension/eclass/notice.css` の値だけを変える
+
+決める人と時期：メンテナーが、段階 5d の実際の Chrome の確認のときに決める。

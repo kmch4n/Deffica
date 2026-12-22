@@ -94,7 +94,13 @@ test("UI-001, SET-001: the toolbar icon opens popup/popup.html, and every file i
         assert.ok(fs.existsSync(resolved), reference);
     }
     const scripts = [...popupHtml.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((match) => match[1]);
-    assert.deepEqual(scripts, ["../base/coex-reader.js", "../eclass/utils/settings.js", "../duet/core.js", "popup.js"]);
+    assert.deepEqual(scripts, [
+        "../base/coex-reader.js",
+        "../eclass/utils/settings.js",
+        "../eclass/utils/notices.js",
+        "../duet/core.js",
+        "popup.js",
+    ]);
 });
 
 test("SET-001: the popup has one role=switch checkbox per DUET setting, each inside its label", () => {
@@ -333,7 +339,7 @@ test("FILE-003: the report and message rows load in order", () => {
 });
 
 test("FILE-007: the textbook rows load in order", () => {
-    assert.equal(eclassRows.length, 19);
+    assert.equal(eclassRows.length, 20);
     // mux.js is not below eclass/, so this row is written out.
     assert.deepEqual(eclassRows[13], {
         matches: [ECLASS_PAGE("txtbk_show_chapter.php")],
@@ -359,7 +365,7 @@ test("QUIZ-001: the video, attachment and quiz rows run in every frame at docume
         ["dfe-tokens.css", "dfe-controls.css", "file-actions.css"],
     ];
     assert.deepEqual(
-        [eclassRows[14], ...eclassRows.slice(16)],
+        [eclassRows[14], ...eclassRows.slice(16, 19)],
         [
             frameRow(
                 [ECLASS_PAGE("txtbk_show_chapter.php"), ECLASS_PAGE("txtbk_show_text.php")],
@@ -422,6 +428,14 @@ test("TOP-002: the top page rows load in order", () => {
     ]);
 });
 
+test("COEX-003: the banner row covers every e-class page and only top pages", () => {
+    // Without all_frames, no frame receives the banner script.
+    assert.deepEqual(
+        eclassRows[19],
+        row(ECLASS_ALL, "document_end", ["utils/notices.js", "notice.js"], ["dfe-tokens.css", "notice.css"]),
+    );
+});
+
 const eclassFiles = (extension) =>
     fs.readdirSync(path.join(extensionDir, "eclass"), { recursive: true }).filter((file) => file.endsWith(extension));
 
@@ -469,6 +483,8 @@ test("COEX-003: every script a top page receives runs in one context", async () 
         "base/coex-reader.js",
         ...eclass("utils/settings.js", "message-interceptor.js", "deadline-highlight.js", "dark-mode.js"),
     ];
+    // The last document_end row, so it runs before the document_idle rows.
+    const banner = eclass("utils/notices.js", "notice.js");
     const course = "https://eclass.doshisha.ac.jp/webclass/course.php/101/";
     const courseLink = `<a href="${course}">〇〇演習-ab</a>`;
     const webclass = "https://eclass.doshisha.ac.jp/webclass";
@@ -495,7 +511,9 @@ test("COEX-003: every script a top page receives runs in one context", async () 
             url: "https://eclass.doshisha.ac.jp/webclass/?acs_=x",
             scripts: [
                 ...shared,
-                ...eclass("utils/ui-state.js", "footer-branding.js", "schedule-customizer.js"),
+                ...eclass("utils/ui-state.js", "footer-branding.js"),
+                ...banner,
+                ...eclass("schedule-customizer.js"),
                 ...eclass("utils/icons.js", "utils/duet-guard.js", "utils/deadline-api.js", "deadline-list.js"),
                 ...eclass("utils/icons.js", "utils/expand-transition.js", "collapsible-sections.js"),
                 ...eclass("utils/icons.js", "pinned-courses.js"),
@@ -516,7 +534,7 @@ test("COEX-003: every script a top page receives runs in one context", async () 
         },
         {
             url: course,
-            scripts: [...shared, ...courseScripts],
+            scripts: [...shared, ...courseScripts, ...banner],
             html:
                 '<div class="col-sm-4 col-md-3"><h3 class="page-header">タイムライン</h3><div></div></div>' +
                 '<ul class="cm-sideNav_folders"></ul>' +
@@ -526,13 +544,18 @@ test("COEX-003: every script a top page receives runs in one context", async () 
         },
         {
             url: `${webclass}/course.php/101/my-reports`,
-            scripts: [...shared, ...courseScripts, ...eclass("content.js")],
+            scripts: [...shared, ...courseScripts, ...banner, ...eclass("content.js")],
             html: '<a id="report" href="sample.pdf">report</a>',
             added: ['a#report[target="_blank"]'],
         },
         {
             url: `${webclass}/messages.php/inbox`,
-            scripts: [...shared, ...eclass("footer-branding.js", "utils/duet-guard.js", "message-tools.js")],
+            scripts: [
+                ...shared,
+                ...eclass("footer-branding.js"),
+                ...banner,
+                ...eclass("utils/duet-guard.js", "message-tools.js"),
+            ],
             html:
                 '<form id="message-form"><input type="checkbox" name="id[]" value="1" />' +
                 '<button type="submit" name="downloadmsg">ダウンロード</button>' +
@@ -546,13 +569,13 @@ test("COEX-003: every script a top page receives runs in one context", async () 
         },
         {
             url: `${webclass}/loadit.php?id=1`,
-            scripts: [...shared, ...eclass("footer-branding.js"), ...opener],
+            scripts: [...shared, ...eclass("footer-branding.js"), ...opener, ...banner],
             html: attachment,
             added: [openerRan],
         },
         {
             url: `${webclass}/txtbk_show_text.php?id=1`,
-            scripts: [...shared, ...eclass("footer-branding.js", "textbook-video-autoplay.js"), ...opener],
+            scripts: [...shared, ...eclass("footer-branding.js", "textbook-video-autoplay.js"), ...opener, ...banner],
             html: `${attachment}<video></video>`,
             added: [openerRan, "video[data-dfe-autoplay-bound]"],
         },
@@ -563,6 +586,7 @@ test("COEX-003: every script a top page receives runs in one context", async () 
                 ...eclass("footer-branding.js", "utils/icons.js", "utils/controls.js", "utils/quiz-text.js"),
                 ...eclass("utils/duet-guard.js", "attachment-opener.js", "quiz-attachment-buttons.js"),
                 ...eclass("quiz-copy-button.js", "quiz-export-controller.js", "quiz-export-all.js"),
+                ...banner,
             ],
             html: attachment,
             added: [openerRan],
@@ -570,7 +594,7 @@ test("COEX-003: every script a top page receives runs in one context", async () 
         },
         {
             url: `${webclass}/txtbk_show_chapter.php?id=1`,
-            scripts: [...shared, ...eclass("footer-branding.js"), ...chapterScripts],
+            scripts: [...shared, ...eclass("footer-branding.js"), ...chapterScripts, ...banner],
             html:
                 '<div><table id="TOCLayout"><tbody><tr class="bkkhaki" data-page="1"><td></td></tr></tbody></table></div>' +
                 '<script id="json-data" type="application/json">' +
@@ -579,7 +603,7 @@ test("COEX-003: every script a top page receives runs in one context", async () 
         },
         {
             url: `${webclass}/loadit.php?action=providePDF&id=1`,
-            scripts: [...shared, ...eclass("footer-branding.js", "textbook-loadit-extractor.js"), ...opener],
+            scripts: [...shared, ...eclass("footer-branding.js", "textbook-loadit-extractor.js"), ...opener, ...banner],
             html: attachment,
             added: [openerRan],
         },
@@ -608,6 +632,32 @@ test("COEX-003: every script a top page receives runs in one context", async () 
             fetches,
             url,
         );
+        assert.equal(page.document.getElementById("dfe-notice"), null, url);
+
+        // The same page while BetterE-class is enabled: the banner is all that Deffica adds.
+        const stopped = createPage(`${html}<div class="ft-footer_message"></div>`, { url });
+        stopped.storage.items["deffica:eclass:settings"] = { enableDarkMode: true };
+        stopped.storage.items["deffica:base:coex"] = { betterDuet: "absent", betterEclass: "enabled" };
+        stopped.network.respond = deadlines;
+        load(stopped, scripts);
+        await stopped.advance(61000);
+
+        const notice = stopped.document.getElementById("dfe-notice");
+        assert.equal(stopped.document.body.firstElementChild === notice, true, url);
+        const named = [...stopped.document.querySelectorAll("*")].filter((element) =>
+            [...element.attributes].some(([name, value]) => /^data-dfe-/.test(name) || /(^|\s)dfe-/.test(value)),
+        );
+        assert.ok(named.length > 1, url);
+        assert.deepEqual(
+            named.filter((element) => !notice.contains(element)).map((element) => element.localName),
+            [],
+            url,
+        );
+        assert.deepEqual(stopped.network.calls, [], url);
+        assert.deepEqual(stopped.runtime.sent, [], url);
+        assert.deepEqual(stopped.storage.sets, [], url);
+        assert.deepEqual(stopped.pageStorage.calls, [], url);
+        assert.deepEqual(stopped.logs, [], url);
     }
 });
 
@@ -706,6 +756,7 @@ test("COEX-003: every script the frames of a quiz and a textbook receive runs in
         for (const { name, url } of allFrames) {
             const scripts = scriptsFor(`${webclass}/${url}`, { childFrame: true });
             assert.deepEqual(scripts.slice(0, 2), ["base/coex-reader.js", "eclass/utils/settings.js"], url);
+            assert.equal(scripts.includes("eclass/notice.js"), false, url);
             tree.load(name, scripts);
         }
         // Past the short delays of these scripts.

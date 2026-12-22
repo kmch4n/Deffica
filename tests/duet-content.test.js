@@ -406,6 +406,10 @@ test("NOTICE-001: the COEX-4 button opens the portal and sends nothing", async (
     await settle();
     assert.deepEqual(env.opened, [Core.SSO_PORTAL_URL]);
     assert.equal(env.sent.length, sent);
+    // COEX-005: nothing goes to DUET, and the tab keeps its screen and its notice.
+    assert.deepEqual(env.fetches, []);
+    assert.deepEqual(env.replaced, []);
+    assert.equal(env.noticeId(), "COEX-4");
 });
 
 /** A landing page or screen whose messages reach the real sender, after a stop and a restore. */
