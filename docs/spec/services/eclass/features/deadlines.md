@@ -181,11 +181,14 @@ e-class が出す締切の知らせ（`.course-contents-info` の要素）を、
 - `extension/` の、この文書の機能のスクリプトを検索すると、`fetch` を呼ぶのは上の取得の1か所だけで、その前に ECORE-008 の確かめの処理を呼んでいる。`fetch` は DUE-003 の一覧を置く処理（ページの読み込みの終わり、または次の描画のあと約 50 ミリ秒の `setTimeout` から1回だけ動く）からだけ呼ばれ、繰り返しのタイマー（`setInterval`、自分を呼び直す `setTimeout`）からは呼ばれない。DUE-006 の1分ごとの更新は `fetch` を呼ばない
 - 実際の e-class で、締切が近い課題のある科目が出ているトップページを開くと、DevTools のネットワークに、知らせの出ている科目の数（番号の重なりを除く）だけ `score_summary_table/contents` へのリクエストが出て、ほかに Deffica のスクリプトが始めたリクエストはない。そのまま 2 分待っても、リクエストは増えない
 
-確認方法: （Implemented にするときに書く）
+確認方法: （`Accepted` のまま。締切課題リストを置く場所がないページでは取りに行かない条件を、メンテナーが認めるのを待つ）次のテストで確かめた。
+
+- テスト（`tests/eclass-deadline-api.test.js`、`tests/eclass-deadline-fetch.test.js`）：`DUE-004` の名前を持つテスト
+- 未確認：実際の e-class では確かめていない。締切が7日以内の知らせがなかった。取得のリクエストも、締切課題リストもなかった
 
 ### DUE-005 取った締切で一覧を詳しくする
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 DUE-004 で取った課題で、一覧の行を、科目ごとの未提出の課題の一覧に置き換えます。BetterE-class の `deadline-list.js:90-128`、`:207-221` の動きです。
@@ -209,13 +212,15 @@ DUE-004 で取った課題で、一覧の行を、科目ごとの未提出の課
 - 同じテストで、取得が終わる前に一覧をページから取り除いておくと、取得が終わっても一覧は置かれない
 - 実際の e-class で、締切が近い未提出の課題のある科目が出ているトップページを開くと、一覧に、その科目の下に課題の名前、残り時間、締切の日時が出る
 
-確認方法: （`Accepted` のまま。段階 5c で残りを実装する）段階 5a で移した、取った締切で一覧の行を置き換える部分は、次のテストで確かめた（締切を取りに行く処理はまだない）。実際の e-class の条件は未確認である。
+確認方法: 次のテストと手動の確認。
 
 - テスト（`tests/eclass-deadline-list.test.js`）：「DUE-005: replaces course rows with unsubmitted tasks, nearest course first」、「DUE-005: keeps the plain row when a course's deadlines cannot be loaded」
+- テスト（`tests/eclass-deadline-fetch.test.js`）：`DUE-005` の名前を持つテスト
+- 未確認：実際の e-class では確かめていない。締切が7日以内の知らせがなく、一覧が出なかった
 
 ### DUE-006 残り時間と締切の日時の表示
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 推奨
 
 一覧の課題ごとに、締切までの残り時間と、締切の日時を出し、残り時間を1分ごとに更新します。BetterE-class の `utils/deadline-api.js:69-88` と `deadline-list.js:114-140`、`:216` の動きです。
@@ -240,7 +245,10 @@ DUE-004 で取った課題で、一覧の行を、科目ごとの未提出の課
 - テストで、DUE-005 の一覧の課題の締切を、今から 24 時間と 1 分後にして時計を進めると、2 分後の書き直しで残り時間が「あと23時間」になり、行に急ぎの印が付く。その間、`fetch` は呼ばれない
 - 実際の e-class で、締切が近い課題が一覧に出ている状態で2分待つと、残り時間の文字が変わることがあり（分の単位のとき）、DevTools のネットワークに新しいリクエストは出ない
 
-確認方法: （Implemented にするときに書く）
+確認方法: 次のテストと手動の確認。
+
+- テスト（`tests/eclass-deadline-api.test.js`、`tests/eclass-deadline-fetch.test.js`）：`DUE-006` の名前を持つテスト
+- 未確認：実際の e-class では確かめていない。締切が7日以内の知らせがなく、一覧が出なかった
 
 ## 確かめていないこと
 

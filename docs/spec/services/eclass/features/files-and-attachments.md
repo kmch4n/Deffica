@@ -165,10 +165,11 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 - 実際の e-class（2026-12-20）：Deffica と BetterE-class を両方無効にして、今年度春学期の科目の教材2つを開き直し、`filedownload` を呼ぶリンクを数えた。1つは目次にだけ1件あり（目次の添付は FILE-008 の対象）、もう1つはどのフレームにもなかった。最初の回に開いたほかの教材2つは、Deffica を有効にした状態でしか数えていない。Deffica はこのリンクの `onclick` を外すため、内容のフレームに添付があったかは分からない
 - 実際の e-class（2026-12-20、コミット 4d1288d）：今学期の科目の動画の教材4つでは、どのフレームにも、ファイルへのリンク（`file_down.php` か文書ファイル）がなかった。`href` で数えた
 - 実際の e-class（2026-12-20、BetterE-class を有効、Deffica を無効）：今学期のほかの2科目の教材を2つずつ開いたが、内容のフレームに `file_down.php` のリンクはなかった（2つは目次にだけあった。ほかの2つは内容のフレームに `file_down.php` ではない文書ファイルへのリンクがあった）。`href` で数えた
+- 実際の e-class（2026-12-22、コミット 6fda2a0、Deffica を有効）：使ったことのある教材10件を開き、表示中の節を `file_down` のリンクと Deffica のボタンの有無で調べたが、内容の画面に添付がなかった
 
 ### FILE-005 添付ファイルと PDF のリンクに保存のボタンを足す
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 添付ファイルや「別ウインドウ」の PDF へのリンクの近くに、「ダウンロード」「保存先を選ぶ」「プレビュー」のボタンの組を足します。BetterE-class の `attachment-opener.js:140-437` の動きです。動くページとタイミングは FILE-004 と同じで、`enableDirectDownload` がオンのときだけ足します。
@@ -221,11 +222,14 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 - 同じテストで、「保存先を選ぶ」を押して、応答を `{ error: "Invalid filename" }` にすると、ボタンが失敗の状態になり、`title` が「できませんでした: Invalid filename」になる
 - 実際の e-class で、添付資料のある教材の内容を開き、添付資料の下の「ダウンロード」を押すと、そのファイルがダウンロードの一覧に増える。「プレビュー」を押すと、隣に新しいタブが開く
 
-確認方法: （Implemented にするときに書く）
+確認方法: 次のテストと手動の確認。
+
+- テスト（`tests/eclass-attachments.test.js`）：`FILE-005` の名前を持つテスト
+- 未確認：実際の e-class では確かめていない。使ったことのある教材10件を開き、表示中の節を調べたが、内容の画面に添付がなかった
 
 ### FILE-006 小テストの PDF の保存ボタンを左の列にまとめる
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 小テストやアンケートの問題のフレームにある「別ウインドウ」の PDF は、狭いフレームの中ではなく、左の列（名前が `button` のフレーム）にボタンの組を出します。BetterE-class の `attachment-opener.js:41-138`、`:190-221` の動きです。動くページは FILE-004 と同じです。
@@ -251,11 +255,14 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 - 同じテストで、`enableDirectDownload` をオフにして動かすと、`button` のフレームにボタンの組はなく、`question` のフレームのリンクは見えたままである
 - 実際の e-class での確かめは、小テストを開く操作が解答の記録を始めることがあるため、メンテナーがその回の確かめのために使ってよいと認めた小テスト（採点されない練習用の小テストなど）だけで行う。その小テストで、問題に PDF がある画面の左の列の「ダウンロード」を押すと、PDF が保存される。認められた小テストがないときは、上の見立てのページでのテストだけにし、実際の e-class では確かめていないと記録する
 
-確認方法: （Implemented にするときに書く）
+確認方法: 次のテストと手動の確認。
+
+- テスト（`tests/eclass-attachments.test.js`、`tests/eclass-files.test.js`）：`FILE-006` の名前を持つテスト
+- 未確認：実際の e-class では確かめていない。成績と受験回数に影響しないと分かる小テストや課題がなかった
 
 ### FILE-007 教材の操作パネル
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 教科書の形の教材で、目次の上に、選んでいる節の資料を「保存」「保存先」「表示」で扱うパネルを出します。BetterE-class の `textbook-panel.js`、`textbook-chapter-buttons.js:56-585`、`textbook-loadit-extractor.js` の動きです。
@@ -323,11 +330,15 @@ PDF の URL の受け渡し（`textbook-loadit-extractor.js`、ECORE-005）:
 - テストで、`loadit.php?action=providePDF` のページを見立て、いちばん上のページに `webclass_chapter` のフレームがある木で、ページに `<a href="https://eclass.doshisha.ac.jp/webclass/data/course01/sample.pdf" target="_blank">` を置くと、章のフレームに印付きの `pdfUrl`（`url` はその URL、`filename` は `sample.pdf`）が1回届く。`webclass_chapter` のフレームがない木では、何も送らない
 - 実際の e-class で、PDF の節がある教材を開くと、目次の上にパネルが出る。「保存」を押すとその節の PDF が保存され、「表示」を押すと隣の新しいタブに PDF が表示される（ダウンロードにならない。FILE-012）
 
-確認方法: （Implemented にするときに書く）
+確認方法: 次のテストと手動の確認。
+
+- テスト（`tests/eclass-textbook-panel.test.js`、`tests/eclass-textbook-download.test.js`、`tests/manifest.test.js`）：`FILE-007` の名前を持つテスト
+- 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：PDF の教材の目次の上にパネルが出て、「保存」で大きさが0でない PDF が1つ増えた。「表示」は `_preview=1` の付いた URL のタブに PDF を表示し、ダウンロードは増えなかった。「保存先」は Windows の保存の画面を出し、選んだ場所に保存した
+- 動画の教材でもパネルが出て、「保存」と「保存先」が MP4 を保存した（VIDEO-002）
 
 ### FILE-008 目次の行の添付ファイルのボタンと、目次のリンクの開き方
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 教材の目次の行にある添付ファイルに、保存、保存先を選ぶ、プレビューのアイコンのボタンを足し、目次の添付ファイルのリンクを新しいタブで開くようにします。BetterE-class の `textbook-chapter-buttons.js:587-719` の動きです。動くページは FILE-007 と同じ章のフレームで、FILE-007 のパネルを作るたびに続けて動きます。
@@ -348,11 +359,15 @@ PDF の URL の受け渡し（`textbook-loadit-extractor.js`、ECORE-005）:
 - 同じテストで、「sample.pdfをダウンロード」を押すと、ボタンに `aria-busy="true"` が付く。応答を `{ error: "DUET の URL のため、保存もプレビューもしませんでした。" }` にすると、ボタンが失敗の状態になり、`title` が「できませんでした: DUET の URL のため、保存もプレビューもしませんでした。」になる。応答を `{ success: true, downloadId: 1 }` にすると、ボタンは元の状態に戻る
 - 実際の e-class で、目次の行に添付ファイルがある教材を開き、行のダウンロードのアイコンを押すと、そのファイルが保存される。添付ファイルの名前を押すと、新しいタブで開く
 
-確認方法: （Implemented にするときに書く）
+確認方法: 次のテストと手動の確認。
+
+- テスト（`tests/eclass-textbook-panel.test.js`）：`FILE-008` の名前を持つテスト
+- 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：目次の行に添付がある教材で、行の末尾に3つのボタンが出た。ダウンロードのボタンで大きさが0でない PowerPoint のファイルが1つ増えた。添付の名前のリンクは `target="_blank"` で `onclick` がなく、押す（スクリプトから）と新しいタブで開いた
+- 未確認：行の「保存先」と「プレビュー」のボタン
 
 ### FILE-009 課題・小テストの添付ファイルの保存ボタン
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 課題や小テストの解答の画面にある添付ファイルの横に、保存と「保存先を選んで保存」のボタンを足します。BetterE-class の `quiz-attachment-buttons.js` の動きです。
@@ -375,11 +390,14 @@ PDF の URL の受け渡し（`textbook-loadit-extractor.js`、ECORE-005）:
 - 同じテストで、読み終えた約 1 秒後にリンクを足すと、ボタンの組が足される。約 11 秒後に足したリンクには、足されない
 - 実際の e-class での確かめは、FILE-006 と同じく、メンテナーがその回の確かめのために使ってよいと認めた課題か小テストだけで行い、添付ファイルの「保存」を押すとファイルが保存されることを確かめる。解答の送信や提出のボタンは押さない。認められたものがないときは、見立てのページでのテストだけにし、実際の e-class では確かめていないと記録する
 
-確認方法: （Implemented にするときに書く）
+確認方法: 次のテストと手動の確認。
+
+- テスト（`tests/eclass-quiz-attachments.test.js`）：`FILE-009` の名前を持つテスト
+- 未確認：実際の e-class では確かめていない。成績と受験回数に影響しないと分かる小テストや課題がなかった
 
 ### FILE-010 保存の係の保存とプレビュー
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 Service Worker の保存の係（[../architecture.md](../architecture.md) の部品の表）が、`eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` を受けたときの動きを決めます。メッセージの形と応答の形は ECORE-004 が、DUET の URL を断る規則は ECORE-008 が決めます。BetterE-class の `background.js:168-302` の動きに、ECORE-008 の確かめを足したものです。中間ページの `fetch` は BetterE-class と同じく `redirect` を指定せず、`chrome.downloads.download` と `chrome.tabs.create` も、リダイレクトには従います。残る危険は、BetterE-class と同じく受け入れます（Q-ECORE-14 の末尾）。
@@ -415,11 +433,14 @@ Service Worker の保存の係（[../architecture.md](../architecture.md) の部
 - 同じテストで、ECORE-008 の受け入れ条件（DUET の URL の `url`、DUET のリンクだけを持つ中間ページ、大文字やポート番号付きの DUET の URL、絶対でない URL）がすべて満たされる
 - 実際の e-class で、教材の操作パネル（FILE-007）の「保存先」を押すと、保存先を選ぶ画面が出て、選んだ場所に保存される
 
-確認方法: （Implemented にするときに書く）
+確認方法: 次のテストと手動の確認。
+
+- テスト（`tests/eclass-background.test.js`）：`FILE-010` の名前を持つテスト
+- 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：教材の操作パネルの「保存」（保存）、「保存先」（保存の画面を出して保存）、「表示」（タブを開く）
 
 ### FILE-011 中間ページから本物のファイルの URL を探す
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 保存の係が中間ページの HTML から本物のファイルの URL を選ぶ規則を決めます。BetterE-class の `background.js:6-151` のとおりです。
@@ -464,11 +485,14 @@ DUET の URL を選んだとき:
   - `<a href="#"></a><a href="javascript:void(0)"></a><a href="/webclass/data/x.php"></a>` → 見つからない
 - 保存の係のテストで、中間ページの HTML（見立て）が `<a href="https://duet.doshisha.ac.jp/gakusei/sample.pdf" target="_blank"></a><a href="/webclass/data/course01/sample.pdf"></a>` のとき、`fetch` は中間ページへの1回だけで、`chrome.downloads.download` と `chrome.tabs.create` は呼ばれず、`{ error: "DUET の URL のため、保存もプレビューもしませんでした。" }` が返る
 
-確認方法: （Implemented にするときに書く）
+確認方法: 次のテストと手動の確認。
+
+- テスト（`tests/eclass-background.test.js`）：`FILE-011` の名前を持つテスト
+- 実際の e-class では確かめていない（中間ページの形ごとの確かめ）
 
 ### FILE-012 プレビューの応答から `Content-Disposition` を外す
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 プレビュー（FILE-010）で開いた e-class のファイルを、ダウンロードではなくタブの中に表示させます。ルールセット `eclass_headers` のルールの ID 2 で、BetterE-class の `rules.json:19-35` と同じ中身にします。
@@ -489,11 +513,14 @@ DUET の URL を選んだとき:
 - テストで `eclass_headers` のルールのファイルを読むと、ルールは ID 1 と 2 の2つだけで、ID 2 の `priority`、`action`、`condition` が上の表と一致する
 - 実際の e-class で、教材の操作パネルの「表示」を押すと、隣のタブの URL に `_preview=1` が付き、PDF がタブの中に表示され、ダウンロードの一覧に何も増えない
 
-確認方法: （Implemented にするときに書く）
+確認方法: 次のテストと手動の確認。
+
+- テスト（`tests/eclass-background.test.js`）：`FILE-012` の名前を持つテスト
+- 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：教材の「表示」で開いたタブは、PDF を保存せずに表示した。DUET の保護をオフにした状態でも同じだった
 
 ### FILE-013 ファイルの機能が送るリクエスト
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 この文書の機能が e-class へ送るリクエストの経路を1か所にまとめ、どれも送る前に ECORE-008 で URL を確かめることを決めます。確かめるのは送る前の URL で、送ったあとのリダイレクトは BetterE-class と同じく従い、残る危険は受け入れます（Q-ECORE-14 の末尾）。どの経路も、利用者がボタンを押したときだけ動きます（e-class の P-1）。決まった間隔での取得や、ページを開いただけでの取得はしません。
@@ -516,7 +543,11 @@ DUET の URL を選んだとき:
 - FILE-005 のテストで、DUET の URL の直接の取得が起きないことの条件が満たされる
 - 実際の e-class でトップページから教材を開き、何も押さずに 1 分待つ間、DevTools のネットワークに、Deffica のスクリプトが始めた e-class へのリクエストが1つもない（締切課題リスト `DUE` の取得は除く）
 
-確認方法: （Implemented にするときに書く）
+確認方法: 次のテストと手動の確認。
+
+- テスト（`tests/eclass-attachments.test.js`）：`FILE-013` の名前を持つテスト
+- 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：教材を開いて60秒待つ間、タブの通信に追加の `loadit` の取得はなかった
+- 未確認：Service Worker の通信と、締切の取得の回数
 
 ## 確かめていないこと
 

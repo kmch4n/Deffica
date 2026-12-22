@@ -176,7 +176,7 @@ Deffica の設定画面の「e-class」の見出しの下に並べる、カテ�
 
 ### ECORE-004 e-class のメッセージ
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 e-class が `chrome.runtime.sendMessage` と `chrome.tabs.sendMessage` で送るメッセージは、次の5つだけです。名前は BetterE-class の名前に `eclass:` を付けたもので、振り分けの規則は BASE-001 が決めます（Q-BASE-5 の決定）。ページの中のフレームどうしの `postMessage` は、このメッセージに含めず、ECORE-005 が決めます。
@@ -201,11 +201,14 @@ e-class が `chrome.runtime.sendMessage` と `chrome.tabs.sendMessage` で送る
 - ダークモードのスクリプトのテストで、`{ type: "eclass:darkModeSettingChanged", settings: { enableDarkMode: true } }` を受けると反映し、`{ type: "darkModeSettingChanged", settings: { enableDarkMode: true } }` を受けても何もしない
 - `extension/` の e-class のコードを検索すると、`chrome.runtime.sendMessage` と `chrome.tabs.sendMessage` に渡す `type` は、上の表の5つのどれかである
 
-確認方法: （Implemented にするときに書く）
+確認方法: 次のテストと手動の確認。
+
+- テスト（`tests/eclass-background.test.js`、`tests/service-worker.test.js`）：`ECORE-004` の名前を持つテスト
+- 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：教材の操作パネルの「保存」「保存先」「表示」と、目次の行のダウンロードのボタンで、保存の係が保存またはタブに表示した
 
 ### ECORE-005 フレームと `postMessage`
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 e-class の教材と小テストの機能は、フレームをまたいで部品を連携させます（e-class の P-2）。この要件は、フレームの探し方、`postMessage` の送り方と受け方、メッセージの名前を決めます。どのフレームがどのメッセージを送るかは、各機能の要件が決めます。
@@ -254,15 +257,21 @@ e-class の教材と小テストの機能は、フレームをまたいで部品
 - 小テストの全て出力のテストで、小テストのフレームを見立てたページ（`qstn_frame.php` の役のページの中に `question`、`answer`、`button` のフレームを2段に重ねたもの）を使う。`button` のフレームから印付きの `quiz-export-ui-ready` を送ると、集める処理の状態が `button` のフレームの表示に映る（集める処理は `quiz-export-controller-ready` を返さない）。印のない同じ `type` を送っても、表示は変わらない
 - 実際の e-class の小テストで「全て出力」を押す確かめは、問題を順に表示する操作が解答を保存することがあるため、メンテナーがその回の確かめのために使ってよいと認めた小テスト（採点されない練習用の小テストなど）だけで行う。認められた小テストがないときは、上の見立てのページでのテストだけにし、実際の e-class では確かめていないと記録する
 
-確認方法: （`Accepted` のまま。段階 5c の分が残る）段階 5b の分は、次のとおり。
+確認方法: 次のテストと手動の確認。段階 5b の分は、次のとおり。
 
 - テスト（`tests/eclass-quiz.test.js`）：「ECORE-005: a marked quiz-export-ui-ready shows the state on the button frame without a reply」
 - テスト（`tests/eclass-video.test.js`）：「ECORE-005: the video frames find each other two levels down, past frames that throw」
-- 小テストと教材のフレームは、実際の e-class では確かめていない
+- 小テストと教材のフレームは、段階 5b では実際の e-class で確かめていない
+
+段階 5c の分は、次のとおり。
+
+- テスト（`tests/eclass-textbook-panel.test.js`）：`ECORE-005` の名前を持つテスト
+- 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：PDF の節がある教材の操作パネルの「保存」が、その節の PDF を保存した
+- 未確認：小テストの `quizPdfUrl`（FILE-006）と「全て出力」
 
 ### ECORE-006 保存名を整える
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 保存の係は、`eclass:downloadDirect` と `eclass:downloadWithDialog` で受け取った `filename` を、`chrome.downloads.download` に渡す前に整えます。`chrome.downloads` は、Windows で使えない文字や名前を含む保存名を「Invalid filename」で断るためです。手順は BetterE-class v1.8.4 の `background.js:185-209`（`sanitizeDownloadFilename`）のとおりです。
@@ -292,7 +301,10 @@ e-class の教材と小テストの機能は、フレームをまたいで部品
   - `null`、数値の `1` → 保存名なし
 - 保存の係のテストで、`{ type: "eclass:downloadDirect", url: "https://eclass.doshisha.ac.jp/webclass/data/〇〇演習.pdf", filename: "〇〇演習: 第1回?.pdf" }` を渡すと、`chrome.downloads.download` に `filename: "〇〇演習_ 第1回_.pdf"` と `saveAs: false` が渡る。`filename: "..."` を渡すと、`chrome.downloads.download` の引数に `filename` がない
 
-確認方法: （Implemented にするときに書く）
+確認方法: 次のテストと手動の確認。
+
+- テスト（`tests/eclass-background.test.js`）：`ECORE-006` の名前を持つテスト
+- 実際の e-class では確かめていない
 
 ### ECORE-007 e-class のお知らせ帯の見た目
 
@@ -367,6 +379,11 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 
 - テスト（`tests/eclass-duet-guard.test.js`）：`ECORE-008` の名前を持つテスト（URL の見分け方）
 - テスト（`tests/eclass-message-tools.test.js`）：`MSG-004` の名前を持つテスト（受信箱の送信を断る）
+
+段階 5c の分は、次のとおり。Q-ECORE-15 が決まっていないので、状態は `Accepted` のままにする。
+
+- テスト（`tests/eclass-duet-guard.test.js`、`tests/eclass-background.test.js`、`tests/eclass-attachments.test.js`、`tests/eclass-deadline-api.test.js`、`tests/eclass-deadline-fetch.test.js`、`tests/manifest.test.js`）：`ECORE-008` の名前を持つテスト
+- 実際の e-class では確かめていない（DUET の URL を持つページがない）
 
 ### ECORE-009 リダイレクトの先へ e-class の機能から送らない
 
