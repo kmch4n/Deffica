@@ -14,7 +14,7 @@
 ## 2. バージョンを上げる
 
 1. 作業のブランチで `extension/manifest.json` の `version` を書き換える（初回は `1.0.0`）
-2. `node --test tests/*.test.js` を実行する。`tests/manifest.test.js` がバージョンの形を確かめる
+2. `tests/manifest.test.js` と `tests/popup.test.js` に書かれたバージョン（現在は `0.1.0` と `v0.1.0`）を、同じ値に直す。`node --test tests/*.test.js` を実行して通ることを確かめる
 3. pull request を出し、CI が通ったらマージする
 
 ## 3. zip を作る
@@ -23,7 +23,7 @@
 node tools/build-zip.js
 ```
 
-`release/deffica-<version>.zip` ができます。中身の決まりは BASE-007 のとおりです（`_metadata/` を含まない、mux.js のライセンスを含む）。同じ入力から同じバイト列ができます。
+`release/deffica-<version>.zip` ができます。zip は作業フォルダーの内容から作られるので、マージ後の `main` を取得し、未コミットの変更がない状態で実行します。中身の決まりは BASE-007 のとおりです（`_metadata/` を含まない、mux.js のライセンスを含む）。同じ入力から同じバイト列ができます。
 
 ## 4. GitHub のリリース
 
@@ -43,7 +43,6 @@ Chrome ウェブストアの開発者ダッシュボードで、次のとおり�
 
 ## 6. 公開のあと
 
-- [ ] ストアの URL を、README に書く。e-class の仕様の「選択肢 B」（移行の案内のリンク先をストアにする案）を採るなら、そこにも反映する
+- [ ] README の「現在は開発の途中で、配布していません」と導入の手順を、ストアからの導入に合わせて書き換え、ストアの URL を書く。フッターのリンク先を GitHub からストアに変えるなら、Q-ECORE-10 の決定を変える手続きを先にとる
 - [ ] `SECURITY.md` の「対象のバージョン」を、公開したバージョンに合わせる
-- [ ] `CONTRIBUTING.md` の「リリース」の節を、この手順への案内に書き換える
 - [ ] 審査で差し戻されたら、指摘を Issue に書き、直してからバージョンを上げて出し直す
