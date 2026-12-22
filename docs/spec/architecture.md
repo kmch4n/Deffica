@@ -657,7 +657,16 @@ Service Worker は、`management` 権限（BASE-005）で拡張機能の一覧�
 - 条件1〜3：`tests/service-worker.test.js`「COEX-004: disabling BetterDuet restores duet_guard as protection says, and reloads no tab」、「COEX-004: uninstalling BetterE-class restores eclass_headers, and reloads no tab」
 - e-class のページ：`tests/eclass-notice.test.js`「COEX-004: a stopped e-class page stays as it is, and the features run from the next load」
 - 設定画面：`tests/popup.test.js`「COEX-004: the texts follow the result while the settings screen is open」
-- 未確認（実際の Chrome）：BetterE-class を無効にしたときの e-class のタブ（条件7）と、その前後で設定の値が同じこと（条件8 の e-class の側）
+- 未確認（実際の Chrome）：BetterDuet を無効にしたあとも DUET のタブに帯が残ること（条件6の一部。ほかの部分は下の補足のとおり確かめた）、BetterE-class を無効にしたときの e-class のタブ（条件7）、その前後で設定の値が同じこと（条件8 の e-class の側）
+
+段階 4 で作った DUET の側のテストは、次のとおり。
+
+- 条件4：`tests/background.test.js`「COEX-004: after the restore, screens from before the stop are blocked, common forms too」
+- 条件5：同じファイルの「COEX-004: a restart while stopped still blocks the old screens after the restore」
+- 条件9：同じファイルの「COEX-004: the restore holds revivals until a new screen is recorded」、`tests/duet-content.test.js`「COEX-004: a held revival shows GUARD-3 on the landing page and fetches nothing」、「COEX-004: reopen on a TAB-1 bar under the hold fetches nothing」
+- 条件10：`tests/background.test.js`「COEX-004: a portal entry revives despite the hold」、`tests/duet-content.test.js`「COEX-004: portal entry under the hold revives」
+- 条件11：`tests/background.test.js`「COEX-004: a new screen ends the hold」
+- 条件12：同じファイルの「COEX-004: the hold survives a worker restart」
 
 補足（2026-12-13〜14）：DUET の側は段階 4 で実装し、テスト（`tests/duet-content.test.js`、`tests/background.test.js`、`tests/popup.test.js`、`tests/core.test.js`）で確かめた。実機：2026-12-14 に、上の状態から DUET のタブを開いたまま BetterDuet を無効にした。`duet_guard` は有効になり、タブは再読み込みされなかった（そのあとも帯が残っていたかは読んでいない）。そのタブの「ホーム」のリンクを押すとホームが表示されて帯は出ず、最新の画面の記録が `FB02001G`（番号1）になった。続けて再読み込みすると、ホームが開き直され（番号2）、ログアウトしなかった。操作の前後で `deffica:duet:settings` の値は同じだった。
 
@@ -947,3 +956,12 @@ COEX-002 は、止める前に読み込まれた画面の送信の扱いを決�
 - 選択肢 B：捨てる
 
 決定（2026-12-13、メンテナー。単位 4 の実装計画の D2 の案を承認）：選択肢 A。
+
+### Q-COEX-7 設定画面に出す NOTICE-COEX-2 の見た目
+
+COEX-005 は、NOTICE-COEX-2 の種類を「情報」、NOTICE-COEX-1 と NOTICE-COEX-3 の種類を「注意」としています。設定画面での見た目を種類で分けるかどうかは決めていません。段階 5d の実装では、どれも同じ見た目（注意の色の小さな文字）で出しています。COEX-005 の受け入れ条件には関わりません。
+
+- 選択肢 A（勧める）：同じ見た目のままにする。どちらも、下のスイッチが今は効かないことを知らせる文である
+- 選択肢 B：NOTICE-COEX-2 だけ、情報の色にする。設定画面の CSS に色を1つ足す
+
+決める人と時期：メンテナーが、段階 5d の実際の Chrome の確認のときに決める。
