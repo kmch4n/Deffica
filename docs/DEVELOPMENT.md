@@ -60,7 +60,7 @@ GitHub Actions（`.github/workflows/test.yml`）も、`main` への push と Pul
 | `tests/eclass-message-interceptor.test.js` | メッセージの画面を同じタブや新しいタブで開くこと（MSG-002） |
 | `tests/eclass-message-tools.test.js` | 「すべて既読にする」と、送り先の確かめ（MSG-003、MSG-004） |
 | `tests/eclass-files.test.js` | 提出物のヘッダーのルール、提出物の一覧と添付資料のリンクを新しいタブで開くこと（FILE-002〜FILE-004）。スイッチがオフなら小テストの PDF のリンクを隠さないこと（FILE-006） |
-| `tests/eclass-background.test.js` | e-class の保存の係 `extension/eclass/background.js`。保存とプレビュー、中間ページからのファイルの選び方、ファイル名、DUET の URL を断ること（FILE-010〜FILE-012、ECORE-004、ECORE-006、ECORE-008、BASE-001） |
+| `tests/eclass-background.test.js` | e-class の保存の係 `extension/eclass/background.js`。保存とプレビュー、中間ページからのファイルの選び方、ファイル名、DUET の URL と http・https 以外の URL を断ること（FILE-010〜FILE-012、ECORE-004、ECORE-006、ECORE-008、BASE-001） |
 | `tests/eclass-attachments.test.js` | 添付資料と PDF の保存とプレビューのボタン、小テストの左の列のボタン（FILE-005、FILE-006、FILE-013、ECORE-008） |
 | `tests/eclass-quiz-attachments.test.js` | 小テストの解答の画面の添付の保存ボタン（FILE-009） |
 | `tests/eclass-textbook-panel.test.js` | 教材の目次の上のパネルと、目次の行の保存ボタン、フレームの間の PDF の URL（FILE-007、FILE-008、ECORE-005） |

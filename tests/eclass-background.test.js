@@ -534,6 +534,49 @@ test("ECORE-008: a DUET url or a DUET link on the page reaches no fetch, downloa
     assert.equal(allowed.calls.download.length, 1);
 });
 
+test("ECORE-008: a url that is neither http nor https reaches no fetch, download or tab", async () => {
+    const reason = "http と https 以外の URL のため、保存もプレビューもしませんでした。";
+    const refused = [
+        ["view-source:https://duet.doshisha.ac.jp/x.pdf", reason],
+        ['javascript:void("x.pdf")', reason],
+        ["data:application/pdf,x", reason],
+        ["blob:https://eclass.doshisha.ac.jp/x.pdf", reason],
+        // It would be read as an intermediate page, so the check has to come before that.
+        [`view-source:${ECLASS}/webclass/loadit.php?file=x.pdf`, reason],
+        // A DUET host keeps the DUET text under any scheme.
+        ["ftp://duet.doshisha.ac.jp/x.pdf", DUET_REASON],
+    ];
+
+    for (const type of WORKER_TYPES) {
+        for (const [url, error] of refused) {
+            const { calls, send } = createWorker();
+            const label = `${type} ${url}`;
+
+            assert.deepEqual(await send({ type, url, rejectStreamManifest: true }), { error }, label);
+            assertNothingSent(calls, label);
+        }
+
+        // The same for a url picked from the intermediate page; no other link is tried.
+        const { calls, send } = createWorker({
+            page: '<a href="view-source:https://duet.doshisha.ac.jp/x.pdf" target="_blank"></a><a href="a.pdf"></a>',
+        });
+        const url = `${ECLASS}/webclass/loadit.php?file=〇〇演習.pdf`;
+
+        assert.deepEqual(await send({ type, url }), { error: reason }, type);
+        assert.deepEqual(
+            calls.fetch.map((call) => call.url),
+            [url],
+            type,
+        );
+        assert.deepEqual([calls.download, calls.tabs], [[], []], type);
+    }
+
+    // Plain http and another host are still served.
+    const allowed = createWorker();
+    await allowed.send({ type: "eclass:downloadDirect", url: "http://example.com/x.pdf" });
+    assert.equal(allowed.calls.download.length, 1);
+});
+
 test("ECORE-006: the file name examples", async () => {
     const context = createBackgroundContext();
     const cases = [

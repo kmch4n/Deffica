@@ -19,7 +19,7 @@ Deffica は、これらのファイルを新しいタブで開き、添付ファ
 - 添付ファイルや「別ウインドウ」の PDF のリンクの下に、「ダウンロード」「保存先を選ぶ」「プレビュー」のボタンが並ぶ（FILE-005）。小テストでは、左の列にまとめて出る（FILE-006）
 - 教科書の形の教材では、目次の上の操作パネルに、選んでいる節の「保存」「保存先」「表示」が並ぶ（FILE-007）。目次の行の添付ファイルにも、同じ3つの操作がアイコンのボタンで出る（FILE-008）
 - 課題や小テストの解答の画面の添付ファイルの横に、保存と「保存先を選んで保存」のボタンが出る（FILE-009）
-- 保存やプレビューの対象が DUET の URL のときは、何も取りに行かず、「DUET の URL のため、保存もプレビューもしませんでした。」と示す（FILE-013、[../architecture.md](../architecture.md) の ECORE-008）
+- 保存やプレビューの対象が DUET の URL のときは、何も取りに行かず、「DUET の URL のため、保存もプレビューもしませんでした。」と示す（FILE-013、[../architecture.md](../architecture.md) の ECORE-008）。保存の係は、`http:` と `https:` 以外の URL も断る
 
 ## この文書の要件に共通する決まり
 
@@ -401,15 +401,15 @@ PDF の URL の受け渡し（`textbook-loadit-extractor.js`、ECORE-005）:
 - 状態: Implemented
 - 優先度: 必須
 
-Service Worker の保存の係（[../architecture.md](../architecture.md) の部品の表）が、`eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` を受けたときの動きを決めます。メッセージの形と応答の形は ECORE-004 が、DUET の URL を断る規則は ECORE-008 が決めます。BetterE-class の `background.js:168-302` の動きに、ECORE-008 の確かめを足したものです。中間ページの `fetch` は BetterE-class と同じく `redirect` を指定せず、`chrome.downloads.download` と `chrome.tabs.create` も、リダイレクトには従います。残る危険は、BetterE-class と同じく受け入れます（Q-ECORE-14 の末尾）。
+Service Worker の保存の係（[../architecture.md](../architecture.md) の部品の表）が、`eclass:downloadDirect`、`eclass:downloadWithDialog`、`eclass:previewFile` を受けたときの動きを決めます。メッセージの形と応答の形は ECORE-004 が、URL を断る規則は ECORE-008 が決めます。BetterE-class の `background.js:168-302` の動きに、ECORE-008 の確かめを足したものです。中間ページの `fetch` は BetterE-class と同じく `redirect` を指定せず、`chrome.downloads.download` と `chrome.tabs.create` も、リダイレクトには従います。残る危険は、BetterE-class と同じく受け入れます（Q-ECORE-14 の末尾）。
 
 保存（`eclass:downloadDirect` と `eclass:downloadWithDialog`）:
 
-1. メッセージの `url` を ECORE-008 のとおり確かめる。DUET の URL なら、何も呼ばずに `{ error: "DUET の URL のため、保存もプレビューもしませんでした。" }` を返す。絶対の URL として解釈できなければ、何も呼ばずに `{ error: "URL を読み取れなかったため、保存もプレビューもしませんでした。" }` を返す
+1. メッセージの `url` を ECORE-008 のとおり確かめる。DUET の URL なら、何も呼ばずに `{ error: "DUET の URL のため、保存もプレビューもしませんでした。" }` を返す。絶対の URL として解釈できなければ、何も呼ばずに `{ error: "URL を読み取れなかったため、保存もプレビューもしませんでした。" }` を返す。どちらでもなく、スキームが `http:` でも `https:` でもなければ、何も呼ばずに `{ error: "http と https 以外の URL のため、保存もプレビューもしませんでした。" }` を返す
 2. `url` に `loadit.php` か `file_down.php` を含めば（中間ページ）、資格情報付き（`credentials: "include"`）で取りに行き、FILE-011 のとおり本物のファイルの URL を探す
    - `redirect` は指定せず、リダイレクトには BetterE-class と同じく従う。応答が成功でなければ `{ error: "Failed to resolve file URL (HTTP <状態番号>)" }` を返す。取得そのものが失敗したら、その例外の文を `error` にして返す
    - 見つからなければ `{ error: "ファイルのダウンロードリンクが見つかりませんでした。" }` を返す
-   - 見つけた URL を、手順 1 と同じく確かめ、当たったら手順 1 と同じ `error` を返す（FILE-011 の「DUET の URL を選んだとき」）
+   - 見つけた URL を、手順 1 と同じく確かめ、断るときは手順 1 の対応する `error` を返す（FILE-011 の「DUET の URL を選んだとき」）
    - 以下の手順では、見つけた URL を使う
 3. メッセージの `rejectStreamManifest` が `true` で、URL が動画の配信の一覧（パスか、クエリのどれかの値が `.m3u8` で終わるもの）なら、保存せずに `{ streamOnly: true }` を返す
 4. `chrome.downloads.download` を、`url`、`saveAs`（`eclass:downloadWithDialog` なら `true`、それ以外は `false`）、ECORE-006 で整えた `filename`（整えた結果がなければ渡さない）で呼ぶ。保存を始めたら `{ success: true, downloadId }`、断られたら `{ error: <Chrome の文> }` を返す
@@ -431,7 +431,7 @@ Service Worker の保存の係（[../architecture.md](../architecture.md) の部
 - 同じテストで、中間ページが状態 500 を返すと `{ error: "Failed to resolve file URL (HTTP 500)" }`、HTML に候補がないと `{ error: "ファイルのダウンロードリンクが見つかりませんでした。" }` が返る
 - 同じテストで、`rejectStreamManifest: true` と `url: "https://eclass.doshisha.ac.jp/webclass/data/course01/index.m3u8"` を渡すと、`chrome.downloads.download` は呼ばれず `{ streamOnly: true }` が返る。`rejectStreamManifest` がなければ、そのまま保存する
 - 同じテストで、`{ type: "eclass:previewFile", url: "https://eclass.doshisha.ac.jp/webclass/data/course01/sample.pdf?x=1" }` を、位置 3 のタブから渡すと、`chrome.tabs.create` が `{ url: "https://eclass.doshisha.ac.jp/webclass/data/course01/sample.pdf?x=1&_preview=1", active: true, index: 4 }` で呼ばれる
-- 同じテストで、ECORE-008 の受け入れ条件（DUET の URL の `url`、DUET のリンクだけを持つ中間ページ、大文字やポート番号付きの DUET の URL、絶対でない URL）がすべて満たされる
+- 同じテストで、ECORE-008 の受け入れ条件（DUET の URL の `url`、DUET のリンクだけを持つ中間ページ、大文字やポート番号付きの DUET の URL、絶対でない URL、`http:` と `https:` 以外の URL）がすべて満たされる
 - 実際の e-class で、教材の操作パネル（FILE-007）の「保存先」を押すと、保存先を選ぶ画面が出て、選んだ場所に保存される
 
 確認方法: 次のテストと手動の確認。
@@ -470,6 +470,7 @@ Service Worker の保存の係（[../architecture.md](../architecture.md) の部
 DUET の URL を選んだとき:
 
 - 選んだ URL が DUET の URL なら、保存とプレビューをやめ、ECORE-008 の文を返す。同じ中間ページのあとの段や、同じ段のあとの候補に e-class の URL があっても、それを選び直さない（Q-FILE-1 の決定、選択肢 A）
+- 選んだ URL のスキームが `http:` でも `https:` でもないときも、同じく選び直さず、ECORE-008 の文を返す（Q-ECORE-15 の決定）
 - 理由は次の3つである
   - 選び方は BetterE-class と同じに保つ。ECORE-008 は「中間ページから見つけた本物のファイルの URL」を確かめる規則で、選び方は変えない。選び方を変えなければ、e-class の URL だけの中間ページでは BetterE-class とまったく同じファイルを選ぶ
   - DUET の候補を飛ばすと、ページの作り手が示したファイル（いちばん確かな段の候補）ではなく、あとの段の別のファイル（ページの中のほかの資料など）を、利用者に知らせずに保存するおそれがある
@@ -485,10 +486,11 @@ DUET の URL を選んだとき:
   - `<a href="/webclass/data/course01/sample.key"></a>` → `…/webclass/data/course01/sample.key`（順 5）
   - `<a href="#"></a><a href="javascript:void(0)"></a><a href="/webclass/data/x.php"></a>` → 見つからない
 - 保存の係のテストで、中間ページの HTML（見立て）が `<a href="https://duet.doshisha.ac.jp/gakusei/sample.pdf" target="_blank"></a><a href="/webclass/data/course01/sample.pdf"></a>` のとき、`fetch` は中間ページへの1回だけで、`chrome.downloads.download` と `chrome.tabs.create` は呼ばれず、`{ error: "DUET の URL のため、保存もプレビューもしませんでした。" }` が返る
+- 保存の係のテストで、中間ページの HTML（見立て）が `<a href="view-source:https://duet.doshisha.ac.jp/x.pdf" target="_blank"></a><a href="a.pdf"></a>` のとき、`fetch` は中間ページへの1回だけで、`a.pdf` は選び直さず、`{ error: "http と https 以外の URL のため、保存もプレビューもしませんでした。" }` が返る
 
 確認方法: 次のテストと手動の確認。
 
-- テスト（`tests/eclass-background.test.js`）：`FILE-011` の名前を持つテスト
+- テスト（`tests/eclass-background.test.js`）：`FILE-011` の名前を持つテスト。`http:` と `https:` 以外の URL を選んだときの条件は、`ECORE-008` の名前を持つテスト
 - 実際の e-class では確かめていない（中間ページの形ごとの確かめ）
 
 ### FILE-012 プレビューの応答から `Content-Disposition` を外す
@@ -534,7 +536,7 @@ DUET の URL を選んだとき:
 | プレビューのタブ（`chrome.tabs.create`） | Service Worker の保存の係 | プレビューのボタン | 呼ぶ前に、同上 | FILE-010、FILE-011 |
 | ファイルの直接の取得（`fetch`、資格情報付き）と、リンクの `download` 属性での保存 | コンテンツスクリプト | FILE-005 と FILE-006 の「ダウンロード」で、中間ページでない URL | 取りに行く前に、その URL を確かめる | FILE-005 |
 
-- 断ったときの文は、どの経路でも「DUET の URL のため、保存もプレビューもしませんでした。」（ECORE-008）。絶対の URL として解釈できない URL を断ったときは「URL を読み取れなかったため、保存もプレビューもしませんでした。」（ECORE-008）。画面にどう出すかは、ボタンを持つ要件が決める（FILE-005〜FILE-009 は、どれも画面に出す）
+- 断ったときの文は、どの経路でも「DUET の URL のため、保存もプレビューもしませんでした。」（ECORE-008）。絶対の URL として解釈できない URL を断ったときは「URL を読み取れなかったため、保存もプレビューもしませんでした。」（ECORE-008）。保存の係が `http:` と `https:` 以外の URL を断ったときは「http と https 以外の URL のため、保存もプレビューもしませんでした。」（ECORE-008、Q-ECORE-15）。画面にどう出すかは、ボタンを持つ要件が決める（FILE-005〜FILE-009 は、どれも画面に出す）
 - 中間ページの取得とファイルの直接の取得の `fetch` には `redirect` を指定せず、リダイレクトには BetterE-class と同じく従う。`chrome.downloads.download` と `chrome.tabs.create` も同じである。残る危険は受け入れる（Q-ECORE-14 の末尾）
 - 上の表にない経路で、この文書の機能がリクエストを始めることはない。FILE-003、FILE-004、FILE-008 のリンクの開き方を変える処理は、利用者がリンクを押したときの移動で、Deffica からは送らない（ECORE-008 の対象外）。FILE-002 と FILE-012 のルールは、応答のヘッダーを変えるだけである
 - 教材の動画の取得は [textbook-video.md](textbook-video.md) の VIDEO-008 が決める

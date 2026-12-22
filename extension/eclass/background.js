@@ -285,10 +285,20 @@
         return previewUrl.href;
     }
 
+    const NOT_WEB_REASON = "http と https 以外の URL のため、保存もプレビューもしませんでした。";
+
+    // ECORE-008 (Q-ECORE-15): a URL such as view-source:https://duet... has no host, so the host check
+    // passes it. Only the save worker asks this.
+    function schemeRefusalReason(url) {
+        const { protocol } = new URL(url);
+        return protocol === "http:" || protocol === "https:" ? null : NOT_WEB_REASON;
+    }
+
     // ECORE-008: answers with the reason and returns true when the URL must not be requested, saved or
     // opened. A refused URL is neither logged nor stored.
     function refuse(url, sendResponse) {
-        const reason = duetGuard.refusalReason(url);
+        // The guard runs first: it also refuses a URL that cannot be parsed.
+        const reason = duetGuard.refusalReason(url) ?? schemeRefusalReason(url);
         if (reason === null) return false;
         sendResponse({ error: reason });
         return true;
