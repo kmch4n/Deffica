@@ -890,31 +890,68 @@ test("popup-dom: match patterns, the clock and the fake chrome of loadPopup", as
     assert.deepEqual(broken.localStorageItems, {});
 });
 
-// COEX-002 / COEX-004: the DUET categories say why their switches have no effect.
+// COEX-002..005: the categories of a stopped service say why their switches have no effect.
 const COEX_KEY = "deffica:base:coex";
-const coexOf = (betterDuet) => ({ [COEX_KEY]: { betterDuet, betterEclass: "absent" } });
-const coexNotes = (doc) =>
-    Array.from(doc.querySelectorAll(".coex-note")).map((note) => ({
-        panel: note.closest("section.panel").id,
-        text: note.textContent,
-        hidden: note.hidden,
-    }));
+const coexOf = (betterDuet, betterEclass = "absent") => ({ [COEX_KEY]: { betterDuet, betterEclass } });
+const PANELS = {
+    duet: ["panel-protection", "panel-links"],
+    eclass: ["panel-video", "panel-files", "panel-top", "panel-course", "panel-appearance", "panel-developer"],
+};
+const coexNotes = (doc, service) =>
+    Array.from(doc.querySelectorAll(".coex-note"))
+        .filter((note) => note.closest("section.panel").dataset.service === service)
+        .map((note) => ({
+            panel: note.closest("section.panel").id,
+            text: note.textContent,
+            hidden: note.hidden,
+        }));
+const shown = (service, text) => PANELS[service].map((panel) => ({ panel, text, hidden: false }));
+const cleared = (service) => PANELS[service].map((panel) => ({ panel, text: "", hidden: true }));
 
-test("COEX-002: both DUET categories show the text above the switches", async () => {
-    for (const [betterDuet, id] of [
-        ["enabled", "COEX-1"],
-        ["unknown", "COEX-3"],
+// The text column of the COEX-005 table.
+const SPEC_ROWS = fs.readFileSync(path.join(__dirname, "..", "docs", "spec", "architecture.md"), "utf8").split("\n");
+const specText = (id) =>
+    SPEC_ROWS.find((row) => row.startsWith(`| NOTICE-${id} |`))
+        .split("|")[4]
+        .trim();
+
+test("COEX-005: the settings screen shows the texts of the table, per service", async () => {
+    for (const [betterDuet, betterEclass, duetId, eclassId] of [
+        ["enabled", "enabled", "COEX-1", "COEX-2"],
+        ["enabled", "absent", "COEX-1", null],
+        ["absent", "enabled", null, "COEX-2"],
+        // Only DUET stops while the result is unknown (COEX-001).
+        ["unknown", "unknown", "COEX-3", null],
+        ["absent", "absent", null, null],
     ]) {
-        const h = await load({ local: coexOf(betterDuet) });
-        const text = CORE.NOTICES[id].text;
-        assert.deepEqual(coexNotes(h.document), [
-            { panel: "panel-protection", text, hidden: false },
-            { panel: "panel-links", text, hidden: false },
-        ]);
-        for (const panel of ["panel-protection", "panel-links"]) {
-            const classes = Array.from(h.document.getElementById(panel).children).map((child) => child.className);
-            assert.deepEqual(classes, ["panel-head", "coex-note", "settings"], panel);
-        }
+        const h = await load({ local: coexOf(betterDuet, betterEclass) });
+        const label = `${betterDuet} ${betterEclass}`;
+        const expected = (service, id) => (id ? shown(service, specText(id)) : cleared(service));
+        assert.deepEqual(coexNotes(h.document, "duet"), expected("duet", duetId), label);
+        assert.deepEqual(coexNotes(h.document, "eclass"), expected("eclass", eclassId), label);
+    }
+});
+
+test("COEX-005: the DUET texts equal the table", () => {
+    for (const id of ["COEX-1", "COEX-3", "COEX-4"]) {
+        assert.equal(CORE.NOTICES[id].text, specText(id), id);
+    }
+});
+
+test("COEX-005: each text names the extension to disable and where", () => {
+    for (const [id, name] of [
+        ["COEX-1", "BetterDuet"],
+        ["COEX-2", "BetterE-class"],
+    ]) {
+        assert.ok(specText(id).includes(name) && specText(id).includes("chrome://extensions"), id);
+    }
+});
+
+test("COEX-002, COEX-003: the text sits between the heading and the switches of every category", async () => {
+    const h = await load({ local: coexOf("enabled", "enabled") });
+    for (const panel of [...PANELS.eclass, ...PANELS.duet]) {
+        const classes = Array.from(h.document.getElementById(panel).children).map((child) => child.className);
+        assert.deepEqual(classes, ["panel-head", "coex-note", "settings"], panel);
     }
 });
 
@@ -926,18 +963,40 @@ test("COEX-002: the switches still save while stopped", async () => {
     assert.deepEqual(h.calls.reload, []);
 });
 
-test("COEX-004: the text goes away when the result changes to absent", async () => {
-    const h = await load({ local: coexOf("enabled") });
-    await h.chrome.storage.local.set(coexOf("absent"));
-    await h.settle();
-    assert.deepEqual(
-        coexNotes(h.document).map(({ text, hidden }) => [text, hidden]),
-        [
-            ["", true],
-            ["", true],
-        ],
-    );
-    await h.chrome.storage.local.set(coexOf("unknown"));
-    await h.settle();
-    assert.equal(coexNotes(h.document)[0].text, CORE.NOTICES["COEX-3"].text);
+test("COEX-004: the texts follow the result while the settings screen is open", async () => {
+    const h = await load({ local: coexOf("enabled", "enabled") });
+    const change = async (...states) => {
+        await h.chrome.storage.local.set(coexOf(...states));
+        await h.settle();
+    };
+    await change("enabled", "absent");
+    assert.deepEqual(coexNotes(h.document, "eclass"), cleared("eclass"));
+    assert.deepEqual(coexNotes(h.document, "duet"), shown("duet", specText("COEX-1")));
+    await change("absent", "absent");
+    assert.deepEqual(coexNotes(h.document, "duet"), cleared("duet"));
+    await change("unknown", "enabled");
+    assert.deepEqual(coexNotes(h.document, "eclass"), shown("eclass", specText("COEX-2")));
+    assert.deepEqual(coexNotes(h.document, "duet"), shown("duet", specText("COEX-3")));
+    // Following the result reaches no tab.
+    assert.deepEqual(h.calls.reload, []);
+    assert.deepEqual(h.calls.sendMessage, []);
+});
+
+test("COEX-005: the search never matches the texts", async () => {
+    const h = await load({ local: coexOf("enabled", "enabled") });
+    for (const query of ["BetterE-class", "BetterDuet", "chrome://extensions"]) {
+        const input = h.document.getElementById("settingSearch");
+        input.value = query;
+        input.dispatchEvent(new FakeEvent("input"));
+        assert.deepEqual(visibleSwitches(h.document), [], query);
+        assert.equal(h.document.getElementById("searchEmpty").hidden, false, query);
+    }
+});
+
+test("BASE-002: an e-class switch changes the e-class settings key only", async () => {
+    const h = await load({ local: { [DUET_KEY]: { protection: true, back: true, links: true } } });
+    const changed = [];
+    h.chrome.storage.onChanged.addListener((changes) => changed.push(...Object.keys(changes)));
+    await h.toggle("enableDarkMode");
+    assert.deepEqual(changed, [ECLASS_KEY]);
 });

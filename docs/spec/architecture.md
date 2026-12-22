@@ -673,7 +673,13 @@ COEX-002 と COEX-003 で出すお知らせの文言です。どの拡張機能�
 - NOTICE-COEX-1 には「BetterDuet」、NOTICE-COEX-2 には「BetterE-class」の名前が入り、どちらも無効にする場所として「chrome://extensions」が入る
 - BetterDuet と BetterE-class を両方有効にして Deffica の設定画面を開くと、「DUET」の下のカテゴリでは NOTICE-COEX-1 が、「e-class」の下のカテゴリでは NOTICE-COEX-2 が出る
 
-確認方法: （Implemented にするときに書く）
+確認方法: （`Accepted` のまま。実際の Chrome の確認が残る）テストの分は、次のとおり。
+
+- 条件1：`tests/popup.test.js`「COEX-005: the settings screen shows the texts of the table, per service」と「COEX-005: the DUET texts equal the table」、`tests/eclass-notice.test.js`「COEX-003, COEX-005: while BetterE-class is enabled the banner opens the body with the exact texts」（どれも、この文書の表から読んだ文と比べる）、`tests/core.test.js`「COEX-005: the three DUET texts are verbatim」
+- 条件2：`tests/duet-content.test.js`「NOTICE-001: the COEX-4 button opens the portal and sends nothing」
+- 条件3：`tests/popup.test.js`「COEX-005: each text names the extension to disable and where」
+- 条件4：`tests/popup.test.js`「COEX-005: the settings screen shows the texts of the table, per service」。出す場所は「COEX-002, COEX-003: the text sits between the heading and the switches of every category」、検索に当たらないことは「COEX-005: the search never matches the texts」
+- 未確認（実際の Chrome）：BetterDuet と BetterE-class を両方有効にしたときの設定画面（条件4）
 
 ## 確かめていないこと
 

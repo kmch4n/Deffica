@@ -323,7 +323,7 @@ input {
     color: var(--color-muted);
 }
 
-/* COEX-002: why the switches below have no effect right now. */
+/* COEX-002, COEX-003: why the switches below have no effect right now. */
 .coex-note {
     margin-top: var(--space-sm);
     font-size: var(--text-xs);

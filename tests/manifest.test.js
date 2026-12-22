@@ -94,7 +94,13 @@ test("UI-001, SET-001: the toolbar icon opens popup/popup.html, and every file i
         assert.ok(fs.existsSync(resolved), reference);
     }
     const scripts = [...popupHtml.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((match) => match[1]);
-    assert.deepEqual(scripts, ["../base/coex-reader.js", "../eclass/utils/settings.js", "../duet/core.js", "popup.js"]);
+    assert.deepEqual(scripts, [
+        "../base/coex-reader.js",
+        "../eclass/utils/settings.js",
+        "../eclass/utils/notices.js",
+        "../duet/core.js",
+        "popup.js",
+    ]);
 });
 
 test("SET-001: the popup has one role=switch checkbox per DUET setting, each inside its label", () => {

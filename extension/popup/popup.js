@@ -302,12 +302,18 @@ function setupDuetSwitches() {
     });
 }
 
-// COEX-002: while the DUET features are stopped, both DUET categories say so above their switches.
+// COEX-002, COEX-003: while the features of a service are stopped, its categories say so above their switches.
 function renderCoexNotes(stored) {
-    const id = DefficaDuetCore.coexNoticeId(DefficaCoexReader.normalizeCoex(stored).betterDuet);
+    const coex = DefficaCoexReader.normalizeCoex(stored);
+    const duetId = DefficaDuetCore.coexNoticeId(coex.betterDuet);
+    const texts = {
+        duet: duetId ? DefficaDuetCore.NOTICES[duetId].text : null,
+        eclass: globalThis.DefficaEclass.notices.stoppedText(coex.betterEclass),
+    };
     document.querySelectorAll(".coex-note").forEach((note) => {
-        note.textContent = id ? DefficaDuetCore.NOTICES[id].text : "";
-        note.hidden = !id;
+        const text = texts[note.closest(".panel").dataset.service];
+        note.textContent = text || "";
+        note.hidden = !text;
     });
 }
 
