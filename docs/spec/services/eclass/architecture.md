@@ -309,7 +309,7 @@ e-class の教材と小テストの機能は、フレームをまたいで部品
 
 ### ECORE-007 e-class のお知らせ帯の見た目
 
-- 状態: Accepted
+- 状態: Implemented
 - 優先度: 必須
 
 二重動作で e-class の機能を止めている間に出すお知らせ帯（COEX-003）の見た目を決めます。帯を出す場所、要素の ID `dfe-notice`、見出し、`role="status"`、「×」で閉じられること、e-class の操作を隠さないことは COEX-003 が、文言（NOTICE-COEX-2）は COEX-005 が決めます。この要件は、それ以外の見た目を決めます。
@@ -336,11 +336,11 @@ e-class の教材と小テストの機能は、フレームをまたいで部品
 - 帯の「×」に Tab キーで移ると、輪郭線が見える
 - テストで、帯の本文の文字色 `oklch(32% 0.01 253)` と背景色 `oklch(97% 0.004 253)` のコントラスト比が 4.5:1 以上である
 
-確認方法: （`Accepted` のまま。実際の Chrome の確認が残る）段階 5d のテストの分は、次のとおり。
+確認方法: 段階 5d のテストの分は、次のとおり。
 
 - テスト（`tests/eclass-notice.test.js`）：「ECORE-007: outside variable definitions every colour of the banner is a --dfe- variable」（条件3）、「ECORE-007: the text of the banner has a contrast of at least 4.5:1」（条件5）、「ECORE-007: the banner uses the values of the table, stays in the page flow and is light only」（CSS に書いた値が上の表と同じこと）
-- 未確認（実際の Chrome）：帯の並び方と e-class の要素に重ならないこと（条件1）、計算済みの値（条件2）、「×」のフォーカスの輪郭線（条件4）
-
+- 実際の e-class（2026-12-22、Chrome 159、コミット abcf6e9。BetterE-class と BetterDuet と Deffica を有効）：トップページを開くと、`body` の先頭に帯が1つ出た（条件1）。`#dfe-notice` の計算済みの値は、`position` が `static`、背景色が `oklch(0.97 0.004 253)`、左の線が 4px で `oklch(0.505 0.146 253)`、ほかの枠線が 1px、角丸が 4px、内側の余白が `8px 12px`、本文が 13px で `oklch(0.32 0.01 253)`、「×」が 24px 四方で 14px、`oklch(0.51 0.01 253)`、背景なしで、表の値と同じだった（条件2）。帯の下に e-class のヘッダーが続き、重なる要素はなかった（スクリーンショットで確かめた）。Tab キーを1回押すと「×」にフォーカスが移り、2px の実線の輪郭線が付いた（条件4）。Enter キーで帯が消えた（キーは `computer` の `key`（Chrome DevTools の入力）で送った）
+- 未確認（実際の Chrome）：BetterE-class のダークモードをオンにしたときの「×」の色、PDF や画像を直接開いたページの帯（Q-ECORE-16 の枠の外）
 ### ECORE-008 e-class の機能から DUET へリクエストを送らない
 
 - 状態: Implemented
