@@ -23,7 +23,7 @@ const ruleIds = (rulesetId) => {
 test("CORE-008: manifest_version is 3", () => {
     assert.equal(manifest.manifest_version, 3);
     assert.equal(manifest.name, "Deffica");
-    assert.equal(manifest.version, "0.1.0");
+    assert.equal(manifest.version, "1.0.0");
 });
 
 test("BASE-005: permissions are exactly the five", () => {
