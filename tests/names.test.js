@@ -34,34 +34,80 @@ const HOST_CLASSES = [
     ...["page-header", "btn", "btn-default", "btn-sm"],
 ];
 
-test("BASE-003: the scripts give only prefixed classes, IDs and data- attributes", () => {
-    const SETS = [
-        /\.(?:className|id)\s*=\s*(["'`])(.*?)\1/g,
-        /\.classList\.(?:add|toggle)\(\s*(["'`])(.*?)\1/g,
-        /\.setAttribute\(\s*(["'`])(data-.*?)\1/g,
-        /\bclassName:\s*(["'`])(.*?)\1/g,
+// The literals inside a piece of code. A template keeps only its fixed parts.
+const literalsIn = (code) =>
+    [...code.matchAll(/(["'`])(.*?)\1/gs)].map(([, , text]) => text.replace(/\$\{[^}]*(?:\}|$)/g, ""));
+
+// Every class, ID and data- attribute that a script writes as a literal, in the forms the scripts use:
+// assignments, classList, setAttribute, the options and the helpers that take a class name, and the constants.
+function namesIn(source) {
+    const code = source.replace(/^\s*\/\/.*$/gm, "");
+    // What each pattern captures holds the names, and nothing else, as literals.
+    const FORMS = [
+        /\.(?:className|id)\s*=\s*(["'`].*?["'`]);/g,
+        /\.(?:className|id)\s*=[^=;]*\|\|\s*(["'`].*?["'`]);/g,
+        /\bclassName:\s*(["'`][^"'`]*["'`])/g,
+        /\.classList\.(?:add|replace)\(([^()]*)\)/g,
+        /\.classList\.toggle\(\s*(["'`][^"'`]*["'`])/g,
+        /\.setAttribute\(\s*["'`](?:class|id)["'`],\s*(["'`][^"'`]*["'`])/g,
+        /\.(?:setAttribute|toggleAttribute)\(\s*(["'`]data-[^"'`]*["'`])/g,
+        /["'`]?(["'`]data-[\w-]+["'`])\s*:/g,
+        /(?<!\.)\b(?:createElement|createIcon)\(\s*["'`][^"'`]*["'`],\s*(["'`][^"'`]*["'`])/g,
+        /\bcreateParagraph\(\s*(["'`][^"'`]*["'`])/g,
+        /\bcreateMaterialLink\(\s*[^,()]+,\s*(["'`][^"'`]*["'`])/g,
+        /\bconst (?!GUARD_RULESET_ID)(?:[A-Z_]+_)?(?:ID|CLASS|CLASSES) = (["'`\[][^;]*);/g,
     ];
-    for (const [folder, prefix, allowed] of [
-        ["duet/", "dfd-", ["deffica-landing"]],
-        ["eclass/", "dfe-", HOST_CLASSES],
+    const names = FORMS.flatMap((form) => [...code.matchAll(form)])
+        .flatMap(([, captured]) => literalsIn(captured))
+        .flatMap((text) => text.split(/\s+/))
+        // A template inside a template leaves its closing brace behind; the inner name is not seen.
+        .filter((name) => /\w/.test(name));
+    const properties = [...code.matchAll(/\.dataset\.(\w+)/g)].map(
+        ([, property]) => `data-${property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`,
+    );
+    return [...names, ...properties];
+}
+
+test("BASE-003: the name scan sees every form the scripts use", () => {
+    for (const code of [
+        'element.className = "foo";',
+        "element.className = `foo ${other}`;",
+        'element.id = element.id || "foo";',
+        'icons.create("pin", { size: 14, className: "foo" })',
+        'element.classList.add("dfe-a", "foo");',
+        'element.classList.toggle("foo", on);',
+        'svg.setAttribute("class", "foo");',
+        'createElement("div", "dfe-a foo", text)',
+        'createElement(\n    "div",\n    "foo",\n)',
+        'createIcon("lock", "foo")',
+        'createParagraph("foo", text)',
+        'createMaterialLink(material, "foo", go)',
+        'const PANEL_ID = "foo";',
+        'const CHIP_CLASSES = ["dfe-a", "foo"];',
     ]) {
-        let found = 0;
-        for (const file of filesOf(folder, ".js")) {
-            const source = read(file);
-            for (const [, , value] of SETS.flatMap((pattern) => [...source.matchAll(pattern)])) {
-                // Only the fixed part of a template is a name that can be read here.
-                const fixed = value.replace(/\$\{[^}]*(?:\}|$)/g, "");
-                for (const name of fixed.split(/\s+/).filter(Boolean)) {
-                    found++;
-                    const own = name.replace(/^data-/, "");
-                    assert.ok(own.startsWith(prefix) || allowed.includes(name), `${file}: ${name}`);
-                }
-            }
-            for (const [, property] of source.matchAll(/\.dataset\.(\w+)/g)) {
-                assert.ok(property.startsWith(prefix.slice(0, 3)), `${file}: dataset.${property}`);
-            }
+        assert.ok(namesIn(code).includes("foo"), code);
+    }
+    for (const code of [
+        'element.setAttribute("data-foo", "1");',
+        'createElement("p", "dfe-a", { "data-foo": "1" })',
+        'element.dataset.foo = "1";',
+    ]) {
+        assert.ok(namesIn(code).includes("data-foo"), code);
+    }
+    // A tag name is not a name Deffica gives.
+    assert.deepEqual(namesIn('document.createElement("div")'), []);
+});
+
+test("BASE-003: the scripts give only prefixed classes, IDs and data- attributes", () => {
+    for (const [folder, prefix, allowed, least] of [
+        ["duet/", "dfd-", ["deffica-landing"], 15],
+        ["eclass/", "dfe-", HOST_CLASSES, 120],
+    ]) {
+        const names = filesOf(folder, ".js").flatMap((file) => namesIn(read(file)).map((name) => [file, name]));
+        assert.ok(names.length >= least, `${folder}: ${names.length} names`);
+        for (const [file, name] of names) {
+            assert.ok(name.replace(/^data-/, "").startsWith(prefix) || allowed.includes(name), `${file}: ${name}`);
         }
-        assert.ok(found >= 5, folder);
     }
 });
 
@@ -94,18 +140,74 @@ test("BASE-002: every storage key has the form deffica:<service>:<key> or deffic
     assert.ok(found >= 10);
 });
 
-test("BASE-002: no literal key without the prefix, no storage.sync and no key of the original extensions", () => {
-    for (const file of files.filter((name) => name.endsWith(".js"))) {
+// The keys of every storage call in a script: { literal } for a key written in the call, { name } for a constant.
+function storageKeysIn(source) {
+    const CALL =
+        /(?:storage\.(?:local|session)|\barea|\b(?:local|session)Storage)\??\.(?:get|set|remove|getItem|setItem|removeItem)\(\s*(\{[^{}]*\}|\[[^\][]*\]|[^,()]*)/g;
+    const keyOf = (text) => {
+        const [, literal] = text.match(/^["'`]([^"'`]*)/) || [];
+        return literal === undefined ? { name: text.match(/^[\w.]+/)?.[0] } : { literal };
+    };
+    return [...source.matchAll(CALL)].flatMap(([, argument]) => {
+        const entries = argument
+            .replace(/^[{[]|[}\]]$/g, "")
+            .split(",")
+            .map((entry) => entry.trim())
+            .filter(Boolean);
+        if (!argument.startsWith("{")) return entries.map(keyOf);
+        // In an object only [KEY] refers to a constant; foo: and "foo": are the keys themselves.
+        return entries.map((entry) =>
+            entry.startsWith("[") ? keyOf(entry.slice(1).trim()) : { literal: entry.match(/^["'`]?([^"'`:]*)/)[1] },
+        );
+    });
+}
+
+test("BASE-002: the storage scan sees literal keys in every form of call", () => {
+    for (const code of [
+        "chrome.storage.local.set({ foo: 1 })",
+        'chrome.storage.local.set({ "foo": 1 })',
+        "chrome.storage.local.set({ [KEY]: 1, foo: 2 })",
+        "chrome.storage.local.set({ foo })",
+        'chrome.storage.session.get("foo")',
+        'chrome.storage.local.get(["foo"])',
+        'area.set({\n    foo: "x",\n})',
+        'localStorage.setItem("foo", value)',
+    ]) {
+        assert.ok(
+            storageKeysIn(code).some((key) => key.literal === "foo"),
+            code,
+        );
+    }
+    assert.deepEqual(storageKeysIn("chrome.storage.local.set({ [PREFIX + key]: value })"), [{ name: "PREFIX" }]);
+    assert.deepEqual(storageKeysIn("chrome.storage.local.get(Coex.COEX_KEY)"), [{ name: "Coex.COEX_KEY" }]);
+});
+
+test("BASE-002: no unprefixed key, no storage.sync and no key of the original extensions", () => {
+    const scripts = files.filter((name) => name.endsWith(".js"));
+    const constantsOf = (source) => [...source.matchAll(/\bconst (\w+) =\s*(["'`])(.*?)\2;/g)];
+    let resolved = 0;
+    for (const file of scripts) {
         const source = read(file);
         assert.doesNotMatch(source, /storage\??\.(sync|managed)\b/, file);
         assert.doesNotMatch(source, /betterEclass_ui_|betterEclassPinnedCourses|betterEclassCollapsedSections/, file);
-        // Keys reach a storage call through a constant, so a literal here would be an unprefixed one.
-        assert.doesNotMatch(
-            source,
-            /(?:storage\.(?:local|session)|localStorage|sessionStorage)\.(?:get|set|remove|getItem|setItem|removeItem)\(\s*(?:\[\s*)?["'`]/,
-            file,
-        );
+        for (const { literal, name } of storageKeysIn(source)) {
+            assert.equal(literal, undefined, file);
+            if (!name) continue;
+            // KEY is a constant of this file; Module.KEY is one of another file. A parameter has no value here.
+            const constant = name.split(".").pop();
+            const sources = name.includes(".") ? scripts.map(read) : [source];
+            const values = sources.flatMap(constantsOf).filter(([, declared]) => declared === constant);
+            for (const [, , , value] of values) {
+                resolved++;
+                assert.match(value, /^deffica:(duet|eclass|base):/, `${file}: ${name}`);
+            }
+        }
+        // The sessionStorage keys of DUET reach the storage call through a parameter.
+        for (const [, declared, , value] of constantsOf(source)) {
+            if (/^KEY_/.test(declared)) assert.match(value, /^deffica:duet:/, `${file}: ${declared}`);
+        }
     }
+    assert.ok(resolved >= 10, `${resolved} keys`);
 });
 
 test("BASE-002: values that BetterE-class stored are neither used nor changed on the top page", async () => {
