@@ -405,6 +405,7 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 |---|---|
 | `http` の e-class のページと `https` のフレームが混ざる場合があるか。BetterE-class の受け手が、自分のページのオリジンに加えて `https://eclass.doshisha.ac.jp` を受けている理由は、コードからは分からない | ECORE-005、Q-ECORE-11 |
 | BetterE-class のダークモードがオンのとき、BetterE-class が `button` に当てる指定（`!important` 付き）で、帯の「×」の色が変わるか。変わっても本文の読みやすさには関わらないので、受け入れる | ECORE-007 |
+| e-class の PDF や画像をタブに直接開いたとき、お知らせ帯がどう出るか。帯のスクリプトは e-class のすべての URL のいちばん上のページで動く | COEX-003、ECORE-007 |
 | `tabs` 権限なしで、設定画面の `chrome.tabs.sendMessage` が、受け手のある e-class のタブに届くこと（Q-BASE-9 の決定）は、2026-12-19 の段階 5a の確認で確かめた（ダークモードと時間割表の切り替えが届いた）。`tabs.query`、`tabs.reload`、`index` を指定した `tabs.create` が動くことと、`sendMessage` が権限のエラーにならないことは、2026-12-13 に確かめた（[../../architecture.md](../../architecture.md) の BASE-005） | ECORE-003、ECORE-004 |
 
 ## 未決事項

@@ -36,6 +36,8 @@ test("COEX-003, COEX-005: while BetterE-class is enabled the banner opens the bo
     assert.equal(page.document.body.firstChild === notice, true);
     assert.equal(notice.nextElementSibling.className, "navbar");
     assert.equal(notice.getAttribute("role"), "status");
+    // Without this class the --dfe-* variables of dfe-tokens.css do not reach the banner.
+    assert.equal(notice.classList.contains("dfe-scope"), true);
     assert.equal(notice.querySelector(".dfe-notice-title").textContent, "Deffica からのお知らせ");
     const text = notice.querySelector(".dfe-notice-text").textContent;
     assert.equal(text, specText("NOTICE-COEX-2"));
@@ -168,8 +170,13 @@ test("ECORE-007: outside variable definitions every colour of the banner is a --
                 continue;
             }
             assert.doesNotMatch(value, COLOUR_LITERAL, `${selector} ${property}`);
-            // A shorthand could reset a colour without naming one.
-            assert.ok(!["background", "outline"].includes(property), `${selector} ${property}`);
+            // Shorthands could reset a colour without naming one; the others could carry any named colour.
+            assert.doesNotMatch(
+                property,
+                /^(?:background|outline|border-(?:top|right|bottom|left)|(?:box|text)-shadow|filter|fill|stroke)$/,
+                selector,
+            );
+            if (property === "background-image") assert.equal(value, "none", selector);
             if (property === "border") assert.equal(value, "none", selector);
             if (/(^|-)color$/.test(property)) {
                 assert.match(value, /^var\(--dfe-/, `${selector} ${property}`);
@@ -195,6 +202,7 @@ test("ECORE-007: the banner uses the values of the table, stays in the page flow
     }
     assert.equal(styleOf(".dfe-notice-title")["font-weight"], "700");
     assert.equal(styleOf(".dfe-notice-close").color, "var(--dfe-color-muted)");
+    assert.equal(styleOf(".dfe-notice-close")["background-color"], "var(--dfe-notice-close-paper)");
     assert.equal(box["--dfe-notice-close-paper"], "transparent");
     const focus = styleOf(".dfe-notice-close:focus-visible");
     assert.deepEqual(

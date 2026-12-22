@@ -14,6 +14,7 @@ const PARTS = [
     "eclass/utils/material-icons.js",
     "eclass/utils/ui-state.js",
     "eclass/utils/expand-transition.js",
+    "eclass/utils/notices.js",
 ];
 
 // One page that holds what each of the ten scripts of this unit acts on.
@@ -46,6 +47,55 @@ const FEATURES = {
     "eclass/deadline-highlight.js": ".dfe-deadline-chip",
 };
 
+// The functions and accessors a page's own code may call: those of the window, the document, an element and the
+// media elements. Returns a check that lists the ones that were replaced, removed or, except on the window
+// (where the parts add their globals), added.
+function watchFunctions(page) {
+    const read = () => {
+        const found = new Map();
+        const collect = (label, start) => {
+            for (let object = start, depth = 0; object && object !== Object.prototype; depth++) {
+                for (const [name, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(object))) {
+                    const { value, get, set } = descriptor;
+                    if (typeof value === "function") found.set(`${label}.${name} (${depth})`, [value]);
+                    else if (get || set) found.set(`${label}.${name} (${depth})`, [get, set]);
+                }
+                object = label === "window" ? null : Object.getPrototypeOf(object);
+            }
+        };
+        collect("window", page.window);
+        collect("document", page.document);
+        collect("documentElement", page.document.documentElement);
+        collect("video", page.window.HTMLVideoElement.prototype);
+        return found;
+    };
+    const before = read();
+    return () => {
+        const after = read();
+        const changed = [...before].filter(([name, parts]) =>
+            parts.some((part, index) => part !== after.get(name)?.[index]),
+        );
+        const added = [...after].filter(([name]) => !before.has(name) && !name.startsWith("window."));
+        return [...changed, ...added].map(([name]) => name);
+    };
+}
+
+test("COEX-003: the check for replaced functions sees a replacement", () => {
+    const replacements = {
+        "window.open (0)": (page) => (page.window.open = () => null),
+        "window.postMessage (0)": (page) => delete page.window.postMessage,
+        "document.createElement (0)": (page) => (page.document.createElement = () => null),
+        "video.play (1)": (page) => (page.window.HTMLMediaElement.prototype.play = () => null),
+    };
+    for (const [name, replace] of Object.entries(replacements)) {
+        const page = createPage("");
+        const replaced = watchFunctions(page);
+        assert.deepEqual(replaced(), []);
+        replace(page);
+        assert.deepEqual(replaced(), [name]);
+    }
+});
+
 async function run(script, betterEclass, { readyState = "complete" } = {}) {
     const page = createPage(PAGE);
     Object.assign(page.storage.items, {
@@ -62,6 +112,7 @@ async function run(script, betterEclass, { readyState = "complete" } = {}) {
         page.changes.push(...records.map((r) => `${r.type} ${r.target.localName} ${r.attributeName ?? ""}`)),
     );
     watcher.observe(page.document.documentElement, { childList: true, subtree: true, attributes: true });
+    page.replaced = watchFunctions(page);
     load(page, [...PARTS, script]);
     // Past every delay of these scripts, including the once-a-minute ones.
     await page.advance(61000);
@@ -98,7 +149,28 @@ test("COEX-003: with BetterE-class enabled no 5a script touches the page, storag
             assert.deepEqual(page.storage.gets, [COEX_KEY], label);
             assert.deepEqual(page.pageStorage.calls, [], label);
             assert.deepEqual(page.fetches, [], label);
+            assert.deepEqual(page.replaced(), [], label);
         }
+    }
+});
+
+test("COEX-003: the banner leaves only the click listener of its close control behind", async () => {
+    for (const readyState of ["complete", "loading"]) {
+        const page = await run("eclass/notice.js", "enabled", { readyState });
+
+        assert.deepEqual(registered(page), { ...NONE, nodes: 1 }, readyState);
+        const { listeners } = page.document.querySelector("#dfe-notice button");
+        assert.deepEqual([...listeners.keys()], ["click"], readyState);
+        assert.deepEqual(page.replaced(), [], readyState);
+        assert.deepEqual(page.storage.sets, [], readyState);
+        assert.deepEqual(page.storage.gets, [COEX_KEY], readyState);
+        assert.deepEqual(page.fetches, [], readyState);
+    }
+    // And nothing at all when it shows no banner.
+    for (const state of ["absent", "unknown"]) {
+        const page = await run("eclass/notice.js", state);
+        assert.deepEqual(registered(page), NONE, state);
+        assert.deepEqual(page.changes, [], state);
     }
 });
 
@@ -224,22 +296,24 @@ async function run5b(script, betterEclass, { readyState = "complete" } = {}) {
     watcher.observe(page.document.documentElement, { childList: true, subtree: true, attributes: true });
     load(page, PARTS_5B);
     const before = Object.keys(page.window);
+    const replaced = watchFunctions(page);
     load(page, [script]);
     await page.advance(61000);
     const globals = Object.keys(page.window).filter((key) => !before.includes(key));
-    return { page, changes, globals };
+    return { page, changes, globals, replaced: replaced() };
 }
 
 test("COEX-003: with BetterE-class enabled no 5b script touches the page, storage or listeners", async () => {
     assert.equal(Object.keys(FEATURES_5B).length, 8);
     for (const script of Object.keys(FEATURES_5B)) {
         for (const readyState of ["complete", "loading"]) {
-            const { page, changes, globals } = await run5b(script, "enabled", { readyState });
+            const { page, changes, globals, replaced } = await run5b(script, "enabled", { readyState });
             const label = `${script} (${readyState})`;
 
             assert.deepEqual(changes, [], label);
             assert.deepEqual(registered(page), NONE, label);
             assert.deepEqual(globals, [], label);
+            assert.deepEqual(replaced, [], label);
             assert.deepEqual(page.storage.sets, [], label);
             assert.deepEqual(page.storage.removes, [], label);
             assert.deepEqual(page.storage.gets, [COEX_KEY], label);
@@ -352,6 +426,7 @@ async function run5c(script, betterEclass, { readyState = "complete" } = {}) {
         );
         watcher.observe(page.document.documentElement, { childList: true, subtree: true, attributes: true });
     });
+    const replaced = pages.map(watchFunctions);
     const loaded = targets.map((name) => tree.frame(name));
     const added = loaded.map((page) => {
         page.document.readyState = readyState;
@@ -361,19 +436,27 @@ async function run5c(script, betterEclass, { readyState = "complete" } = {}) {
         return () => globalsOf(page).filter((key) => !before.includes(key));
     });
     await tree.advance(61000);
-    return { tree, pages, loaded, changes, globals: added.flatMap((read) => read()) };
+    return {
+        tree,
+        pages,
+        loaded,
+        changes,
+        globals: added.flatMap((read) => read()),
+        replaced: replaced.flatMap((list) => list()),
+    };
 }
 
 test("COEX-003: with BetterE-class enabled no 5c script touches the page, storage or listeners", async () => {
     assert.equal(Object.keys(FEATURES_5C).length, 5);
     for (const script of Object.keys(FEATURES_5C)) {
         for (const readyState of ["complete", "loading"]) {
-            const { tree, pages, loaded, changes, globals } = await run5c(script, "enabled", { readyState });
+            const { tree, pages, loaded, changes, globals, replaced } = await run5c(script, "enabled", { readyState });
             const label = `${script} (${readyState})`;
 
             assert.deepEqual(changes, [], label);
             pages.forEach((page) => assert.deepEqual(registered(page), NONE, label));
             assert.deepEqual(globals, [], label);
+            assert.deepEqual(replaced, [], label);
             assert.deepEqual(tree.top.storage.sets, [], label);
             assert.deepEqual(tree.top.storage.removes, [], label);
             assert.deepEqual(
