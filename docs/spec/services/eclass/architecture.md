@@ -266,7 +266,8 @@ e-class の教材と小テストの機能は、フレームをまたいで部品
 段階 5c の分は、次のとおり。
 
 - テスト（`tests/eclass-textbook-panel.test.js`）：`ECORE-005` の名前を持つテスト
-- 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：PDF の節がある教材の操作パネルの「保存」が、その節の PDF を保存した
+- 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：PDF の節がある教材の操作パネルの「保存」で、大きさが0でない PDF が1つ増えた
+- 未確認：保存したファイルが、選んでいる節の PDF であること（ファイルは開いていない）
 - 未確認：小テストの `quizPdfUrl`（FILE-006）と「全て出力」
 
 ### ECORE-006 保存名を整える
@@ -383,7 +384,7 @@ Deffica の `manifest.json` は、DUET のホストの権限（`*://duet.doshish
 段階 5c の分は、次のとおり。Q-ECORE-15 が決まっていないので、状態は `Accepted` のままにする。
 
 - テスト（`tests/eclass-duet-guard.test.js`、`tests/eclass-background.test.js`、`tests/eclass-attachments.test.js`、`tests/eclass-deadline-api.test.js`、`tests/eclass-deadline-fetch.test.js`、`tests/manifest.test.js`）：`ECORE-008` の名前を持つテスト
-- 実際の e-class では確かめていない（DUET の URL を持つページがない）
+- 実際の e-class では確かめていない（DUET の URL を持つページは探していない）
 
 ### ECORE-009 リダイレクトの先へ e-class の機能から送らない
 

@@ -258,7 +258,7 @@ ECORE-002 の「ファイル・リンク」（`files`）のカテゴリに並べ
 確認方法: 次のテストと手動の確認。
 
 - テスト（`tests/eclass-attachments.test.js`、`tests/eclass-files.test.js`）：`FILE-006` の名前を持つテスト
-- 未確認：実際の e-class では確かめていない。成績と受験回数に影響しないと分かる小テストや課題がなかった
+- 未確認：実際の e-class では確かめていない。ゼミの演習の関連科目2つを調べ、成績と受験回数に影響しないと分かる小テストや課題は見つからなかった（開いていない未使用のレポートと、アンケートは対象にしていない）
 
 ### FILE-007 教材の操作パネル
 
@@ -335,6 +335,7 @@ PDF の URL の受け渡し（`textbook-loadit-extractor.js`、ECORE-005）:
 - テスト（`tests/eclass-textbook-panel.test.js`、`tests/eclass-textbook-download.test.js`、`tests/manifest.test.js`）：`FILE-007` の名前を持つテスト
 - 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：PDF の教材の目次の上にパネルが出て、「保存」で大きさが0でない PDF が1つ増えた。「表示」は `_preview=1` の付いた URL のタブに PDF を表示し、ダウンロードは増えなかった。「保存先」は Windows の保存の画面を出し、選んだ場所に保存した
 - 動画の教材でもパネルが出て、「保存」と「保存先」が MP4 を保存した（VIDEO-002）
+- 未確認：「表示」のタブが教材のタブの隣に開くこと（位置の指定は FILE-010 のテストで確かめた）
 
 ### FILE-008 目次の行の添付ファイルのボタンと、目次のリンクの開き方
 
@@ -393,7 +394,7 @@ PDF の URL の受け渡し（`textbook-loadit-extractor.js`、ECORE-005）:
 確認方法: 次のテストと手動の確認。
 
 - テスト（`tests/eclass-quiz-attachments.test.js`）：`FILE-009` の名前を持つテスト
-- 未確認：実際の e-class では確かめていない。成績と受験回数に影響しないと分かる小テストや課題がなかった
+- 未確認：実際の e-class では確かめていない。ゼミの演習の関連科目2つを調べ、成績と受験回数に影響しないと分かる小テストや課題は見つからなかった（開いていない未使用のレポートと、アンケートは対象にしていない）
 
 ### FILE-010 保存の係の保存とプレビュー
 
@@ -517,6 +518,7 @@ DUET の URL を選んだとき:
 
 - テスト（`tests/eclass-background.test.js`）：`FILE-012` の名前を持つテスト
 - 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：教材の「表示」で開いたタブは、PDF を保存せずに表示した。DUET の保護をオフにした状態でも同じだった
+- 未確認：タブが隣に開くこと（FILE-010 のテストで確かめた）
 
 ### FILE-013 ファイルの機能が送るリクエスト
 
@@ -546,8 +548,8 @@ DUET の URL を選んだとき:
 確認方法: 次のテストと手動の確認。
 
 - テスト（`tests/eclass-attachments.test.js`）：`FILE-013` の名前を持つテスト
-- 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：教材を開いて60秒待つ間、タブの通信に追加の `loadit` の取得はなかった
-- 未確認：Service Worker の通信と、締切の取得の回数
+- 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：コースのページから PDF の節がある教材を開いて60秒待つ間、タブの通信に追加の `loadit` の取得はなかった
+- 未確認：受け入れ条件のとおりにトップページから開くこと、Service Worker の通信、締切の取得の回数
 
 ## 確かめていないこと
 

@@ -141,7 +141,7 @@ Deffica が e-class と DUET のページ（フレームの中を含む）に追
 
 - テスト（`tests/manifest.test.js`、`tests/rulesets.test.js`）：`BASE-004` の名前を持つテスト
 - 実際の e-class（2026-12-22、Chrome 159.0.8154.110、コミット 6fda2a0、Deffica を有効、BetterE-class と BetterDuet を無効）：DUET のタブをタイトルで探して見つからない状態で、設定画面の DUET の保護をオフにし、PDF の教材の「表示」を押すと、`_preview=1` の付いた URL のタブに PDF が表示され、ダウンロードは増えなかった。そのあと保護をオンに戻した
-- 未確認：受け入れ条件の DevTools での `updateEnabledRulesets` と `getEnabledRulesets`。DevTools を使わず、保護の設定で `duet_guard` を外したので、ルールセットの一覧は読んでいない。`duet_guard` が無効になることは、`extension/base/rulesets.js` と上のテストによる
+- 未確認：受け入れ条件の DevTools での `updateEnabledRulesets` と `getEnabledRulesets`。DevTools を使わず、保護の設定で `duet_guard` を外したので、ルールセットの一覧は読んでいない。`duet_guard` が無効になることは、`extension/base/rulesets.js` と、`tests/rulesets.test.js` の `BASE-006` と `SET-007` の名前を持つテストによる
 - 未確認：DUET のタブが1つもなかったこと。タブの一覧をタイトルだけで調べた
 
 ### BASE-005 `manifest.json` の権限と、対応する Chrome
