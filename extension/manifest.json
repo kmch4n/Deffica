@@ -2,7 +2,7 @@
     "manifest_version": 3,
     "name": "Deffica",
     "version": "1.0.0",
-    "description": "同志社大学の e-class と DUET を使いやすくする Chrome 拡張機能",
+    "description": "同志社大学の学習を、もっと効率的に。学内の学習サービスを使いやすくする拡張機能です。",
     "minimum_chrome_version": "111",
     "icons": {
         "16": "icons/icon-16.png",
