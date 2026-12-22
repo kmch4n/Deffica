@@ -39,7 +39,7 @@ Deffica は仕様駆動開発で進めています。拡張機能の動作は [d
 
 ### 環境
 
-ビルドや依存パッケージのインストールは不要です。`package.json` もありません。用意するのは次の2つだけです。
+拡張機能の開発では、ビルドや依存パッケージのインストールは不要です。用意するのは次の2つだけです。
 
 - Node.js 22 以上（テスト、構文チェック、仕様の形の確認に使います）
 - Google Chrome 111 以降（拡張機能を動かすときに使います）
@@ -55,6 +55,16 @@ Deffica は仕様駆動開発で進めています。拡張機能の動作は [d
 BetterE-class や BetterDuet が入っている場合は、併用の扱いを確かめるときを除き、動作確認の間は無効にしてください。仕様では、Deffica は元の拡張機能を名前で検知し、BetterDuet が有効な間は DUET の機能を、BetterE-class が有効な間は e-class の機能を、それぞれのルールセットも含めて止めます。検知できなかったときは、DUET の側だけを止めます（[docs/spec/architecture.md](docs/spec/architecture.md) の COEX-001〜COEX-003）。
 
 DUET のページは、ブラウザの再読み込みでセッションが切れることがあります。拡張機能を読み込み直したあとは、SSO のポータルから DUET を開き直してください。
+
+紹介サイトを変えるときだけ、Node.js 22.18 以上と pnpm を用意し、`website/` で次を実行します。
+
+```bash
+pnpm install   # 最初の1回
+pnpm dev       # 手元で表示する
+pnpm check     # 型を確かめる
+pnpm test      # デモの動作のテスト
+pnpm build     # website/dist/ に書き出す
+```
 
 > [!WARNING]
 > DUET は、ページの URL を直接開いたり、古い画面から送信したりすると、すべてのタブがログアウトされます。動作確認では、履修登録やアンケートの送信など、DUET 側のデータを変える操作は避けてください。e-class でも、課題の提出や小テストの解答の送信など、データを変える操作は避けてください。
@@ -77,6 +87,7 @@ DUET のページは、ブラウザの再読み込みでセッションが切れ
 | `tools/build-zip.js` | `extension/` から配布用の zip を作るスクリプト |
 | `tools/chrome-ext.ps1` | Chrome の拡張機能の読み込み、再読み込み、オン・オフを行う PowerShell スクリプト |
 | `tests/` | Node.js 標準のテストランナーで動くテスト |
+| `website/` | 紹介サイト（https://deffica.kmchan.jp/）。Astro で作り、`website/dist/` の中身だけを公開する。拡張機能には含まれない |
 | `.github/` | CI（`workflows/test.yml`）、Issue と Pull Request のテンプレート |
 | `AGENTS.md` | AI エージェント向けの作業の規約（英語） |
 
@@ -86,7 +97,7 @@ DUET のページは、ブラウザの再読み込みでセッションが切れ
 - ファイルは UTF-8（BOM なし）、改行は LF にする（`.gitattributes` でそろえる）
 - インデントは 4 スペース、1行は120桁まで。書式は Prettier 3.3.3 とリポジトリの `.prettierrc` でそろえ、CI でも確かめる
 - Prettier にかけるのは、CI が確かめる範囲（`tools/` と `tests/` の JavaScript、`extension/` の JavaScript、JSON、CSS）だけにする。Markdown と YAML にはかけない（`.prettierignore` で外している）
-- npm の依存パッケージとビルドの工程は持ち込まない
+- npm の依存パッケージとビルドの工程は、紹介サイト（`website/`）の外には持ち込まない
 
 拡張機能のコードには、次の決まりも当てはまります。
 
@@ -118,7 +129,7 @@ node --check path/to/changed-file.js
 npx --yes prettier@3.3.3 --check "tools/**/*.js" "tests/**/*.js" "extension/**/*.{js,json,css}"
 ```
 
-同じ確認は、`main` への push と Pull Request のたびに GitHub Actions（`.github/workflows/test.yml`）でも実行されます。CI が確かめるのは、テスト、JavaScript の構文、Prettier の書式、JSON の構文、仕様の形です。
+同じ確認は、`main` への push と Pull Request のたびに GitHub Actions（`.github/workflows/test.yml`）でも実行されます。CI が確かめるのは、テスト、JavaScript の構文、Prettier の書式、JSON の構文、仕様の形です。紹介サイトの型、テスト、ビルドは、別のジョブで確かめます。
 
 動作を変えたときは、あわせて、変更が関係する e-class や DUET の画面で実際に動かして確かめてください。DUET では複数のタブを開いた状態も、e-class では教材や小テストのフレームの中と、設定を切り替えた状態も確認対象です。手順は [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) の「実機での確認」にあります。
 
