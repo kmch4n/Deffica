@@ -8,6 +8,19 @@
 
 個人が作った非公式のプロジェクトで、同志社大学とは関係ありません。
 
+<table>
+  <tr>
+    <td><img src="docs/assets/store/screenshot-1.png" alt="トップページの設定：締切の強調表示、土曜日と6・7限の非表示"></td>
+    <td><img src="docs/assets/store/screenshot-2.png" alt="動画の設定：連続再生、ミュート、結合保存"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/assets/store/screenshot-3.png" alt="DUET の設定：タブとセッションの保護、ブラウザの「戻る」"></td>
+    <td><img src="docs/assets/store/screenshot-4.png" alt="ファイル・リンクの設定：ダウンロードボタン、新しいタブで開く"></td>
+  </tr>
+</table>
+
+上の画像は、設定画面です。機能は、ここで1つずつオン、オフできます。
+
 ## 機能
 
 ### e-class
@@ -32,7 +45,11 @@
 Chrome 111 以降が必要です。
 
 - **Chrome ウェブストア**：審査に出したあとの公開に合わせて、ここにリンクを載せます
-- **GitHub から**：[Releases](https://github.com/kmch4n/Deffica/releases) の zip を展開し、`chrome://extensions/` でデベロッパー モードをオンにして、「パッケージ化されていない拡張機能を読み込む」から展開したフォルダーを選びます。このリポジトリの `extension` フォルダーを、そのまま読み込んでも動きます。更新は自動では行われないので、新しいリリースが出たら、同じ手順で入れ替えてください
+- **GitHub から**：（下の図のとおり）[Releases](https://github.com/kmch4n/Deffica/releases) の zip を展開し、`chrome://extensions/` でデベロッパー モードをオンにして、「パッケージ化されていない拡張機能を読み込む」から展開したフォルダーを選びます。このリポジトリの `extension` フォルダーを、そのまま読み込んでも動きます。更新は自動では行われないので、新しいリリースが出たら、同じ手順で入れ替えてください
+
+<p align="center">
+  <img src="docs/assets/install-steps.png" alt="GitHub からの導入の3つの手順：zip を展開、デベロッパー モードをオン、フォルダーを読み込む" width="860">
+</p>
 
 BetterE-class と BetterDuet は、無効にするか、削除してください。有効なままだと、Deffica はそのサービスの機能を止めて、お知らせを出します（DUET では、両方が動くとログアウトされることがあるためです）。元の拡張機能の設定は引き継がれないので、Deffica の設定画面で選び直してください。
 
