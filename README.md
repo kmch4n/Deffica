@@ -44,8 +44,8 @@
 
 Chrome 111 以降が必要です。
 
-- **Chrome ウェブストア**：審査に出したあとの公開に合わせて、ここにリンクを載せます
-- **GitHub から**：（下の図のとおり）[Releases](https://github.com/kmch4n/Deffica/releases) の zip を展開し、`chrome://extensions/` でデベロッパー モードをオンにして、「パッケージ化されていない拡張機能を読み込む」から展開したフォルダーを選びます。このリポジトリの `extension` フォルダーを、そのまま読み込んでも動きます。更新は自動では行われないので、新しいリリースが出たら、同じ手順で入れ替えてください
+- **Chrome ウェブストア**（おすすめ）：[Deffica のページ](https://chromewebstore.google.com/detail/deffica/knfonnfpahoicaeigiijlnfiododannf) を開き、「Chrome に追加」を押します。更新は Chrome が自動で行います
+- **GitHub から**：ストアを使わない場合の方法です。（下の図のとおり）[Releases](https://github.com/kmch4n/Deffica/releases) の zip を展開し、`chrome://extensions/` でデベロッパー モードをオンにして、「パッケージ化されていない拡張機能を読み込む」から展開したフォルダーを選びます。このリポジトリの `extension` フォルダーを、そのまま読み込んでも動きます。更新は自動では行われないので、新しいリリースが出たら、同じ手順で入れ替えてください
 
 <p align="center">
   <img src="docs/assets/install-steps.png" alt="GitHub からの導入の3つの手順：zip を展開、デベロッパー モードをオン、フォルダーを読み込む" width="860">
