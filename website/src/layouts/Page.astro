@@ -7,11 +7,14 @@ import Nav from "../components/Nav.astro";
 interface Props {
     title: string;
     description: string;
+    /** schema.org JSON-LD for the page, if it has one. */
+    structuredData?: Record<string, unknown>;
 }
 
-const { title, description } = Astro.props;
+const { title, description, structuredData } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const image = new URL("/og.png", Astro.site);
+const imageAlt = "Deffica のロゴと、DOSHISHA × EFFICIENCY の文字";
 ---
 
 <!doctype html>
@@ -22,14 +25,28 @@ const image = new URL("/og.png", Astro.site);
         <title>{title}</title>
         <meta name="description" content={description} />
         <link rel="canonical" href={canonical} />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <meta name="theme-color" content="#4a1a72" />
         <link rel="icon" type="image/png" href="/icon.png" />
+        <link rel="apple-touch-icon" href="/icon.png" />
+        <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
         <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Deffica" />
         <meta property="og:locale" content="ja_JP" />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:url" content={canonical} />
         <meta property="og:image" content={image} />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={imageAlt} />
         <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={image} />
+        <meta name="twitter:image:alt" content={imageAlt} />
+        {structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
     </head>
     <body>
         <a class="skip" href="#main">本文へ移動</a>
