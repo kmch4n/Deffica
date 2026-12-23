@@ -3,7 +3,7 @@ import { Image } from "astro:assets";
 import settings from "../assets/settings.png";
 import DuetDemo from "../components/DuetDemo.astro";
 import EclassDemo from "../components/EclassDemo.astro";
-import { INSTALL, ISSUES_URL, MINIMUM_CHROME, REPOSITORY_URL } from "../config";
+import { INSTALL, ISSUES_URL, MINIMUM_CHROME, RELEASES_URL, REPOSITORY_URL, STORE_URL, VERSION } from "../config";
 import Page from "../layouts/Page.astro";
 
 const more = [
@@ -13,11 +13,29 @@ const more = [
     { name: "講義動画を続けて再生", text: "次の動画へ自動で進みます。ミュートで始めることもできます。" },
     { name: "ダークモード（ベータ版）", text: "e-class を暗い配色にします。まだ崩れる画面があります。" },
 ];
+
+const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Deffica",
+    description: "同志社大学の学生向けの非公式 Chrome 拡張機能。DUET を複数のタブで使えるようにし、e-class の締切を一覧にします。",
+    applicationCategory: "BrowserApplication",
+    operatingSystem: "Chrome",
+    softwareVersion: VERSION,
+    inLanguage: "ja",
+    url: "https://deffica.kmchan.jp/",
+    downloadUrl: STORE_URL,
+    installUrl: STORE_URL,
+    image: "https://deffica.kmchan.jp/og.png",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "JPY" },
+    author: { "@type": "Person", name: "kmch4n", url: "https://github.com/kmch4n" },
+};
 ---
 
 <Page
     title="Deffica | DUET と e-class を使いやすくする Chrome 拡張機能"
     description="DUET を複数のタブで使えるようにし、e-class の締切を一覧にする、同志社大学の学生向けの非公式 Chrome 拡張機能です。ページの中のデモで試せます。"
+    structuredData={structuredData}
 >
     <section class="hero field">
         <div class="container">
@@ -93,18 +111,26 @@ const more = [
             </div>
             <ol class="install__steps">
                 <li>
-                    <h3>zip を展開する</h3>
-                    <p>GitHub の Releases から zip をダウンロードし、消さない場所に展開します。</p>
+                    <h3>ストアのページを開く</h3>
+                    <p>Chrome ウェブストアの Deffica のページを開きます。</p>
                 </li>
                 <li>
-                    <h3>デベロッパー モードをオンにする</h3>
-                    <p>Chrome で chrome://extensions を開き、右上のスイッチを押します。</p>
+                    <h3>「Chrome に追加」を押す</h3>
+                    <p>確認が出たら「拡張機能を追加」を選びます。</p>
                 </li>
                 <li>
-                    <h3>フォルダーを読み込む</h3>
-                    <p>「パッケージ化されていない拡張機能を読み込む」から、展開したフォルダーを選びます。</p>
+                    <h3>設定画面で機能を選ぶ</h3>
+                    <p>ツールバーの Deffica のアイコンを押して、使う機能をオンにします。</p>
                 </li>
             </ol>
+            <div class="install__move">
+                <h3>GitHub から入れる</h3>
+                <p>
+                    ストアを使わずに、<a href={RELEASES_URL}>GitHub の Releases</a>
+                    の zip から入れることもできます。zip を消えない場所に展開し、chrome://extensions
+                    でデベロッパー モードをオンにして、「パッケージ化されていない拡張機能を読み込む」から展開したフォルダーを選びます。
+                </p>
+            </div>
             <div class="install__move">
                 <h3>BetterE-class、BetterDuet を使っている人へ</h3>
                 <p>
@@ -137,7 +163,7 @@ const more = [
                 <details>
                     <summary>更新は自動で届きますか？</summary>
                     <p>
-                        GitHub から入れた場合は届きません。新しいリリースが出たら、同じ手順で入れ替えてください。
+                        ストアから入れた場合は、Chrome が自動で更新します。GitHub から入れた場合は届かないので、新しいリリースが出たら、同じ手順で入れ替えてください。
                     </p>
                 </details>
                 <details>
