@@ -1,11 +1,12 @@
 ---
-import { ISSUES_URL, REPOSITORY_URL, VERSION } from "../config";
+import { ISSUES_URL, REPOSITORY_URL, STORE_URL, VERSION } from "../config";
 ---
 
 <footer class="footer">
     <div class="container footer__inner">
         <p class="footer__mark">Deffica</p>
         <ul class="footer__links">
+            <li><a href={STORE_URL}>Chrome ウェブストア</a></li>
             <li><a href="/privacy/">プライバシーポリシー</a></li>
             <li><a href={REPOSITORY_URL}>ソースコード</a></li>
             <li><a href={ISSUES_URL}>不具合の報告</a></li>

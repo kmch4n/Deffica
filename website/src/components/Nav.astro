@@ -1,11 +1,12 @@
 ---
-import { REPOSITORY_URL } from "../config";
+import { REPOSITORY_URL, STORE_URL } from "../config";
 ---
 
 <header class="container">
     <nav class="nav" aria-label="サイト">
         <a class="nav__home" href="/"><img src="/icon.png" alt="" width="36" height="36" />Deffica</a>
         <ul class="nav__links">
+            <li><a href={STORE_URL}>ストア</a></li>
             <li><a href="/#install">導入の手順</a></li>
             <li><a href={REPOSITORY_URL}>GitHub</a></li>
         </ul>
