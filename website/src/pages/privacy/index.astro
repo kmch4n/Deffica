@@ -1,0 +1,13 @@
+---
+import Page from "../../layouts/Page.astro";
+import { renderPolicy } from "../../lib/policy";
+---
+
+<Page
+    title="プライバシーポリシー | Deffica"
+    description="Deffica が利用者のどんな情報を扱い、どこに置き、どこへ送るかを説明します。"
+>
+    <article class="container">
+        <div class="prose" set:html={renderPolicy()} />
+    </article>
+</Page>

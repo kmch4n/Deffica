@@ -1,0 +1,103 @@
+/* Design tokens. Coral's scale and roles, with the palette anchored to the Deffica logo
+ * (docs/assets/icon.png: #681888 main, #381060 deep). Colours and fonts live only here. */
+:root {
+    color-scheme: light;
+    --space-3xs: 2px;
+    --space-2xs: 4px;
+    --space-xs: 8px;
+    --space-sm: 12px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 40px;
+    --space-2xl: 64px;
+    --space-3xl: 96px;
+    --space-4xl: 144px;
+
+    --text-sm: 0.875rem;
+    --text-md: 1rem;
+    --text-lead: clamp(1.0625rem, 0.35vw + 0.95rem, 1.25rem);
+    --text-title: clamp(1.1875rem, 0.5vw + 1rem, 1.5rem);
+    --text-section: clamp(1.75rem, 2.4vw + 0.85rem, 3.125rem);
+    --text-display: clamp(2.125rem, 4.1vw + 0.7rem, 4.375rem);
+
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur-micro: 120ms;
+    --dur-short: 220ms;
+
+    --container: 1440px;
+    --gutter: 64px;
+    --gap-columns: 32px;
+    --section-gap-s: 120px;
+    --section-gap: 144px;
+    --section-gap-l: 176px;
+    --z-raised: 10;
+    --z-toast: 500;
+
+    --color-paper: oklch(98.6% 0.005 312);
+    --color-paper-2: oklch(95.4% 0.014 312);
+    --color-paper-3: oklch(91.5% 0.022 312);
+    --color-ink: oklch(22% 0.035 308);
+    --color-ink-2: oklch(34% 0.035 308);
+    --color-muted: oklch(47% 0.03 308);
+    --color-rule: oklch(86% 0.02 312);
+    --color-accent: oklch(39.5% 0.17 313);
+    --color-accent-ink: oklch(98.6% 0.005 312);
+    --color-focus: oklch(42% 0.19 313);
+    --color-field: oklch(33% 0.145 310);
+    --color-field-2: oklch(40% 0.14 310);
+    --color-field-ink: oklch(98% 0.008 312);
+    --color-field-muted: oklch(88% 0.045 312);
+    --color-field-rule: oklch(52% 0.11 311);
+    --color-shadow: oklch(20% 0.08 308 / 0.35);
+
+    --font-display: "LINE Seed JP", "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
+    --font-body: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Meiryo", system-ui, sans-serif;
+
+    --radius-card: 8px;
+    --radius-input: 6px;
+    --radius-pill: 999px;
+    --shadow-screen: 0 24px 48px -24px var(--color-shadow);
+    --tracking-display: -0.02em;
+    --display-weight: 800;
+
+    /* The two university services, redrawn from measured colours. */
+    --host-font: "Meiryo", "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
+    --host-white: oklch(99.9% 0.001 250);
+    --host-ink: oklch(25% 0.005 250);
+    --host-muted: oklch(48% 0.005 250);
+    --host-rule: oklch(88% 0.004 250);
+    --host-panel: oklch(97.4% 0.002 250);
+    --duet-side: oklch(40.5% 0.047 249);
+    --duet-side-hover: oklch(34% 0.05 249);
+    --duet-side-ink: oklch(98% 0.004 249);
+    --duet-block: oklch(49.2% 0.097 250);
+    --duet-head: oklch(40.2% 0.099 252);
+    --duet-link: oklch(32.7% 0.094 262);
+    --duet-alert-shade: oklch(20% 0.02 250 / 0.45);
+    --eclass-header: oklch(34.9% 0.161 328);
+    --eclass-link: oklch(50.5% 0.146 253);
+    --eclass-table-head: oklch(96.2% 0.016 240);
+    --eclass-empty: oklch(95.3% 0 0);
+    --eclass-warning: oklch(53% 0.19 29);
+    --eclass-viewer-title: oklch(50.5% 0.146 253);
+    --eclass-viewer: oklch(93% 0.003 280);
+}
+
+@media (max-width: 60rem) {
+    :root {
+        --gutter: 24px;
+        --section-gap-s: 80px;
+        --section-gap: 96px;
+        --section-gap-l: 120px;
+    }
+}
+
+@media (max-width: 40rem) {
+    :root {
+        --gutter: 16px;
+        --section-gap-s: 64px;
+        --section-gap: 80px;
+        --section-gap-l: 96px;
+        --gap-columns: 16px;
+    }
+}

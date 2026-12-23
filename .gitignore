@@ -3,9 +3,15 @@ _metadata
 data/
 release/
 
+# Website
+website/node_modules/
+website/dist/
+website/.astro/
+
 # Local AI state
 .claude/settings.local.json
 .superpowers/
+.hallmark/
 
 # Mac OS
 .DS_Store

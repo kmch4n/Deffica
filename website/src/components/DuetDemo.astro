@@ -1,0 +1,77 @@
+---
+import "../../../extension/duet/content/tokens.css";
+import "../../../extension/duet/content/notice.css";
+import "../styles/demo.css";
+import { Image } from "astro:assets";
+import fallback from "../assets/duet-stale-tab-notice.png";
+import Switch from "./Switch.astro";
+
+const steps = [
+    { id: "move-tab-2", text: "タブ2で「お知らせ」を開く" },
+    { id: "return-tab-1", text: "タブ1に戻って、メニューを押す" },
+    { id: "reload", text: "「再読み込み」を押す" },
+    { id: "back", text: "「戻る」を押す" },
+];
+---
+
+<div class="demo" data-duet-demo>
+    <div class="demo__fallback">
+        <Image
+            src={fallback}
+            widths={[720, 1436]}
+            sizes="(min-width: 90rem) 1312px, 100vw"
+            alt="DUET の登録科目一覧の上に、画面が古くなっていることを知らせる Deffica の帯が出ている"
+        />
+    </div>
+    <div class="demo__live duet-demo__layout">
+        <div class="duet-demo__guide">
+            <Switch label="Deffica" checked main data-switch />
+            <ol class="duet-demo__steps" aria-label="試す手順">
+                {
+                    steps.map((step) => (
+                        <li data-step={step.id}>
+                            <span>
+                                {step.text}
+                                <span class="visually-hidden" data-step-state />
+                            </span>
+                        </li>
+                    ))
+                }
+            </ol>
+            <p class="duet-demo__result" role="status" data-result>
+                順に押してみてください。スイッチをオフにすると、Deffica がないときの DUET になります。
+            </p>
+        </div>
+        <div class="screen-box">
+            <div class="screen-box__bar">
+                <div class="tabs" role="tablist" aria-label="DUET のタブ" data-tabs>
+                    <button type="button" role="tab" id="duet-tab-1" aria-controls="duet-screen" aria-selected="true">
+                        タブ1<span data-tab-title>登録科目一覧</span>
+                    </button>
+                    <button type="button" role="tab" id="duet-tab-2" aria-controls="duet-screen" aria-selected="false">
+                        タブ2<span data-tab-title>ホーム</span>
+                    </button>
+                </div>
+                <div class="screen-box__buttons">
+                    <button type="button" class="control" data-back>戻る</button>
+                    <button type="button" class="control" data-reload>再読み込み</button>
+                </div>
+            </div>
+            <div class="screen screen--duet" role="tabpanel" id="duet-screen" aria-labelledby="duet-tab-1" data-screen>
+            </div>
+        </div>
+    </div>
+    <p class="demo__note">
+        <span class="demo__scroll">枠の中は、横にもスクロールできます。</span>
+        画面は再現したもので、内容は架空です。DUET とは通信しません。
+    </p>
+</div>
+
+<script>
+    import { mountDuetDemo } from "../demo/duet-view.ts";
+
+    document.querySelectorAll<HTMLElement>("[data-duet-demo]").forEach((root) => {
+        root.classList.add("is-ready");
+        mountDuetDemo(root);
+    });
+</script>
